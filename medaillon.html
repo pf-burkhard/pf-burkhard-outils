@@ -528,8 +528,8 @@ function pfbXl(btn,tb,obj,msg,neuf){let busy=false,fait=false;const dit=(t,err)=
    await PFBG.xlAdd(tb,o);fait=true;busy=false;dit("✅ C'est dans le suivi Excel.")})()
   .catch(x=>{console.warn("xl",x);busy=false;dit("⚠️ Écriture directe impossible : recliquez, le formulaire s'ouvrira.",true);PFBG.off=true})},true)}
 if($("mMsg")&&$("mDT"))new MutationObserver(()=>{$("mDT").hidden=!/C'est dans le suivi|déjà dans le suivi/.test($("mMsg").textContent)}).observe($("mMsg"),{childList:true,characterData:true,subtree:true});
-if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●●○○○○○○  Photo à envoyer à DT","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
-if($("uGo"))pfbXl("uGo","DossiersUrnes",()=>({"Défunt":nm("uPrenom","uNom"),"Étape":"●○○○  Reçue, famille à appeler","Urne reçue le":PFBG.xlDate(v("uDate")),"Destination":v("uDest"),"Observation":v("uObs")}),"uMsg","uNew");
+if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●○○○○  Ébauche à valider","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
+if($("uGo"))pfbXl("uGo","DossiersUrnes",()=>({"Défunt":nm("uPrenom","uNom"),"Étape":"●○○○  Crémation faite","Urne reçue le":PFBG.xlDate(v("uDate")),"Destination":v("uDest"),"Observation":v("uObs")}),"uMsg","uNew");
 
 try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value){$("mPar").value=P;rM()}}
  document.addEventListener("click",()=>setTimeout(()=>{const p=$("mPar")&&$("mPar").value;if(p)localStorage.setItem("pfb_par",p)},0))}catch(_){}

@@ -508,10 +508,10 @@ function show(t){document.body.className="t-"+t;document.querySelectorAll("#tabs
   $("pGrav").hidden=t!=="grav";$("pMed").hidden=t!=="med";$("pUrne").hidden=t!=="urne";try{localStorage.setItem("burkhard-marbrerie-onglet",t)}catch(e){}scrollTo({top:0})}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)});
 function rM(){document.querySelectorAll("[data-mp]").forEach(b=>b.classList.toggle("on",b.dataset.mp===$("mPar").value));$("mGo").disabled=!(v("mPar")&&v("mPrenom")&&v("mNom"))}
-function uEtat(){const d=v("uDest"),p=v("uPaye")==="Oui";return !d?{n:1,e:"●○○○  Reçue, famille à appeler",o:"Au crématorium"}:!p?{n:2,e:"●●○○  Famille appelée, en attente",o:"Au crématorium"}:{n:3,e:"●●●○  Destination à organiser",o:"Au crématorium, à récupérer (payée)"}}
+function uEtat(){const d=v("uDest"),p=v("uPaye")==="Oui";return {n:1,e:"●○○○  Crémation faite",o:d&&p?"Au crématorium, à récupérer (payée)":"Au crématorium"}}
 function rU(){document.querySelectorAll("[data-ud]").forEach(b=>b.classList.toggle("on",b.dataset.ud===$("uDest").value));
  document.querySelectorAll("#pUrne [data-grp]").forEach(g=>g.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===$(g.dataset.grp).value)));
- const E=uEtat(),dj=v("uDate"),S=[["Crémation faite",dj?"le "+dj.split("-").reverse().join("/"):"date à noter"],["Disponible au crématorium","le lendemain"],["Récupérée ou laissée au crématorium","récupérée si destination choisie ET payée"],["Famille appelée","réponse notée"],["Destination faite","part aux archives"]],cur=E.n===1?2:E.n===2?4:3;
+ const E=uEtat(),dj=v("uDate"),S=[["Crémation faite",dj?"le "+dj.split("-").reverse().join("/"):"date à noter"],["Urne récupérée","si destination choisie ET payée, sinon elle reste au crématorium"],["Famille à appeler","réponse notée"],["Destination faite","part aux archives"]],cur=1;
  $("uSteps").innerHTML=S.map((x,i)=>'<li style="display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:'+(i+1===cur?'#e8f0fe':'#f5f5f7')+'"><b style="width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:'+(i+1<cur?'#34c759':i+1===cur?'#0071e3':'#d2d2d7')+';color:#fff">'+(i+1<cur?'✓':i+1)+'</b><span><b>'+x[0]+'</b> · '+x[1]+(i+1===cur?' <b style="color:#0071e3">← maintenant</b>':'')+'</span></li>').join("");
  const c=v("uCrem"),r=[];if(c==="Saint-Avold"&&v("uUrne")==="Vendue")r.push("Saint-Avold : apporter l'urne vendue au crématorium avant la crémation.");if(c==="Sarrebruck"&&v("uUrne")==="Vendue")r.push("Sarrebruck : l'urne par défaut sera transvasée dans l'urne vendue.");r.push("Où est l'urne : "+E.o+".");$("uRule").textContent=r.join(" ");
  $("uGo").disabled=!(v("uPrenom")&&v("uNom")&&v("uDate"))}
@@ -540,7 +540,7 @@ function pfbXl(btn,tb,obj,msg,neuf){let busy=false,fait=false;const dit=(t,err)=
    await PFBG.xlAdd(tb,o);fait=true;busy=false;dit("✅ C'est dans le suivi Excel.")})()
   .catch(x=>{console.warn("xl",x);busy=false;dit("⚠️ Écriture directe impossible : recliquez, le formulaire s'ouvrira.",true);PFBG.off=true})},true)}
 if($("mMsg")&&$("mDT"))new MutationObserver(()=>{$("mDT").hidden=!/C'est dans le suivi|déjà dans le suivi/.test($("mMsg").textContent)}).observe($("mMsg"),{childList:true,characterData:true,subtree:true});
-if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●●○○○○○○  Photo à envoyer à DT","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
+if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●○○○○  Ébauche à valider","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
 if($("uGo"))pfbXl("uGo","DossiersUrnes",()=>({"Défunt":nm("uPrenom","uNom"),"Étape":uEtat().e,"Urne reçue le":PFBG.xlDate(v("uDate")),"Destination":v("uDest"),"Observation":v("uObs"),"Où est l'urne":uEtat().o,"Urne":v("uUrne"),"Crématorium":v("uCrem"),"Prévu en plus":v("uPlus"),"Payée":v("uPaye")}),"uMsg","uNew");
 
 try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value){$("mPar").value=P;rM()}}
