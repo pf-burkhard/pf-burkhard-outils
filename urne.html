@@ -473,7 +473,7 @@ $("bMail").addEventListener("click",e=>{if(!suiviOk)return;
    (async()=>{try{const m=window.__gm||{};const nom=defunt();
      const att=[{Name:`Gravure – ${nom}.docx`,ContentBytes:await PFBG.b64(buildDocx())}];if(photo&&photo.du)att.push({Name:`Photo – ${nom}.jpg`,ContentBytes:photo.du.split(",")[1]});
      let q;try{q=await PFBG.ask({to:CFG.graveurTo||"",subject:m.sub||"",text:m.body||"",attachments:att})}catch(_){say("Envoi annulé : rien n'est parti.");return}
-     const g=await PFBG.sendNow(q);saveReg();let ar="";try{await PFBG.save(PFBG.arch("6 - MARBRERIE/Gravures, médaillons, urnes/Bons de gravure","Gravure",nom,"docx"),buildDocx());ar=" · 📁 rangé dans le OneDrive (Bons de gravure)"}catch(x){console.warn("archive",x)}
+     const g=await PFBG.sendNow(q);saveReg();let ar="";try{await PFBG.save(PFBG.arch("11 - APPLI BURKHARD/Bons de commande/JS Gravure","Gravure",nom,"docx"),buildDocx());ar=" · 📁 rangé dans le OneDrive (Bons de gravure)"}catch(x){console.warn("archive",x)}
      $("st2").classList.remove("go");$("st2").classList.add("ok");$("st3").classList.add("on");say(g.sent?"✅ Mail parti depuis contact@ (Éléments envoyés), bon"+(att.length>1?" et photo":"")+" joints."+ar:"📝 Envoi direct refusé : le mail est prêt dans Outlook (contact@ › Brouillons). Cliquez Envoyer dedans."+ar,!g.sent)}
     catch(x){console.warn("Graph",x);say(/pas connect|interaction|login/i.test(String(x))?"🔑 Reconnectez contact@ : recliquez sur le bouton.":"⚠️ Rien n'est parti (Outlook injoignable). Recliquez dans un instant.",true)}})();return}
   saveWord()});
