@@ -166,6 +166,7 @@ const IMG_LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAArwAAADpCAYAAADGZu
 // MODE : "both" = nécro + avis · "necro" = nécro seule · "avis" = avis seul (choisi en haut, retenu sur ce PC)
 const MODE=(()=>{ const h=(location.hash||"").replace("#",""); let m=["both","necro","avis"].includes(h)?h:""; try{ if(!m) m=localStorage.getItem("burkhard-mode")||""; if(m) localStorage.setItem("burkhard-mode",m); }catch(x){} return ["both","necro","avis"].includes(m)?m:"both"; })();
 const RL_MAIL="lrlforbach@republicain-lorrain.fr", BOX="contact@pf-burkhard.fr";
+const MKT_MAIL="marketing.pfburkhard@gmail.com"; /* 14/12 Nathan : adresse marketing de l'agence → reçoit chaque avis de décès */
 const LAST_RECTIF="2026-11-19"; // date de la dernière rectification envoyée au RL (mise à jour par Atlas)
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -561,7 +562,7 @@ function avisHTML(){
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>`<label>${l}</label><input data-av="${k}" spellcheck="true" lang="fr" value="${esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||""))}">`).join("")}
    ${A.edited?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>
    <div class="blk"><h3>🪧 L'avis</h3>
-   <button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
+   <button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
    <p class="olnote">Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word de l'avis déjà joint. Relisez, puis Envoyer.</p>
    <button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#1d1d1f">🖨 Imprimer l'avis</button><div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 Ou à l\'étape suivante : « Tout préparer » fait la nécro et l\'avis d\'un coup.</p>':""}${MODE==="avis"?'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
 }
@@ -921,7 +922,7 @@ async function outlookFam(){
   const att=[{Name:fileName,ContentBytes:await b64(await necroDocx())}]; const ph=await photoAtt(); if(ph) att.push(ph);
   await sendDraft({kind:"famille",to,subject,text:famMail(o),body:html(famMail(o)),fileName,attachments:att},w,async()=>{ await wordNecro(); await photoDl(); },compose(to,subject,famMail(o)));
 }
-/* RGPD 09/12 : plus de copie vers une adresse hors de l'agence ; l'avis (Word) est rangé dans le OneDrive contact@ pour le marketing */
+/* 14/12 : l'avis part à contact@ + l'adresse marketing de l'agence, et le Word est rangé dans 11 - APPLI BURKHARD › Avis de décès */
 async function avisCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
   const path="11 - APPLI BURKHARD/Avis de décès/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()}); return r.ok; }catch(x){ console.warn("copie avis",x); return false; } }
@@ -929,14 +930,14 @@ async function avisCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return fals
 async function necroCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
   const path="11 - APPLI BURKHARD/Nécrologies/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await necroDocx()}); return r.ok; }catch(x){ console.warn("copie nécro",x); return false; } }
-// ---- Avis de décès → contact@ (+ copie OneDrive marketing) ----
+// ---- Avis de décès → contact@ + marketing (agence) ----
 async function outlookAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));
   if(E.length){ toast("🔒 "+E[0].m); return; }
   const w=waitWin(); const A=avis(d);
   const fileName=`${clean(A.file)} – ${stamp()}.docx`;
   const body=`Bonjour,\n\nVoici l'avis de décès de ${A.nom} en pièce jointe.\n\nMerci beaucoup !`;
-  const ok=await sendDraft({kind:"avis",to:BOX,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
+  const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
 }
 // 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page
 async function printAvis(){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer l'avis",8000); return; }
