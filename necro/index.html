@@ -561,9 +561,9 @@ function avisHTML(){
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>`<label>${l}</label><input data-av="${k}" spellcheck="true" lang="fr" value="${esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||""))}">`).join("")}
    ${A.edited?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>
    <div class="blk"><h3>🪧 L'avis</h3>
-   <button class="olbig" type="button" id="avMail">📨 Ouvrir dans Outlook – avis (agence, Word joint + copie OneDrive marketing)</button>
+   <button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
    <p class="olnote">Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word de l'avis déjà joint. Relisez, puis Envoyer.</p>
-   <div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 Ou à l\'étape suivante : « Tout préparer » fait la nécro et l\'avis d\'un coup.</p>':""}${MODE==="avis"?'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
+   <button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#1d1d1f">🖨 Imprimer l'avis</button><div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 Ou à l\'étape suivante : « Tout préparer » fait la nécro et l\'avis d\'un coup.</p>':""}${MODE==="avis"?'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
 }
 // ---------- validation & envoi ----------
 let editing=false;
@@ -586,7 +586,7 @@ function envoiHTML(){
   ${r.ok&&sc===100?`<p style="text-align:center;font-weight:800;margin:6px 0">🥇 Nécro Zéro faute, bravo !</p>`:""}
   <div class="blk" style="border:0;padding:0;background:none">
    ${MODE==="both"?`<button class="olbig${r.ok?"":" locked"}" type="button" id="aAll">${r.ok?"📨 Envoyer la nécro et l'avis de décès":"🔒 Encore : "+r.why.join(" · ")}</button>`:aRL}
-   <p class="olnote">${(MODE==="both"?d._sent&&d._sentAvis:d._sent)?"✅ Déjà préparé · ":""}${MODE==="both"?"Les 2 mails s'ouvrent dans Outlook, Word et photo déjà joints.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p></div>
+   <p class="olnote">${(MODE==="both"?d._sent&&d._sentAvis:d._sent)?"✅ Déjà préparé · ":""}${MODE==="both"?"Les 2 mails s'ouvrent dans Outlook, Word et photo déjà joints.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p>${MODE!=="necro"?`<button class="olbig" type="button" id="avPrint2" style="margin-top:10px;background:#1d1d1f">🖨 Imprimer l'avis</button>`:""}</div>
   <details class="blk"><summary style="cursor:pointer;font-weight:800">Plus d'options <span style="font-weight:400;color:#6b7280">· relecture par la famille, Word seul, copier le texte</span></summary>
    <div style="margin-top:10px"><b>👨‍👩‍👧 Relecture par la famille${d.okFam?" ✅":""}</b>
    <div class="row" style="grid-template-columns:110px 1fr 1.3fr;margin-top:8px"><div><label>Civilité</label><select data-k="famCiv"><option${d.famCiv==="Madame"?" selected":""}>Madame</option><option${d.famCiv==="Monsieur"?" selected":""}>Monsieur</option></select></div><div>${inp("famNom","Nom","MOHR")}</div><div>${inp("famMail","Mail","famille@exemple.fr","email")}</div></div>
@@ -790,7 +790,7 @@ let timer=setTimeout(()=>{ if(!ready) useLocal(); },10000);
 </script>
 <script>
 // ===================== OUTLOOK + WORD (flux Power Automate contact@) – ajouté par Atlas le 07/12/2026 =====================
-// Un clic : le Word est rangé dans OneDrive contact@ › 1 - OBSÈQUES › Nécros et avis, et un BROUILLON s'ouvre dans contact@ avec le Word joint.
+// Un clic : le Word est rangé dans OneDrive contact@ › 11 - APPLI BURKHARD (Avis de décès / Nécrologies), et un BROUILLON s'ouvre dans contact@ avec le Word joint.
 // Rien n'est envoyé : le conseiller relit puis clique sur Envoyer. Si le flux ne répond pas, l'ancien fonctionnement reprend (mail + Word téléchargé).
 (function(){
 const FLOW_URL=""; // retiré (version publique)
@@ -936,8 +936,16 @@ async function outlookAvis(){
   const w=waitWin(); const A=avis(d);
   const fileName=`${clean(A.file)} – ${stamp()}.docx`;
   const body=`Bonjour,\n\nVoici l'avis de décès de ${A.nom} en pièce jointe.\n\nMerci beaucoup !`;
-  const ok=await sendDraft({kind:"avis",to:BOX,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé pour le marketing : OneDrive › 1 - OBSÈQUES › Avis de décès pour le marketing",8000);
+  const ok=await sendDraft({kind:"avis",to:BOX,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
 }
+// 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page
+async function printAvis(){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer l'avis",8000); return; }
+  w.document.write('<meta charset="utf-8"><title>Avis de décès</title><body style="font-family:-apple-system,Segoe UI,Arial;padding:40px">⏳ Préparation de l\'avis…</body>');
+  const c=await drawAvis(); const u=c.toDataURL("image/png");
+  w.document.open(); w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>Avis de décès</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:210mm;height:297mm;object-fit:contain}</style><img id="i" src="'+u+'">'); w.document.close();
+  const go=()=>{ try{ w.focus(); w.print(); }catch(x){} }; const im=w.document.getElementById("i"); if(im&&im.complete) setTimeout(go,300); else if(im) im.onload=()=>setTimeout(go,300); }
+window.printAvis=printAvis;
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#avPrint,#avPrint2"); if(!b) return; ev.preventDefault(); printAvis(); });
 window.mailAvis=outlookAvis; try{ mailAvis=outlookAvis; }catch(x){}
 // clics interceptés (avant les anciens liens « compose »)
 document.addEventListener("click",ev=>{
