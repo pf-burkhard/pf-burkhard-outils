@@ -909,7 +909,7 @@ async function outlookRL(){
   const w=waitWin(); const {o}=state();
   const fileName=`Nécro – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"} – ${stamp()}.docx`;
   const att=[{Name:fileName,ContentBytes:await b64(await necroDocx())}]; const ph=await photoAtt(); if(ph) att.push(ph);
-  d._sent=Date.now(); save();
+  d._sent=Date.now(); save(); necroCopie(fileName);
   await sendDraft({kind:"necro",to:RL_MAIL,subject:o.objet,text:rlMail(o),body:html(rlMail(o)),fileName,attachments:att},w,async()=>{ await wordNecro(); await photoDl(); },compose(RL_MAIL,o.objet,rlMail(o)));
 }
 // ---- Nécro → relecture famille ----
@@ -923,8 +923,12 @@ async function outlookFam(){
 }
 /* RGPD 09/12 : plus de copie vers une adresse hors de l'agence ; l'avis (Word) est rangé dans le OneDrive contact@ pour le marketing */
 async function avisCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
-  const path="1 - OBSÈQUES/Avis de décès pour le marketing/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
+  const path="11 - APPLI BURKHARD/Avis de décès/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()}); return r.ok; }catch(x){ console.warn("copie avis",x); return false; } }
+/* 14/12 : chaque nécro envoyée au RL est rangée dans 11 - APPLI BURKHARD › Nécrologies › année › mois */
+async function necroCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
+  const path="11 - APPLI BURKHARD/Nécrologies/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await necroDocx()}); return r.ok; }catch(x){ console.warn("copie nécro",x); return false; } }
 // ---- Avis de décès → contact@ (+ copie OneDrive marketing) ----
 async function outlookAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));

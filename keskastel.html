@@ -418,7 +418,7 @@ $("apxGo").addEventListener("click",async()=>{const b=$("apxGo");if(b.disabled)r
  let sv="";if(!suiviOk){try{await noteSuivi(nom);sv=" · 📊 noté au suivi Keskastel (tableau + Planning)"}catch(x){console.warn("suivi",x);$("st1").style.display="";sv=" · ⚠️ suivi PAS noté : cliquez « 📊 Ajouter au suivi Keskastel »"}}
  try{await PFBG.send(g.id)}catch(x){console.warn("send",x);$("apx").classList.remove("on");try{window.open(g.link,"_blank")}catch(_){}
   say("📝 Envoi direct refusé : le mail est prêt dans Outlook (contact@ › Brouillons), bon joint. Cliquez Envoyer dedans."+sv,true);return}
- $("apx").classList.remove("on");await saveReg();let ar="";try{await PFBG.save(PFBG.arch("6 - MARBRERIE/Marbrerie de KESKASTEL/Bons Keskastel","Bon Keskastel",nom,"docx"),buildDocx());ar=" · 📁 bon rangé dans le OneDrive"}catch(x){console.warn("archive",x)}
+ $("apx").classList.remove("on");await saveReg();let ar="";try{await PFBG.save(PFBG.arch("11 - APPLI BURKHARD/Bons de commande/Keskastel","Bon Keskastel",nom,"docx"),buildDocx());ar=" · 📁 bon rangé dans le OneDrive"}catch(x){console.warn("archive",x)}
  $("st2").classList.remove("go");$("st2").classList.add("ok");$("st3").classList.add("on");say("✅ Mail parti à Keskastel depuis contact@ (Éléments envoyés)"+ar+sv+".",/PAS/.test(sv))});
 $("bReset").addEventListener("click",()=>{delId=null;$("dlgTxt").textContent="Commencer un nouveau bon ? Le bon en cours reste dans le registre s'il a été enregistré.";$("dYes").textContent="Oui, nouveau bon";$("dlg").classList.add("on")});
 $("dNo").addEventListener("click",()=>$("dlg").classList.remove("on"));
