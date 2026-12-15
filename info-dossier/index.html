@@ -356,11 +356,11 @@ async function loadOutils(){ try{ const a=acc(); if(!a) return; const t=(await a
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+["1 - OBSÈQUES","Dossiers des outils – ne pas modifier.json"].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t}});
     if(r.ok) OUT=(await r.json()).filter(x=>x&&x.nom&&(TEST||!/SUPPRIMER/i.test(x.nom+" "+(x.prenom||"")))); }catch(e){ console.warn("outils",e); } }
 
-// ---------- 💌 Récap pour la famille (EN ESSAI : visible seulement en mode test tant que Nathan n'a pas validé) ----------
+// ---------- 💌 Récap pour la famille (ouvert à toute l'équipe le 15/12) ----------
 // Après le rendez-vous : le récap des obsèques, épuré comme le « Récapitulatif des obsèques » d'AVA (2 - AVA › 1 - MODÈLES AVA) :
 // un tableau Étape · Lieu · Date · Heure avec les seules infos du dossier, très peu de phrases. Aperçu, envoi au clic depuis contact@,
 // et la même chose sur une feuille A4 noir et blanc pour les familles sans mail. Signature « Pompes Funèbres Burkhard » (jamais « PF »).
-const RECAP_ON=TEST!=null;
+const RECAP_ON=true;   // validé par Nathan le 15/12 à 22 h 38 (carte « Oui, ouvre-le »)
 const JL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], ML=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function rJour(t){ const p=pDate(t); if(!p) return ""; const x=p.d; return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+ML[x.getMonth()]; }
 function rH(h){ const q=pHeure(h); return q?q.txt.replace(/h00$/,"h").replace("h"," h ").trim():""; }
