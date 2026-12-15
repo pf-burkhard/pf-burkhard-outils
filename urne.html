@@ -596,4 +596,35 @@ var f=document.getElementById("f");f.addEventListener("input",function(){sent=fa
 window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
 }catch(e){console.warn("brouillon",e)}})();
 </script>
+<script>/* 15/12/2026 : 📦 Stock des urnes (urne.html?stock=1) : lu dans le tableau de suivi, feuille A4 N&B à cocher en comptant */
+(function(){
+var WB="https://graph.microsoft.com/v1.0/me/drive/items/E64E30DB-386F-4C6A-8D78-AA868457A7C7/workbook/worksheets('"+encodeURIComponent("⚱️ Urnes")+"')/usedRange?$select=values";
+function e(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ou(x){x=String(x||"").toLowerCase();return x.indexOf("agence")>=0?"a":(x.indexOf("créma")>=0||x.indexOf("crema")>=0)?"c":"?"}
+function addBtn(){var bt=document.querySelector(".lsBtns");if(!bt||document.getElementById("stkBtn"))return;var b=document.createElement("button");b.type="button";b.id="stkBtn";b.textContent="📦 Stock des urnes";b.onclick=function(){location.search="?stock=1"};bt.insertBefore(b,bt.children[1]||null)}
+var w=0,iv=setInterval(function(){addBtn();if(document.getElementById("stkBtn")||++w>40)clearInterval(iv)},250);
+if(new URLSearchParams(location.search).get("stock")!=="1")return;
+var css=document.createElement("style");css.textContent="body.stk>*:not(#stk){display:none!important}#stk{max-width:900px;margin:0 auto;padding:28px 32px;background:#fff;color:#000;font:14px -apple-system,'Segoe UI',Arial,sans-serif}#stk h1{font-size:26px;margin:0}#stk .d{margin:2px 0 16px;color:#333}#stk .k{display:flex;gap:12px;margin-bottom:16px}#stk .k div{flex:1;border:2px solid #000;border-radius:10px;padding:10px;text-align:center;font-size:15px}#stk .k b{display:block;font-size:34px}#stk table{width:100%;border-collapse:collapse}#stk th,#stk td{border-bottom:1px solid #888;padding:7px 5px;text-align:left;vertical-align:top}#stk th{font-size:12px;text-transform:uppercase}#stk .bx{display:inline-block;width:14px;height:14px;border:1.6px solid #000;margin-right:4px;vertical-align:-2px}#stk .ck{white-space:nowrap;font-size:13px}#stk td:nth-child(2){white-space:nowrap}#stk .ft{margin-top:18px;border-top:2px solid #000;padding-top:10px;line-height:2}#stk .stkbar{display:flex;gap:10px;margin-bottom:18px}#stk .stkbar button{min-height:48px;padding:0 22px;border:0;border-radius:14px;font-weight:700;font-size:17px;font-family:inherit;color:#1d1d1f;cursor:pointer;background:#f0f0f3}#stk .stkbar .go{background:#0071e3;color:#fff}#stk .msg{padding:30px;font-size:17px}@media print{#stk .stkbar{display:none}#stk{padding:0;max-width:none}@page{size:A4;margin:12mm}}";
+document.head.appendChild(css);
+var box=document.createElement("div");box.id="stk";box.innerHTML='<div class="stkbar"><button type="button" class="go" id="stkP">🖨️ Imprimer</button><button type="button" id="stkX">✕ Revenir à l\'urne</button></div><div id="stkC" class="msg">⏳ Lecture du tableau de suivi…</div>';
+function show(){document.body.appendChild(box);document.body.classList.add("stk");document.getElementById("stkP").onclick=function(){window.print()};document.getElementById("stkX").onclick=function(){location.search=""}}
+if(document.body)show();else document.addEventListener("DOMContentLoaded",show);
+async function go(){var C=document.getElementById("stkC");try{
+ var t=(await PFBG.app().acquireTokenSilent({scopes:["Files.ReadWrite"],account:PFBG.acc()})).accessToken;
+ var r=await fetch(WB,{headers:{Authorization:"Bearer "+t},cache:"no-store"});if(!r.ok)throw new Error("tableau "+r.status);
+ var v=(await r.json()).values||[],h=v.findIndex(function(x){return x[0]==="Défunt"}),H=v[h]||[],I=function(n){return H.indexOf(n)};
+ var iE=I("Étape"),iD=I("Destination"),iO=I("Où est l'urne"),iR=I("Urne reçue le"),iC=I("Crématorium"),iK=I("Clôturé le");
+ var L=v.slice(h+1).filter(function(x){return String(x[0]).trim()&&!/termin/i.test(String(x[iE]))&&!(iK>=0&&String(x[iK]).trim())});
+ L.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]),"fr")});
+ var n={a:0,c:0,"?":0};L.forEach(function(x){n[ou(x[iO])]++});
+ var dt=new Date(),dd=dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"})+" · "+dt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).replace(":"," h ");
+ var rows=L.map(function(x){var o=ou(x[iO]);return "<tr><td><b>"+e(x[0])+"</b></td><td>"+e(String(x[iE]).replace(/^[●○\s]+/,""))+"</td><td>"+e(x[iD]||"—")+"</td><td>"+(o==="a"?"🏠 Agence":o==="c"?"🔥 Crématorium"+(x[iC]?" "+e(x[iC]):""):"à renseigner")+"</td><td class='ck'><span class='bx'></span>Agence <span class='bx'></span>Créma <span class='bx'></span>Plus là</td></tr>"}).join("");
+ C.className="";C.innerHTML="<h1>PF BURKHARD · Stock des urnes</h1><div class='d'>Arrêté au "+e(dd)+" · d'après le tableau de suivi</div>"+
+  "<div class='k'><div><b>"+n.a+"</b>🏠 à l'agence</div><div><b>"+n.c+"</b>🔥 au crématorium</div>"+(n["?"]?"<div><b>"+n["?"]+"</b>❓ à renseigner</div>":"")+"</div>"+
+  "<table><thead><tr><th>Défunt</th><th>Étape</th><th>Destination</th><th>D'après le tableau</th><th>Compté</th></tr></thead><tbody>"+(rows||"<tr><td colspan='5'>Aucune urne en cours.</td></tr>")+"</tbody></table>"+
+  "<div class='ft'>Compté par : ………………………… le ……/…… · Total trouvé à l'agence : ……… · Écart : <span class='bx'></span>Non <span class='bx'></span>Oui</div>";
+}catch(x){C.innerHTML="⚠️ Lecture impossible ("+e(x.message||x)+"). <button type='button' id='stkL' style='min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#0071e3;color:#fff;font-weight:700'>🔑 Se connecter à contact@</button>";var b=document.getElementById("stkL");if(b)b.onclick=function(){PFBG.login(function(){go()})}}}
+var k=0,iv2=setInterval(function(){k++;if(window.PFBG&&PFBG.ready&&PFBG.acc()){clearInterval(iv2);go()}else if(k>16){clearInterval(iv2);document.getElementById("stkC").innerHTML="🔑 Connexion à contact@ nécessaire. <button type='button' id='stkL' style='min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#0071e3;color:#fff;font-weight:700'>Se connecter</button>";document.getElementById("stkL").onclick=function(){PFBG.login(function(){go()})}}},500);
+})();
+</script>
 </body></html>
