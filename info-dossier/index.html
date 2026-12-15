@@ -59,6 +59,7 @@ textarea.t{min-height:60px;resize:vertical}
 .miss a{color:var(--blue);cursor:pointer;font-weight:600}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0071e3;color:#fff;border-radius:14px;padding:13px 20px;font-weight:600;transition:.25s;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.after a .rcEt{display:block;font-size:13px;font-weight:600;color:#86868b;margin-top:2px}.after a .rcEt.ok{color:#1d7a3a}.rcEtat{margin:-4px 0 10px;font-size:14px;font-weight:600;color:#86868b}.rcEtat.ok{color:#1d7a3a}
 .after a{display:block;background:#f5f5f7;border-radius:12px;padding:12px 14px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:600}
 .test{background:#fff3cd;color:#7a5b00;text-align:center;padding:6px;font-weight:700;font-size:14px}
 #dosBox.dosbar.pfdFind.pfdFind{position:relative!important}
@@ -390,7 +391,7 @@ function rHTML(plus,imp){ const fam=rFam(), td='style="border:1px solid #bbb;pad
    <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres BURKHARD</b></p>`; }
 function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("dialog"); w.id="recapDlg"; document.body.appendChild(w); }
   w.innerHTML=`<form method="dialog" class="rc"><h2>💌 Récap pour la famille</h2>
-   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
+   <p class="rcEtat" id="rcEtat"></p><p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
    <label class="l">✉️ Mail de la famille</label><input class="t" id="rcTo" type="email" placeholder="famille@exemple.fr" autocomplete="off">
    <label class="l">📝 De leur côté (facultatif, une ligne par chose)</label><textarea class="t" id="rcPlus" rows="2" placeholder="ex. apporter les vêtements avant mercredi"></textarea>
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
@@ -399,16 +400,41 @@ function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("d
   $("rcPrint").onclick=()=>recapImprimer(P.value);
   $("rcSend").onclick=async()=>{ const to=$("rcTo").value.trim(); if(!TEST&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ toast("✋ Il manque le mail de la famille",4000); $("rcTo").focus(); return; }
     if(TEST&&!TEST_MAIL){ toast("🧪 Test sans adresse de l'agence : aucun mail ne part",5000); return; }
-    const dest=TEST?TEST_MAIL:to; if(!confirm("Envoyer le récap à "+dest+" ?")) return;
+    const dest=TEST?TEST_MAIL:to; if(!confirm((RECAP_ETAT?"Ce récap est déjà parti ("+rEtatTxt().replace(/^Envoyé/,"envoyé")+"). Renvoyer à "+dest+" ?":"Envoyer le récap à "+dest+" ?"))) return;
     $("rcSend").disabled=true; try{ const t=await token(SC_MAIL,true);
       const html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45">'+rHTML(P.value)+"</div>";
       await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:(TEST?"TEST – ":"")+rObjet(),body:{contentType:"HTML",content:html},toRecipients:[{emailAddress:{address:dest}}]},saveToSentItems:true});
-      toast("✅ Récap envoyé à "+dest,6000); w.close(); }
+      toast("✅ Récap envoyé à "+dest,6000); w.close(); recapNoter(dest); }
     catch(e){ toast("⚠️ Le récap n'est pas parti : "+String(e.message||e).slice(0,100),9000); } finally{ $("rcSend").disabled=false; } };
-  w.showModal(); }
+  w.showModal(); rEtatMaj(); }
 function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer",5000); return; }
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(rObjet())}</title><style>@page{size:A4;margin:18mm 18mm}body{font:14pt/1.5 Arial,Helvetica,sans-serif;color:#000;background:#fff;margin:0}h1{font-size:12pt;letter-spacing:.14em;margin:0 0 4mm}h2{font-size:20pt;margin:0 0 8mm}table{max-width:none!important}@media screen{body{max-width:180mm;margin:12mm auto}}</style><h1>POMPES FUNÈBRES BURKHARD</h1><h2>Récapitulatif des obsèques</h2>${rHTML(plus,true)}<script>setTimeout(()=>print(),400)<\/script>`);
   w.document.close(); }
+// 16/12 nuit (Nathan) : savoir si le récap est déjà parti, sur tous les postes. La trace = une ligne du Journal du dossier
+// (Libelle « Récap envoyé à la famille », Par = qui, Quand = l'heure) ; l'état s'affiche sous le bouton et dans la fenêtre.
+const R_LIB="Récap envoyé à la famille", QNOM={"Denis":"Denis LEROY","M. Burkhard":"Jean BURKHARD","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"};
+let RECAP_ETAT=null, RECAP_CLE="";   // null = pas encore lu (ou pas connecté) · false = pas encore envoyé · {quand,par}
+const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
+function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
+  const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
+  return isNaN(x)?"Déjà envoyé":"Envoyé le "+z(x.getDate())+"/"+z(x.getMonth()+1)+" à "+x.getHours()+" h "+z(x.getMinutes())+(p?" par "+(QNOM[p]||p):""); }
+function rEtatMaj(){ const t=rEtatTxt();
+  document.querySelectorAll("[data-recap]").forEach(a=>{ let s=a.querySelector(".rcEt"); if(!t){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="rcEt"; a.appendChild(s); }
+    s.textContent=(RECAP_ETAT?"✓ ":"")+t; s.classList.toggle("ok",!!RECAP_ETAT); });
+  const sb=$("rcSend"); if(sb) sb.textContent=RECAP_ETAT?"📨 Renvoyer à la famille":"📨 Envoyer à la famille";
+  const h=$("rcEtat"); if(h){ h.textContent=t?(RECAP_ETAT?"✓ ":"")+t:""; h.classList.toggle("ok",!!RECAP_ETAT); } }
+async function recapEtat(){ const cle=norm(rNom())+"|"+(d.dosId||""); if(!cle||cle==="|") return; RECAP_CLE=cle;
+  try{ const t=await token(SC_READ,false), n=norm(rNom());
+    const L=await gall(G+"Journal%20dossiers/items?$expand=fields($select=Title,Libelle,Par,Quand,DossierID)&$top=999",t);
+    const m=L.map(v=>v.fields||{}).filter(f=>f.Libelle===R_LIB&&((d.dosId&&+f.DossierID===+d.dosId)||norm(f.Title)===n)).sort((a,b)=>Date.parse(b.Quand||0)-Date.parse(a.Quand||0))[0];
+    if(RECAP_CLE===cle) RECAP_ETAT=m?{quand:m.Quand,par:m.Par}:false; }catch(e){ if(RECAP_CLE===cle) RECAP_ETAT=null; }
+  rEtatMaj(); }
+async function recapNoter(dest){ RECAP_ETAT={quand:new Date().toISOString(),par:QUI}; rEtatMaj();
+  try{ const t=await token(SC_WRITE,true);
+    await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli"}}); }
+  catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }
+setInterval(()=>{ if(!RECAP_ON||!document.querySelector("[data-recap]")||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
+  if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-recap]"); if(!a) return; ev.preventDefault(); recapOuvrir(); });
 
 // ---------- saisie partagée entre les postes (Forbach ↔ Behren) ----------
