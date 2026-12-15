@@ -223,7 +223,10 @@ const DEMANDES=[
  {id:"di",e:"🌿",nom:"Dispersion",sous:"Demander l'autorisation de dispersion des cendres",
   champs:[{k:"jour",t:"date",lab:"Jour de la dispersion",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"lieu",t:"text",lab:"Lieu (facultatif)",c:5,ph:"ex. jardin du souvenir de Behren"}],
   corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure); return "Bonjour,\n\nNous souhaitons obtenir une autorisation de dispersion pour les cendres de "+qui()+(j?", pour le "+j+(h?" à "+h:""):"")+"."+((v.lieu||"").trim()?"\nLieu : "+v.lieu.trim()+".":"")+"\nPourriez-vous nous l'envoyer ?"+FIN; }},
- {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, scellés, emplacement… : vous écrivez le texte",libre:1,
+ {id:"sc",e:"🔒",nom:"Scellés",sous:"Fermeture du cercueil et pose des scellés (crémation)",
+  champs:[{k:"jour",t:"date",lab:"Jour",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"ou",t:"text",lab:"Où",c:5,ph:"la chambre funéraire de Behren",def:"la chambre funéraire de Behren"}],
+  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure), o=String(v.ou||"").trim(); return "Bonjour,\n\nPour la crémation de "+qui()+", nous souhaitons procéder à la fermeture du cercueil et à la pose des scellés le "+j+(h?" à "+h:"")+(o?", à "+o:"")+".\nEst-ce que cela vous convient ?\n\nMerci beaucoup pour votre aide."; }},
+ {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, emplacement… : vous écrivez le texte",libre:1,
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup pour votre aide ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
 ];
