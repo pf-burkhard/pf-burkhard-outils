@@ -46,6 +46,10 @@ textarea.t{min-height:60px;resize:vertical}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .go{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 16px inherit;font-family:inherit;cursor:pointer}
 .back{background:#e8e8ed;color:var(--ink);border:0;border-radius:12px;padding:13px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.garde{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:#f0f7ff;border:1.5px solid #cfe3fb;border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:15px;color:var(--ink)}
+.garde .gb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.garde button{border-radius:12px;padding:10px 16px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.garde .gr{background:var(--blue);color:#fff;border:1.5px solid var(--blue)}.garde .gx{background:#fff;color:var(--blue);border:1.5px solid #cfe3fb}
 .fiche{position:sticky;top:14px}
 .fiche .k{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.06em;margin-top:14px;text-transform:uppercase}
 .fiche .k:first-of-type{margin-top:4px}.fiche .v{font-size:15.5px}.fiche .m{color:var(--err)}
@@ -123,10 +127,27 @@ function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=nu
 
 // ===================== Données =====================
 const blank=()=>({dosId:0,civ:"",nom:"",nee:"",naiss:"",deces:"",fam:"",famTel:"",repos:"",reposTxt:"",mebD:"",mebH:"",cerc:"",cap:"",emb:"",pf:"",famA:"",soins:"",habil:"",habits:"",pap:"",options:[],tr:"",notes:"",
-  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",trD:"",trH:"",_sent:0,_more:false});
+  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",trD:"",trH:"",_sent:0,_more:false,_modif:0});
 let d=blank(), cur=0;
-try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.nom) d={...blank(),...s}; }catch(x){}
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.nom){ d={...blank(),...s};
+    // saisie commencée avant le 16/12/2026 (sans le repère « modifié ») : si elle n'est pas envoyée et contient autre chose que le nom, on la traite comme modifiée
+    if(!("_modif" in s)) d._modif=!d._sent&&Object.keys(s).some(k=>k[0]!=="_"&&k!=="nom"&&k!=="dosId"&&(Array.isArray(s[k])?s[k].length:!!s[k]))?1:0; } }catch(x){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} };
+// ---------- Saisie gardée de côté ----------
+// Changer de défunt sans avoir envoyé ne perd plus rien : la saisie modifiée et pas encore envoyée est mise de côté sur ce poste
+// (7 jours, 12 défunts au plus) et la page propose de la reprendre quand on rouvre ce défunt. Rien ne quitte le navigateur.
+const GKEY="burkhard-info-dossier-garde-v1";
+const gCle=(nom,id)=>norm(nom)+"|"+(+id||0);
+function gLire(){ try{ const g=JSON.parse(localStorage.getItem(GKEY)||"{}")||{}, lim=Date.now()-7*864e5; Object.keys(g).forEach(k=>{ if(!g[k]||!g[k].d||!(g[k].t>lim)) delete g[k]; }); return g; }catch(x){ return {}; } }
+function gEcrire(g){ try{ Object.keys(g).sort((a,b)=>g[b].t-g[a].t).slice(12).forEach(k=>delete g[k]); if(Object.keys(g).length) localStorage.setItem(GKEY,JSON.stringify(g)); else localStorage.removeItem(GKEY); }catch(x){} }
+function garder(){ if(!d._modif||!String(d.nom||"").trim()) return; const g=gLire(); g[gCle(d.nom,d.dosId)]={t:Date.now(),d:{...d}}; gEcrire(g); }   // à appeler AVANT de vider la fiche pour un autre défunt
+function gardeDe(){ if(!String(d.nom||"").trim()) return null; const g=gLire(), ks=[gCle(d.nom,d.dosId)]; if(d.dosId) ks.push(gCle(d.nom,0)); for(const k of ks) if(g[k]) return {k,t:g[k].t,d:g[k].d}; return null; }
+function gardeOublier(...ks){ const g=gLire(); let n=0; ks.forEach(k=>{ if(g[k]){ delete g[k]; n++; } }); if(n) gEcrire(g); }
+function gardeReprendre(){ const x=gardeDe(); if(!x) return; const id=d.dosId, infoId=d._infoId, g=gLire(); delete g[x.k];
+  if(d._modif) g[gCle(d.nom,d.dosId)]={t:Date.now(),d:{...d}};   // ce qui est à l'écran et pas envoyé prend sa place : rien n'est perdu
+  gEcrire(g); d={...blank(),...x.d}; if(!d.dosId&&id) d.dosId=id; if(!d._infoId&&infoId) d._infoId=infoId; d._modif=1; save();
+  const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom; toast("📝 Saisie reprise là où elle avait été laissée",4000); }
+const gQuand=t=>{ const x=new Date(t), n=new Date(), h=x.getHours()+" h "+pad(x.getMinutes()); return x.toDateString()===n.toDateString()?"aujourd'hui à "+h:"le "+pad(x.getDate())+"/"+pad(x.getMonth()+1)+" à "+h; };
 
 // ===================== Étapes =====================
 const reposTxt=()=>d.repos==="Autre"?(d.reposTxt||""):d.repos;
@@ -197,7 +218,8 @@ function missingSoft(){ const M=[]; STEPS.slice(0,5).forEach((s,i)=>{ if(!s.ok()
 function render(focus){
   $("chips").innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i===cur?"cur":s.ok()?"ok":""}" data-go="${i}">${s.ok()&&i!==cur?"✅ ":s.ico+" "}${i<5?(i+1)+" · ":""}${s.t}</button>`).join("");
   let h="";
-  const S=STEPS[cur];
+  const S=STEPS[cur], GA=gardeDe();
+  if(GA) h+=`<div class="garde"><span>📝 <b>Une saisie commencée ${gQuand(GA.t)}</b> est gardée de côté pour ce défunt.</span><span class="gb"><button type="button" class="gr" data-garde="1">Reprendre cette saisie</button><button type="button" class="gx" data-garde="0">Ne pas la garder</button></span></div>`;
   h+=`<section class="card now"><h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
   if(cur<5) h+=`<div class="nav">${cur>0?`<button type="button" class="back" data-go="${cur-1}">← Retour</button>`:"<span></span>"}<button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
   else h+=`<div class="nav"><button type="button" class="back" data-go="${cur-1}">← Retour</button><span></span></div>`;
@@ -239,14 +261,14 @@ function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTx
 
 // ===================== Saisie =====================
 function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); x.setDate(x.getDate()-1); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
-function setK(k,v,re){ d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function setK(k,v,re){ if(d[k]!==v) d._modif=1; d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
-  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; save(); render(); });
+  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; save(); render(); });
   document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ d._more=true; save(); render(); });
-  document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; d=blank(); save(); cur=0; DOSQ.value=""; render(); });
+  document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); });
   document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k;
     i.oninput=()=>setK(k,i.value,false);
     i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } }
@@ -255,6 +277,8 @@ function bind(){
   document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const hd=document.querySelector(`[data-hd="${b.dataset.cal}"]`), p=pDate(d[b.dataset.cal]); if(p) hd.value=`${p.d.getFullYear()}-${pad(p.d.getMonth()+1)}-${pad(p.d.getDate())}`; try{ hd.showPicker(); }catch(x){ hd.style.opacity=1; hd.style.pointerEvents="auto"; hd.focus(); } });
   document.querySelectorAll("[data-hd]").forEach(hd=>hd.onchange=()=>{ const [y,m,j]=hd.value.split("-"); if(y) setK(hd.dataset.hd,`${j}/${m}/${y}`,true); });
   const s=$("send"); if(s) s.onclick=send;
+  document.querySelectorAll("[data-garde]").forEach(b=>b.onclick=()=>{ if(b.dataset.garde==="1") return gardeReprendre();
+    const x=gardeDe(); if(!x||!confirm("Ne pas garder cette saisie ? Elle ne pourra plus être reprise.")) return; gardeOublier(x.k); render(); });
 }
 // ---------- auto-complétion (cercueils, capitons, lieux de l'Annuaire, communes) ----------
 let LIEUX=[];
@@ -315,7 +339,7 @@ function depuisNecro(x,garder){ // garder = vrai : ne remplit que les cases enco
 let NEC=null;  // la nécro qui vient d'arriver par le bouton « Ensuite »
 (function(){ let h=null; try{ h=JSON.parse(localStorage.getItem(NECRO_KEY)||"null"); localStorage.removeItem(NECRO_KEY); }catch(x){}
   if(!h||!h.x||!h.x.nom||Date.now()-(+h.t||0)>12*3600e3) return;
-  const meme=!!d.nom&&norm(d.nom)===norm(nomOutil(h.x)); if(!meme) d=blank();
+  const meme=!!d.nom&&norm(d.nom)===norm(nomOutil(h.x)); if(!meme){ garder(); d=blank(); }
   depuisNecro(h.x,false); NEC=h.x; save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; })();
 let OUT=[];
 async function loadOutils(){ try{ const a=acc(); if(!a) return; const t=(await app.acquireTokenSilent({scopes:["Files.ReadWrite"],account:a})).accessToken;
@@ -339,13 +363,13 @@ async function loadDos(interactive){ try{ const t=await token(SC_READ,interactiv
   i.addEventListener("keydown",ev=>{ if(!box) return; const n=L.length+1; if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); idx=(idx+(ev.key==="ArrowDown"?1:-1)+n)%n; box.querySelectorAll("div").forEach((x,k)=>x.classList.toggle("on",k===idx)); } else if(ev.key==="Enter"){ ev.preventDefault(); choose(idx<L.length?idx:-1); } else if(ev.key==="Escape") close(); });
   i.addEventListener("blur",()=>setTimeout(close,150));
   async function choose(n){ close(); idx=0;
-    if(n<0){ if(d.nom&&d.nom!==i.value.trim()) d=blank(); d.nom=i.value.trim(); d.dosId=0; save(); cur=0; render("civ"); DOSN.textContent="➕ Nouveau défunt : il sera ajouté à l'appli à l'envoi"; return; }
+    if(n<0){ if(d.nom&&d.nom!==i.value.trim()){ garder(); d=blank(); } d.nom=i.value.trim(); d.dosId=0; save(); cur=0; render("civ"); DOSN.textContent="➕ Nouveau défunt : il sera ajouté à l'appli à l'envoi"; return; }
     const x=L[n];
-    if(x.o){ d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); return; }
+    if(x.o){ garder(); d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); return; }
     await prendreDossier(x); save(); i.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); }
 })();
 // un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
-async function prendreDossier(x){ d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
+async function prendreDossier(x){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
   if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
   await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
@@ -421,7 +445,7 @@ async function send(){
     try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
     let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
-    d._sent=Date.now(); save(); render();
+    d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render();
     if(mailKo||plErr.length) toast("⚠️ Enregistré, mais "+[mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
     else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?"envoyé à "+TEST+" (test)":"envoyé aux 2 agences"),6000);
   }catch(e){ console.error(e); toast("⚠️ Rien n'est parti : "+String(e.errorCode||e.message||e).slice(0,120),10000); }
@@ -483,7 +507,7 @@ async function mailRecap(nom,agence,corr=!!d._sent){ const t=await token(SC_MAIL
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et le mail part à ${esc(TEST)}</div>`;
 // ouverture depuis la porte du dossier ou l'appli : le nom « Prénom NOM » et le n° du dossier arrivent après le # (#defunt=…&id=12 : rien ne quitte le navigateur) ou, à défaut, dans l'adresse (?defunt=…&id=12)
 const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
-if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
+if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ garder(); d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
 window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>d.deces?"† "+d.deces:"",place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 if(NEC){ DOSQ.value=d.nom; toast("📰 Repris de la Nécro : il reste la mise en bière et la suite",5000); }
