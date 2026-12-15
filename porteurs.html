@@ -157,7 +157,7 @@ function tous(){ const a=$("autre").value.trim(); return a?choisis.concat([a]):c
 function contenu(){ const jour=new Date($("date").value+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"});
   const h=($("heure").value||"").replace(":","h");
   const sujet=(ENTEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs PF BURKHARD – "+jour;
-  const corps="Bonjour,\n\nMerci de bien vouloir déclarer pour Pompes Funèbres BURKHARD, le "+jour+" à partir de "+h+" :\n"
+  const corps="Bonjour,\n\nPourriez-vous déclarer ces porteurs pour les Pompes Funèbres BURKHARD, le "+jour+" à partir de "+h+" ?\n"
     +tous().map(x=>"- "+x).join("\n")+"\n\nMerci beaucoup et belle journée !\nBien cordialement,";
   return {sujet,corps}; }
 function maj(){ const a=$("ouvrir"), ok=tous().length&&$("date").value&&$("heure").value, c=contenu();

@@ -219,10 +219,10 @@ const DEMANDES=[
   corps:v=>"Bonjour,\n\nCi-joint notre demande d'autorisation d'inhumation pour "+qui()+"."+prevu(v,"L'inhumation")+((v.ouvre||"").trim()?"\nLa personne qui ouvrira sera "+v.ouvre.trim()+".":"")+FIN},
  {id:"ur",e:"⚱️",nom:"Inhumation d'urne",sous:"Demander le numéro de la case",
   champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Morsbach",oblig:"le cimetière"}],
-  corps:v=>"Bonjour,\n\nIl nous faudrait le numéro de la case pour l'inhumation d'urne de "+qui()+"."+prevu(v,"L'inhumation")+FIN},
+  corps:v=>"Bonjour,\n\nNous souhaitons connaître le numéro de la case pour l'inhumation d'urne de "+qui()+"."+prevu(v,"L'inhumation")+"\nPourriez-vous nous l'indiquer ?"+FIN},
  {id:"di",e:"🌿",nom:"Dispersion",sous:"Demander l'autorisation de dispersion des cendres",
   champs:[{k:"jour",t:"date",lab:"Jour de la dispersion",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"lieu",t:"text",lab:"Lieu (facultatif)",c:5,ph:"ex. jardin du souvenir de Behren"}],
-  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure); return "Bonjour,\n\nIl nous faudrait une autorisation de dispersion pour les cendres de "+qui()+(j?", pour le "+j+(h?" à "+h:""):"")+"."+((v.lieu||"").trim()?"\nLieu : "+v.lieu.trim()+".":"")+FIN; }},
+  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure); return "Bonjour,\n\nNous souhaitons obtenir une autorisation de dispersion pour les cendres de "+qui()+(j?", pour le "+j+(h?" à "+h:""):"")+"."+((v.lieu||"").trim()?"\nLieu : "+v.lieu.trim()+".":"")+"\nPourriez-vous nous l'envoyer ?"+FIN; }},
  {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, scellés, emplacement… : vous écrivez le texte",libre:1,
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup pour votre aide ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
