@@ -58,6 +58,8 @@ textarea.t{min-height:60px;resize:vertical}
 .after a{display:block;background:#f5f5f7;border-radius:12px;padding:12px 14px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:600}
 .test{background:#fff3cd;color:#7a5b00;text-align:center;padding:6px;font-weight:700;font-size:14px}
 #dosBox.dosbar.pfdFind.pfdFind{position:relative!important}
+.dwrap{position:relative}.dwrap input.t{padding-right:50px}.cal{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:#f0f7ff;border-radius:8px;font-size:19px;padding:4px 8px;cursor:pointer;line-height:1}.hd{position:absolute;right:0;bottom:0;width:44px;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.trf{border:1.5px solid #ff9f0a;background:#fff8ec;border-radius:16px;padding:4px 14px 14px;margin-top:14px}.trf h3{font-size:15px;margin:10px 0 0}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 </head>
@@ -83,10 +85,15 @@ const BOX="contact@pf-burkhard.fr";
 const APPLI="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b";
 const Q=new URLSearchParams(location.search), TEST=Q.get("test"); // ?test=nathan@… : rien n'est écrit pour de vrai sans le préfixe « SUPPRIMER TEST »
 const KEY="burkhard-info-dossier-v1";
-const REPOS=["Behren","Forbach","Stiring","Habsterdick","Saint-Avold"];
+const REPOS=["Behren","Forbach","Habsterdick"];
 const CERC=["Aggloméré 195","AMBRE","Ardoise déclassé","Aurore 195 déclassé","Bois blanc","Cène","Clairière 195","ECO","Ivoire déclassé","Palma","Parisien Pin Ombré","Tallys","Tallys 195","Tallys déclassé","Talmy","Talmy Long","Talvik","Tarantel","Télenka","Télenka 195","Téravel","Terranzo","Ti-argent","Ti-argent 195","Ti-or","Ti-perle","Tolède","Tombeau Pin","Tombeau Pin 195","Tonin","Tonon","Toscan","Traimel","Trélazé 1"];
 const CAP=["Abelia écru","Ancolie bleu et blanc","Campanule","Cassiopé","Edelweiss","Jasmin champagne","Kadénia écru","Molène blanc","Prairie"];
-const EMB=["Croix ABS avec Christ","Croix ABS sans Christ","Croix avec Christ Nuit Noire","Croix avec Christ ZAMAK","Croix Bois Eco","Croix fine avec Christ","Croix sans Christ Nuit Noire","Emblème Rose","Aucun"];
+const EMB=[ // gamme SIMO 2026 (OneDrive › 3 - CERCUEILS › Gamme articles SIMO.pdf) : on parle en référence
+"CR 296 · Croix fine avec Christ","CR 294 · Croix fine avec Christ","CR 292 · Croix fine sans Christ","CR 295 · Croix classique","CR 299 VB · Croix enfant","CR 300 NS · Croix fine avec Christ argent","CR 297 NS · Croix fine sans Christ argent",
+"CRZ 105 · Croix Eco avec Christ","CRZ 107 · Croix fine sans Christ (Zamak)","CRZ 209 · Croix fine avec Christ (Zamak)","CRZ 205 · Croix longue avec Christ","CRZ 205 NS · Croix Christ argent","CRZ 206 · Croix plate avec Christ","CRZ 210 · Croix plate avec Christ","CRZ 207 VB · Croix longue sans Christ","CRZ 207 NS · Croix longue sans Christ argent","CRZ 270 NN · Croix avec Christ Nuit Noire","CRZ 170 NN · Croix sans Christ Nuit Noire","CRZ 325 VB · Croix contemporaine","CRL 227 · Croix Prestige (laiton)","CRL 217 · Croix Prestige double fil (laiton)","CR 1610 · Croix orthodoxe","CR 1338 · Étoile de David","EM 1220 · Croix huguenote","EM 1221 · Croissant","CRP 200 · Croix plexi transparente",
+"CRB 900 · Croix bois vernis incolore","CRB 800 · Croix bois vernis clair","CRB 720 · Croix bois luxe jonc bicolore","CRB 600 · Croix bois arrondie","CRB 500 · Croix bois Eco",
+"EMZ 100 · Rose classique","EMZ 200 NS · Rose classique argent","EMZ 170 NN · Rose classique Nuit Noire","EM 190 · Rose argent","EM 197 NS · Rose or","EM 196 · Rose vieux bronze","EM 199 · Petite rose vieux bronze","EMZ 400 · Rose tôle rouge","EMZ 180 · Rose tôle dorée","EM 1224 · Ange doré","EM 1300 · Ange priant","CB 100 · Colombe","FLF 207 · Flambeau classique","FL 291 · Flambeau or",
+"EMB 100 · Épi de blé bois vernis","EMB 200 · Fleur de blé bois brut","EMB 300 · Fleur de lys bois brut","EMB 400 · Fleur de lys bois vernis","EMB 280 · Épi de maïs bois","EMB 290 · Rose 3 boutons bois","EMB 230 · Cœurs entrelacés bois","EMB 260 · Triskell bois","EMB 220 · Clef de sol cœur bois","EMB 240 · Phare bois","EMB 250 · Ourson bois","EMB 270 · Arbre de vie bois","Aucun emblème"];
 const URNE=["Modèle Cendrier","Urne de la famille","Urne achetée en magasin"];
 const OPTS=["Photo","Tenture","Bijoux","Registre"];
 const LIEUX_HAB=["À Forbach","À Behren","Au lieu de repos"];
@@ -109,7 +116,7 @@ function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=nu
 
 // ===================== Données =====================
 const blank=()=>({dosId:0,civ:"",nom:"",nee:"",naiss:"",deces:"",fam:"",famTel:"",repos:"",reposTxt:"",mebD:"",mebH:"",cerc:"",cap:"",emb:"",pf:"",famA:"",soins:"",habil:"",habits:"",pap:"",options:[],tr:"",notes:"",
-  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",_sent:0,_more:false});
+  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",trD:"",trH:"",_sent:0,_more:false});
 let d=blank(), cur=0;
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.nom) d={...blank(),...s}; }catch(x){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} };
@@ -122,19 +129,19 @@ const STEPS=[
   html:()=>`${seg("civ",["Monsieur","Madame"])}
    <label class="l">Prénom NOM</label><input class="t" data-k="nom" value="${esc(d.nom)}" placeholder="René MEYER">
    ${d.civ==="Madame"?`<label class="l">Née (nom de naissance)</label><input class="t" data-k="nee" value="${esc(d.nee)}" placeholder="GREFF">`:""}
-   <div class="row"><div><label class="l">Naissance</label><input class="t" data-k="naiss" data-date="1" value="${esc(d.naiss)}" placeholder="02/03/1942"></div><div><label class="l">Décès</label><input class="t" data-k="deces" data-date="1" value="${esc(d.deces)}" placeholder="13/12"></div></div>
-   <div class="row"><div><label class="l">Famille (pouvoir)</label><input class="t" data-k="fam" value="${esc(d.fam)}" placeholder="Mme Odile MEYER, épouse"></div><div><label class="l">Téléphone</label><input class="t" data-k="famTel" value="${esc(d.famTel)}" placeholder="06 …" inputmode="tel"></div></div>`},
+   <div class="row"><div><label class="l">Naissance</label>${dIn("naiss","02/03/1942")}</div><div><label class="l">Décès</label>${dIn("deces","13/12")}</div></div>
+   <label class="l">👨‍👩‍👧 Famille (pouvoir)</label><input class="t" data-k="fam" value="${esc(d.fam)}" placeholder="Mme Odile MEYER, épouse">`},
  {id:"repos",t:"Repos",ico:"🏛️",ok:()=>!!reposTxt(),
   sum:()=>reposTxt(),
   html:()=>`<label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Autre"])}
    ${d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`},
  {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH),
   sum:()=>[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente":""].filter(Boolean).join(" · "),
-  html:()=>`<div class="row"><div><label class="l">Date</label><input class="t" data-k="mebD" data-date="1" value="${esc(d.mebD)}" placeholder="17/12"></div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14h"></div></div>
-   <label class="l">Cercueil (tapez 3 lettres)</label><div class="ac"><input class="t" data-k="cerc" data-list="CERC" value="${esc(d.cerc)}" placeholder="Tallys 195"></div>
-   <div class="row"><div><label class="l">Capiton</label><div class="ac"><input class="t" data-k="cap" data-list="CAP" value="${esc(d.cap)}" placeholder="Jasmin champagne"></div></div><div><label class="l">Emblème</label><div class="ac"><input class="t" data-k="emb" data-list="EMB" value="${esc(d.emb)}" placeholder="Croix avec Christ"></div></div></div>
+  html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00"></div></div>
+   <label class="l">⚰️ Cercueil (tapez 3 lettres : tal, pal…)</label><div class="ac"><input class="t" data-k="cerc" data-list="CERC" value="${esc(d.cerc)}" placeholder="TALLYS"></div>
+   <div class="row"><div><label class="l">🎀 Capiton (3 lettres)</label><div class="ac"><input class="t" data-k="cap" data-list="CAP" value="${esc(d.cap)}" placeholder="Jasmin"></div></div><div><label class="l">✝️ Emblème (n° ou nom : 296, fine…)</label><div class="ac"><input class="t" data-k="emb" data-list="EMB" value="${esc(d.emb)}" placeholder="CR 296"></div></div></div>
    <label class="l">Famille présente ?</label>${seg("pf",["Oui","Non"])}
-   ${d.pf==="Oui"?`<label class="l">La famille arrive à</label><input class="t" data-k="famA" value="${esc(d.famA)}" placeholder="13h45">`:""}
+   ${d.pf==="Oui"?`<label class="l">🕐 La famille arrive à</label><input class="t" data-k="famA" data-h="1" value="${esc(d.famA)}" placeholder="14:00">`:""}
    <label class="l">👔 Habits</label>${seg("habits",LIEUX_HAB)}
    <label class="l">📄 Les papiers</label>${seg("pap",LIEUX_HAB)}
    ${d._more||d.soins||d.habil||d.options.length||d.tr||d.notes?`<label class="l">Soins de conservation</label>${seg("soins",["Oui","Non"])}<label class="l">Habillage</label>${seg("habil",["Oui","Non"])}
@@ -146,16 +153,17 @@ const STEPS=[
   sum:()=>d.cer==="Non"?"Pas de cérémonie":[d.cerL,d.cerD&&fdc(d.cerD),d.cerH,d.dons==="Oui"?"boîte à dons":""].filter(Boolean).join(" · "),
   html:()=>`<label class="l">Cérémonie ?</label>${seg("cer",["Oui","Non"])}
    ${d.cer==="Oui"?`<label class="l">Lieu (tapez 3 lettres : bosco, rémi, salle…)</label><div class="ac"><input class="t" data-k="cerL" data-list="LIEUX" value="${esc(d.cerL)}" placeholder="église Saint-Rémi · Forbach"></div>
-   <div class="row"><div><label class="l">Date</label><input class="t" data-k="cerD" data-date="1" value="${esc(d.cerD)}" placeholder="18/12"></div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14h30"></div></div>
+   <div class="row"><div><label class="l">Date</label>${dIn("cerD","18/12")}</div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14:30"></div></div>
    <label class="l">Boîte à dons</label>${seg("dons",["Oui","Non"])}`:""}`},
- {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH):d.type==="Inhumation"?!!(d.cim&&d.inD&&d.inH):false,
-  sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
+ {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&d.inH):false,
+  sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.crema==="Saint-Avold"&&d.trD&&"🚐 transfert "+fdc(d.trD)+(d.trH?" "+d.trH:""),d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
   html:()=>`<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
-    <div class="row"><div><label class="l">Date</label><input class="t" data-k="crD" data-date="1" value="${esc(d.crD)}" placeholder="19/12"></div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10h"></div></div>
-    <label class="l">Urne</label>${seg("urne",URNE)}${d.crema==="Sarrebruck"?`<label class="l">Urne cendrier</label>${seg("urneC",["Oui","Non"])}`:""}`:""}
+    <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00"></div></div>
+    ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold (la veille)</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Heure de départ</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="14:00"></div></div><div class="hint">Se met tout seul dans le Planning et dans le bon de travail.</div></div>`:""}
+    <label class="l">⚱️ Urne</label>${seg("urne",URNE)}${d.crema==="Sarrebruck"?`<label class="l">Urne cendrier</label>${seg("urneC",["Oui","Non"])}`:""}`:""}
    ${d.type==="Inhumation"?`<label class="l">Cimetière (commune)</label><div class="ac"><input class="t" data-k="cim" data-list="COMMUNES" value="${esc(d.cim)}" placeholder="Behren-lès-Forbach"></div>
-    <div class="row"><div><label class="l">Date</label><input class="t" data-k="inD" data-date="1" value="${esc(d.inD)}" placeholder="19/12"></div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10h"></div></div>
+    <div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10:00"></div></div>
     <label class="l">Concession</label>${seg("conc",["Existante","Nouvelle"])}
     <label class="l">Emplacement (si connu)</label><input class="t" data-k="emp" value="${esc(d.emp)}" placeholder="section · rangée · n°">
     <label class="l">Marbrier</label>${seg("mar",["Keskastel","LANTZ","Autre"])}
@@ -163,13 +171,15 @@ const STEPS=[
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",ok:()=>!!d._sent,sum:()=>"",
   html:()=>envoiHTML()}
 ];
-function seg(k,opts){ return `<div class="seg">${opts.map(o=>`<button type="button" class="b${d[k]===o?" on":""}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`; }
+function dIn(k,ph){ return `<div class="dwrap"><input class="t" data-k="${k}" data-date="1" value="${esc(d[k])}" placeholder="${ph}" inputmode="numeric" autocomplete="off"><button type="button" class="cal" data-cal="${k}" title="Choisir dans le calendrier">📅</button><input type="date" class="hd" data-hd="${k}" tabindex="-1"></div>${d[k]&&pDate(d[k])?`<div class="hint">✅ ${fdc(d[k])}</div>`:""}`; }
+const LAB={"Sarrebruck":"🇩🇪 Sarrebruck","Saint-Avold":"🇫🇷 Saint-Avold","Crémation":"🔥 Crémation","Inhumation":"🪦 Inhumation","Monsieur":"👔 Monsieur","Madame":"👗 Madame","Behren":"🏛️ Behren","Forbach":"🏛️ Forbach","Habsterdick":"🏛️ Habsterdick","Autre":"✏️ Autre"};
+function seg(k,opts){ return `<div class="seg">${opts.map(o=>`<button type="button" class="b${d[k]===o?" on":""}" data-k="${k}" data-v="${esc(o)}">${esc(LAB[o]||o)}</button>`).join("")}</div>`; }
 
 // ===================== Vérifications =====================
 function problems(){ const P=[], add=(m,s)=>P.push({m,s});
   if(!d.civ) add("Monsieur ou Madame","defunt"); if(!d.nom.trim()) add("Nom du défunt","defunt");
-  [["naiss","Date de naissance","defunt"],["deces","Date du décès","defunt"],["mebD","Date de mise en bière","meb"],["cerD","Date de cérémonie","cer"],["crD","Date de crémation","ensuite"],["inD","Date d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&pDate(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 15/12)`,s); });
-  [["mebH","Heure de mise en bière","meb"],["cerH","Heure de cérémonie","cer"],["crH","Heure de crémation","ensuite"],["inH","Heure d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&pHeure(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 14h30)`,s); });
+  [["naiss","Date de naissance","defunt"],["deces","Date du décès","defunt"],["mebD","Date de mise en bière","meb"],["cerD","Date de cérémonie","cer"],["crD","Date de crémation","ensuite"],["trD","Jour du transfert","ensuite"],["inD","Date d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&pDate(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 15/12)`,s); });
+  [["mebH","Heure de mise en bière","meb"],["cerH","Heure de cérémonie","cer"],["crH","Heure de crémation","ensuite"],["trH","Heure du transfert","ensuite"],["famA","Heure d'arrivée de la famille","meb"],["inH","Heure d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&pHeure(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 14h30)`,s); });
   if(!reposTxt()) add("Lieu de repos","repos");
   if(!d.cer) add("Cérémonie : oui ou non","cer"); if(!d.type) add("Crémation ou inhumation","ensuite");
   return P; }
@@ -202,13 +212,14 @@ function envoiHTML(){
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>
-   <p class="hint">Enregistré dans l'Appli Suivi BURKHARD (fiche du défunt, Planning) et récap envoyé à contact@${TEST?` · 🧪 TEST : tout est marqué « SUPPRIMER TEST »`:""}.</p>`;
+   <p class="hint">Enregistré dans l'Appli Suivi BURKHARD (fiche du défunt, Planning) et bon de travail envoyé à contact@${TEST?` · 🧪 TEST : tout est marqué « SUPPRIMER TEST »`:""}.</p>`;
 }
 function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTxt(),mebLe:d.mebD,mebA:d.mebH,pf:d.pf,famA:d.famA,cerc:d.cerc,cap:d.cap,emb:d.emb,soins:d.soins,habil:d.habil,habits:d.habits,opt:d.options.length?";"+d.options.join(";")+";":"",tr:d.tr,cer:d.cer,cerLieu:d.cerL,cerLe:d.cerD,cerA:d.cerH,dons:d.dons,obs:d.type,cim:d.cim,conc:d.conc,croix:d.croix,inLe:d.inD,inA:d.inH,crema:d.crema,crLe:d.crD,crA:d.crH,urne:d.urne,urneC:d.urneC,fam:d.fam,tel:d.famTel,notes:d.notes};
   return "../fiche-mission.html#"+encodeURIComponent(JSON.stringify({m:"auto",i})); }
 
 // ===================== Saisie =====================
-function setK(k,v,re){ d[k]=v; if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); x.setDate(x.getDate()-1); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
+function setK(k,v,re){ d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
@@ -218,9 +229,11 @@ function bind(){
   document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; d=blank(); save(); cur=0; $("dosQ").value=""; render(); });
   document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k;
     i.oninput=()=>setK(k,i.value,false);
-    i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); } }
+    i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } }
       if(i.dataset.h){ const p=pHeure(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); } } };
     if(i.dataset.list) acBind(i,i.dataset.list); });
+  document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const hd=document.querySelector(`[data-hd="${b.dataset.cal}"]`), p=pDate(d[b.dataset.cal]); if(p) hd.value=`${p.d.getFullYear()}-${pad(p.d.getMonth()+1)}-${pad(p.d.getDate())}`; try{ hd.showPicker(); }catch(x){ hd.style.opacity=1; hd.style.pointerEvents="auto"; hd.focus(); } });
+  document.querySelectorAll("[data-hd]").forEach(hd=>hd.onchange=()=>{ const [y,m,j]=hd.value.split("-"); if(y) setK(hd.dataset.hd,`${j}/${m}/${y}`,true); });
   const s=$("send"); if(s) s.onclick=send;
 }
 // ---------- auto-complétion (cercueils, capitons, lieux de l'Annuaire, communes) ----------
@@ -312,13 +325,13 @@ async function send(){
       Ceremonie:d.cer,CeremonieLieu:d.cer==="Oui"?d.cerL:"",CeremonieLe:d.cer==="Oui"?d.cerD:"",CeremonieA:d.cer==="Oui"?d.cerH:"",BoiteDons:d.cer==="Oui"?d.dons:"",Obseques:d.type,
       Cimetiere:d.type==="Inhumation"?d.cim:"",Concession:d.type==="Inhumation"?d.conc:"",CroixRemarque:d.type==="Inhumation"?d.croix:"",InhumLe:d.type==="Inhumation"?d.inD:"",InhumA:d.type==="Inhumation"?d.inH:"",
       Crema:d.type==="Crémation"?d.crema:"",CremaLe:d.type==="Crémation"?d.crD:"",CremaA:d.type==="Crémation"?d.crH:"",UrneModele:d.type==="Crémation"?d.urne:"",UrneCendrier:d.type==="Crémation"&&d.crema==="Sarrebruck"?d.urneC:"",
-      Notes:[d.notes,d.pap&&"Papiers : "+d.pap,d.emp&&"Emplacement : "+d.emp,d.mar&&"Marbrier : "+d.mar].filter(Boolean).join(" · "),EnvoyePar:"Page Info de dossier",DossierID:dos.id,PrisPar:"Fiche du défunt",PrisLe:new Date().toISOString()};
+      Notes:[d.notes,d.type==="Crémation"&&d.crema==="Saint-Avold"&&d.trD&&"Transfert Saint-Avold : "+d.trD+(d.trH?" "+d.trH:""),d.pap&&"Papiers : "+d.pap,d.emp&&"Emplacement : "+d.emp,d.mar&&"Marbrier : "+d.mar].filter(Boolean).join(" · "),EnvoyePar:"Page Info de dossier",DossierID:dos.id,PrisPar:"Fiche du défunt",PrisLe:new Date().toISOString()};
     let infoId=d._infoId||0;
     if(!infoId){ try{ const j=await gget(G+"InfoDossier/items?$expand=fields($select=DossierID)&$top=999",t); const m=(j.value||[]).filter(v=>+v.fields.DossierID===dos.id).sort((p,q)=>q.id-p.id)[0]; if(m) infoId=+m.id; }catch(x){} }
     if(infoId) await gsend("PATCH",G+"InfoDossier/items/"+infoId+"/fields",t,IF); else { const c=await gsend("POST",G+"InfoDossier/items",t,{fields:IF}); infoId=+c.id; }
     d._infoId=infoId;
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
-    const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),reposTxt()],["Cérémonie",dCer&&iso(dCer,hCer),d.cerL],["Crémation",dCr&&iso(dCr,hCr),d.crema],["Inhumation",dIn&&iso(dIn,hIn),d.cim]].filter(x=>x[1]);
+    const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),reposTxt()],["Cérémonie",dCer&&iso(dCer,hCer),d.cerL],["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold"],["Crémation",dCr&&iso(dCr,hCr),d.crema],["Inhumation",dIn&&iso(dIn,hIn),d.cim]].filter(x=>x[1]);
     let plan=[]; try{ const j=await gget(G+"Planning/items?$expand=fields($select=Title,TypeInter)&$top=999",t); plan=(j.value||[]).filter(v=>v.fields.Title===nom); }catch(x){}
     for(const [ty,q,l] of PL){ const x=plan.find(v=>v.fields.TypeInter===ty);
       if(x) await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Quand:q,...(l?{Lieu:l}:{})});
@@ -332,12 +345,26 @@ async function send(){
   finally{ sending=false; const b2=$("send"); if(b2&&!d._sent){ b2.textContent="📨 Enregistrer et envoyer à l'agence"; b2.classList.remove("off"); } }
 }
 async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
-  const L=[["Défunt",[d.civ,nom].join(" ")+(d.nee?" née "+d.nee:"")],["Naissance · décès",[d.naiss,d.deces].filter(Boolean).join(" · ")],["Famille",[d.fam,d.famTel].join(" ")],["Repos",reposTxt()],["Mise en bière",[d.mebD,d.mebH].join(" ")],["Cercueil",d.cerc],["Capiton",d.cap],["Emblème",d.emb],["Famille présente",d.pf+(d.famA?" ("+d.famA+")":"")],["Habits",d.habits],["Papiers",d.pap],["À prévoir",[d.soins==="Oui"&&"soins",d.habil==="Oui"&&"habillage",...d.options].filter(Boolean).join(", ")],["Transport",d.tr],
-    ["Cérémonie",d.cer==="Oui"?[d.cerL,d.cerD,d.cerH,d.dons==="Oui"?"boîte à dons":""].filter(Boolean).join(" · "):d.cer],["Obsèques",d.type],["Crémation",d.type==="Crémation"?[d.crema,d.crD,d.crH].join(" "):""],["Urne",d.type==="Crémation"?[d.urne,d.urneC==="Oui"?"cendrier":""].filter(Boolean).join(" · "):""],
-    ["Cimetière",d.type==="Inhumation"?[d.cim,d.inD,d.inH].join(" "):""],["Concession",d.type==="Inhumation"?d.conc:""],["Emplacement",d.emp],["Marbrier",d.mar],["Croix de remarque",d.type==="Inhumation"?d.croix:""],["Notes",d.notes]].filter(x=>String(x[1]||"").trim());
-  const html=`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1d1d1f"><p><b>Info de dossier</b> · ${d._sent?"correction":"enregistrée"} · ${new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</p><table style="border-collapse:collapse">${L.map(([l,v])=>`<tr><td style="padding:4px 14px 4px 0;color:#6e6e73">${esc(l)}</td><td style="padding:4px 0"><b>${esc(String(v).trim())}</b></td></tr>`).join("")}</table><p><a href="${APPLI}">Ouvrir l'Appli Suivi BURKHARD</a> › Planning › 🖨️ Fiches de mission</p></div>`;
-  const to=TEST||BOX;
-  await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:`${TEST?"TEST – ":""}Info dossier – ${nom} (${agence})`,body:{contentType:"HTML",content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:!TEST}); }
+  // Bon de travail : un bloc par jour d'intervention (même ordre que le Planning)
+  const ev=[], lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
+  const add=(dt,h,ico,titre,col,lignes)=>{ const p=pDate(dt), q=pHeure(h); ev.push({k:p?p.d.getTime()+(q&&q.min!=null?q.min:0)*6e4:9e15,ico,titre,quand:lst(p?fdc(dt):(dt||"date à donner"),q?q.txt:h),col,lignes:lignes.filter(Boolean)}); };
+  add(d.mebD,d.mebH,"⚰️","Mise en bière · "+reposTxt(),"#8e5cf7",[lst(d.cerc&&"Cercueil <b>"+esc(d.cerc)+"</b>",d.cap&&"capiton <b>"+esc(d.cap)+"</b>",d.emb&&"emblème <b>"+esc(d.emb)+"</b>"),
+    d.pf&&"👨‍👩‍👧 Famille présente : <b>"+(d.pf==="Oui"?"oui"+(d.famA?", arrive à "+esc(d.famA):""):"non")+"</b>",lst(d.habits&&"👔 Habits : "+esc(d.habits),d.pap&&"📄 Papiers : "+esc(d.pap)),
+    lst(d.soins==="Oui"&&"soins",d.habil==="Oui"&&"habillage",...d.options.map(esc)),d.tr&&"Puis : "+esc(d.tr)]);
+  if(d.cer==="Oui") add(d.cerD,d.cerH,"⛪","Cérémonie · "+esc(d.cerL||""),"#0071e3",[d.dons==="Oui"&&"Boîte à dons"]);
+  if(d.type==="Crémation"&&d.crema==="Saint-Avold") add(d.trD,d.trH,"🚐","Transfert vers 🇫🇷 Saint-Avold","#ff9f0a",["Départ : "+esc(reposTxt())+" → crématorium de Saint-Avold"]);
+  if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+(d.crema==="Sarrebruck"?"🇩🇪 ":"🇫🇷 ")+esc(d.crema),"#ff3b30",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
+  if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+esc(d.cim),"#34c759",[lst(d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
+  ev.sort((a,b)=>a.k-b.k);
+  const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:"");
+  const html=`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#1d1d1f;max-width:680px">
+   <p style="font-size:22px;font-weight:800;margin:0 0 2px">🕊️ ${esc(qui)}</p>
+   <p style="color:#6e6e73;margin:0 0 14px">${esc(lst(d.deces&&"† "+d.deces,reposTxt()&&"repose : "+reposTxt(),d.fam&&"famille : "+d.fam))}</p>
+   ${ev.map(e=>`<div style="border:2px solid ${e.col};border-radius:12px;padding:10px 14px;margin:0 0 10px"><div style="font-weight:800;font-size:16px">${e.ico} ${esc(e.quand)} · ${e.titre}</div>${e.lignes.map(l=>`<div style="margin-top:3px">${l}</div>`).join("")}</div>`).join("")}
+   ${d.notes?`<p><b>Notes :</b> ${esc(d.notes)}</p>`:""}
+   <p style="color:#6e6e73;font-size:13px">${d._sent?"✏️ Correction · ":""}Tout est déjà dans le Planning de l'appli · <a href="${APPLI}">Ouvrir l'Appli Suivi BURKHARD</a> › Planning › 🖨️ Fiches de mission</p></div>`;
+  const first=ev.find(e=>e.k<9e15), to=TEST||BOX;
+  await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:`${TEST?"TEST – ":""}${d._sent?"Correction – ":""}🧰 Bon de travail – ${nom}${first?" · "+first.ico+" "+first.quand:""}`,body:{contentType:"HTML",content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:!TEST}); }
 
 // ===================== Démarrage =====================
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et le mail part à ${esc(TEST)}</div>`;
