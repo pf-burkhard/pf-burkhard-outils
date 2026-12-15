@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ghost{position:absolute;left:3px;right:3px;border:2.5px dashed var(--blue);border-radius:9px;background:#f5f9ff;color:var(--blue);font-weight:800;font-size:13px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 .leg{display:flex;gap:16px;white-space:nowrap;font-size:12.5px;color:#3a3a3c;margin-top:8px;align-items:center;flex-wrap:wrap}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-aside{width:400px;flex:none;background:#fff;border-radius:20px;padding:20px 22px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;overflow:auto}
+aside{width:430px;flex:none;background:#fff;border-radius:20px;padding:20px 22px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;overflow:auto}
 aside[hidden]{display:none}
 aside .x{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:50%;background:#f2f2f7;border:0;font-size:16px}
 .tg{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:700;font-size:13px;align-self:flex-start}
@@ -53,10 +53,10 @@ aside h2{margin:8px 0 2px;font-size:25px;letter-spacing:-.01em}aside .s{color:#3
 aside .rep{color:#166534;font-weight:700;font-size:12.5px;margin-top:4px}aside .rep a{color:var(--blue)}
 .lb{font-size:12.5px;font-weight:800;color:#6e6e73;text-transform:uppercase;letter-spacing:.03em;margin:18px 0 8px;display:flex;justify-content:space-between}
 .lb span{text-transform:none;font-size:13px}.lb .mid{color:#9a3412}.lb .okc{color:#166534}.lb .noc{color:var(--red)}
-.ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ch button{background:#f5f5f7;border:1.5px solid transparent;border-radius:12px;padding:11px 4px;text-align:center;font-weight:600;font-size:15px;min-height:46px}
+.ch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ch button{background:#f5f5f7;border:1.5px solid transparent;border-radius:11px;padding:7px 2px;text-align:center;font-weight:600;font-size:13.5px;min-height:40px;line-height:1.15;overflow-wrap:anywhere}
 .ch button.on{background:var(--blue);color:#fff}
-.ch button.pr{background:#fff;border:1.5px dashed #c7c7cc;color:#8e8e93;padding:5px 4px}.ch button small{display:block;font-size:11px;font-weight:600;color:#b45309}
+.ch button.pr{background:#fff;border:1.5px dashed #c7c7cc;color:#8e8e93;padding:4px 2px}.ch button small{display:block;font-size:10.5px;font-weight:600;color:#b45309}
 .ch button.on small{color:#fde68a}
 .fi{display:flex;gap:12px;align-items:center;background:#f5f5f7;border-radius:14px;padding:10px 12px}
 .pg{width:56px;height:76px;background:#fff;border:1px solid #c7c7cc;border-radius:3px;padding:6px 5px;flex:none}
@@ -67,6 +67,9 @@ aside .rep{color:#166534;font-weight:700;font-size:12.5px;margin-top:4px}aside .
 .sms{background:#f5f5f7;border-radius:14px;padding:12px;margin-top:12px;font-size:13.5px}.sms textarea{width:100%;border:0;border-radius:10px;padding:8px;font:inherit;min-height:84px;resize:vertical}
 .sms a,.sms button{display:inline-block;margin:6px 6px 0 0;background:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:600;color:var(--blue);text-decoration:none;font-size:13.5px}
 .grow{flex:1;min-height:14px}
+.bas{position:sticky;bottom:-20px;margin:0 -22px -20px;padding:12px 22px 18px;background:#fff;border-radius:0 0 20px 20px;box-shadow:0 -12px 14px -12px rgba(0,0,0,.10)}
+.m.dos{box-shadow:0 0 0 2.5px rgba(0,113,227,.55)}
+.dosB{background:#eef5ff;color:#0b4a8f;border-radius:14px;padding:11px 16px;font-weight:600;margin:0 0 10px}.dosB a{color:var(--blue)}
 .go{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:15px;text-align:center;font-weight:700;font-size:17px;text-decoration:none;display:block}
 .lk{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}.lk button,.lk a{background:none;border:0;padding:0;color:var(--blue);font-weight:600;font-size:14px;text-decoration:none}
 .lk .dg{color:var(--red)}
@@ -91,6 +94,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 <div class="top"><h1>Planning</h1><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button>
   <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Recharger">⟳</button><button class="nb" id="print">🖨 Semaine</button></div>
 <div id="testBar"></div>
+<div id="dosB"></div>
 <div id="alert"></div>
 <div class="vw" id="tabs"></div>
 <div class="und" id="und"></div>
@@ -103,7 +107,8 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
 const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
-const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo");
+const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(Q.get("defunt")||"").trim();
+let DEFVU=false;
 const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
 // Durées (Nathan, 15/12) : cérémonie 3 h · mise en bière 2 h (4 h s'il y a un transfert derrière) · urne 1 h 30 · Sarrebruck 1 h 30. Le reste : 1 h par défaut.
 const URN=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -185,9 +190,10 @@ function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Inf
   if(estSarre(l)) return {nom:"Accompagnement Sarrebruck",aide:"La fiche de l'accompagnant, avec l'heure de crémation.",
     url:url(f?{m:"sarre",i:Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""])),acc:l.acc||""}:{m:"sarre",n:l.title,rdv:jj,creh:hh,acc:l.acc||"",tel:l.contact||""})};
   if(f){ const s=situation(f), i=Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""]));
-    const p=/^I01/.test(FICHE[s])?(por("Cérémonie")||l.por.join("; ")):s==="in-seul"?(por("Inhumation")||l.por.join("; ")):s==="cr-tr"?l.por.join("; "):(por("Mise en bière")||l.por.join("; "));
+    const de=t=>g.find(v=>v.type===t&&v.statut!=="Annulé"), pj=x=>x.por.join("; "), cer=de("Cérémonie"), meb=de("Mise en bière"), inh=de("Inhumation");
+    const p=/^I01/.test(FICHE[s])?pj(cer||l):s==="in-seul"?pj(inh||l):s==="cr-tr"?pj(l):pj(meb||l);
     return {nom:FICHE[s],aide:/^I01 · /.test(FICHE[s])?"Une seule fiche pour les deux. C'est l'Info de dossier qui dit laquelle sort.":"Ta fiche habituelle, déjà remplie. C'est l'Info de dossier qui dit laquelle sort.",
-      url:url({m:"auto",i,por:p,porMeb:por("Mise en bière")})}; }
+      url:url({m:"auto",i,por:p,...(meb?{porMeb:pj(meb)}:{})})}; }
   const m=l.type==="Crémation"?"i02":l.type==="Inhumation"?"inh":l.type==="Sortie de corps"?"amb":"i01";
   return {nom:({i02:"I02 · Crémation",inh:"I05 · Inhumation simple",amb:"Avant mise en bière",i01:"I01 · Mise en bière + Cérémonie"})[m],aide:"Pas d'Info de dossier pour ce défunt : la fiche sort avec ce que le Planning connaît, à compléter à l'écran.",
     url:url({m,n:l.title,rdv:"Behren · ",j:jj,rdv2:"Behren · ",j2:jj,repos:l.type==="Mise en bière"?l.lieu||"":"",egl:l.type==="Cérémonie"?l.lieu||"":"",cer:l.type==="Cérémonie"?hh:"",cim:l.type==="Inhumation"?l.lieu||"":"",inh:l.type==="Inhumation"?hh:"",cre:l.type==="Crémation"?l.lieu||"":"",creh:l.type==="Crémation"?hh:"",lev:l.type==="Sortie de corps"?l.lieu||"":"",h:hh,tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
@@ -273,7 +279,7 @@ function couloirs(ev){   // missions qui se chevauchent : côte à côte
   if(grp.length) clos(); return max; }
 function carte(l,pos){ const e=etat(l), d=duree(l), s=LINES.find(x=>suiteDe(x)===l), long=sansHeure(l)?false:d>=1.5;
   const h1=sansHeure(l)?"":hTxt(hDe(l.start)), ligne2=long?`<span>${ICO(l)} ${h1} → ${hTxt(hDe(l.start)+d)}</span><span>${esc(lieuTxt(l))}</span>`:`<span>${ICO(l)} ${h1?h1+" · ":""}${esc(lieuTxt(l))}</span>`;
-  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}">${esc(e.t)}</i></div>`; }
+  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}">${esc(e.t)}</i></div>`; }
 function dessiner(){
   const J=semaineJours(), auj=jour0(new Date()), V=visibles(), sem=V.filter(l=>l.start&&l.start>=W&&l.start<addJ(W,J.length));
   $("wk").textContent=J[0].getDate()+(J[0].getMonth()!==J[J.length-1].getMonth()?" "+MOIS[J[0].getMonth()]:"")+" – "+J[J.length-1].getDate()+" "+MOIS[J[J.length-1].getMonth()];
@@ -322,8 +328,8 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    ${g.length>1?`<div class="mo">`+g.filter(x=>!suiteDe(x)).map(x=>`<div data-id="${x.id}" class="${x===l?"cur":""}"><span>${ICO(x)} ${esc(x.type)} · ${JOURS[x.start.getDay()].slice(0,3)}. ${x.start.getDate()}${sansHeure(x)?"":" · "+hTxt(hDe(x.start))}</span><em>${esc(etat(x).t.replace(/^[✓🔴👷]\s*/u,""))}</em></div>`).join("")+`</div>`:""}
    ${SMS?`<div class="sms"><b>📱 Message à envoyer</b><textarea id="smsT">${esc(msg)}</textarea>${tel.map(q=>`<a data-sms="${esc(q.t)}" href="#">✉️ ${esc(q.n)}</a>`).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va (numéro connu dans l'appli).</div>`}<button data-a="copie">📋 Copier le texte</button></div>`:""}
    <div class="grow"></div>
-   <a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
-   <div class="lk"><button data-a="sms">📱 Prévenir par SMS</button><button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div>`;
+   <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
+   <div class="lk"><button data-a="sms">📱 Prévenir par SMS</button><button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
 // ===================== Poser sur un créneau (urne, hors dossier) =====================
@@ -383,10 +389,18 @@ if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : seules les l
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu ni enregistré.</div>`;
 function connexion(msg){ $("ag").style.display="block"; $("ag").innerHTML=`<div class="login"><h2>📅 Planning</h2><p>${esc(msg||"Connecte-toi avec le compte de l'agence pour voir le planning.")}</p><button class="go" id="login" style="width:100%">Se connecter (contact@)</button></div>`;
   $("login").onclick=()=>recharger(true); }
-async function recharger(interactive){ try{ await charger(interactive); $("ag").style.display="grid"; dessiner(); }
+const duDossier=l=>!!DEF&&(norm(l.title)===norm(DEF)||norm(l.title).endsWith(" "+norm(DEF)));
+function versDossier(){   // 1re arrivée avec ?defunt= : la semaine de sa prochaine mission, sa carte ouverte
+  if(!DEF||DEFVU) return; DEFVU=true;
+  const L=LINES.filter(l=>duDossier(l)&&l.statut!=="Annulé"), D=L.filter(l=>l.start).sort((a,b)=>a.start-b.start), auj=jour0(new Date());
+  const c=D.find(l=>l.start>=auj)||D[D.length-1]||L[0];
+  if(c){ if(c.start) W=lundi(c.start); SEL=c.id; $("dosB").innerHTML=""; }
+  else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/?defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
+async function recharger(interactive){ try{ await charger(interactive); versDossier(); $("ag").style.display="grid"; dessiner(); }
   catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
 recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
+<script src="../lib/dossier-barre.js"></script>
 </body>
 </html>

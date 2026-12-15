@@ -84,7 +84,7 @@ function POR(s1,s2,s3,fill,col,P,lignes){
 
 // ---------- I01 : mise en bière (haut) + cérémonie (bas), copie du Word
 function i01(d){
-  const B="244F65",BL="DCE8EF",C="2F6B3F",CL="DDEBDF",P=noms(d),PM=String(d.porMeb??"").trim()?noms({por:d.porMeb}):P;   // porMeb = porteurs de la mise en bière (calendrier), sinon les mêmes
+  const B="244F65",BL="DCE8EF",C="2F6B3F",CL="DDEBDF",P=noms(d),PM=d.porMeb==null?P:noms({por:d.porMeb});   // porMeb = porteurs de la mise en bière (calendrier ; vide = à écrire à la main) ; absent = les mêmes
   const autre=/salle|cr[ée]mato|fun[ée]rarium|chambre fun|cimeti[èe]re|domicile|civil/i.test(d.egl||"");   // pas une église : le titre de la case s'adapte
   const meb={cols:G20,rows:[
     R(737,T(9,"MISE EN BIÈRE",B),V(6,"RDV DÉPÔT",d.rdv,{b:false,fill:BL}),V(5,"À",d.j,{b:false,fill:BL})),
@@ -213,7 +213,7 @@ function depuisInfo(m,i,premiere){
   const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
   const notes=premiere&&t("notes"), depart=t("tr")||repos, hMeb=heure(t("mebA"));
   const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
-  const base={n,tel:t("tel"),por:String(D.por??""),porMeb:String(D.porMeb??""),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
+  const base={n,tel:t("tel"),por:String(D.por??""),porMeb:D.porMeb==null?null:String(D.porMeb),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
