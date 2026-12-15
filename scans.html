@@ -80,6 +80,13 @@ input:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
 #zoom .h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 #zoom .h .b{margin-left:auto}
 #zoom canvas{display:block;width:100%;height:auto;border:1px solid #e5e5ea;border-radius:8px;margin:0 0 10px}
+.coche{position:absolute;left:8px;top:8px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:980px;padding:4px 10px 4px 6px;font-size:13.5px;font-weight:700;color:#0071e3;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:pointer}
+.coche input{width:20px;height:20px;accent-color:#0071e3;margin:0}
+.scan.sel{box-shadow:0 0 0 3px #0071e3,0 4px 16px rgba(0,0,0,.06)}
+#lot{position:sticky;top:8px;z-index:50;background:#fff;border:2px solid #0071e3;border-radius:20px;padding:14px 18px;margin:0 0 14px;box-shadow:0 10px 30px rgba(0,113,227,.18)}
+#lot .l1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lot .l1 b{font-size:19px}
+#lot .l1 .b.go{margin-left:auto}
 body>#pfdNav{max-width:1080px;margin:0 auto}
 @media(max-width:760px){body{padding:12px 12px 32px}.top h1{font-size:28px}.top .conn{margin-left:0}
   .scan{grid-template-columns:1fr}.pv{width:100%;height:220px}.b.go{width:100%}}
@@ -94,6 +101,7 @@ body>#pfdNav{max-width:1080px;margin:0 auto}
 <div id="essai" hidden></div>
 <div id="msg" hidden role="status"></div>
 <div id="resume" hidden></div>
+<div id="lot" hidden></div>
 <div id="liste"></div>
 </div>
 <div id="zoom" hidden><div class="bx"><div class="h"><b id="zT">Scan</b><button class="b" id="zX">✕ Fermer</button></div><div id="zP"></div></div></div>
@@ -190,7 +198,7 @@ async function lireDefunts(){
   DEFUNTS=PFDOS.mix(reg,appli).filter(d=>d&&d.nom&&!/SUPPRIMER/i.test(d.nom+" "+(d.prenom||""))); }
 
 // ===================== Dessin =====================
-const E={};   // état par scan : {d:{prenom,nom}, type, autre, fait}
+const E={}, CHK=new Set(); let LOT={q:""};   // état par scan : {d:{prenom,nom}, type, autre, fait}
 function resume(){ const reste=SCANS.filter(s=>!(E[k(s)]||{}).fait).length, r=$("resume"); r.hidden=false;
   r.innerHTML="<b>"+(reste?(reste+" scan"+(reste>1?"s":"")+" à ranger"):"✅ Tout est rangé")+"</b><span>Scans des "+JOURS+" derniers jours</span>"
    +(JOURS<60?'<button class="lien" id="plus">Voir aussi les plus anciens ›</button>':"");
@@ -208,7 +216,7 @@ function dessiner(){
         +'<a class="lien" href="mairie.html#defunt='+encodeURIComponent(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'">🏛️ Écrire à la mairie ›</a></div>')
       +'</div></section>';
     const pret=e.d&&(e.type||(e.autre||"").trim());
-    return '<section class="scan" data-i="'+i+'"><div class="pv" data-z="'+i+'" title="Agrandir">'+(s.demo?papier(s):'<span>Chargement…</span>')+'<span class="loupe">🔍 Agrandir</span></div><div>'
+    return '<section class="scan'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><div class="pv" data-z="'+i+'" title="Agrandir"><label class="coche" data-a="cocheL"><input type="checkbox" data-a="coche"'+(CHK.has(k(s))?" checked":"")+'>Cocher</label>'+(s.demo?papier(s):'<span>Chargement…</span>')+'<span class="loupe">🔍 Agrandir</span></div><div>'
       +'<p class="qd">Scanné <b>'+quand(s.recu)+'</b>'+(s.pages?" · "+s.pages+" page"+(s.pages>1?"s":""):"")+'</p>'
       +'<div class="q">1 · C\'EST POUR QUI ?</div>'
       +(e.d?'<div class="choisi">🕊️ '+esc(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'<button class="lien" data-a="chg">Changer</button></div>'
@@ -221,11 +229,38 @@ function dessiner(){
       +'<div class="fin"><div class="nom">'+(pret?'Sera rangé sous : <b>'+esc(chemin(s.recu,e.type||e.autre,e.d).split("/").slice(-1)[0])+'</b>':"Choisissez le défunt et ce que c'est.")+'</div>'
       +'<button class="lien" data-a="non">Pas à garder</button><button class="b go" data-a="ranger"'+(pret?"":" disabled")+'>✓ Ranger</button></div>'
       +'</div></section>'; }).join("");
-  apercus(); }
+  lot(); apercus(); }
 async function apercus(){ for(const [i,s] of SCANS.entries()){ if(s.demo) continue; const pv=document.querySelector('.scan[data-i="'+i+'"] .pv'); if(!pv) continue;
     try{ const b=await octets(s); const {c,n}=await rendre(b,1,380); s.pages=n; const sp=pv.querySelector("span:not(.loupe)"); if(sp) sp.replaceWith(c); else pv.prepend(c);
       const qd=document.querySelector('.scan[data-i="'+i+'"] .qd'); if(qd&&!/page/.test(qd.textContent)) qd.insertAdjacentHTML("beforeend"," · "+n+" page"+(n>1?"s":"")); }
     catch(e){ console.warn(e); const sp=pv.querySelector("span:not(.loupe)"); if(sp) sp.textContent="Aperçu indisponible"; } } }
+
+// ===================== Plusieurs scans d'un coup =====================
+const memeD=L=>{ const d=L.map(s=>E[k(s)].d); return d.every(x=>x&&d[0]&&cle(x.nom)+'|'+cle(x.prenom)===cle(d[0].nom)+'|'+cle(d[0].prenom)); };
+function lot(){ const L=SCANS.filter(s=>CHK.has(k(s))&&!(E[k(s)]||{}).fait), box=$("lot");
+  if(!L.length){ box.hidden=true; CHK.clear(); return; } box.hidden=false;
+  const sansType=L.filter(s=>{ const e=E[k(s)]; return !(e.type||(e.autre||"").trim()); }).length, sansDef=L.filter(s=>!E[k(s)].d).length;
+  box.innerHTML='<div class="l1"><b>'+L.length+' scan'+(L.length>1?"s":"")+' coché'+(L.length>1?"s":"")+'</b><button class="lien" data-a="tout">Tout cocher</button><button class="lien" data-a="aucun">Décocher</button>'
+   +'<button class="b go" data-a="rangerLot"'+(sansType||sansDef?" disabled":"")+'>✓ Ranger les '+L.length+'</button></div>'
+   +'<div class="q" style="margin-top:10px">C\'EST POUR QUI ? (pour tous les cochés)</div>'
+   +(memeD(L)&&!LOT.chg?'<div class="choisi">🕊️ '+esc(cap(E[k(L[0])].d.prenom)+" "+String(E[k(L[0])].d.nom).toUpperCase())+'<button class="lien" data-a="lotChg">Changer</button></div>':
+    '<div class="pills" style="margin-bottom:8px">'+RECENTS.map((d,j)=>'<button class="pk" data-a="lotRec" data-j="'+j+'">'+esc(cap(d.prenom)+" "+String(d.nom).toUpperCase())+'</button>').join("")+'</div>'
+   +'<input type="text" data-a="lotQ" autocomplete="off" placeholder="Tapez 3 lettres du nom du défunt…" value="'+esc(LOT.q)+'"><div class="sug"></div>')
+   +'<div class="q">MÊME TYPE POUR TOUS ? (sinon, choisissez sur chaque scan)</div><div class="pills">'+TYPES.map(t=>'<button class="pk" data-a="lotType" data-t="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div>'
+   +'<p class="qd" style="margin:10px 0 0">'+(sansDef?"Il manque le défunt. ":"")+(sansType?sansType+" scan"+(sansType>1?"s":"")+" sans type. ":"")+(!sansDef&&!sansType?"Tout est prêt.":"")+'</p>'; }
+$("lot").addEventListener("input",ev=>{ const el=ev.target; if(el.dataset.a!=="lotQ") return; LOT.q=el.value; const q=cle(el.value), box=el.nextElementSibling;
+  if(q.length<2){ box.innerHTML=""; return; }
+  const L=DEFUNTS.filter(d=>cle(d.nom+" "+d.prenom).includes(q)||cle(d.prenom+" "+d.nom).includes(q)).slice(0,6), tape=decoupe(el.value);
+  box.innerHTML=L.map(d=>'<button data-a="lotPick" data-n="'+esc(d.nom)+'" data-p="'+esc(d.prenom||"")+'"><b>'+esc(String(d.nom).toUpperCase())+'</b> '+esc(cap(d.prenom))+'</button>').join("")
+    +(tape.nom?'<button data-a="lotPick" data-n="'+esc(tape.nom)+'" data-p="'+esc(tape.prenom)+'">✏️ Utiliser « '+esc(cap(tape.prenom)+" "+tape.nom.toUpperCase())+' »<span>pas encore dans l\'appli</span></button>':""); });
+$("lot").addEventListener("click",async ev=>{ const b=ev.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a, L=SCANS.filter(s=>CHK.has(k(s))&&!(E[k(s)]||{}).fait);
+  if(a==="tout"){ SCANS.forEach(s=>{ if(!(E[k(s)]||{}).fait) CHK.add(k(s)); }); return dessiner(); }
+  if(a==="aucun"){ CHK.clear(); return dessiner(); }
+  if(a==="lotChg"){ LOT.chg=true; return lot(); }
+  if(a==="lotRec"||a==="lotPick"){ const d=a==="lotRec"?RECENTS[+b.dataset.j]:{nom:b.dataset.n,prenom:b.dataset.p}; LOT.q=""; LOT.chg=false; L.forEach(s=>{ E[k(s)].d={prenom:d.prenom||"",nom:d.nom||""}; }); return choisir(L[0],d); }
+  if(a==="lotType"){ L.forEach(s=>{ const e=E[k(s)]; e.type=b.dataset.t; e.autreOn=false; e.autre=""; }); return dessiner(); }
+  if(a==="rangerLot"){ b.disabled=true; let ok=0; for(const s of L){ const bt=document.querySelector('.scan[data-i="'+SCANS.indexOf(s)+'"] [data-a="ranger"]')||b; await ranger(s,bt,true); if(E[k(s)].fait) ok++; }
+    CHK.clear(); dessiner(); dire((DEMO?"Exemple : ":TEST?"🧪 Essai : ":"✅ ")+ok+" scan"+(ok>1?"s":"")+" rangé"+(ok>1?"s":"")+(ok<L.length?" ; "+(L.length-ok)+" n'ont pas pu l'être (ils restent dans la liste).":".")); } });
 
 // ===================== Gestes =====================
 const sc=el=>{ const x=el.closest(".scan"); return x?SCANS[+x.dataset.i]:null; };
@@ -242,6 +277,8 @@ $("liste").addEventListener("input",ev=>{ const el=ev.target, s=sc(el); if(!s) r
   box.innerHTML=L.map(d=>'<button data-a="pick" data-n="'+esc(d.nom)+'" data-p="'+esc(d.prenom||"")+'"><b>'+esc(String(d.nom).toUpperCase())+'</b> '+esc(cap(d.prenom))+'<span>'+(d.dd?"décès "+d.dd.split("-").reverse().join("/"):"")+'</span></button>').join("")
     +(tape.nom?'<button data-a="pick" data-n="'+esc(tape.nom)+'" data-p="'+esc(tape.prenom)+'">✏️ Utiliser « '+esc(cap(tape.prenom)+" "+tape.nom.toUpperCase())+' »<span>pas encore dans l\'appli</span></button>':""); });
 $("liste").addEventListener("click",async ev=>{ const b=ev.target.closest("[data-a],[data-z]"); if(!b) return; const s=sc(b); if(!s) return; const e=E[k(s)];
+  if(b.dataset.a==="coche"){ if(b.checked) CHK.add(k(s)); else CHK.delete(k(s)); return dessiner(); }
+  if(b.dataset.a==="cocheL") return;
   if(b.dataset.z!=null&&!b.dataset.a){ return zoom(s); }
   const a=b.dataset.a;
   if(a==="rec") return choisir(s,RECENTS[+b.dataset.j]);
@@ -256,9 +293,9 @@ async function marquer(s,quoi,b){ const e=E[k(s)];
   b.disabled=true;
   try{ const t=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(s.id),t,{categories:Array.from(new Set((s.cats||[]).concat(CAT_NON)))}); e.fait="non"; dessiner(); }
   catch(x){ b.disabled=false; dire("⚠️ Pas pu mettre de côté ("+esc(String(x&&x.message||x).slice(0,70))+").",true); } }
-async function ranger(s,b){ const e=E[k(s)], type=(e.type||e.autre||"").trim(); if(!e.d||!type) return;
+async function ranger(s,b,silence){ const e=E[k(s)], type=(e.type||e.autre||"").trim(); if(!e.d||!type) return;
   const ch=chemin(s.recu,type,e.d); b.disabled=true; b.textContent="Rangement…";
-  if(DEMO){ e.fait="ok"; e.chemin=ch; e.url=""; dessiner(); dire("Exemple : rien n'a été rangé (mode démonstration)."); return; }
+  if(DEMO){ e.fait="ok"; e.chemin=ch; e.url=""; if(silence) return; dessiner(); dire("Exemple : rien n'a été rangé (mode démonstration)."); return; }
   try{ const by=await octets(s); const t=await token(["Files.ReadWrite"],true); const u=GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/");
     let it;
     if(by.length<3.5*1024*1024) it=await gx("PUT",u+":/content?@microsoft.graph.conflictBehavior=rename",t,new Blob([by],{type:"application/pdf"}),true);
@@ -268,8 +305,8 @@ async function ranger(s,b){ const e=E[k(s)], type=(e.type||e.autre||"").trim(); 
     e.fait="ok"; e.chemin=it&&it.name?ch.replace(/[^/]+$/,it.name):ch; e.url=it&&it.webUrl||"";
     if(!TEST){ try{ const tm=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(s.id),tm,{categories:Array.from(new Set((s.cats||[]).concat(CAT_OK)))}); }
       catch(x){ console.warn("étiquette",x); } }
-    dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ». ":"✅ Rangé. ")+"Le mail reste dans Outlook."); }
-  catch(x){ b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } }
+    if(silence) return; dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ». ":"✅ Rangé. ")+"Le mail reste dans Outlook."); }
+  catch(x){ if(silence){ console.warn(x); return; } b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } }
 async function zoom(s){ $("zoom").hidden=false; $("zT").textContent="Scanné "+quand(s.recu); const P=$("zP"); P.innerHTML="";
   if(s.demo){ P.innerHTML='<div style="height:70vh">'+papier(s)+'</div>'; return; }
   try{ const b=await octets(s); const {c,n,doc}=await rendre(b,1,1600); P.appendChild(c);
