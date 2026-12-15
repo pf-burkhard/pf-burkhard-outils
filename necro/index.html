@@ -124,7 +124,7 @@ pre.mail{white-space:pre-wrap;font-family:inherit;font-size:14px;background:#faf
 .reader .in{max-width:780px;margin:0 auto}
 .reader .news p{font-size:21px}.reader .news .who{font-size:28px}.reader .news .photo{width:150px;height:190px}
 .pb{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;margin-right:6px}.pb.n{background:#eef2f7;color:#1e2a3a}.pb.a{background:#f6efe1;color:#7c5a1e}.only{font-size:12.5px;font-weight:800;color:#7c5a1e;background:#f6efe1;border-radius:8px;padding:6px 10px;margin-top:14px}.ac{position:relative}.acl{position:absolute;left:0;right:0;top:100%;z-index:9;background:#fff;border:2px solid var(--gold);border-top:0;border-radius:0 0 11px 11px;box-shadow:0 8px 18px #0002;max-height:240px;overflow:auto}.acl div{padding:9px 13px;cursor:pointer;font-weight:600}.acl div.on,.acl div:hover{background:var(--gold2)}.tri{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.tri td{border-top:1px solid var(--line);padding:6px 4px}.cheer{color:var(--ok);font-weight:700;font-size:14px;min-height:20px}
-.avwrap{position:relative;container-type:inline-size;border-radius:10px;box-shadow:0 2px 10px #0002;background:#fff;overflow:hidden}.avwrap img{width:100%;display:block}#avov{position:absolute;inset:0}.avl{position:absolute;left:12%;right:12%;text-align:center;font-family:Georgia,"Times New Roman",serif;line-height:1.2;color:transparent;caret-color:#1f3446;border-radius:4px;cursor:text;white-space:nowrap;outline:none}.avl:hover{outline:2px dashed #c9a96a}.avl:focus{color:#1f3446;background:#fffffff2;outline:2px solid #a8874a}
+.avwrap{position:relative;container-type:inline-size;border-radius:10px;box-shadow:0 2px 10px #0002;background:#fff;overflow:hidden}.avwrap img{width:100%;display:block}#avov{position:absolute;inset:0}.avl{position:absolute;left:12%;right:12%;text-align:center;font-family:Georgia,"Times New Roman",serif;line-height:1.2;color:transparent;caret-color:#1f3446;border-radius:4px;cursor:text;white-space:pre;outline:none}.avl:hover{outline:2px dashed #c9a96a}.avl:focus{color:#1f3446;background:#fffffff2;outline:2px solid #a8874a}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.right{position:static}}
 header .modes{display:flex;gap:4px;background:#2d3b4f;border-radius:11px;padding:4px}
 header .modes button{background:transparent;color:#cbd5e1;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer}
@@ -365,7 +365,7 @@ const $=id=>document.getElementById(id);
 const KEY="burkhard-necro-v4";
 try{ if(!localStorage.getItem(KEY)&&localStorage.getItem("burkhard-avis-v1")) localStorage.setItem(KEY,localStorage.getItem("burkhard-avis-v1")); }catch(x){}
 const blank=()=>({ack:{},lieuOn:false,redacteur:"",sexe:"",prenom:"",nom:"",nomNaiss:"",surnom:"",dob:"",pob:"",ageMan:"",dod:"",lieuType:"",etab:"",lieuCommune:"",situation:"",conjCiv:"auto",conjoint:"",mariage:"",conjDec:"",enfants:"",nbEnf:"",coeur:false,pEnfants:"",nbPEnf:"",apEnfants:"",nbAPEnf:"",proches:"",metier:"",domicile:"",vie:"",merci:"",parCommune:"",parDate:"",photo:"",rectif:"0",ceremType:"",cerDate:"",cerHeure:"",cerLieu:"",cerCommune:"",suite:"",cimetiere:"",entree:["A","B","D"][Math.floor(Math.random()*3)],sortie:"A",tCouple:["A","B"][Math.floor(Math.random()*2)],tFam:["A","B","C"][Math.floor(Math.random()*3)],tDom:["A","B"][Math.floor(Math.random()*2)],repose:"",reposeTxt:"",morgueCom:"",tRepose:"A",avisOv:{},override:"",overrideBase:"",famCiv:"Madame",famNom:"",famMail:"",okFam:false,relecteur:"",okRel:false});
-let showQui=false, lastCur=-1, seen=new Set(), d=blank(), cur=0, photoURL="", photoBlob=null, showSur=false, showLieu=false;
+let showQui=false, lastCur=-1, seen=new Set(), d=blank(), cur=0, photoURL="", photoBlob=null, showSur=false, showNaiss=false, showLieu=false;
 const COMMUNES=["Forbach","Behren-lès-Forbach","Stiring-Wendel","Spicheren","Œting","Bousbach","Morsbach","Etzling","Kerbach","Petite-Rosselle","Schœneck","Folkling","Alsting","Sarreguemines"];
 const VILLES=[...COMMUNES,"Grosbliederstroff","Freyming-Merlebach","Hombourg-Haut","Saint-Avold","Farébersviller","Cocheren","Rosbruck","Théding","Tenteling","Nousseviller-Saint-Nabor","Cadenbronn","Lixing-lès-Rouhling","Rouhling","Hundling","Ippling","Woustviller","Diebling","Folschviller","Carling","L'Hôpital","Porcelette","Macheren","Seingbouse","Farschviller","Puttelange-aux-Lacs","Sarralbe","Neunkirch","Gaubiving","Metzing","Hambach","Bitche","Hellimer","Merlebach","Ars-Laquenexy","Metz","Nancy","Strasbourg","Sarrebruck"];
 const EGLISES=[{l:"église Saint-Rémi",c:"Forbach"},{l:"église du Christ-Roi de Bellevue",c:"Forbach"},{l:"église du Creutzberg",c:"Forbach"},{l:"église Saint-Blaise",c:"Behren-lès-Forbach"},{l:"église Saint-François",c:"Stiring-Wendel"},{l:"église du Habsterdick",c:"Stiring-Wendel"},{l:"église Saint-Sauveur",c:"Morsbach"},{l:"église Saint-Hubert",c:"Etzling"},{l:"église Saint-Rémi",c:"Kerbach"},{l:"église Saint-Laurent",c:"Spicheren"},{l:"église Saint-Joseph",c:"Petite-Rosselle"},{l:"église Saint-Innocent",c:"Grosbliederstroff"},{l:"église de Bousbach",c:"Bousbach"},{l:"église Notre-Dame-du-Rosaire de Marienau",c:"Forbach"},{l:"salle de cérémonie du crématorium",c:"Saint-Avold"},{l:"chapelle du cimetière",c:"Forbach"}];
@@ -410,7 +410,7 @@ const SUB=[
   html:()=>`<p class="sub">Tout le texte s'accordera tout seul.</p>${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
  {id:"nom",t:"Son nom",ico:"✍️",keys:["prenom","nom","nomNaiss","surnom"],ok:()=>!!(d.prenom&&d.nom),
   html:()=>`<div class="row"><div>${inp("prenom","Prénom","Germaine")}</div><div>${inp("nom","NOM","MOHR")}</div></div>
-   ${F()?inp("nomNaiss","Nom de naissance (« née … »)","GREFF"):inp("nomNaiss","Nom de naissance (rare chez Monsieur)","")}
+   ${F()?inp("nomNaiss","Nom de naissance (« née … »)","GREFF"):(d.nomNaiss||showNaiss?inp("nomNaiss","Nom de naissance (« né … »)",""):`<button class="link" type="button" id="addNaiss">+ Ajouter un nom de naissance (rare chez Monsieur)</button>`)}
    ${d.surnom||showSur?inp("surnom","Surnom (« dit … »)","Jojo"):`<button class="link" type="button" id="addSur">+ Ajouter un surnom (« dit Jojo »)</button>`}`},
  {id:"naiss",t:"Sa naissance",ico:"🎂",keys:["dob","pob","ageMan"],ok:()=>!!(d.dob||d.ageMan),
   html:()=>{ const a=d.dob&&d.dod?age(d.dob,d.dod):null; return `${dateIn("dob","Date de naissance")}${inp("pob","Lieu de naissance (facultatif)","Merlebach")}
@@ -479,22 +479,22 @@ const IMG={}; let avisURL="", avisTimer=null;
 function loadImg(k,src){ return IMG[k]||(IMG[k]=new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; })); }
 function fitFont(ctx,txt,max,size,weight){ let s=size; do{ ctx.font=`${weight} ${s}px Georgia, "Times New Roman", serif`; if(ctx.measureText(txt).width<=max) break; s-=1; }while(s>14); return s; }
 let LAY=[], LAYN=[];
-function line(ctx,txt,y,size,weight,color,max=860,k){ const s=fitFont(ctx,txt,max,size,weight); ctx.fillStyle=color; ctx.fillText(txt,620,y); if(k) LAYN.push({k,y,s,w:weight,t:txt}); return s; }
+function line(ctx,txt,y,size,weight,color,max=860,k){ const L=String(txt??"").split("\n"); let s=size; ctx.fillStyle=color; L.forEach((t,i)=>{ const si=fitFont(ctx,t,max,size,weight); if(i===0) s=si; ctx.fillStyle=color; ctx.fillText(t,620,y+i*size*1.2); }); line.dy=(L.length-1)*size*1.2; if(k) LAYN.push({k,y,s,w:weight,t:String(txt??"")}); return s; }
 async function drawAvis(){
   const A=avis(d), W=1240,H=1754, c=document.createElement("canvas"); LAYN=[]; c.width=W; c.height=H; const x=c.getContext("2d");
   x.fillStyle="#fff"; x.fillRect(0,0,W,H);
   const fr=await loadImg("fr",IMG_FRAME); if(fr) x.drawImage(fr,0,0,W,H);
   x.textAlign="center"; x.textBaseline="alphabetic"; const NAVY="#1f3446";
   x.font='bold 40px Georgia, "Times New Roman", serif'; x.fillStyle=NAVY; const T="A V I S   D E   D É C È S"; x.fillText(T,620,150);
-  let y=270; line(x,A.nom,y,58,"bold",NAVY,860,"nom");
-  A.sous.forEach((t,i)=>{ y+=52; line(x,t,y,36,"bold",NAVY,860,"sous"+(i+1)); });
+  let y=270; line(x,A.nom,y,58,"bold",NAVY,860,"nom"); y+=line.dy;
+  A.sous.forEach((t,i)=>{ y+=52; line(x,t,y,36,"bold",NAVY,860,"sous"+(i+1)); y+=line.dy; });
   y+=50; const bx=470,bw=300,bh=440,by=y;
   if(d.photo==="1"&&photoURL){ const ph=await loadImg("ph:"+photoURL,photoURL); if(ph){ const r=Math.max(bw/ph.naturalWidth,bh/ph.naturalHeight), sw=bw/r, sh=bh/r; x.drawImage(ph,(ph.naturalWidth-sw)/2,(ph.naturalHeight-sh)/2,sw,sh,bx,by,bw,bh); } }
   else if(d.photo==="1"){ x.strokeStyle="#cbd5e1"; x.setLineDash([10,8]); x.lineWidth=3; x.strokeRect(bx,by,bw,bh); x.setLineDash([]); x.font='26px Arial'; x.fillStyle="#94a3b8"; x.fillText("📷 photo à déposer",620,by+bh/2); }
   else { const dv=await loadImg("dv",IMG_DOVE); if(dv) x.drawImage(dv,620-200,by+20,400,400); }
-  y=by+bh+90; line(x,A.deces,y,31,"normal",NAVY,860,"deces");
-  y+=95; A.cer.forEach((t,i)=>{ line(x,t,y,i===0?32:33,"bold",NAVY,860,"cer"+(i+1)); y+=i===0?62:48; });
-  if(A.suite){ y+=18; line(x,A.suite,y,29,"bold",NAVY,860,"suite"); y+=48; }
+  y=by+bh+90; line(x,A.deces,y,31,"normal",NAVY,860,"deces"); y+=line.dy;
+  y+=95; A.cer.forEach((t,i)=>{ line(x,t,y,i===0?32:33,"bold",NAVY,860,"cer"+(i+1)); y+=(i===0?62:48)+line.dy; });
+  if(A.suite){ y+=18; line(x,A.suite,y,29,"bold",NAVY,860,"suite"); y+=48+line.dy; }
   if(A.repose){ y=Math.min(Math.max(y+70,1280),1500); line(x,A.repose,y,30,"normal",NAVY,860,"repose"); }
   LAY=LAYN;
   // pied de page
@@ -506,8 +506,8 @@ async function drawAvis(){
 function refreshAvis(){ clearTimeout(avisTimer); avisTimer=setTimeout(async()=>{ const c=await drawAvis(); avisURL=c.toDataURL("image/jpeg",0.92); document.querySelectorAll("[data-avisimg]").forEach(i=>i.src=avisURL); const ov=document.getElementById("avov"); if(ov&&!ov.contains(document.activeElement)){ ov.innerHTML=ovLines(); bindOv(); } },120); }
 function ovLines(){ return LAY.filter(l=>l.t).map(l=>`<div class="avl" contenteditable="true" spellcheck="true" lang="fr" data-avl="${l.k}" style="top:${((l.y-l.s*0.95)/1754*100).toFixed(2)}%;font-size:${(l.s/1240*100).toFixed(3)}cqw;font-weight:${l.w}">${esc(l.t)}</div>`).join(""); }
 function bindOv(){ document.querySelectorAll("[data-avl]").forEach(e=>{ const k=e.dataset.avl;
-  e.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); e.blur(); } if(ev.key==="Escape"){ e.blur(); } };
-  e.oninput=()=>{ d.avisOv=d.avisOv||{}; const auto=avis({...d,avisOv:{}}).autoLines[k]||"", v=e.innerText.replace(/\n/g," "); if(v===auto) delete d.avisOv[k]; else d.avisOv[k]=v; save(); refreshAvis(); };
+  e.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); document.execCommand("insertLineBreak"); } if(ev.key==="Escape"){ e.blur(); } };
+  e.oninput=()=>{ d.avisOv=d.avisOv||{}; const auto=avis({...d,avisOv:{}}).autoLines[k]||"", v=e.innerText.replace(/\r/g,"").replace(/\n$/,""); if(v===auto) delete d.avisOv[k]; else d.avisOv[k]=v; save(); refreshAvis(); };
   e.onblur=()=>setTimeout(()=>{ if(!document.getElementById("avov")?.contains(document.activeElement)){ if(STEPS[cur].id==="avis") renderStep(); else renderSide(); } },50); }); }
 async function getDl(){ let n=null; try{ n=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(x){}
   return n||{save:async({filename,data})=>{ const u=URL.createObjectURL(data); const a=document.createElement("a"); a.href=u; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); }}; }
@@ -522,7 +522,7 @@ async function makeDocx(){
   const JSZip=await loadJSZip(), A=avis(d), z=await JSZip.loadAsync(d.photo==="1"&&photoURL?DOCX_PHOTO:DOCX_DOVE,{base64:true});
   let x=await z.file("word/document.xml").async("string");
   const V={NOM:A.nom,SOUS1:A.sous[0],SOUS2:A.sous[1],DECES:A.deces,CER1:A.cer[0],CER2:A.cer[1],CER3:A.cer[2],SUITE:A.suite,REPOSE:A.repose};
-  Object.entries(V).forEach(([k,v])=>{ x=x.split("{{"+k+"}}").join(xesc(v)); });
+  Object.entries(V).forEach(([k,v])=>{ x=x.split("{{"+k+"}}").join(xesc(v).split("\n").join('</w:t><w:br/><w:t xml:space="preserve">')); });
   if(d.photo==="1"&&photoURL){ z.file("word/media/image1.jpeg",await photoJpeg()); }
   z.file("word/document.xml",x);
   return await z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
@@ -609,7 +609,7 @@ function paper(o){
 }
 function renderSide(){
   const {o,C}=state(), sc=score(C,d);
-  if(MODE==="avis"||(STEPS[cur]&&STEPS[cur].id==="avis")){ $("paper").innerHTML=`<div class="meta"><span>🪧 Avis de décès</span><span>${d.photo==="1"?"📷 Avec photo":"🕊️ Sans photo (colombe)"}</span></div><div class="avwrap"><img data-avisimg alt="Aperçu de l'avis de décès" src="${avisURL}"><div id="avov">${ovLines()}</div></div><p class="kbd" style="margin:6px 0 0">✏️ Cliquez sur une ligne de l'avis pour la modifier · Entrée pour valider</p>`; bindOv(); refreshAvis(); }
+  if(MODE==="avis"||(STEPS[cur]&&STEPS[cur].id==="avis")){ $("paper").innerHTML=`<div class="meta"><span>🪧 Avis de décès</span><span>${d.photo==="1"?"📷 Avec photo":"🕊️ Sans photo (colombe)"}</span></div><div class="avwrap"><img data-avisimg alt="Aperçu de l'avis de décès" src="${avisURL}"><div id="avov">${ovLines()}</div></div><p class="kbd" style="margin:6px 0 0">✏️ Cliquez sur une ligne de l'avis pour la modifier · Entrée = aller à la ligne · cliquez à côté pour valider</p>`; bindOv(); refreshAvis(); }
   else if(editing){ if(!$("edBody")){ $("paper").innerHTML=`<div class="meta"><span>✏️ Retouche à la main</span>${clean(d.override)?'<button class="btn" type="button" id="edReset" style="padding:5px 10px;font-size:13px">↩️ Texte automatique</button>':""}</div><div class="news"><div class="rub">${hl(o.parCommune)} ■ Nécrologie</div><p class="who">${hl(o.who)}</p><div id="edBody" contenteditable="true" spellcheck="true" lang="fr" style="white-space:pre-wrap;font-size:16.5px;line-height:1.62;outline:2px dashed #a8874a;border-radius:6px;padding:8px;min-height:200px"></div></div>`; $("edBody").innerText=clean(d.override)?d.override:o.auto; $("edBody").oninput=()=>{ d.override=$("edBody").innerText; if(!d.overrideBase) d.overrideBase=o.auto; save(); }; $("edReset")&&($("edReset").onclick=()=>{ d.override=""; d.overrideBase=""; editing=false; $("btnEdit").textContent="✏️ Modifier le texte"; renderSide(); }); $("edBody").focus(); } }
   else $("paper").innerHTML=paper(o);
   $("paper").classList.toggle("nohl",!$("hl").checked);
@@ -683,6 +683,7 @@ function bind(){
   $("prev")&&($("prev").onclick=()=>goStep(cur-1)); $("next")&&($("next").onclick=next);
   $("chgQui")&&($("chgQui").onclick=()=>{ showQui=true; renderStep(); });
   $("addSur")&&($("addSur").onclick=()=>{ showSur=true; renderStep("surnom"); });
+  $("addNaiss")&&($("addNaiss").onclick=()=>{ showNaiss=true; renderStep("nomNaiss"); });
   $("addNb")&&($("addNb").onclick=()=>{ $("nbBox").style.display="block"; });
   const pf=$("photoFile"); if(pf){ pf.onchange=ev=>setPhoto(ev.target.files[0]); const dz=$("drop"); ["dragenter","dragover"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.add("over");})); ["dragleave","drop"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.remove("over");})); dz.addEventListener("drop",ev=>{ const f=ev.dataTransfer.files[0]; if(f) setPhoto(f); }); }
   if(STEPS[cur].id==="avis"){ $("avWord").onclick=wordAvis;
@@ -722,7 +723,7 @@ $("hl").onchange=renderSide;
 $("btnEdit").onclick=()=>{ editing=!editing; $("btnEdit").textContent=editing?"✅ Terminer la retouche":"✏️ Modifier le texte"; if(!editing){ if(d.override&&d.override.trim()===state().o.auto.trim()){ d.override=""; d.overrideBase=""; } save(); toast(clean(d.override)?"✅ Retouche enregistrée : elle part au RL et dans Word":"Texte automatique"); } renderSide(); };
 $("btnRead").onclick=()=>{ $("reader").classList.add("on"); renderSide(); }; $("btnClose").onclick=()=>$("reader").classList.remove("on");
 $("btnNew").onclick=()=>$("modal").classList.add("on"); $("mNo").onclick=()=>$("modal").classList.remove("on");
-$("mYes").onclick=()=>{ $("modal").classList.remove("on"); d=blank(); seen=new Set(); if(photoURL) URL.revokeObjectURL(photoURL); photoURL=""; photoBlob=null; showSur=false; showLieu=false; wipeDraft(); goStep(0); toast("🆕 Nouveau défunt"); };
+$("mYes").onclick=()=>{ $("modal").classList.remove("on"); d=blank(); seen=new Set(); if(photoURL) URL.revokeObjectURL(photoURL); photoURL=""; photoBlob=null; showSur=false; showNaiss=false; showLieu=false; wipeDraft(); goStep(0); toast("🆕 Nouveau défunt"); };
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&(s.nom||s.prenom)){ d={...blank(),...s}; const ph=d.photo==="1"&&restorePhoto(); cur=STEPS.findIndex(x=>!x.ok()); if(cur<0) cur=STEPS.length-1; toast(`📝 ${MODE==="avis"?"Avis":"Nécro"} en cours repris${MODE==="avis"?"":"e"} : ${cap(s.prenom||"")} ${(s.nom||"").toUpperCase()}${d.photo==="1"?(ph?" · photo reprise":" (photo à redéposer)"):""} · 🆕 Nouveau défunt pour repartir de zéro`); } }catch(x){}
 (function(){ const T={both:["📰 Nécro et avis","📰 La nécro s'écrit en direct"],necro:["📰 Nécrologie RL","📰 La nécro s'écrit en direct"],avis:["🪧 Avis de décès","🪧 L'avis se crée en direct"]}[MODE];
   $("hTitle").textContent=T[0]; $("pTitle").textContent=T[1]; document.title=T[0].replace(/^\S+\s/,"")+" – PF BURKHARD";
@@ -1011,7 +1012,7 @@ var go=async function(){try{
   var r=window.regFind?window.regFind(want,K):null;
   if(r&&window.regReopen){await window.regReopen(r.id);fill();save();renderStep();return}
   if(d&&(d.nom||d.prenom)&&window.archiveCurrent)await window.archiveCurrent();
-  d=blank();seen=new Set();if(photoURL)URL.revokeObjectURL(photoURL);photoURL="";photoBlob=null;showSur=false;showLieu=false;wipeDraft();
+  d=blank();seen=new Set();if(photoURL)URL.revokeObjectURL(photoURL);photoURL="";photoBlob=null;showSur=false;showNaiss=false;showLieu=false;wipeDraft();
   d.prenom=o.p;d.nom=o.n;fill();save();cur=0;goStep(0);toast("🆕 Nouvelle nécro : "+o.p+" "+o.n,3500);
 }catch(e){console.warn("defunt",e)}};
 var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n>30){clearInterval(iv);go()}},100);
