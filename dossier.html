@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dossier – PF BURKHARD</title>
+<style>
+/* La porte d'entrée de chaque dossier (15/12/2026). Style clair des pages (comme la Nécro) : aucun fond noir. */
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1040px;margin:0 auto;padding:18px 24px 56px}
+a{color:#0071e3}
+.top{display:inline-block;margin:4px 0 14px;color:#0071e3;text-decoration:none;font-weight:600;font-size:16px;padding:6px 2px}
+.top:hover{text-decoration:underline}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+h2{margin:30px 2px 10px;font-size:20px;font-weight:700}
+p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
+.card{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+/* --- le nom, une fois --- */
+.who{padding:22px 24px 20px;display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end}
+.who label{display:block;font-size:15px;font-weight:700;margin:0 0 6px 2px}
+.who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:600;color:#1d1d1f;background:#fff;border:1.5px solid #d2d2d7;border-radius:14px;padding:13px 16px;min-height:56px}
+.who input::placeholder{color:#c7c7cc;font-weight:500}
+.who input:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
+#nm{text-transform:uppercase}#nm::placeholder{text-transform:none}
+.go{font:inherit;font-size:18px;font-weight:700;color:#fff;background:#0071e3;border:0;border-radius:14px;padding:0 24px;min-height:56px;cursor:pointer;white-space:nowrap}
+.go:hover{background:#0077ed}.go:disabled{opacity:.35;cursor:default}
+.go:focus-visible,.row:focus-visible,.tile:focus-visible,.bon:focus-visible,.top:focus-visible,.cx:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+.hint{grid-column:1/-1;margin:0;color:#6e6e73;font-size:15px}
+/* --- la liste des dossiers --- */
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 20px;text-decoration:none;color:#1d1d1f;border-top:1px solid #f0f0f2}
+.row:first-child{border-top:0}.row:hover{background:#f5f9ff}
+.rn{min-width:0;flex:1 1 auto}.rn b{display:block;font-size:19px;font-weight:700}
+.rn span{display:block;font-size:14px;color:#6e6e73;margin-top:1px}
+.rp{flex:0 1 auto;max-width:52%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.rp:empty{display:none}
+.row em{font-style:normal;color:#c7c7cc;font-size:24px;line-height:1}
+.st{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:13px;font-weight:700;border-radius:980px;padding:4px 10px;white-space:nowrap}
+.st.ok{color:#187a33;background:#e9f7ed}.st.run{color:#0058b0;background:#eaf3ff}.st.inf{color:#515154;background:#f0f0f2}
+.vide{padding:18px 22px;color:#6e6e73;font-size:16px}
+.plus{display:block;width:100%;font:inherit;font-size:15px;font-weight:700;color:#0071e3;background:#fff;border:0;border-top:1px solid #f0f0f2;padding:13px;cursor:pointer}
+.plus:hover{background:#f5f9ff}
+.note{margin:14px 2px 0;color:#6e6e73;font-size:15px}
+.cx{font:inherit;font-size:15px;font-weight:700;color:#0071e3;background:#fff;border:1.5px solid #cfe3fb;border-radius:12px;padding:9px 16px;cursor:pointer}
+.cx:hover{background:#f0f7ff}
+/* --- le dossier ouvert --- */
+.nom{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nom .e{font-size:32px;line-height:1}
+#dS{margin:6px 2px 0;color:#6e6e73;font-size:17px;min-height:1px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:22px 22px 20px;text-decoration:none;color:#1d1d1f;border:2px solid transparent;min-height:190px}
+.tile:hover{border-color:#0071e3}
+.tile .e{font-size:38px;line-height:1.1}
+.tile b{font-size:23px;font-weight:700;letter-spacing:-.2px}
+.tile small{font-size:15px;color:#6e6e73;line-height:1.35}
+.tile small.pro{color:#1d1d1f;font-weight:600}.tile small.pro:empty{display:none}
+.tile .f{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.tile .o{font-size:15px;font-weight:700;color:#0071e3;margin-left:auto}
+.bons{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.bon{display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:#1d1d1f;border:2px solid transparent;border-radius:18px;min-height:60px}
+.bon:hover{border-color:#0071e3}
+.bon .e{font-size:24px;line-height:1;width:30px;text-align:center}
+.bon b{font-size:17px;font-weight:700}
+.bon .st{margin-left:auto}
+.libre{margin:22px 2px 0;color:#6e6e73;font-size:15px}
+.garde{margin-top:16px;padding:16px 20px;border-radius:18px;background:#fff8e1;color:#4a3b00;font-size:16px}
+.garde p{margin:0 0 12px}.garde div{display:flex;flex-wrap:wrap;gap:10px}
+.garde a{display:inline-block;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;background:#fff;color:#0071e3;border:1.5px solid #cfe3fb}
+.garde a.p{background:#0071e3;color:#fff;border-color:#0071e3}
+.demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ main{padding:12px 14px 44px}h1{font-size:28px}
+ .who{grid-template-columns:1fr;gap:12px;padding:18px 16px}
+ .g3{grid-template-columns:1fr;gap:12px}
+ .tile{min-height:0;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:2px;align-items:center}
+ .tile .e{grid-row:1/3;font-size:34px}.tile b{font-size:20px}.tile small.pro{grid-column:2}.tile .f{grid-column:1/-1;margin-top:0;padding-top:8px}
+ .row{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:8px;padding:14px 16px}
+ .rn{grid-column:1;grid-row:1}.row em{grid-column:2;grid-row:1}.rp{grid-column:1/-1;grid-row:2;max-width:none;justify-content:flex-start}
+ .bons{grid-template-columns:1fr 1fr}.bon{padding:12px}.bon b{font-size:16px}
+}
+@media(max-width:420px){.bons{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main>
+<div id="bandeau"></div>
+
+<!-- ============ Vue 1 : quel défunt ? ============ -->
+<section id="vA">
+ <a class="top" id="appli" href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">‹ Appli Suivi BURKHARD</a>
+ <h1>📂 Dossier</h1>
+ <p class="s">Le nom du défunt, une seule fois. Ensuite, tous les outils le connaissent.</p>
+ <form class="card who" id="who" autocomplete="off">
+  <div><label for="pr">Prénom</label><input id="pr" name="prenom-defunt" placeholder="Jean" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="next"></div>
+  <div><label for="nm">NOM</label><input id="nm" name="nom-defunt" placeholder="Dupont" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></div>
+  <button class="go" id="ouvrir" type="submit" disabled>Ouvrir le dossier</button>
+  <p class="hint" id="hint">Déjà rentré ? Tapez 3 lettres du nom : il apparaît juste en dessous.</p>
+ </form>
+ <h2 id="hL">Dossiers récents</h2>
+ <div class="card list" id="liste"></div>
+ <p class="note" id="noteA"></p>
+</section>
+
+<!-- ============ Vue 2 : le dossier de ce défunt ============ -->
+<section id="vB" hidden>
+ <a class="top" href="#">‹ Tous les dossiers</a>
+ <div class="nom"><span class="e">🕊️</span><h1 id="dN"></h1></div>
+ <p id="dS"></p>
+ <div class="g3">
+  <a class="card tile" id="tNec"><span class="e">📰</span><b>Nécro &amp; avis</b><small>Le texte pour le journal et l'avis à afficher.</small><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
+  <a class="card tile" id="tInf"><span class="e">📋</span><b>Info de dossier</b><small>Mise en bière, cérémonie, cimetière : les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span><span class="o">Ouvrir ›</span></span></a>
+  <a class="card tile" id="tPla"><span class="e">📅</span><b>Planning</b><small>Qui y va, quel jour, à quelle heure.</small><small class="pro" id="pPla"></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
+ </div>
+ <div class="garde" id="garde" hidden></div>
+ <h2>Les bons</h2>
+ <div class="bons" id="bons"></div>
+ <p class="libre">Rien n'est imposé : ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
+ <p class="note" id="noteB"></p>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ===================== Réglages ===================== */
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
+const REGISTRE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json";   // registre commun des outils (lecture seule ici)
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Le nom ne voyage jamais après le « ? » (il partirait chez l'hébergeur) : toujours après le dièse.
+   Ancien lien « ?defunt= » : on le range tout de suite derrière le dièse. */
+(function(){ const d=(Q.get("defunt")||"").trim(); if(!d) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
+  history.replaceState(null,"",location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):"")); })();
+/* Qui remplit : même règle que les autres pages (lib/qui.js) */
+try{ const q=Q.get("qui"); if(q&&["Denis","M. Burkhard","Nathan","Fabienne"].includes(q)) localStorage.setItem("pfb_par",q); }catch(e){}
+
+/* ===================== Noms ===================== */
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+const sansNee=s=>String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").replace(/\s+n[ée]e\s+\S.*$/i,"").trim();
+const cle=s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" ");          // même défunt, quel que soit l'ordre des mots
+const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+/* « Jean DUPONT » → prénom + NOM (les mots en majuscules sont le NOM, sinon le dernier mot) : la règle de toutes les pages */
+function couper(s){ const w=sansNee(s).split(" ").filter(Boolean), N=[], P=[];
+  w.forEach(x=>(x.length>1&&x===x.toUpperCase()&&/\p{Lu}/u.test(x)?N:P).push(x));
+  if(!N.length&&w.length>1) return {p:w.slice(0,-1).join(" "),n:w[w.length-1]};
+  if(!N.length) return {p:"",n:w.join(" ")};
+  return {p:P.join(" ").replace(/,$/,""),n:N.join(" ")}; }
+const beauP=p=>{ p=String(p||"").trim(); return p&&(p===p.toUpperCase()||p===p.toLowerCase())?cap(p):p; };
+const nomDe=d=>[beauP(d.prenom),String(d.nom||"").toUpperCase()].filter(Boolean).join(" ");
+
+/* ===================== Dates ===================== */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=v=>{ if(!v) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; const fr=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v); if(fr) return fr[3]+"-"+pad(fr[2])+"-"+pad(fr[1]);
+  const x=new Date(v); return isNaN(x)?"":x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
+const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const jfr=iso=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||""); return m?m[3]+"/"+m[2]+"/"+m[1]:""; };
+const jcourt=d=>JOURS[d.getDay()]+" "+pad(d.getDate())+"/"+pad(d.getMonth()+1);
+const hfr=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
+
+/* ===================== Ce que ce poste a en cours (brouillons des outils, jamais envoyés ailleurs) ===================== */
+function locaux(){ const out=[], lire=k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
+  const n=lire("burkhard-necro-v4"); if(n&&(n.nom||n.prenom)) out.push({prenom:n.prenom||"",nom:n.nom||"",dd:ymd(n.dod),obs:ymd(n.cerDate),cim:n.cimetiere||"",loc:"necro"});
+  const i=lire("burkhard-info-dossier-v1"); if(i&&i.nom){ const c=couper(i.nom), riche=Object.keys(i).some(k=>k[0]!=="_"&&k!=="nom"&&k!=="dosId"&&(Array.isArray(i[k])?i[k].length:!!i[k]));
+    out.push({prenom:c.p,nom:c.n,id:+i.dosId||0,dd:ymd(i.deces),loc:i._sent?"infoOk":"info",riche}); }
+  ["gravure","medaillon","urne","keskastel"].forEach(p=>{ const b=lire("burkhard-brouillon-"+p); if(b&&b.o&&Date.now()-(+b.t||0)<7*864e5&&(b.o.nom||b.o.prenom)) out.push({prenom:b.o.prenom||"",nom:b.o.nom||"",loc:p}); });
+  return out; }
+
+/* ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+   Adresse de retour : seule la page necro/ est déclarée dans Entra (vérifié le 15/12/2026). */
+const SC_SITES=["Sites.Read.All"], SC_FILES=["Files.ReadWrite"];
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+let app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+async function msalInit(){ if(app) return app;
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  try{ return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  catch(e){   // fenêtre de connexion bloquée : aller-retour Microsoft en page entière, retour ici tout seul
+    if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({scopes:sc,account:a||undefined,loginHint:BOX,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return r.json(); }
+async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; }
+
+/* ===================== Ce que l'agence a déjà (lecture seule) ===================== */
+let COMMUN={dos:[],info:[],plan:[],reg:[]}, CONN=DEMO?"ok":"attente";
+async function charger(interactive){
+  if(DEMO){ demo(); CONN="ok"; fusion(); route(); return; }
+  try{
+    const t=await token(SC_SITES,interactive), G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
+    const [dos,info,plan]=await Promise.all([
+      tout(G+"Dossiers/items?$expand=fields($select=Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques)&$top=999",t),
+      tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
+      tout(G+"Planning/items?$expand=fields&$top=999",t).catch(()=>[])]);
+    let reg=[];
+    try{ const tf=await token(SC_FILES,false), r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+tf},cache:"no-store"});
+      if(r.ok){ const j=await r.json(); if(Array.isArray(j)) reg=j; } }catch(e){}
+    COMMUN={dos,info,plan,reg}; CONN="ok";
+  }catch(e){ CONN="non"; if(interactive) dire("Connexion pas terminée : recliquez et choisissez "+BOX+", sans fermer la fenêtre Microsoft."); }
+  fusion(); route();
+}
+/* exemples inventés (?demo) : rien n'est lu ni enregistré */
+function demo(){ const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d; }, iso=d=>d.toISOString();
+  const a=j(1); a.setHours(14,0,0,0); const b=j(2); b.setHours(9,30,0,0); const c=j(2); c.setHours(10,30,0,0);
+  COMMUN={dos:[{id:"3",fields:{Defunt:"Paul DURAND",DateDeces:iso(j(0))}},{id:"2",fields:{Defunt:"Marie MARTIN",DateDeces:iso(j(-1)),DateObseques:iso(j(3)),Cimetiere:"Forbach"}},{id:"1",fields:{Defunt:"Jean DUPONT",DateDeces:iso(j(-2)),DateObseques:iso(b),Cimetiere:"Behren-lès-Forbach"}}],
+    info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1}}],
+    plan:[{id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(a),Statut:"Prévu"}},{id:"2",fields:{Title:"Jean DUPONT",TypeInter:"Cérémonie",Quand:iso(b),Statut:"Prévu"}},{id:"3",fields:{Title:"Jean DUPONT",TypeInter:"Inhumation",Quand:iso(c),Statut:"Prévu"}}],
+    reg:[{prenom:"Jean",nom:"DUPONT",outils:["Nécro","Gravure"]},{prenom:"Marie",nom:"MARTIN",outils:["Nécro"]}]}; }
+
+/* ===================== Un dossier = tout ce qu'on sait de ce défunt, toutes sources réunies ===================== */
+let DOS=[], CUR=null, INFO_POSTE=null;   // INFO_POSTE : l'Info de dossier commencée sur ce poste et pas envoyée
+const OUTIL={"Nécro":"necro","Gravure":"gravure","Médaillon":"medaillon","Urne":"urne","Bon Keskastel":"keskastel"};
+function fusion(){
+  const M=new Map(), garde=n=>TEST||!/SUPPRIMER/i.test(String(n||""));
+  const fiche=(prenom,nom)=>{ const k=cle(prenom+" "+nom); if(!k) return null; let d=M.get(k);
+    if(!d){ d={k,prenom:"",nom:"",dd:"",obs:"",cim:"",id:0,fait:{},cours:{},plan:[]}; M.set(k,d); }
+    if(!d.nom&&nom){ d.nom=nom; d.prenom=prenom; } return d; };
+  const DEMOLOC=DEMO?[{prenom:"Marie",nom:"MARTIN",loc:"info"}]:null; INFO_POSTE=null;
+  (DEMOLOC||locaux()).forEach(x=>{ if(!garde(x.nom+" "+x.prenom)) return; const d=fiche(x.prenom,x.nom); if(!d) return;
+    if(x.loc==="infoOk") d.fait.infoPoste=1; else d.cours[x.loc]=1;
+    if(x.loc==="info"&&x.riche) INFO_POSTE=d;
+    if(x.id&&!d.id) d.id=x.id; ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=x[c]; }); });
+  COMMUN.dos.slice().sort((a,b)=>b.id-a.id).forEach(it=>{ const f=it.fields||{}; if(!f.Defunt||!garde(f.Defunt)) return; const c=couper(f.Defunt), d=fiche(c.p,c.n); if(!d) return;
+    if(!d.id) d.id=+it.id||0; d.dd=ymd(f.DateDeces)||d.dd; d.obs=ymd(f.DateObseques)||d.obs; d.cim=f.Cimetiere||d.cim; });
+  COMMUN.reg.forEach(x=>{ if(!x||!x.nom||!garde(x.nom+" "+(x.prenom||""))) return; const d=fiche(x.prenom||"",x.nom); if(!d) return;
+    (x.outils||[]).forEach(o=>{ if(OUTIL[o]) d.fait[OUTIL[o]]=1; }); ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=c==="cim"?x[c]:ymd(x[c]); }); });
+  const parId=new Map([...M.values()].filter(d=>d.id).map(d=>[d.id,d]));
+  COMMUN.info.forEach(it=>{ const f=it.fields||{}; if(!garde(f.Title)) return; let d=parId.get(+f.DossierID); if(!d&&f.Title){ const c=couper(f.Title); d=fiche(c.p,c.n); } if(d) d.fait.info=1; });
+  COMMUN.plan.forEach(it=>{ const f=it.fields||{}; if(!f.Title||!garde(f.Title)||f.Statut==="Annulé") return; const c=couper(f.Title), d=fiche(c.p,c.n); if(!d) return;
+    const q=f.Quand?new Date(f.Quand):null; d.plan.push({type:f.TypeInter||"",quand:q&&!isNaN(q)?q:null}); });
+  DOS=[...M.values()];
+}
+
+/* ===================== Ce qui est déjà fait, en une ligne ===================== */
+const pastille=(c,t)=>`<i class="st ${c}">${t}</i>`;
+function prochaine(d){ const auj=new Date(); auj.setHours(0,0,0,0); const L=d.plan.filter(p=>p.quand).sort((a,b)=>a.quand-b.quand); return L.find(p=>p.quand>=auj)||null; }
+function etatNecro(d){ return d.fait.necro?pastille("ok","✅ Déjà rentrée"):d.cours.necro?pastille("run","⏳ En cours sur ce poste"):""; }
+function etatInfo(d){ return d.fait.info?pastille("ok","✅ Envoyée"):d.fait.infoPoste?pastille("ok","✅ Envoyée de ce poste"):d.cours.info?pastille("run","⏳ En cours sur ce poste"):""; }
+function etatPlan(d){ return d.plan.length?pastille("inf","📅 "+d.plan.length+" au planning"):""; }
+function prochainePlan(d){ const p=prochaine(d); return p?"Prochaine : "+(p.type||"mission")+", "+jcourt(p.quand)+(p.quand.getHours()||p.quand.getMinutes()?" à "+hfr(p.quand):""):""; }
+function etatBon(d,k){ return d.fait[k]?pastille("ok","✅ Fait"):d.cours[k]?pastille("run","⏳ En cours"):""; }
+function resume(d){ const P=[];
+  if(d.fait.necro) P.push(pastille("ok","📰 Nécro")); else if(d.cours.necro) P.push(pastille("run","📰 Nécro en cours"));
+  if(d.fait.info||d.fait.infoPoste) P.push(pastille("ok","📋 Info de dossier")); else if(d.cours.info) P.push(pastille("run","📋 Info de dossier en cours"));
+  if(d.plan.length) P.push(pastille("inf","📅 "+d.plan.length+" au planning"));
+  [["gravure","✏️ Gravure"],["medaillon","🖼️ Médaillon"],["urne","⚱️ Urne"],["keskastel","🪨 Keskastel"]].forEach(([k,t])=>{ if(d.fait[k]) P.push(pastille("ok",t)); else if(d.cours[k]) P.push(pastille("run",t+" en cours")); });
+  return P.join(""); }
+function sousTitre(d){ return [d.dd?"décès le "+jfr(d.dd):"",d.obs?"obsèques le "+jfr(d.obs):"",d.cim?"cimetière de "+d.cim:""].filter(Boolean).join(" · "); }
+
+/* ===================== Vue 1 : la liste ===================== */
+let TOUT=false;
+const adresse=d=>"#defunt="+encodeURIComponent(nomDe(d))+(d.id?"&id="+d.id:"");
+const AIDE="Déjà rentré ? Tapez 3 lettres du nom : il apparaît juste en dessous.";
+function trouves(){ const mots=norm($("pr").value+" "+$("nm").value).split(" ").filter(Boolean);
+  return {mots,L:mots.length?DOS.filter(d=>{ const t=norm(d.prenom+" "+d.nom).split(" "); return mots.every(m=>t.some(x=>x.startsWith(m))); }):DOS}; }
+function liste(){
+  const {mots,L}=trouves(); $("hint").textContent=AIDE; $("hint").style.color="";
+  $("hL").textContent=mots.length?"Déjà rentré ?":"Dossiers récents";
+  const max=mots.length?30:(TOUT?400:8), vus=L.slice(0,max);
+  let h=vus.map(d=>`<a class="row" href="${esc(adresse(d))}"><span class="rn"><b>${esc(nomDe(d))}</b>${sousTitre(d)?`<span>${esc(sousTitre(d))}</span>`:""}</span><span class="rp">${resume(d)}</span><em>›</em></a>`).join("");
+  if(!vus.length) h=`<div class="vide">${mots.length?"Aucun dossier à ce nom pour l'instant : c'est un nouveau dossier. Complétez le nom, puis « Ouvrir le dossier ».":CONN==="attente"?"Recherche des dossiers de l'agence…":"Aucun dossier pour l'instant. Tapez le nom du défunt ci-dessus pour ouvrir le premier."}</div>`;
+  else if(!mots.length&&L.length>max) h+=`<button type="button" class="plus" id="plus">Voir les ${L.length} dossiers</button>`;
+  $("liste").innerHTML=h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
+  $("ouvrir").disabled=norm($("nm").value).length<2;
+}
+function note(){ const h=CONN==="non"?`<button type="button" class="cx" data-cx="1">🔑 Se connecter à ${esc(BOX)} pour voir les dossiers de l'agence</button>`
+    :CONN==="attente"&&DOS.length?"Recherche des dossiers de l'agence…":"";
+  $("noteA").innerHTML=h; $("noteB").innerHTML=CONN==="non"?h.replace("pour voir les dossiers de l'agence","pour voir ce qui est déjà fait"):""; }
+function dire(t){ $("bandeau").innerHTML=t?`<div class="demo">${esc(t)}</div>`:""; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-cx]"); if(!b) return; b.disabled=true; b.textContent="Connexion…"; dire(""); charger(true); });
+$("pr").addEventListener("input",liste); $("nm").addEventListener("input",liste);
+$("who").addEventListener("submit",e=>{ e.preventDefault(); const nom=$("nm").value.replace(/\s+/g," ").trim().toUpperCase(), pr=beauP($("pr").value.replace(/\s+/g," ").trim()); if(norm(nom).length<2){ $("nm").focus(); return; }
+  const k=cle(pr+" "+nom); let d=DOS.find(x=>x.k===k);
+  if(!d&&!pr){ const L=trouves().L;                      // 3 lettres du nom puis Entrée : on ouvre le dossier trouvé, on n'en crée pas un au nom tronqué
+    if(L.length===1) d=L[0];
+    else if(L.length>1){ $("hint").textContent="Plusieurs dossiers à ce nom : touchez la bonne ligne ci-dessous, ou ajoutez le prénom pour un nouveau dossier."; $("hint").style.color="#b25000"; return; } }
+  location.hash=adresse(d||{prenom:pr,nom,id:0}).slice(1); });
+
+/* ===================== Vue 2 : le dossier ===================== */
+const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
+  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"]];
+function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
+function dossier(){ const d=CUR; $("garde").hidden=true;
+  $("dN").textContent=nomDe(d); $("dS").textContent=sousTitre(d); document.title=nomDe(d)+" – Dossier – PF BURKHARD";
+  $("tNec").href=vers("necro/",[["deces",d.dd],["obs",d.obs],["cim",d.cim]]); $("sNec").innerHTML=etatNecro(d);
+  $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
+  $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
+  $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
+}
+
+/* Une seule Info de dossier à la fois par poste : l'ouvrir pour un autre défunt efface celle qui est commencée et pas envoyée.
+   On prévient avant, ici, plutôt que de perdre une saisie. */
+$("tInf").addEventListener("click",e=>{ const b=INFO_POSTE; if(!b||!CUR||b.k===CUR.k) return; e.preventDefault();
+  $("garde").innerHTML=`<p>⚠️ Sur ce poste, une Info de dossier est commencée pour <b>${esc(nomDe(b))}</b> et n'est pas encore envoyée. L'ouvrir pour <b>${esc(nomDe(CUR))}</b> efface ce qui a été saisi pour ${esc(nomDe(b))}.</p>
+   <div><a class="p" href="${esc("info-dossier/#defunt="+encodeURIComponent(nomDe(b))+(b.id?"&id="+b.id:""))}">Finir d'abord ${esc(nomDe(b))}</a><a href="${esc($("tInf").getAttribute("href"))}">Ouvrir quand même pour ${esc(nomDe(CUR))}</a></div>`;
+  $("garde").hidden=false; $("garde").scrollIntoView({block:"nearest",behavior:"smooth"}); });
+
+/* ===================== Aiguillage : le dièse dit quel dossier est ouvert ===================== */
+function lire(){ let H; try{ H=new URLSearchParams(location.hash.slice(1)); }catch(e){ return null; } const n=sansNee(H.get("defunt")||""); return n?{nom:n,id:+H.get("id")||0}:null; }
+function route(){ const h=lire();
+  if(h){ const k=cle(h.nom), c=couper(h.nom);
+    CUR=(h.id&&DOS.find(d=>d.id===h.id&&d.k===k))||DOS.find(d=>d.k===k)||{k,prenom:c.p,nom:c.n,dd:"",obs:"",cim:"",id:h.id,fait:{},cours:{},plan:[]};
+    dossier(); $("vA").hidden=true; $("vB").hidden=false; }
+  else{ CUR=null; document.title="Dossier – PF BURKHARD"; liste(); $("vB").hidden=true; $("vA").hidden=false; }
+  note(); }
+window.addEventListener("hashchange",()=>{ route(); window.scrollTo(0,0); if(!CUR){ $("pr").value=""; $("nm").value=""; liste(); } });
+window.addEventListener("pageshow",e=>{ if(e.persisted){ fusion(); route(); charger(false); } });   // retour arrière : on relit ce qui a changé
+
+/* ===================== Démarrage ===================== */
+if(DEMO) dire("👀 Exemples inventés : rien n'est lu ni enregistré.");
+fusion(); route();
+if(!CUR&&matchMedia("(min-width:821px)").matches) $("pr").focus();
+charger(false);
+</script>
+</body>
+</html>
