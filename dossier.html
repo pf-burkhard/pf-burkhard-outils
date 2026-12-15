@@ -290,7 +290,7 @@ $("who").addEventListener("submit",e=>{ e.preventDefault(); const nom=$("nm").va
 
 /* ===================== Vue 2 : le dossier ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
-  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"]];
+  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"],["🏛️","Mairie","mairie.html",""]];   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
 /* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
 const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie","k"]];
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
@@ -299,7 +299,7 @@ function dossier(){ const d=CUR;
   $("tNec").href=vers("necro/",[["deces",d.dd],["obs",d.obs],["cim",d.cim]]); $("sNec").innerHTML=etatNecro(d);
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
-  $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
+  $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
   $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>`<a class="card bon" href="${esc(vers("suivi/?t="+k))}"><span class="e">${e}</span><b>${esc(t)}</b></a>`).join("");
 }
 
@@ -321,5 +321,6 @@ fusion(); route();
 if(!CUR&&matchMedia("(min-width:821px)").matches) $("pr").focus();
 charger(false);
 </script>
+<script src="lib/qui.js"></script><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>

@@ -12,6 +12,7 @@
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:18px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
 main{max-width:940px;margin:0 auto;padding:30px 20px 46px}
 small.m{display:block;color:#86868b;font-weight:600;font-size:14px;letter-spacing:.02em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 h1{margin:2px 0 22px;font-size:38px;font-weight:700;letter-spacing:-.02em}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:4px solid rgba(0,113,227,.4);outline-offset:3px}
@@ -37,7 +38,7 @@ a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgb
 </head>
 <body>
 <main>
-<small class="m">PF BURKHARD</small>
+<div class="hd"><small class="m">PF BURKHARD</small><span data-qui-chip></span></div>
 <h1>Que voulez-vous faire ?</h1>
 <a class="go" href="dossier.html"><i>＋</i><div><b>Nouveau dossier ou retrouver un défunt</b><span>Le nom se tape une seule fois : nécro, fiches porteurs, planning et bons suivent.</span></div><em>›</em></a>
 <div class="grid">
@@ -50,9 +51,13 @@ a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgb
 <a class="app" href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">Ouvrir l'Appli Suivi BURKHARD ›<span>Encaissements, annuaire, chambre funéraire</span></a>
 </main>
 <script>
-/* La personne connectée (?qui=) suit vers les pages qui savent la lire. */
+/* On s'identifie une seule fois, ici (lib/qui.js) : le prénom est mémorisé sur l'appareil et toutes les pages le lisent.
+   Venu de l'appli avec ?qui= : le prénom suit aussi dans les liens, et suit encore si on le change ici. */
 (function(){ var q=new URLSearchParams(location.search).get("qui"); if(!q) return;
-  document.querySelectorAll("a[data-qui]").forEach(function(a){ var h=a.getAttribute("href"); a.setAttribute("href",h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(q)); }); })();
+  function poser(n){ document.querySelectorAll("a[data-qui]").forEach(function(a){ var h=a.getAttribute("data-h")||a.getAttribute("href"); a.setAttribute("data-h",h);
+    a.setAttribute("href",n?h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(n):h); }); }
+  poser(q); document.addEventListener("pfqui",function(e){ poser(e.detail&&e.detail.qui); }); })();
 </script>
+<script src="lib/qui.js"></script>
 </body>
 </html>
