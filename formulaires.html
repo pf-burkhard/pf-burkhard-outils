@@ -188,7 +188,7 @@ $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.
  finally{$("bSend").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel
 (function(){const bar=document.createElement("div");bar.className="dosbar";bar.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e5e5ea;padding:10px 28px";
- bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Barbone) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:12.5px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
+ bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:12.5px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
  const h=document.querySelector("header");h.parentNode.insertBefore(bar,h.nextSibling);
  if(PRE.nom||PRE.prenom)$("dosQ").value=[PRE.prenom,(PRE.nom||"").toUpperCase()].filter(Boolean).join(" ");
  let L=[];const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.dd?" · † "+x.dd.split("-").reverse().join("/"):"");

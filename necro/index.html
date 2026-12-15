@@ -574,7 +574,7 @@ function avisHTML(){
    <div class="blk"><h3>🪧 L'avis</h3>
    ${MODE==="both"?"":`<button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
    <p class="olnote">Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word de l'avis déjà joint. Relisez, puis Envoyer.</p>
-   `}${MODE==="avis"?`<button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#1d1d1f">🖨 Imprimer l'avis</button>`:""}<div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 L\'envoi se fait à la dernière étape : ① la nécro, puis ② l\'avis.</p>':""}${MODE==="avis"?'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
+   `}${MODE==="avis"?`<button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#1d1d1f">🖨 Imprimer l'avis</button>`:""}<div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 L\'envoi se fait à la dernière étape : ① la nécro, puis ② l\'avis.</p>':""}${MODE==="avis"?GO_INFO+'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
 }
 // ---------- validation & envoi ----------
 let editing=false;
@@ -590,6 +590,8 @@ function ready(){ const {C}=state(); const E=blocking(C); const why=[]; if(E.len
 function famMail(o){ const n=d.famNom.trim()?`${d.famCiv} ${d.famNom.trim().toUpperCase()}`:d.famCiv; return `Bonjour ${n},\n\nVoici le texte de la nécrologie qui paraîtra dans le Républicain Lorrain${o.photo?", avec la photo jointe":""}.\n\nPouvez-vous bien vérifier les noms, prénoms, dates et lieux, puis nous répondre « OK » ou nous indiquer les corrections ?\n\n────────────\n${o.texte}\n────────────\n\nMerci beaucoup !`; }
 function rlMail(o){ return `Bonjour,\n\n${d.rectif==="1"?"Suite à une erreur, pouvez-vous remplacer la nécrologie envoyée précédemment par celle-ci":"Voici une nécrologie à faire paraître"} sous ${up(d.parCommune)}, le ${fdLong(d.parDate)}${o.photo?", avec la photo en pièce jointe":""}.\n\n${o.texte}\n\nMerci beaucoup !`; }
 const hhmm=t=>{ const x=new Date(t); return x.getHours()+" h "+String(x.getMinutes()).padStart(2,"0"); };
+// La nécro connaît déjà le défunt, la cérémonie, le lieu de repos et la suite : la page Info de dossier les reprend (fiches des porteurs).
+const GO_INFO=`<a class="btn big" id="goInfo" href="../info-dossier/" target="_blank" rel="noopener" style="margin-top:14px">📋 Ensuite : Info de dossier → fiches des porteurs</a><p class="olnote">Ce qui est tapé ici est repris : il reste la mise en bière, le cercueil et la suite.</p>`;
 function envoiHTML(){
   const {o,C}=state(), r=ready(), E=C.filter(c=>c.t==="err"), W=C.filter(c=>c.t==="warn"), sc=score(C,d), n=E.length+W.length;
   const first=(E[0]||W[0]||{}).m||"";
@@ -608,7 +610,7 @@ function envoiHTML(){
    
    <div class="actions" style="margin-top:12px"><button class="btn" type="button" id="wNecro">📝 Nécro dans Word</button><button class="btn" type="button" id="cpObj">📋 Copier l'objet</button><button class="btn" type="button" id="cpRL">📋 Copier le texte</button></div>
    <pre class="mail">${esc("Objet : "+o.objet+"\n\n"+rlMail(o))}</pre></details>
-  <button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>`;
+  ${GO_INFO}<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>`;
 }
 const stepOf=k=>{ const i=STEPS.findIndex(s=>s.keys.includes(k)); return i<0?STEPS.length-1:i; };
 
@@ -1006,6 +1008,14 @@ document.addEventListener("click",ev=>{
 // libellés des boutons
 function relabel(){} // libellés écrits directement dans les boutons
 new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true}); relabel();
+// ----- suite du dossier : ce que la page Info de dossier reprend de la nécro (en plus du défunt)
+const NEC_PLUS={obsH:"cerHeure",obsL:"cerLieu",obsC:"cerCommune",obsT:"ceremType",suite:"suite",rep:"repose",repT:"reposeTxt",repM:"morgueCom"};
+const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").replace(/\s+/g," ").trim(); if(v) o[k]=v; } return o; };
+document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("#goInfo"); if(!a) return;
+  const B={sexe:"sexe",prenom:"prenom",nom:"nom",nee:"nomNaiss",dn:"dob",dd:"dod",cim:"cimetiere",obs:"cerDate"}, x={};
+  for(const k in B){ const v=String(d[B[k]]??"").replace(/\s+/g," ").trim(); if(v) x[k]=v; }
+  try{ localStorage.setItem("burkhard-necro-vers-info",JSON.stringify({t:Date.now(),x:necPlus(x)})); }catch(e){}
+  try{ window.dosSave&&window.dosSave(); }catch(e){} },true);
 (function(){ if(!GRAPH_ON) return;
  const FILE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json", TOOL="Nécro";
  const U="https://graph.microsoft.com/v1.0/me/drive/root:/"+FILE.split("/").map(encodeURIComponent).join("/")+":/content";
@@ -1022,10 +1032,12 @@ new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true
    PFDOS.link(el("dosN"),msalApp,gAccount(),load); }
  el("dosQ").addEventListener("change",()=>{ const x=list.find(x=>lab(x)===el("dosQ").value); if(!x) return;
    for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });
- window.dosSave=async function(){ if(!gAccount()||!clean(d.nom)) return; const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); 
+ window.dosSave=async function(){ if(!gAccount()||!clean(d.nom)) return; const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); necPlus(o0);
+
    const key=x=>String(x.nom||"").toUpperCase()+"|"+String(x.prenom||"").toLowerCase();
    try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); if(r.ok) list=await r.json(); }catch(e){}
    const o=list.find(x=>key(x)===key(o0))||{outils:[]}; Object.assign(o,o0,{maj:new Date().toISOString().slice(0,10)}); o.outils=[...new Set([...(o.outils||[]),TOOL])];
+   for(const k in NEC_PLUS) if(!(k in o0)) delete o[k];   // ce que la nécro ne dit plus (ex. cérémonie retirée) ne reste pas dans la liste
    list=[o,...list.filter(x=>x!==o&&!PFDOS.isAppli(x))].slice(0,500);
    try{ await fetch(U,{method:"PUT",headers:{Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},body:JSON.stringify(list)}); }catch(e){ console.warn("dossiers",e); } };
  window.PFDEF={name:()=>!(clean(d.prenom)||clean(d.nom))?"":clean([d.sexe==="F"?"Madame":d.sexe==="M"?"Monsieur":"",clean(d.prenom),up(d.nom)].join(" ")),
