@@ -1035,6 +1035,7 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
    PFDOS.link(el("dosN"),msalApp,gAccount(),load); }
  el("dosQ").addEventListener("change",()=>{ const x=list.find(x=>lab(x)===el("dosQ").value); if(!x) return;
    for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); if(el("dosN")) el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });
+ window.necDosFind=(want,K)=>list.find(x=>x&&K(x.nom,x.prenom)===want)||null; window.necDosPret=()=>list.length>0;
  window.dosSave=async function(){ if(!gAccount()||!clean(d.nom)) return; const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); necPlus(o0);
 
    const key=x=>String(x.nom||"").toUpperCase()+"|"+String(x.prenom||"").toLowerCase();
@@ -1060,13 +1061,20 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
 var sp=function(s){var w=String(s||"").trim().split(/\s+/),N=[],P=[];w.forEach(function(x){(x.length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)?N:P).push(x)});if(!N.length&&w.length>1){N=[w.pop()];P=w}return{p:P.join(" "),n:N.join(" ")}};
 var o=sp(q),K=function(n,p){return norm(n)+"|"+norm(p).slice(0,4)},want=K(o.n,o.p);
 var fill=function(){var m={dod:Q.get("deces"),cerDate:Q.get("obs"),cerHeure:Q.get("heure"),cimetiere:Q.get("cim"),cerCommune:Q.get("commune")};for(var k in m){if(m[k]&&!d[k])d[k]=m[k]}};
+/* 15/12 nuit : arrivée par la page du dossier → on reprend aussi naissance, décès, cimetière et cérémonie connus dans le registre des outils
+   (seulement les cases encore vides ; rien d'autre ne change). */
+var dosFill=function(){var k=0,t=setInterval(function(){k++;var ok=window.necDosPret&&window.necDosPret();if(!ok&&k<40)return;clearInterval(t);if(!ok)return;
+  try{var x=window.necDosFind(want,K);if(!x||!d||K(d.nom,d.prenom)!==want)return;
+  var M={sexe:"sexe",nee:"nomNaiss",dn:"dob",dd:"dod",cim:"cimetiere",obs:"cerDate",obsT:"ceremType",obsH:"cerHeure",obsL:"cerLieu",obsC:"cerCommune",suite:"suite"},ch=0;
+  for(var a in M){var v=x[a];if(a==="sexe")v=/^(f|mme|madame)/i.test(v||"")?"F":/^(m|monsieur)/i.test(v||"")?"M":"";if(v&&!d[M[a]]){d[M[a]]=v;ch++}}if(x.cim&&!d.suite){d.suite="inh";ch++}
+  if(ch){save();renderStep()}}catch(e){console.warn("dosFill",e)}},250)};
 var go=async function(){try{
-  if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)===want){fill();save();renderStep();toast("📝 Nécro de "+o.p+" "+o.n+" reprise");return}
+  if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)===want){fill();save();renderStep();toast("📝 Nécro de "+o.p+" "+o.n+" reprise");dosFill();return}
   var r=window.regFind?window.regFind(want,K):null;
-  if(r&&window.regReopen){await window.regReopen(r.id);fill();save();renderStep();return}
+  if(r&&window.regReopen){await window.regReopen(r.id);fill();save();renderStep();dosFill();return}
   if(d&&(d.nom||d.prenom)&&window.archiveCurrent)await window.archiveCurrent();
   d=blank();seen=new Set();if(photoURL)URL.revokeObjectURL(photoURL);photoURL="";photoBlob=null;showSur=false;showNaiss=false;showLieu=false;wipeDraft();
-  d.prenom=o.p;d.nom=o.n;fill();save();cur=0;goStep(0);toast("🆕 Nouvelle nécro : "+o.p+" "+o.n,3500);
+  d.prenom=o.p;d.nom=o.n;fill();save();cur=0;goStep(0);toast("🆕 Nouvelle nécro : "+o.p+" "+o.n,3500);dosFill();
 }catch(e){console.warn("defunt",e)}};
 var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n>30){clearInterval(iv);go()}},100);
 })();
