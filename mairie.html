@@ -502,7 +502,7 @@ if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : 
   /* Venu d'un geste préparé (page du dossier, lib/gestes.js) : la demande, le jour, l'heure et le cimetière sont déjà mis */
   const dm=DEMANDES.find(x=>x.id===arg("demande"));
   if(dm){ R=dm; R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
-    ["jour","heure","cim"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
+    ["jour","heure","cim","lieu"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
     const b=document.querySelector('#dem [data-d="'+dm.id+'"]'); if(b) b.classList.add("on"); dessinerChamps(); }
   if(n&&arg("geste")) GESTE={nom:n,id:arg("geste")}; })();
 maj(); charger(false);
