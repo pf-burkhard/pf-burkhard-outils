@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écrire à la mairie – PF BURKHARD</title>
+<!-- 15/12/2026 : « 🏛️ Écrire à la mairie » en un clic.
+     Le défunt vient du dossier (après le dièse : #defunt=Prénom NOM), la mairie et son adresse viennent de l'Annuaire
+     (liste SharePoint « Annuaire », type « Mairie (état civil) »), la demande se choisit parmi celles que l'agence envoie
+     réellement (textes repris des mails envoyés par contact@, aucun texte juridique inventé), les scans se glissent,
+     et le mail part depuis contact@ après un aperçu. Objet normé « Mairie de X – AAAA-MM-JJ – Demande – NOM Prénom »
+     pour que le flux « Suivi des envois » le range et le note tout seul.
+     ?test=prenom@pf-burkhard.fr : le mail ne part qu'à cette adresse, objet « TEST – … » (ignoré par le flux).
+     ?demo : exemples inventés, rien ne part. Aucun fond sombre. La page n'écrit nulle part : elle envoie un mail, c'est tout. -->
+<script src="lib/dossiers-appli.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+body{padding:16px 22px 40px}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+.top small{display:block;color:#86868b;font-weight:600;font-size:13px}
+.top h1{margin:2px 0 0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.top p{margin:6px 0 0;color:#6e6e73;font-size:15px}
+.top .conn{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:#6e6e73}
+button{font:inherit;cursor:pointer}
+.b{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px}
+.b:hover{border-color:#0071e3;color:#0071e3}
+.b.go{background:#0071e3;border-color:#0071e3;color:#fff;font-size:18px;font-weight:700;padding:14px 24px;min-height:54px}
+.b.go:hover{background:#0a7cf0;color:#fff}.b.go:disabled{opacity:.45;cursor:default}
+.b.lien{border:0;background:none;color:#0071e3;padding:4px 6px;min-height:0;font-weight:600;font-size:14px}
+:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+#essai{background:#fff8e1;border:1px solid #f5d98a;color:#7a5200;border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;margin:0 0 12px}
+.card{background:#fff;border-radius:20px;padding:18px 20px 20px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.card h2{margin:0 0 12px;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.card h2 i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;background:#e8f1fd;color:#0071e3;display:grid;place-items:center;font-size:15px;font-weight:700}
+.card h2 i.ok{background:#e4f8ea;color:#1d8a3a}
+.card h2 span{margin-left:auto;font-size:14px;font-weight:600;color:#1d8a3a}
+label.l{display:block;font-size:13px;font-weight:600;color:#6e6e73;margin:0 0 5px 2px}
+input[type=text],input[type=email],input[type=date],input[type=time],textarea{font:inherit;width:100%;border:1px solid #d2d2d7;border-radius:12px;padding:11px 13px;background:#fff;color:#1d1d1f;min-height:48px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
+.row{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pk{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:980px;padding:10px 16px;font-weight:600;min-height:46px}
+.pk:hover{border-color:#0071e3}
+.pk.on{background:#0071e3;border-color:#0071e3;color:#fff}
+.find{background:#f0f7ff;border:2px solid #0071e3;border-radius:18px;padding:14px 16px;margin:0 0 6px}
+.find b{display:block;font-size:18px;font-weight:800}.find small{display:block;color:#424245;font-size:14px;margin:0 0 8px}
+.ou{text-align:center;color:#86868b;font-size:13px;margin:6px 0 10px}
+.sug{display:grid;gap:6px;margin-top:8px}
+.sug button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:12px;padding:10px 14px;min-height:48px;color:#1d1d1f}
+.sug button:hover{border-color:#0071e3;background:#f5faff}
+.sug button b{font-weight:700}.sug button span{color:#6e6e73;font-size:14px;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.vite{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:#6e6e73}
+.vite button{border:1px solid #d2d2d7;background:#fff;border-radius:980px;padding:7px 13px;font-weight:600;font-size:15px;color:#1d1d1f;min-height:38px}
+.vite button:hover{border-color:#0071e3;color:#0071e3}
+#mFiche{background:#f5f5f7;border-radius:14px;padding:12px 14px;margin-top:10px}
+#mFiche b{font-size:18px}#mFiche .ad{display:block;color:#0071e3;font-weight:600;overflow-wrap:anywhere}
+#mFiche small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
+#mFiche .bas{display:block;background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14.5px}
+.dem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dem button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:16px;padding:14px;min-height:74px;color:#1d1d1f}
+.dem button i{font-style:normal;font-size:28px;flex:none}
+.dem button b{display:block;font-size:17px;font-weight:700}.dem button span{display:block;color:#6e6e73;font-size:13.5px;margin-top:1px}
+.dem button:hover{border-color:#0071e3}
+.dem button.on{border-color:#0071e3;box-shadow:0 0 0 2px #0071e3;background:#f5faff}
+#dChamps{margin-top:14px}
+.aide{color:#6e6e73;font-size:14px;margin:8px 2px 0}
+#drop{border:2px dashed #b9d6f7;background:#f7fbff;border-radius:16px;padding:22px 16px;text-align:center;color:#0071e3;font-weight:600;cursor:pointer}
+#drop.sur{background:#e8f1fd;border-color:#0071e3}
+#drop small{display:block;color:#6e6e73;font-weight:500;font-size:14px;margin-top:3px}
+#pjL{display:grid;gap:6px;margin-top:10px}
+#pjL div{display:flex;align-items:center;gap:10px;background:#f5f5f7;border-radius:12px;padding:9px 12px;font-size:15px}
+#pjL div b{font-weight:600;overflow-wrap:anywhere}#pjL div span{color:#6e6e73;font-size:13.5px;margin-left:auto;white-space:nowrap}
+#pjL div button{border:0;background:none;color:#0071e3;font-weight:700;padding:4px 6px}
+#fin{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#manque{flex:1 1 260px;font-size:15.5px;color:#6e6e73}
+#manque b{color:#1d1d1f}
+#msg{border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:600;background:#e4f8ea;color:#14532d}
+#msg.err{background:#fff1f2;color:#9f1239}
+#pfdBan button{margin-left:auto;background:#fff;color:#0071e3;border:1px solid #cfe3fb;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px}
+/* le bandeau du défunt et la ligne « Accueil » (posés par lib/dossier-barre.js) : même largeur que la page */
+body>#pfdBan.pfdSeul{max-width:980px;margin:0 auto 12px}
+body>#pfdNav{max-width:980px;margin:0 auto}
+/* aperçu du mail (même fenêtre claire que les bons) */
+#ap{position:fixed;inset:0;z-index:999;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+#ap .bx{background:#fff;border-radius:18px;max-width:760px;width:100%;max-height:94vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+#ap h3{margin:0 0 12px;font-size:21px}
+#ap .t{background:#fff8e1;border:1px solid #f5d98a;color:#7a5200;border-radius:10px;padding:7px 11px;font-weight:700;margin-bottom:10px;font-size:15px}
+#ap .g{display:grid;grid-template-columns:64px 1fr;gap:8px 10px;align-items:center;margin-bottom:10px}
+#ap .g b{color:#6e6e73;font-size:14px}#ap .g span{overflow-wrap:anywhere}
+#ap textarea{min-height:250px}
+#ap .pj{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#ap .pj span{background:#f5f5f7;border-radius:9px;padding:6px 10px;font-size:14px}
+#ap .ac{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
+@media(max-width:640px){#pfdBan>span:first-of-type{display:none}#pfdBan .pfdN{order:1;flex-basis:100%}#pfdBan button{order:0;padding:6px 10px}#pfdBan button span{display:none}}
+@media(max-width:760px){.card h2{flex-wrap:wrap}.card h2 span{flex-basis:100%;margin:-6px 0 0 38px}body{padding:12px 12px 32px}.top h1{font-size:28px}.dem{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row>*{grid-column:auto}
+  .card{padding:16px 14px 18px}#ap .ac{grid-template-columns:1fr}.b.go{width:100%}.top .conn{margin-left:0}}
+@media print{#pfdBan,#drop,.top .conn,#fin{display:none!important}}
+</style>
+</head>
+<body>
+<div id="pfdBan" class="pfdSeul" style="display:none"><span>🕊️</span><span class="pfdN"></span><button type="button" id="bChg">Changer<span> de défunt</span></button></div>
+<div class="wrap">
+<header class="top">
+  <div><small>PF BURKHARD</small><h1>🏛️ Écrire à la mairie</h1><p>Le défunt, la mairie, la demande : le mail est prêt. Rien ne part sans votre clic.</p></div>
+  <div class="conn"><span id="who"></span><button class="b" id="bLogin" hidden>🔑 Se connecter à contact@</button></div>
+</header>
+<div id="essai" hidden></div>
+<div id="msg" hidden role="status"></div>
+
+<section class="card" id="cDef">
+  <h2><i id="n1">1</i>Le défunt<span id="defOk" hidden></span></h2>
+  <div class="find" id="dFind"><b>🔎 Déjà rentré ? Tapez son nom</b><small>S'il est déjà dans l'appli, tout se remplit tout seul.</small>
+    <input type="text" id="dq" autocomplete="off" placeholder="Tapez 3 lettres du nom…" aria-label="Chercher un défunt déjà rentré">
+    <div class="sug" id="dSug"></div></div>
+  <p class="ou" id="dOu">— sinon, remplissez à la main —</p>
+  <div class="row">
+    <div class="c4"><label class="l">Madame ou Monsieur</label><div class="pills" id="sexe"><button type="button" class="pk" data-s="F">Madame</button><button type="button" class="pk" data-s="M">Monsieur</button></div></div>
+    <div class="c4"><label class="l" for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="off" placeholder="ex. Jeanne"></div>
+    <div class="c4"><label class="l" for="nom">NOM</label><input type="text" id="nom" autocomplete="off" placeholder="ex. DUPONT"></div>
+  </div>
+</section>
+
+<section class="card" id="cMai">
+  <h2><i id="n2">2</i>La mairie</h2>
+  <input type="text" id="mq" autocomplete="off" placeholder="Tapez la commune (ex. Forbach)…" aria-label="Chercher la mairie">
+  <div class="sug" id="mSug"></div>
+  <div class="vite" id="mVite" hidden></div>
+  <div id="mFiche" hidden></div>
+  <div class="row" id="mAutre" hidden style="margin-top:10px"><div class="c12"><label class="l" for="mMail">Adresse mail de la mairie</label><input type="email" id="mMail" autocomplete="off" placeholder="etat.civil@…"></div></div>
+</section>
+
+<section class="card" id="cDem">
+  <h2><i id="n3">3</i>La demande</h2>
+  <div class="dem" id="dem"></div>
+  <div id="dChamps"></div>
+</section>
+
+<section class="card" id="cPj">
+  <h2><i id="n4">4</i>Les pièces jointes</h2>
+  <div id="drop" tabindex="0" role="button">📎 Glissez les scans ici, ou cliquez pour les choisir<small id="pjAide">Acte, déclaration, demande signée, pouvoir…</small></div>
+  <input type="file" id="pjIn" multiple hidden>
+  <div id="pjL"></div>
+</section>
+
+<section class="card" id="fin">
+  <div id="manque"></div>
+  <button class="b go" id="bVoir" disabled>👀 Voir le mail avant de l'envoyer</button>
+</section>
+</div>
+
+<script>
+"use strict";
+// ===================== Réglages =====================
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo");
+const TQ=(()=>{ const t=Q.get("test"); return t&&/^[^@\s]+@pf-burkhard\.fr$/i.test(t)?t:null; })();
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const GR="https://graph.microsoft.com/v1.0/", LISTES=GR+"sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/";
+const REGISTRE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json";
+const MAX_SIMPLE=3*1024*1024, MAX_TOTAL=20*1024*1024;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const cle=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const p2=n=>String(n).padStart(2,"0");
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const jourLong=iso=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||"")) return ""; const d=new Date(iso+"T12:00:00"); return JOURS[d.getDay()]+" "+(d.getDate()===1?"1er":d.getDate())+" "+MOIS[d.getMonth()]+" "+d.getFullYear(); };
+const heureFr=h=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(h||""); return m?(+m[1])+" h"+(m[2]==="00"?"":" "+m[2]):""; };
+const taille=n=>n<1024*1024?Math.max(1,Math.round(n/1024))+" Ko":(n/1024/1024).toFixed(1).replace(".",",")+" Mo";
+const auj=()=>{ const d=new Date(); return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); };
+
+// ===================== État =====================
+const D={sexe:"",prenom:"",nom:"",dossier:null,deLaPorte:false};   // le défunt
+let MAIRIES=[], MARBRIERS=[], DEFUNTS=[];                              // Annuaire, registre des défunts
+let M=null;                                                            // la mairie choisie
+let R=null;                                                            // la demande choisie
+const V={};                                                            // ce qui est rempli pour la demande
+let PJ=[];                                                             // les fichiers
+let occupe=false;
+
+const civ=()=>D.sexe==="F"?"Madame":D.sexe==="M"?"Monsieur":"";
+const qui=()=>[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" ");
+const nomObjet=()=>[D.nom.toUpperCase(),cap(D.prenom)].filter(Boolean).join(" ");
+
+// ===================== Les demandes (textes repris des mails réellement envoyés par contact@) =====================
+const FIN="\n\nMerci beaucoup pour votre aide !";
+const auCim=c=>{ c=String(c||"").trim().replace(/\.+$/,""); if(!c) return ""; if(/^cimeti[èe]re/i.test(c)) return " au "+c.charAt(0).toLowerCase()+c.slice(1);
+  return " au cimetière "+(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(c)?"d'":"de ")+c; };
+const prevu=(v,quoi)=>{ const j=jourLong(v.jour), h=heureFr(v.heure); if(!j) return ""; return "\n"+quoi+" est prévue le "+j+(h?" à "+h:"")+auCim(v.cim)+"."; };
+const DEMANDES=[
+ {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès)",
+  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès"]}],
+  corps:v=>"Bonjour,\n\nCi-joint les documents pour le décès de "+qui()+((v.docs||[]).length?" : "+v.docs.join(", "):"")+".\n\nPourriez-vous nous renvoyer l'acte de décès dès qu'il est prêt ?"+FIN},
+ {id:"fi",e:"🔒",nom:"Fermeture et inhumation",sous:"La demande d'autorisation signée, en pièce jointe",pj:"il faut joindre la demande d'autorisation signée",
+  champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"}],
+  corps:v=>"Bonjour,\n\nCi-joint notre demande d'autorisation de fermeture et d'inhumation pour "+qui()+"."+prevu(v,"L'inhumation")+FIN},
+ {id:"in",e:"🪦",nom:"Inhumation",sous:"La demande d'autorisation d'inhumation",pj:"il faut joindre la demande ou l'acte de décès",
+  champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"},{k:"ouvre",t:"text",lab:"Qui ouvre la tombe ? (facultatif)",c:12,ph:"ex. le nom du marbrier",liste:"marb"}],
+  corps:v=>"Bonjour,\n\nCi-joint notre demande d'autorisation d'inhumation pour "+qui()+"."+prevu(v,"L'inhumation")+((v.ouvre||"").trim()?"\nLa personne qui ouvrira sera "+v.ouvre.trim()+".":"")+FIN},
+ {id:"ur",e:"⚱️",nom:"Inhumation d'urne",sous:"Demander le numéro de la case",
+  champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Morsbach",oblig:"le cimetière"}],
+  corps:v=>"Bonjour,\n\nIl nous faudrait le numéro de la case pour l'inhumation d'urne de "+qui()+"."+prevu(v,"L'inhumation")+FIN},
+ {id:"di",e:"🌿",nom:"Dispersion",sous:"Demander l'autorisation de dispersion des cendres",
+  champs:[{k:"jour",t:"date",lab:"Jour de la dispersion",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"lieu",t:"text",lab:"Lieu (facultatif)",c:5,ph:"ex. jardin du souvenir de Behren"}],
+  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure); return "Bonjour,\n\nIl nous faudrait une autorisation de dispersion pour les cendres de "+qui()+(j?", pour le "+j+(h?" à "+h:""):"")+"."+((v.lieu||"").trim()?"\nLieu : "+v.lieu.trim()+".":"")+FIN; }},
+ {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, scellés, emplacement… : vous écrivez le texte",libre:1,
+  champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup pour votre aide ! » sont ajoutés tout seuls.",oblig:"votre message"}],
+  corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
+];
+const typeObjet=()=>R?(R.libre?String(V.quoi||"").replace(/\s*[–—]\s*/g," - ").trim()||"Demande":R.nom):"";
+const sansTiret=t=>String(t||"").replace(/\s*[–—]\s*/g," - ").trim();   // le tiret long sépare les 4 morceaux de l'objet : jamais dedans
+const objet=()=>sansTiret(M?M.titre:"Mairie")+" – "+auj()+" – "+typeObjet()+" – "+sansTiret(nomObjet());
+
+// ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+let app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+/* Adresse de retour : seule la page necro/ est déclarée dans Entra (vérifié le 15/12/2026). On passe donc par elle. */
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app;
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("connexion Microsoft indisponible")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const dem={scopes:sc,account:a||undefined,loginHint:BOX};
+  try{ return (await app.acquireTokenPopup(dem)).accessToken; }
+  catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+async function gx(m,u,t,body,brut){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,...(body&&!brut?{"Content-Type":"application/json"}:{})},...(body?{body:brut?body:JSON.stringify(body)}:{})});
+  if(!r.ok){ let d=""; try{ d=(await r.text()).slice(0,140); }catch(x){} const e=new Error("Microsoft "+r.status+(d?" "+d:"")); e.status=r.status; throw e; }
+  return r.status===204||r.status===202?null:r.json().catch(()=>null); }
+function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":a?"✅ "+a.username:""; $("bLogin").hidden=DEMO||!!a; }
+
+// ===================== Messages =====================
+function dire(t,err){ const m=$("msg"); m.innerHTML=t; m.className=err?"err":""; m.hidden=!t; if(t) m.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+
+// ===================== 1. Le défunt =====================
+function decoupe(s){ const w=String(s||"").replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").trim().split(/\s+/).filter(Boolean), N=[], P=[];
+  w.forEach(x=>(x.length>1&&x===x.toUpperCase()&&/\p{L}/u.test(x)?N:P).push(x));
+  if(!N.length&&w.length>1) return {prenom:w.slice(0,-1).join(" "),nom:w[w.length-1]};
+  return {prenom:P.join(" "),nom:N.join(" ")}; }
+function poserDefunt(x,src){ D.sexe=x.sexe==="F"||x.sexe==="M"?x.sexe:(D.sexe||""); D.prenom=x.prenom||""; D.nom=x.nom||""; D.dossier=x; if(src==="porte") D.deLaPorte=true;
+  $("prenom").value=cap(D.prenom); $("nom").value=D.nom.toUpperCase(); $("dq").value=""; $("dSug").innerHTML="";
+  // ce que le dossier sait déjà sert de point de départ (modifiable)
+  if(x.cim&&!V.cim) V.cim=x.cim;
+  maj(); dessinerChamps(); mairiesVite(); }
+function retrouver(){ if(!D.nom||!DEFUNTS.length) return; const k=cle(D.nom)+"|"+cle(D.prenom); const x=DEFUNTS.find(d=>cle(d.nom)+"|"+cle(d.prenom)===k);
+  if(x){ if(!D.sexe&&(x.sexe==="F"||x.sexe==="M")) D.sexe=x.sexe; D.dossier=x; if(x.cim&&!V.cim){ V.cim=x.cim; if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); } maj(); mairiesVite(); } }
+$("sexe").addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; D.sexe=b.dataset.s; maj(); });
+$("prenom").addEventListener("input",()=>{ D.prenom=$("prenom").value.trim(); maj(); });
+$("nom").addEventListener("input",()=>{ D.nom=$("nom").value.trim(); maj(); });
+$("dq").addEventListener("input",()=>{ const q=cle($("dq").value); const box=$("dSug");
+  if(q.length<2){ box.innerHTML=""; return; }
+  const L=DEFUNTS.filter(d=>cle(d.nom+" "+d.prenom).includes(q)||cle(d.prenom+" "+d.nom).includes(q)).slice(0,6);
+  box.innerHTML=L.map(d=>'<button type="button" data-i="'+DEFUNTS.indexOf(d)+'"><b>'+esc((d.nom||"").toUpperCase()+" "+cap(d.prenom))+'</b><span>'+(d.dd?"† "+esc(d.dd.split("-").reverse().join("/")):"")+'</span></button>').join("")
+    ||'<div class="aide">Pas dans la liste : remplissez à la main juste en dessous.</div>'; });
+$("dSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) poserDefunt(DEFUNTS[+b.dataset.i],"liste"); });
+$("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=null; D.deLaPorte=false; $("prenom").value=$("nom").value="";
+  try{ history.replaceState(history.state,"",location.pathname+location.search); }catch(x){}
+  maj(); $("dq").focus(); $("cDef").scrollIntoView({block:"start",behavior:"smooth"}); });
+
+// ===================== 2. La mairie =====================
+function choisirMairie(m){ M=m?{...m}:null; $("mq").value=""; $("mSug").innerHTML=""; $("mAutre").hidden=true; $("mMail").value="";
+  if(M&&!V.cimMoi&&R&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()){ V.cim=M.commune; dessinerChamps(); }
+  ficheMairie(); mairiesVite(); maj(); }
+function ficheMairie(){ const f=$("mFiche"); $("mq").hidden=!!M; if(!M){ f.hidden=true; f.innerHTML=""; return; }
+  f.hidden=false;
+  f.innerHTML='<b>'+esc(M.titre)+'</b>'+(M.mail?'<span class="ad">'+esc(M.mail)+'</span>':'<span class="ad" style="color:#9f1239">Pas d\'adresse mail dans l\'Annuaire : tapez-la ci-dessous.</span>')
+   +'<small>'+[M.fi,M.tel].filter(Boolean).map(esc).join(" · ")+'</small>'+(M.bon?'<span class="bas">'+esc(M.bon)+'</span>':'')
+   +'<button type="button" class="b lien" id="mChg">Changer de mairie</button> <button type="button" class="b lien" id="mAd">Écrire à une autre adresse</button>';
+  if(!M.mail) $("mAutre").hidden=false;
+  $("mChg").onclick=()=>{ choisirMairie(null); $("mq").focus(); };
+  $("mAd").onclick=()=>{ $("mAutre").hidden=false; $("mMail").focus(); }; }
+const adresse=()=>{ const a=$("mMail").value.trim(); return (!$("mAutre").hidden&&a)?a:(M&&M.mail||""); };
+const mailOk=a=>/^[^@\s;,]+@[^@\s;,]+\.[^@\s;,]{2,}$/.test(a);
+$("mMail").addEventListener("input",maj);
+$("mq").addEventListener("input",()=>{ const q=cle($("mq").value), box=$("mSug"); if(q.length<2){ box.innerHTML=""; return; }
+  const L=MAIRIES.filter(m=>cle(m.commune).startsWith(q)).concat(MAIRIES.filter(m=>!cle(m.commune).startsWith(q)&&cle(m.commune).includes(q))).slice(0,7);
+  box.innerHTML=L.map(m=>'<button type="button" data-i="'+MAIRIES.indexOf(m)+'"><b>'+esc(m.titre)+'</b><span>'+esc(m.mail||"pas d'adresse")+'</span></button>').join("")
+   ||'<div class="aide">'+(MAIRIES.length?'Pas dans l\'Annuaire. ':'L\'Annuaire n\'est pas chargé. ')+'<button type="button" class="b lien" id="mLibre">Écrire quand même à cette mairie</button></div>';
+  const l=$("mLibre"); if(l) l.onclick=()=>{ const c=cap($("mq").value.trim()); choisirMairie({titre:"Mairie de "+c,commune:c,mail:"",fi:"Adresse tapée à la main",tel:"",bon:""}); $("mMail").focus(); }; });
+$("mSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) choisirMairie(MAIRIES[+b.dataset.i]); });
+/* raccourcis : la commune du dossier, puis les dernières mairies écrites (noms de communes seulement, dans ce navigateur) */
+const recents=()=>{ try{ const r=JSON.parse(localStorage.getItem("burkhard-mairies-recentes")||"[]"); return Array.isArray(r)?r.filter(x=>typeof x==="string").slice(0,6):[]; }catch(x){ return []; } };
+function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden=true; return; }
+  const vu=new Set(), out=[]; const add=(c,de)=>{ const k=cle(c).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m&&!vu.has(m.commune)){ vu.add(m.commune); out.push({m,de}); } };
+  const x=D.dossier||{}; [x.cim,x.obsC,x.commune,V.cim].forEach(c=>c&&add(c,1)); recents().forEach(c=>add(c,0));
+  if(!out.length){ box.hidden=true; return; }
+  box.hidden=false; box.innerHTML='<span>Au plus vite :</span>'+out.slice(0,7).map(o=>'<button type="button" data-c="'+esc(o.m.commune)+'">'+(o.de?"🕊️ ":"")+esc(o.m.commune)+'</button>').join(""); }
+$("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) choisirMairie(MAIRIES.find(m=>m.commune===b.dataset.c)); });
+
+// ===================== 3. La demande =====================
+$("dem").innerHTML=DEMANDES.map(d=>'<button type="button" data-d="'+d.id+'"><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b><span>'+esc(d.sous)+'</span></div></button>').join("");
+$("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d);
+  R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
+  if(M&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
+  dessinerChamps(); maj(); });
+function dessinerChamps(){ const box=$("dChamps"); if(!R){ box.innerHTML=""; return; }
+  let h='<div class="row">';
+  for(const c of R.champs){ const v=V[c.k]==null?"":V[c.k], id="f_"+c.k;
+    if(c.t==="choix") h+='<div class="c12"><label class="l">'+esc(c.lab)+'</label><div class="pills" data-k="'+c.k+'">'+c.opts.map(o=>'<button type="button" class="pk'+((V[c.k]||[]).includes(o)?" on":"")+'" data-o="'+esc(o)+'">'+esc(o)+'</button>').join("")+'</div></div>';
+    else if(c.t==="area") h+='<div class="c12"><label class="l" for="'+id+'">'+esc(c.lab)+'</label><textarea id="'+id+'" data-k="'+c.k+'" placeholder="'+esc(c.ph||"")+'">'+esc(v)+'</textarea></div>';
+    else h+='<div class="c'+(c.c||4)+'"><label class="l" for="'+id+'">'+esc(c.lab)+'</label><input type="'+c.t+'" id="'+id+'" data-k="'+c.k+'" value="'+esc(v)+'" placeholder="'+esc(c.ph||"")+'" autocomplete="off"'+(c.liste==="marb"?' list="marbL"':'')+'></div>'; }
+  h+='</div>'+(MARBRIERS.length?'<datalist id="marbL">'+MARBRIERS.map(m=>'<option value="'+esc(m)+'">').join("")+'</datalist>':'');
+  box.innerHTML=h; }
+$("dChamps").addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.k; if(!k) return; V[k]=e.target.value; if(k==="cim") V.cimMoi=1; maj(); });
+$("dChamps").addEventListener("click",e=>{ const b=e.target.closest("[data-o]"); if(!b) return; const k=b.parentNode.dataset.k, o=b.dataset.o; V[k]=V[k]||[];
+  const c=R.champs.find(c=>c.k===k); V[k]=V[k].includes(o)?V[k].filter(x=>x!==o):c.opts.filter(x=>V[k].includes(x)||x===o); b.classList.toggle("on"); maj(); });
+
+// ===================== 4. Les pièces jointes =====================
+async function alleger(f){ // photo trop lourde : on la réduit (2 200 px de large au plus), le texte d'un scan reste lisible
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<=2.5*1024*1024) return f;
+  try{ const bmp=await createImageBitmap(f), k=Math.min(1,2200/Math.max(bmp.width,bmp.height)), cv=document.createElement("canvas"); cv.width=Math.round(bmp.width*k); cv.height=Math.round(bmp.height*k);
+    cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height); const blob=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.82));
+    if(blob&&blob.size<f.size) return new File([blob],f.name.replace(/\.(png|webp|jpe?g)$/i,"")+".jpg",{type:"image/jpeg"}); }catch(x){ console.warn("image",x); }
+  return f; }
+async function ajouter(list){ for(const f0 of list){ if(!f0||!f0.size) continue; const f=await alleger(f0);
+    if(PJ.some(p=>p.name===f.name&&p.size===f.size)) continue;
+    if(PJ.reduce((s,p)=>s+p.size,0)+f.size>MAX_TOTAL){ dire("✋ « "+esc(f.name)+" » n'a pas été ajouté : le mail dépasserait 20 Mo.",true); continue; }
+    PJ.push(f); }
+  dessinerPj(); maj(); }
+function dessinerPj(){ $("pjL").innerHTML=PJ.map((f,i)=>'<div><b>📎 '+esc(f.name)+'</b><span>'+taille(f.size)+'</span><button type="button" data-x="'+i+'" aria-label="Retirer '+esc(f.name)+'">Retirer</button></div>').join(""); }
+$("pjL").addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; PJ.splice(+b.dataset.x,1); dessinerPj(); maj(); });
+$("drop").addEventListener("click",()=>$("pjIn").click());
+$("drop").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("pjIn").click(); } });
+$("pjIn").addEventListener("change",()=>{ ajouter([...$("pjIn").files]); $("pjIn").value=""; });
+["dragenter","dragover"].forEach(n=>document.addEventListener(n,e=>{ if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){ e.preventDefault(); $("drop").classList.add("sur"); } }));
+["dragleave","drop"].forEach(n=>document.addEventListener(n,e=>{ if(n==="drop"&&e.dataTransfer&&e.dataTransfer.files.length){ e.preventDefault(); ajouter([...e.dataTransfer.files]); } if(n==="drop"||e.target===document.documentElement||!e.relatedTarget) $("drop").classList.remove("sur"); }));
+
+// ===================== Ce qui manque, le bandeau, le bouton =====================
+function manques(){ const m=[];
+  if(!D.nom||!D.prenom) m.push("le prénom et le NOM du défunt"); else if(!D.sexe) m.push("Madame ou Monsieur");
+  if(!M) m.push("la mairie"); else if(!mailOk(adresse())) m.push("l'adresse mail de la mairie");
+  if(!R) m.push("la demande");
+  else{ for(const c of R.champs) if(c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
+    if(R.pj&&!PJ.length) m.push("la pièce jointe"); }
+  return m; }
+function maj(){ // boutons Madame / Monsieur
+  document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
+  // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
+  const ban=$("pfdBan"), n=[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "); const montre=!!(D.nom&&D.prenom);
+  ban.querySelector(".pfdN").textContent=n; ban.style.display=montre?"flex":"none";
+  const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("dOu").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"✓ repris du dossier, rien à retaper":"repris du dossier : choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
+  const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
+  [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
+  $("pjAide").textContent=R&&R.pj?"Pour cette demande, "+R.pj+".":R?"Facultatif pour cette demande.":"Acte, déclaration, demande signée, pouvoir…";
+  const m=manques(); $("bVoir").disabled=!!m.length||occupe;
+  $("manque").innerHTML=m.length?"Il manque : <b>"+m.map(esc).join("</b>, <b>")+"</b>.":"✅ <b>Tout est prêt.</b> Le mail part de contact@"+(TQ?" (essai : seulement à "+esc(TQ)+")":" vers "+esc(adresse()))+"."; }
+
+// ===================== Aperçu puis envoi =====================
+const html=t=>esc(t).replace(/&quot;/g,'"').replace(/\n/g,"<br>");
+const SIGN='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt"><br>Bien cordialement,<br><br><b>L&#39;équipe PF BURKHARD</b><br><br></div><table style="border-collapse:collapse;font-family:Arial,sans-serif"><tbody><tr><td style="padding:0 14px 0 0;vertical-align:middle"><img src="cid:logo-pfb" width="170" alt="PF BURKHARD" style="display:block;border:0"></td><td style="border-left:2px solid #7C693E;padding:0 0 0 14px;vertical-align:middle"><div style="font-size:13px;font-weight:bold;color:#7C693E;line-height:18px">Permanence 24h/24 · 7j/7</div><div style="font-size:20px;font-weight:bold;color:#000;line-height:26px"><a href="tel:+33387870021" style="color:#000;text-decoration:none">03 87 87 00 21</a></div><div style="font-size:13px;color:#555;line-height:18px">Forbach – Behren</div></td></tr></tbody></table>';
+const b64=blob=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=ko; r.readAsDataURL(blob); });
+async function logo(){ try{ const b=await (await fetch("logo-signature.png",{cache:"force-cache"})).blob(); return [{"@odata.type":"#microsoft.graph.fileAttachment",name:"logo.png",contentType:"image/png",contentBytes:await b64(b),isInline:true,contentId:"logo-pfb"}]; }catch(e){ console.warn("logo",e); return []; } }
+function apercu(p){ return new Promise((ok,ko)=>{ const ov=document.createElement("div"); ov.id="ap";
+  ov.innerHTML='<div class="bx" role="dialog" aria-label="Aperçu du mail" tabindex="-1"><h3>👀 Aperçu du mail</h3>'+(TQ?'<div class="t">🧪 Essai : le mail part seulement à '+esc(TQ)+', pas à la mairie.</div>':DEMO?'<div class="t">Exemples inventés : rien ne partira.</div>':'')
+   +'<div class="g"><b>De</b><span>'+esc(BOX)+'</span><b>À</b><span>'+esc(TQ?TQ+" (essai)":p.to)+'</span><b>Objet</b><input type="text" id="apS" value="'+esc(p.subject)+'"></div>'
+   +'<textarea id="apB" aria-label="Texte du mail">'+esc(p.text)+'</textarea>'
+   +'<p class="aide">La formule « Bien cordialement, L\'équipe PF BURKHARD » et le logo sont ajoutés à la fin.</p>'
+   +'<div class="pj">'+(p.files.length?p.files.map(f=>'<span>📎 '+esc(f.name)+' · '+taille(f.size)+'</span>').join(""):'<span>Aucune pièce jointe</span>')+'</div>'
+   +'<div class="ac"><button type="button" class="b" data-a="non">Annuler</button><button type="button" class="b go" data-a="oui">📨 Envoyer depuis contact@</button></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const s=$("apS").value.trim(), t=$("apB").value; ov.remove();
+    if(b.dataset.a==="oui") ok({...p,subject:s||p.subject,text:t}); else ko(new Error("annulé")); });
+  ov.querySelector(".bx").focus(); }); }
+async function joindreGros(t,id,f){ // fichier de 3 Mo ou plus : envoi par morceaux
+  const s=await gx("POST",GR+"me/messages/"+encodeURIComponent(id)+"/attachments/createUploadSession",t,{AttachmentItem:{attachmentType:"file",name:f.name,size:f.size}});
+  const PAS=3*1024*1024; for(let d=0;d<f.size;d+=PAS){ const fin=Math.min(f.size,d+PAS);
+    const r=await fetch(s.uploadUrl,{method:"PUT",headers:{"Content-Type":"application/octet-stream","Content-Range":"bytes "+d+"-"+(fin-1)+"/"+f.size},body:f.slice(d,fin)});
+    if(!r.ok) throw new Error("pièce jointe "+r.status); } }
+async function partir(p){ // 1) brouillon dans contact@, 2) pièces jointes une par une, 3) envoi
+  const to=TQ||p.to, subject=(TQ?"TEST – ":"")+p.subject;
+  if(DEMO){ await new Promise(r=>setTimeout(r,400)); return {sent:true,demo:true}; }
+  const t=await token(["Mail.ReadWrite"],true);
+  const msg={subject,body:{contentType:"HTML",content:'<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">'+html(p.text)+"</div>"+SIGN},toRecipients:[{emailAddress:{address:to}}],attachments:await logo()};
+  const j=await gx("POST",GR+"me/messages",t,msg); const g={id:j.id,link:j.webLink,sent:false};
+  try{ for(const f of p.files){
+      if(f.size<MAX_SIMPLE) await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/attachments",t,{"@odata.type":"#microsoft.graph.fileAttachment",name:f.name,contentType:f.type||"application/octet-stream",contentBytes:await b64(f)});
+      else await joindreGros(t,j.id,f); }
+    await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/send",await token(["Mail.Send"],true)); g.sent=true; }
+  catch(x){ console.warn("envoi",x); g.err=x; }
+  return g; }
+$("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return;
+  let p; try{ p=await apercu({to:adresse(),subject:objet(),text:R.corps(V),files:PJ.slice()}); }catch(x){ dire("Envoi annulé : rien n'est parti."); return; }
+  occupe=true; maj(); dire("⏳ Envoi en cours…");
+  try{ const g=await partir(p);
+    if(g.sent){ const n=p.files.length, ou=esc(M.titre);
+      if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
+      R=null; PJ=[]; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
+      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti chez "+esc(TQ)+", pas à la mairie":"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+".")+" Vous pouvez faire une autre demande pour le même défunt."); }
+    else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
+  catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
+  finally{ occupe=false; maj(); } });
+
+// ===================== Chargement : Annuaire et défunts déjà rentrés =====================
+async function lireAnnuaire(interactive){
+  if(DEMO){ MAIRIES=[["Exempleville","etat.civil@exempleville.example","🔒 Scellés : par la mairie"],["Modèle-sur-Sarre","mairie@modele-sur-sarre.example",""],["Essai-lès-Forbach","",""]].map(x=>({titre:"Mairie de "+x[0],commune:x[0],mail:x[1],bon:x[2],fi:"Exemple inventé",tel:""})); MARBRIERS=["Marbrerie Exemple"]; return; }
+  const t=await token(["Sites.Read.All"],interactive); let u=LISTES+"Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Mail,Telephone,BonASavoir,Fiabilite)&$top=999", L=[], mb=[];
+  while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{};
+      if(f.TypeLieu==="Mairie (état civil)"&&f.Commune) L.push({titre:f.Title||("Mairie de "+f.Commune),commune:f.Commune,mail:String(f.Mail||"").trim(),tel:f.Telephone||"",bon:f.BonASavoir||"",fi:f.Fiabilite||""});
+      else if(/marbrier/i.test(f.TypeLieu||"")&&f.Title) mb.push(f.Title); });
+    u=j["@odata.nextLink"]; }
+  L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MAIRIES=L; MARBRIERS=mb; }
+async function lireDefunts(){
+  if(DEMO){ DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre"}]; return; }
+  let reg=[]; try{ const t=await token(["Files.ReadWrite"],false); const r=await fetch(GR+"me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(r.ok){ const l=await r.json(); if(Array.isArray(l)) reg=l; } }catch(e){ console.warn("registre",e); }
+  let appli=[]; try{ appli=await PFDOS.get(app,acc(),false)||[]; }catch(e){ appli=[]; }
+  DEFUNTS=PFDOS.mix(reg,appli).filter(d=>d&&d.nom&&!/SUPPRIMER/i.test(d.nom+" "+(d.prenom||""))||(TQ&&d&&d.nom)); }
+async function charger(interactive){
+  if(!DEMO){ try{ await msalInit(); }catch(e){ dire("⚠️ La connexion Microsoft ne répond pas. Vérifiez Internet puis rechargez la page.",true); return; } }
+  quiSuisJe();
+  if(!DEMO&&!acc()&&!interactive){ dire("🔑 Connectez-vous une fois à contact@ (bouton en haut à droite) : les mairies et les défunts se chargent ensuite tout seuls.",true); return; }
+  try{ await lireAnnuaire(interactive); quiSuisJe(); if($("msg").className==="err") dire(""); }
+  catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(String(e&&e.message||e).slice(0,70))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
+  try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
+  retrouver(); mairiesVite(); maj(); }
+$("bLogin").addEventListener("click",()=>charger(true));
+
+// ===================== Démarrage =====================
+if(TQ){ $("essai").hidden=false; $("essai").textContent="🧪 Mode essai : le mail partira seulement à "+TQ+" (objet « TEST – … »), jamais à la mairie."; }
+if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : rien ne part, rien n'est lu."; }
+(function(){ const arg=k=>{ try{ return (new URLSearchParams(location.hash.slice(1)).get(k)||Q.get(k)||"").trim(); }catch(e){ return ""; } };
+  const n=arg("defunt"); if(n){ const d=decoupe(n); if(d.nom||d.prenom) poserDefunt({prenom:d.prenom,nom:d.nom,cim:arg("cim")||arg("commune")||""},"porte"); } })();
+maj(); charger(false);
+</script>
+<script src="lib/dossier-barre.js"></script>
+</body>
+</html>
