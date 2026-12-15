@@ -5,6 +5,7 @@
      Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
        m = un modèle : i01 | i02 | mbt (I03) | mbi (I04) | inh (I05) | urne | amb | sarre | semaine
        m = "auto" + i = l'Info de dossier de l'appli : la page choisit la ou les fiches de la situation
+       por / acc (au même niveau que m et i) = porteurs et accompagnant choisis dans le calendrier de l'appli
            (crémation ou inhumation, avec ou sans cérémonie, Sarrebruck ou Saint-Avold…) et les remplit.
      « ⬇️ Word » : le Word de la situation, déjà rempli, à partir du modèle modeles/base.docx (on ajoute les porteurs, on imprime).
      Chaque fiche est décrite UNE fois (plus bas) : la même description sert à l'écran et au Word (lib/fiche-word.js).
@@ -212,7 +213,7 @@ function depuisInfo(m,i,premiere){
   const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
   const notes=premiere&&t("notes"), depart=t("tr")||repos, hMeb=heure(t("mebA"));
   const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
-  const base={n,tel:t("tel"),por:"",opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
+  const base={n,tel:t("tel"),por:String(D.por??""),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
@@ -229,7 +230,7 @@ function depuisInfo(m,i,premiere){
     case "inh": return {...base,rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille"),note:L(t("fam")&&"Famille : "+t("fam"),cercueil,notes)};
     case "urne": return {...base,rdv:DEPOT,j:"",cim:t("cim"),h:"",empl:"",opt:"",note:L(urne,contact&&"Famille : "+contact,notes)};
     case "amb": return {...base,rdv:DEPOT,j:"",lev:"",h:"",tr:repos,opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
-    case "sarre": return {...base,rdv:jour(t("crLe")),j:"",acc:"",fam:t("fam"),opt:"",discours:"",note:L(urne,notes)};
+    case "sarre": return {...base,rdv:jour(t("crLe")),j:"",acc:String(D.acc??""),fam:t("fam"),opt:"",discours:"",note:L(urne,notes)};
   }
   return base;
 }
