@@ -510,12 +510,12 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if
 function rM(){document.querySelectorAll("[data-mp]").forEach(b=>b.classList.toggle("on",b.dataset.mp===$("mPar").value));$("mGo").disabled=!(v("mPar")&&v("mPrenom")&&v("mNom"))}
 function uEtat(){const d=v("uDest"),p=v("uPaye")==="Oui";return {n:1,e:"●○○○  Crémation faite",o:d&&p?"Au crématorium, à récupérer (payée)":"Au crématorium"}}
 function rU(){document.querySelectorAll("[data-ud]").forEach(b=>b.classList.toggle("on",b.dataset.ud===$("uDest").value));
- document.querySelectorAll("#pUrne [data-grp]").forEach(g=>g.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===$(g.dataset.grp).value)));
+ document.querySelectorAll("[data-grp]").forEach(g=>g.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===$(g.dataset.grp).value)));
  const E=uEtat(),dj=v("uDate"),S=[["Crémation faite",dj?"le "+dj.split("-").reverse().join("/"):"date à noter"],["Urne récupérée","si destination choisie ET payée, sinon elle reste au crématorium"],["Famille à appeler","réponse notée"],["Destination faite","part aux archives"]],cur=1;
  $("uSteps").innerHTML=S.map((x,i)=>'<li style="display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:'+(i+1===cur?'#e8f0fe':'#f5f5f7')+'"><b style="width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:'+(i+1<cur?'#34c759':i+1===cur?'#0071e3':'#d2d2d7')+';color:#fff">'+(i+1<cur?'✓':i+1)+'</b><span><b>'+x[0]+'</b> · '+x[1]+(i+1===cur?' <b style="color:#0071e3">← maintenant</b>':'')+'</span></li>').join("");
  const c=v("uCrem"),r=[];if(c==="Saint-Avold"&&v("uUrne")==="Vendue")r.push("Saint-Avold : apporter l'urne vendue au crématorium avant la crémation.");if(c==="Sarrebruck"&&v("uUrne")==="Vendue")r.push("Sarrebruck : l'urne par défaut sera transvasée dans l'urne vendue.");r.push("Où est l'urne : "+E.o+".");$("uRule").textContent=r.join(" ");
  $("uGo").disabled=!(v("uPrenom")&&v("uNom")&&v("uDate"))}
-document.querySelectorAll("#pUrne [data-grp]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){const h=$(g.dataset.grp);h.value=h.value===b.dataset.v?"":b.dataset.v;rU()}}));
+document.querySelectorAll("[data-grp]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){const h=$(g.dataset.grp);h.value=h.value===b.dataset.v?"":b.dataset.v;rU()}}));
 $("mParPicks").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(b){$("mPar").value=b.dataset.mp;rM()}});
 $("uDestPicks").addEventListener("click",e=>{const b=e.target.closest("[data-ud]");if(b){$("uDest").value=$("uDest").value===b.dataset.ud?"":b.dataset.ud;rU()}});
 ["mPrenom","mNom","mCim","mObs"].forEach(i=>$(i).addEventListener("input",rM));
