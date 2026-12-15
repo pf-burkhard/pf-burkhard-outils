@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À faire – Pompes Funèbres BURKHARD</title>
+<!-- 16/12/2026 (branche essai) : « À faire », besoin n° 1 de la carte des besoins (suivi des familles).
+     UNE chose à la fois : une grande carte, « C'est fait ✓ » / « Plus tard » / « Ouvrir », des points « 4 sur 9 »,
+     « Toute la liste » à un clic, et « Tout est à jour ✓ » à la fin. Personne ne saisit de tâche : les lignes naissent
+     des données qui existent déjà (comme Gather / Passare : l'évènement crée la tâche).
+       📞 Familles à rappeler  = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service.
+       🪨 Monument refermé     = tableau Keskastel « OF » : fermeture datée depuis moins de 21 jours → appeler la famille.
+       ⏳ Ça traîne un peu      = « Prochaine action » des 4 suivis (même règle que l'onglet « En retard » de suivi/).
+       📌 Pense-bêtes           = case « Ne pas oublier de… » (sur cet appareil pour l'instant ; liste partagée à créer).
+       📝 Dossiers à finir      = exemples seulement : la règle n'est pas encore tranchée (registre ❓).
+     « C'est fait ✓ » n'existe que là où un vrai geste s'enregistre (vert = fait ET vérifié). Pour un suivi, le bouton
+     ouvre le suivi au bon défunt : c'est là qu'on passe l'étape. « Plus tard » : la carte revient demain (cet appareil).
+     Jamais de rouge, aucun nom de personne affiché dans le compteur, aucun classement. Aucun fond sombre.
+     ?demo = exemples inventés, rien n'est lu ni écrit. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#ececf0;--blue:#0071e3;--green:#16a34a;--am:#8a5a00;--amb:#fff4e0}
+html,body{margin:0;background:#f5f5f7;color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+body{padding:18px 22px 90px;max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+.eye{color:#86868b;font-weight:600;font-size:14px;margin:6px 0 2px}
+h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.sub{margin:6px 0 14px;color:var(--mute);font-size:18px}
+.demo{background:#fff8e1;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;margin-bottom:14px;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.dots{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:4px 0 14px}
+.dots b{font-size:20px}.dots .d{display:flex;gap:7px;flex-wrap:wrap}
+.dots i{width:20px;height:20px;border-radius:50%;background:#e3e3e8;display:inline-block}
+.dots i.f{background:var(--green)}.dots i.c{background:#fff;border:3px solid var(--blue)}
+.card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;background:#f2f2f7;color:#3a3a3c}
+.tag.b{background:#eaf3ff;color:#0b4a8f}.tag.o{background:var(--amb);color:var(--am)}
+.card h2{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;font-size:19px;color:#3a3a3c;line-height:1.45}
+.tel{font-size:22px;font-weight:700;text-decoration:none;white-space:nowrap}
+.who{font-size:19px;color:#3a3a3c}
+.acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.go{border:0;background:var(--blue);color:#fff;border-radius:16px;padding:16px 30px;font-weight:700;font-size:20px;min-height:56px}
+.go:hover{background:#0a7cf0}.go:disabled{opacity:.5;cursor:default}
+.later{border:0;background:#f2f2f7;border-radius:16px;padding:16px 24px;font-weight:700;font-size:19px;min-height:56px}
+.later:hover{background:#e8e8ed}
+.open{margin-left:auto;font-weight:700;font-size:18px;text-decoration:none;background:none;border:0;color:var(--blue);padding:12px 4px}
+.open:hover{text-decoration:underline}
+.ens{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin:26px 4px 10px}
+.row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:16px 20px;margin-bottom:10px;border:0;width:100%;text-align:left;font-size:18px}
+.row:hover{background:#fafafc}.row .ic{font-size:22px;width:28px;text-align:center}.row .t{flex:1}
+.row .t small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.chip{border-radius:9px;padding:4px 10px;font-weight:600;font-size:14px;background:#f2f2f7;color:#3a3a3c;white-space:nowrap}
+.chip.o{background:var(--amb);color:var(--am)}.chip.v{background:#ecfdf5;color:#166534}
+.side>section{background:#fff;border-radius:24px;padding:22px 24px;margin-bottom:18px}
+.side h3{margin:0 0 12px;font-size:18px}
+.side h4{margin:0 0 10px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+#pbT{width:100%;border:2px solid #d2d2d7;border-radius:14px;padding:13px 14px;font-size:17px;background:#fff}
+#pbT:focus{border-color:var(--blue);outline:0}
+.pbW{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pbW button,.pbW label{border:0;border-radius:11px;padding:10px 14px;font-weight:600;font-size:15.5px;background:#f2f2f7;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.pbW button.on{background:#eaf3ff;color:#0b4a8f}
+.pbW input[type=date]{border:0;background:transparent;font-size:15px;width:9.5em}
+.pbOk{margin-top:10px;width:100%;border:0;background:var(--blue);color:#fff;border-radius:13px;padding:12px;font-weight:700;font-size:17px;min-height:48px}
+.pbOk:disabled{opacity:.4;cursor:default}
+.big{font-size:48px;font-weight:800;line-height:1}
+.big small{font-size:19px;color:var(--mute);font-weight:600;margin-left:6px}
+.bar{height:12px;border-radius:99px;background:#eef0f3;margin:14px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .5s}
+.note{color:var(--mute);font-size:15px;margin:0}
+.cat{display:flex;align-items:center;gap:10px;border:0;background:none;width:100%;padding:13px 2px;border-top:1px solid var(--line);font-size:17px;text-align:left;min-height:48px}
+.cat:first-of-type{border-top:0}.cat span{flex:1}.cat em{font-style:normal;font-weight:700;color:var(--mute)}
+.cat.on{color:var(--blue)}
+.list{margin-top:6px}
+.done{text-align:center;padding:46px 30px}
+.done .ok{font-size:64px;line-height:1}.done h2{font-size:38px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
+.five{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.five a{background:#f2f2f7;border-radius:14px;padding:12px 18px;font-weight:600;text-decoration:none;color:var(--ink)}
+#undo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;max-width:94vw;font-weight:600}
+#undo button{border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
+.login{background:#fff;border-radius:24px;padding:30px;text-align:center}.login p{color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{order:2}}
+@media(max-width:600px){body{padding:12px 12px 90px}h1{font-size:34px}.card{padding:22px 20px;border-radius:24px}.card h2{font-size:27px}.card p{font-size:17px}
+ .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.big{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="eye">Pompes Funèbres BURKHARD</div>
+<h1>À faire</h1>
+<p class="sub">Une chose à la fois. Quand c'est fait, la suivante arrive.</p>
+<div id="demoBar"></div>
+<div class="wrap">
+ <main id="main"><div class="card"><p>Chargement…</p></div></main>
+ <aside class="side">
+  <section aria-labelledby="pbH">
+   <h3 id="pbH">📌 Ne pas oublier de…</h3>
+   <input id="pbT" type="text" maxlength="140" placeholder="ex. rapporter les clés de la chapelle" autocomplete="off" enterkeyhint="done">
+   <div class="pbW" id="pbW">
+    <button type="button" data-q="1" class="on">Demain</button>
+    <button type="button" data-q="7">Dans 1 semaine</button>
+    <label>📅 <input id="pbD" type="date" aria-label="Choisir le jour"></label>
+   </div>
+   <button class="pbOk" id="pbOk" disabled>Noter</button>
+   <p class="note" id="pbN" style="margin-top:8px">Il reviendra ici le jour venu.</p>
+  </section>
+  <section aria-labelledby="wkH">
+   <h4 id="wkH">Cette semaine, ensemble</h4>
+   <div class="big" id="wkN">0<small>réglées</small></div>
+   <div class="bar"><i id="wkB" style="width:0"></i></div>
+   <p class="note">Behren et Forbach comptent ensemble.</p>
+  </section>
+  <section aria-labelledby="tlH">
+   <h4 id="tlH">Toute la liste</h4>
+   <div id="cats"></div>
+   <div class="list" id="catL"></div>
+  </section>
+ </aside>
+</div>
+<div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
+<script src="../lib/qui.js"></script>
+<script src="../lib/appels.js"></script>
+<script>
+{
+// ===================== Réglages =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const WB_GMU="01JXB5GZ63GBHOM3ZYNJGI26FKQ2CFPJ6H", WB_KES="01JXB5GZ4FSKASSNDHHFHYI33B3HAZW4NM";
+const DRIVE="https://graph.microsoft.com/v1.0/me/drive/items/";
+const LISTES="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo");
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S=v=>String(v===null||v===undefined?"":v).trim();
+const qui=()=>{ try{ return (window.PFQUI&&PFQUI.get())||""; }catch(e){ return ""; } };
+const suite=DEMO?"?demo":"";
+const jour=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plusJ=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return jour(d); };
+const mem={ get(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+// ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+let app=null, pret=null;
+const acc=()=>app&&(app.getActiveAccount()||app.getAllAccounts()[0])||null;
+function msalInit(){ return pret||(pret=(async()=>{
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>{ sc.remove(); ko(new Error("microsoft injoignable")); }; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; })().catch(e=>{ pret=null; throw e; })); }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const r=await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX}); if(r.account) app.setActiveAccount(r.account); return r.accessToken; }
+async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
+
+// ===================== Les lignes =====================
+/* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, quand(tri), age(jours), go:"fait"|"ouvrir", url, src} */
+const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["dos","📝","Dossiers à finir"],["pb","📌","Pense-bêtes"]];
+const ROOT="../";
+const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
+function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:"📞",src:"appel",l,
+  titre:"Appeler la famille de "+(l.defunt||l.nom),
+  texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
+  tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(l.defunt||l.nom)})); }
+const SUIVIS={u:["⚱️","l'urne"],g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
+function retard(t,nom,action,age){ const s=SUIVIS[t];
+  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",titre:action.replace(/^[^\wÀ-ÿ]+/,"")+" · "+nom,
+    texte:"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
+    tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:"ouvrir",
+    url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"#defunt="+encodeURIComponent(nom)}; }
+function refermes(nom,jours){ return {k:"m:"+nom,cat:"fam",ico:"🪨",src:"local",titre:"Appeler la famille de "+nom,
+  texte:"Le monument est refermé"+(jours<=0?" aujourd'hui":jours===1?" depuis hier":" depuis "+jours+" jours")+". On leur dit qu'ils peuvent aller au cimetière.",
+  tags:[["b","📞 Famille à rappeler"],["","Monument refermé"]],age:jours,go:"fait",url:dossierUrl(nom)}; }
+function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
+  return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",
+    tags:[["","📌 Pense-bête"]],age:n,go:"fait",url:p.defunt?dossierUrl(p.defunt):""}; }
+
+// exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
+function exemples(){ return {
+  tra:[retard("g","Lucie EXEMPLE","✏️ Relancer JS Gravure",24),retard("k","Paul MODÈLE","🔴 En retard de 8 j · relancer Keskastel",8),retard("m","Anne ESSAI","Relancer DT Céramique : épreuve",12)],
+  fam:[refermes("Henri EXEMPLE",2)],
+  dos:[{k:"d:1",cat:"dos",ico:"📝",src:"local",titre:"Finir le dossier de Louis EXEMPLE",texte:"Obsèques jeudi. Il manque : le porteur au Planning, le récap pour la famille.",tags:[["o","📝 Dossier à finir"],["","Avant les obsèques"]],age:1,go:"ouvrir",url:dossierUrl("Louis EXEMPLE")},
+       {k:"d:2",cat:"dos",ico:"💛",src:"local",titre:"Prendre des nouvelles de la famille de Rose MODÈLE",texte:"Les obsèques étaient il y a 7 jours. « Tout va bien ? Besoin d'aide ? Voilà où on en est. »",tags:[["b","📞 Appel de suivi"],["","7 jours après"]],age:0,go:"fait",url:dossierUrl("Rose MODÈLE")}],
+  semaine:23}; }
+
+// ===================== État =====================
+let L=[], FAITS=0, TOTAL=0, CAT="", PEND=null, SEM=0, ERR=[];
+const PLUS_TARD="pfb_afaire_plustard", PB="pfb_pensebetes", LOCFAIT="pfb_afaire_fait";
+function filtrer(lignes){ const pt=mem.get(PLUS_TARD,{}), lf=mem.get(LOCFAIT,{}), auj=jour();
+  return lignes.filter(l=>!(pt[l.k]&&pt[l.k]>auj)&&!lf[l.k]); }
+function trier(a){ const rang={fam:0,tra:1,pb:2,dos:3}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
+/* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour 4) le dossier à finir */
+function ordre(a){ const out=[], par={}; a.forEach(l=>(par[l.cat]=par[l.cat]||[]).push(l));
+  const tours=["fam","tra","pb","dos"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+
+async function charger(){
+  const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
+  if(DEMO){ const r=await PFAPPELS.lire({demo:true}), e=exemples(); SEM=e.semaine;
+    return ordre(trier(filtrer([...deAppels(r.lignes),...e.fam,...e.tra,...e.dos,...pbs]))); }
+  let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
+  const out=[...pbs];
+  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes)); }catch(e){ ERR.push("familles"); }
+  const SRC=[["u",WB_GMU,"DossiersUrnes"],["g",WB_GMU,"DossiersGravures"],["m",WB_GMU,"DossiersMedaillons"],["k",WB_KES,"Monuments"],["k",WB_KES,"MonumentsAutres"],["k",WB_KES,"OF"]];
+  await Promise.all(SRC.map(async([ty,wb,tb])=>{ try{
+    const r=await gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t), h=r.values[0].map(x=>S(x).toLowerCase());
+    const iD=h.indexOf("défunt"), iA=tb==="OF"?h.indexOf("où en est-on ?"):h.indexOf("prochaine action"), iS=h.findIndex(x=>x.trim()==="statut"||x.trim()==="suivi"), iF=h.indexOf("fermeture");
+    r.values.slice(1).forEach((v,i)=>{ const tx=r.text[i+1]||[], nom=S(v[iD]); if(!nom||/SUPPRIMER/i.test(nom)) return;
+      const action=iA>=0?S(tx[iA]):"", statut=iS>=0?S(tx[iS]):"";
+      if(/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action)&&!/termin/i.test(statut)){ const m=/(\d+)\s*j/.exec(action); out.push(retard(ty,nom,action,m?+m[1]:1)); }
+      if(tb==="OF"&&iF>=0&&typeof v[iF]==="number"){ const j=Math.round((Date.now()-(Date.UTC(1899,11,30)+v[iF]*864e5))/864e5); if(j>=0&&j<=21) out.push(refermes(nom,j)); } });
+  }catch(e){ if(ERR.indexOf("suivis")<0) ERR.push("suivis"); } }));
+  try{ const lun=new Date(); lun.setDate(lun.getDate()-((lun.getDay()+6)%7)); lun.setHours(0,0,0,0);
+    const j=await gx(LISTES+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Etat)&$filter=createdDateTime ge '"+lun.toISOString()+"'&$top=500",t);
+    SEM=(j.value||[]).filter(x=>x.fields&&x.fields.Etat==="Fait").length; }catch(e){}
+  const vus={}; return ordre(trier(filtrer(out.filter(l=>vus[l.k]?false:(vus[l.k]=1)))));
+}
+
+// ===================== Dessin =====================
+function points(){ const n=TOTAL, f=FAITS; if(!n) return "";
+  const d=[]; for(let i=0;i<Math.min(n,14);i++) d.push(`<i class="${i<f?"f":i===f?"c":""}"></i>`);
+  return `<div class="dots"><b>Aujourd'hui : ${f} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`; }
+function carte(l){ return `<div class="card" aria-live="polite">
+  <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
+  <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
+  ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
+  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"||l.cat==="fam"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}">Ouvrir le suivi ›</a>`}
+   <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
+   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div></div>`; }
+function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
+function chipDe(l){ return l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.cat==="dos"?`<span class="chip o">à finir</span>`:`<span class="chip">famille</span>`; }
+function fini(){ return `<div class="card done"><div class="ok">✓</div><h2>Tout est à jour</h2><p>Plus rien n'attend pour aujourd'hui. Merci.</p>
+  <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
+  <div class="five"><a href="${ROOT}scans.html${suite}">📎 Ranger un scan</a><a href="${ROOT}suivi/${suite}">📋 Regarder les suivis</a><a href="${ROOT}appels/${suite}">📞 Les appels de la semaine</a></div></div>`; }
+function dessiner(){
+  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue (${esc(ERR.join(", "))}). Le reste est juste.</div>`:"";
+  const cur=L[0];
+  $("main").innerHTML=points()+(cur?carte(cur)+(L.length>1?`<div class="ens">Ensuite</div>`+L.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
+  const n=c=>L.filter(l=>l.cat===c).length;
+  $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
+  $("catL").innerHTML=CAT?(L.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")||`<p class="note">Rien ici.</p>`):"";
+  $("wkN").innerHTML=(SEM+FAITS)+"<small>réglées"+(L.length?" · encore "+L.length:"")+"</small>";
+  const tot=SEM+FAITS+L.length; $("wkB").style.width=(tot?Math.round(100*(SEM+FAITS)/tot):0)+"%"; }
+function connexion(){ $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button></div>`;
+  $("co").onclick=async()=>{ try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }catch(e){} }; }
+
+// ===================== Gestes =====================
+function avant(k){ const i=L.findIndex(l=>l.k===k); if(i>0){ const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); } }
+function plusTard(k){ const pt=mem.get(PLUS_TARD,{}); pt[k]=plusJ(1); Object.keys(pt).forEach(x=>{ if(pt[x]<=jour()) delete pt[x]; }); mem.set(PLUS_TARD,pt);
+  L=L.filter(l=>l.k!==k); TOTAL=Math.max(FAITS,TOTAL-1); dessiner(); }
+function fait(k){ if(PEND) return; const l=L.find(x=>x.k===k); if(!l) return;
+  L=L.filter(x=>x.k!==k); FAITS++; dessiner();
+  let s=5; $("undo").style.display="flex"; $("undoB").hidden=false; $("undoT").textContent="✓ Noté · "+s+" s pour annuler";
+  PEND={l,t:setInterval(()=>{ s--; if(s>0){ $("undoT").textContent="✓ Noté · "+s+" s pour annuler"; return; } clearInterval(PEND.t); ecrire(PEND.l); PEND=null; },1000)}; }
+$("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND.l); FAITS--; PEND=null; $("undo").style.display="none"; dessiner(); };
+async function ecrire(l){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…";
+  let ok=true, msg="Enregistré.";
+  try{
+    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=r.msg+(DEMO?" (exemple, rien n'est écrit)":""); }
+    else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé."; }
+    else { const lf=mem.get(LOCFAIT,{}); lf[l.k]=jour(); mem.set(LOCFAIT,lf); msg=DEMO?"Noté (exemple, rien n'est écrit).":"Noté sur ce poste."; }
+  }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
+  if(!ok){ L.unshift(l); FAITS--; dessiner(); }
+  $("undoT").textContent=(ok?"✅ ":"")+msg; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); }
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait);
+  const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
+  const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
+  const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
+
+// ===================== Pense-bêtes =====================
+let POUR=plusJ(1);
+$("pbW").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; POUR=plusJ(+b.dataset.q); $("pbD").value="";
+  [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x===b)); });
+$("pbD").addEventListener("change",()=>{ if($("pbD").value){ POUR=$("pbD").value; [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.remove("on")); } });
+$("pbT").addEventListener("input",()=>{ $("pbOk").disabled=!S($("pbT").value); });
+$("pbT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&S($("pbT").value)) $("pbOk").click(); });
+$("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=mem.get(PB,[]);
+  P.push({id:Date.now().toString(36),txt,pour:POUR,de:qui(),le:jour()}); mem.set(PB,P); $("pbT").value=""; $("pbOk").disabled=true;
+  const j=POUR.split("-").reverse().slice(0,2).join("/"); $("pbN").textContent="✓ Noté. Il reviendra ici le "+j+".";
+  if(POUR<=jour()){ L.push(pense(P[P.length-1])); TOTAL++; dessiner(); } };
+
+// ===================== Départ =====================
+async function go(){ const r=await charger(); if(r===null){ connexion(); return; } L=r; TOTAL=L.length; FAITS=0; dessiner(); }
+go();
+}
+</script>
+<script src="../lib/dossier-barre.js"></script>
+</body>
+</html>
