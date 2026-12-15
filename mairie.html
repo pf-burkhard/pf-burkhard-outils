@@ -208,8 +208,8 @@ const auCim=c=>{ c=String(c||"").trim().replace(/\.+$/,""); if(!c) return ""; if
   return " au cimetière "+(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(c)?"d'":"de ")+c; };
 const prevu=(v,quoi)=>{ const j=jourLong(v.jour), h=heureFr(v.heure); if(!j) return ""; return "\n"+quoi+" est prévue le "+j+(h?" à "+h:"")+auCim(v.cim)+"."; };
 const DEMANDES=[
- {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès)",
-  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès"]}],
+ {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès, pouvoir)",
+  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès","pouvoir"]}],
   corps:v=>"Bonjour,\n\nCi-joint les documents pour le décès de "+qui()+((v.docs||[]).length?" : "+v.docs.join(", "):"")+".\n\nPourriez-vous nous renvoyer l'acte de décès dès qu'il est prêt ?"+FIN},
  {id:"fi",e:"🔒",nom:"Fermeture et inhumation",sous:"La demande d'autorisation signée, en pièce jointe",pj:"il faut joindre la demande d'autorisation signée",
   champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"}],
@@ -230,6 +230,8 @@ const DEMANDES=[
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup pour votre aide ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
 ];
+/* Nathan 16/12 : le pouvoir est TOUJOURS joint, quelle que soit la demande (conseillé, jamais bloquant). */
+DEMANDES.forEach(d=>{ if(!d.pj) d.pj="il faut joindre le pouvoir"; else if(!/pouvoir/.test(d.pj)) d.pj+=" et le pouvoir"; });
 const typeObjet=()=>R?(R.libre?String(V.quoi||"").replace(/\s*[–—]\s*/g," - ").trim()||"Demande":R.nom):"";
 const sansTiret=t=>String(t||"").replace(/\s*[–—]\s*/g," - ").trim();   // le tiret long sépare les 4 morceaux de l'objet : jamais dedans
 const objet=()=>sansTiret(M?M.titre:"Mairie")+" – "+auj()+" – "+typeObjet()+" – "+sansTiret(nomObjet());
