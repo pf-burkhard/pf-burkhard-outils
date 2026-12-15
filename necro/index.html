@@ -132,6 +132,9 @@ header .modes button.on{background:var(--gold);color:#fff}
 .olbig{display:block;width:100%;text-align:center;font-size:18px;padding:16px 14px;border-radius:12px;background:#0f6cbd;color:#fff!important;font-weight:800;text-decoration:none;border:0;cursor:pointer;box-shadow:0 2px 8px #0f6cbd55}
 .olbig:hover{background:#115ea3}.olbig.locked{background:#9ca3af;box-shadow:none}
 .olnote{font-size:13px;color:var(--soft);margin:6px 0 0;text-align:center}
+
+/* 15/12 nuit : sur petit écran, « 🏠 Accueil » reste visible sans remonter (ligne claire collée en haut) */
+@media (max-width:820px){#pfdNav:not(.pfdDedans){position:sticky;top:0;z-index:61;background:rgba(245,245,247,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding-bottom:8px!important}}
 </style>
 <style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><link rel="stylesheet" href="../lib/apple.css"><script src="../lib/dossiers-appli.js"></script></head>
 <body>
@@ -418,8 +421,8 @@ const SUB=[
  {id:"sexe",t:"Monsieur ou Madame ?",ico:"🕊️",keys:["sexe"],ok:()=>!!d.sexe,
   html:()=>`<p class="sub">Tout le texte s'accordera tout seul.</p>${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
  {id:"nom",t:"Son nom",ico:"✍️",keys:["prenom","nom","nomNaiss","surnom"],ok:()=>!!(d.prenom&&d.nom),
-  html:()=>`<div class="row"><div>${inp("prenom","Prénom","Germaine")}</div><div>${inp("nom","NOM","MOHR")}</div></div>
-   ${F()?inp("nomNaiss","Nom de naissance (« née … »)","GREFF"):(d.nomNaiss||showNaiss?inp("nomNaiss","Nom de naissance (« né … »)",""):`<button class="link" type="button" id="addNaiss">+ Ajouter un nom de naissance (rare chez Monsieur)</button>`)}
+  html:()=>`<div class="row"><div>${inp("prenom","Prénom","Marie")}</div><div>${inp("nom","NOM","DUPONT")}</div></div>
+   ${F()?inp("nomNaiss","Nom de naissance (« née … »)","MARTIN"):(d.nomNaiss||showNaiss?inp("nomNaiss","Nom de naissance (« né … »)",""):`<button class="link" type="button" id="addNaiss">+ Ajouter un nom de naissance (rare chez Monsieur)</button>`)}
    ${d.surnom||showSur?inp("surnom","Surnom (« dit … »)","Jojo"):`<button class="link" type="button" id="addSur">+ Ajouter un surnom (« dit Jojo »)</button>`}`},
  {id:"naiss",t:"Sa naissance",ico:"🎂",keys:["dob","pob","ageMan"],ok:()=>!!(d.dob||d.ageMan),
   html:()=>{ const a=d.dob&&d.dod?age(d.dob,d.dod):null; return `${dateIn("dob","Date de naissance")}${inp("pob","Lieu de naissance (facultatif)","Merlebach")}
@@ -433,7 +436,7 @@ const SUB=[
    ${variants("entree","Comment commence la nécro ?",[{v:"A",lab:"📋 Classique",txt:P0},{v:"B",lab:"🕊️ Hommage",txt:P0},{v:"D",lab:"📰 « Nous apprenons »",txt:P0},...(d.dob?[{v:"C",lab:"🎂 Naissance d'abord",txt:P0},{v:"E",lab:"⏳ « Dans sa …e année »",txt:P0}]:[])],!!d.dod&&MODE!=="avis")}`},
  {id:"couple",t:"Sa vie de couple",ico:"💍",keys:["situation","conjoint","mariage","conjDec"],ok:()=>!!d.situation||d._skipCouple,
   html:()=>`${pick("situation",[{v:"marie",e:"💍",t:F()?"Mariée":"Marié"},{v:"veuf",e:"🕊️",t:F()?"Veuve":"Veuf"},{v:"pacs",e:"❤️",t:"En couple"},{v:"aucun",e:"➖",t:"Ne pas préciser"}])}
-   ${["marie","veuf","pacs"].includes(d.situation)?inp("conjoint",`${F()?"Son époux / compagnon":"Son épouse / compagne"} : prénom NOM`,F()?"Raymond MOHR":"Marie HAMMES"):""}
+   ${["marie","veuf","pacs"].includes(d.situation)?inp("conjoint",`${F()?"Son époux / compagnon":"Son épouse / compagne"} : prénom NOM`,F()?"Jean DUPONT":"Marie DURAND"):""}
    ${d.situation==="marie"?inp("mariage","Mariés en (année, facultatif)","1962"):""}${d.situation==="veuf"?inp("conjDec","Décédé(e) en (année ou date, facultatif)","2002"):""}
    ${variants("tCouple","Quelle phrase ?",[{v:"A",lab:"📋 Classique",txt:x=>pFind(x,/(épou|veu|partageait|perdre)/)},{v:"B",lab:"🤍 Plus douce",txt:x=>pFind(x,/(épou|veu|partageait|perdre)/)},{v:"C",lab:d.situation==="veuf"?(F()?"🕊️ « Veuve de »":"🕊️ « Veuf de »"):"📅 « depuis 1962 »",txt:x=>pFind(x,/(épou|veu|Veu|partageait|perdre)/)}],["marie","veuf"].includes(d.situation)&&!!clean(d.conjoint))}`},
  {id:"famille",t:"Sa famille",ico:"👨‍👩‍👧",keys:["enfants","nbEnf","pEnfants","nbPEnf","apEnfants","nbAPEnf","freres","soeurs","proches"],ok:()=>true,
@@ -441,10 +444,10 @@ const SUB=[
    <div class="row" style="grid-template-columns:1fr 1fr 1fr"><div>${inp("nbEnf","👶 Enfants","","number","min=0")}</div><div>${inp("nbPEnf","🧒 Petits-enfants","","number","min=0")}</div><div>${inp("nbAPEnf","👶 Arrière-petits","","number","min=0")}</div></div>
    <label class="toggle"><input type="checkbox" data-k="coeur" ${d.coeur?"checked":""}> 💞 Ce sont des enfants de cœur</label>
    <button class="link" type="button" id="addNb">+ Ajouter les prénoms (rare)</button>
-   <div id="nbBox" style="display:${d.enfants||d.pEnfants||d.apEnfants?"block":"none"}">${tags("enfants","Prénoms des enfants","Fabienne ↵")}${tags("pEnfants","Prénoms des petits-enfants","Anthony ↵")}${tags("apEnfants","Prénoms des arrière-petits-enfants","Anna ↵")}</div>
+   <div id="nbBox" style="display:${d.enfants||d.pEnfants||d.apEnfants?"block":"none"}">${tags("enfants","Prénoms des enfants","Paul ↵")}${tags("pEnfants","Prénoms des petits-enfants","Léa ↵")}${tags("apEnfants","Prénoms des arrière-petits-enfants","Anna ↵")}</div>
    <div class="addrow"><button class="link" type="button" onclick="showFrat=true;renderStep('freres')">＋ Frères et sœurs</button><button class="link" type="button" onclick="d.neveux=!d.neveux;save();renderStep()">${d.neveux?"✓ Neveux et nièces (retirer)":"＋ Neveux et nièces"}</button><button class="link" type="button" onclick="showProche=true;renderStep('proches')">＋ Autre proche</button></div>
    ${showFrat||d.freres||d.soeurs?tags("freres","👬 Prénoms des frères","Jean ↵")+tags("soeurs","👭 Prénoms des sœurs","Marie ↵"):""}
-   ${showProche||clean(d.proches)?inp("proches","Autre proche (fin de phrase « laisse dans la peine … »)","sa nièce Alexandra et son neveu Philippe"):""}
+   ${showProche||clean(d.proches)?inp("proches","Autre proche (fin de phrase « laisse dans la peine … »)","sa nièce Claire et son neveu Luc"):""}
    ${variants("tFam","Quelle phrase ?",[{v:"A",lab:"📋 Classique",txt:x=>pFind(x,/(mère|père) d|laisse dans la peine \d|laisse dans la peine (un|\d)/)},{v:"B",lab:"🤍 « Laisse dans la peine »",txt:x=>pFind(x,/(mère|père) d|laisse dans la peine/)},{v:"C",lab:"😊 « Avait la joie »",txt:x=>pFind(x,/joie d'avoir/)},...((["marie","veuf"].includes(d.situation)&&(prenoms(d.enfants).length||d.nbEnf))?[{v:"D",lab:"💍 « De cette union »",txt:x=>pFind(x,/De cette union/)}]:[])],!!(prenoms(d.enfants).length||prenoms(d.pEnfants).length||prenoms(d.apEnfants).length||d.nbEnf||d.nbPEnf||d.nbAPEnf))}`},
  {id:"vie",t:"Sa vie",ico:"🌿",keys:["metier","domicile","vie","merci"],ok:()=>true,
   html:()=>`${inp("metier","Métier / rôle",F()?"retraitée aide-soignante":"ancien mineur des Houillères")}
@@ -591,7 +594,7 @@ function famMail(o){ const n=d.famNom.trim()?`${d.famCiv} ${d.famNom.trim().toUp
 function rlMail(o){ return `Bonjour,\n\n${d.rectif==="1"?"Suite à une erreur, pouvez-vous remplacer la nécrologie envoyée précédemment par celle-ci":"Voici une nécrologie à faire paraître"} sous ${up(d.parCommune)}, le ${fdLong(d.parDate)}${o.photo?", avec la photo en pièce jointe":""}.\n\n${o.texte}\n\nMerci beaucoup !`; }
 const hhmm=t=>{ const x=new Date(t); return x.getHours()+" h "+String(x.getMinutes()).padStart(2,"0"); };
 // La nécro connaît déjà le défunt, la cérémonie, le lieu de repos et la suite : la page Info de dossier les reprend (fiches des porteurs).
-const GO_INFO=`<a class="btn big" id="goInfo" href="../info-dossier/#necro" target="_blank" rel="noopener" style="margin-top:14px">📋 Ensuite : Info de dossier → fiches des porteurs</a><p class="olnote">Ce qui est tapé ici est repris : il reste la mise en bière, le cercueil et la suite.</p>`;
+const GO_INFO=`<a class="btn big" id="goInfo" href="../info-dossier/${(q=>q?"?test="+encodeURIComponent(q):"")(new URLSearchParams(location.search).get("test"))}#necro" style="margin-top:14px">📋 Ensuite : Info de dossier → fiches des porteurs</a><p class="olnote">Ce qui est tapé ici est repris : il reste la mise en bière, le cercueil et la suite.</p>`;
 function envoiHTML(){
   const {o,C}=state(), r=ready(), E=C.filter(c=>c.t==="err"), W=C.filter(c=>c.t==="warn"), sc=score(C,d), n=E.length+W.length;
   const first=(E[0]||W[0]||{}).m||"";
@@ -604,7 +607,7 @@ function envoiHTML(){
    <p class="olnote">${MODE==="both"?"":(d._sent?"✅ Déjà préparé · ":"")}${MODE==="both"?"Nécro d'abord, puis l'avis : Word et photo déjà joints.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p>${MODE!=="necro"?`<button class="olbig" type="button" id="avPrint2" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">🖨 Imprimer l'avis</button>`:""}</div>
   <details class="blk"><summary style="cursor:pointer;font-weight:800">Plus d'options <span style="font-weight:400;color:#6b7280">· relecture par la famille, Word seul, copier le texte</span></summary>
    <div style="margin-top:10px"><b>👨‍👩‍👧 Relecture par la famille${d.okFam?" ✅":""}</b>
-   <div class="row" style="grid-template-columns:110px 1fr 1.3fr;margin-top:8px"><div><label>Civilité</label><select data-k="famCiv"><option${d.famCiv==="Madame"?" selected":""}>Madame</option><option${d.famCiv==="Monsieur"?" selected":""}>Monsieur</option></select></div><div>${inp("famNom","Nom","MOHR")}</div><div>${inp("famMail","Mail","famille@exemple.fr","email")}</div></div>
+   <div class="row" style="grid-template-columns:110px 1fr 1.3fr;margin-top:8px"><div><label>Civilité</label><select data-k="famCiv"><option${d.famCiv==="Madame"?" selected":""}>Madame</option><option${d.famCiv==="Monsieur"?" selected":""}>Monsieur</option></select></div><div>${inp("famNom","Nom","DURAND")}</div><div>${inp("famMail","Mail","famille@exemple.fr","email")}</div></div>
    <div class="actions"><a class="btn go${r.ok?"":" locked"}" id="aFam" target="_blank" rel="noopener" href="${compose(d.famMail.trim(),`Nécrologie de ${F()?"Madame":"Monsieur"} ${cap(d.prenom)} ${up(d.nom)} – à relire`,famMail(o))}">${r.ok?"👨‍👩‍👧 Envoyer à la famille pour relecture":"🔒 Corriger d'abord : "+r.why.join(" · ")}</a><button class="btn" type="button" id="cpFam">📋 Copier</button>${d.photo==="1"?'<button class="btn" type="button" id="cpPhoto">📷 Copier la photo</button>':""}</div>
    <label class="cb"><input type="checkbox" data-k="okFam" ${d.okFam?"checked":""}> La famille a répondu « OK »</label></div>
    
