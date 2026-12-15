@@ -287,6 +287,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
   return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
+async function gall(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; } // toute la liste, même au-delà de 999 lignes
 async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200));
   const tx=await r.text(); if(!tx) return {}; try{ return JSON.parse(tx); }catch(e){ return {}; } } // l'envoi du mail répond « 202 » sans contenu : ce n'est pas une erreur
 
@@ -348,7 +349,7 @@ async function prendreDossier(x){ d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.n
   if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
   await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
-async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const j=await gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>{ const a=await gget(G+"InfoDossier/items?$expand=fields&$top=500",t); a.value=(a.value||[]).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id); return a; });
+async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const j=await gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
     const f=(j.value||[])[0]&&j.value[0].fields; if(!f) { DOSN.textContent="✅ Repris du dossier"; return; }
     const M={civ:"Civilite",nee:"NeeNom",naiss:"Naissance",deces:"Deces",fam:"Famille",famTel:"FamilleTel",mebD:"MEBDate",mebH:"MEBHeure",pf:"PresenceFamille",famA:"FamilleArrive",cerc:"Cercueil",cap:"Capiton",emb:"Embleme",soins:"Soins",habil:"Habillage",habits:"Habits",pap:"Papiers",emp:"Emplacement",mar:"Marbrier",tr:"TransportApresMEB",notes:"Notes",
       cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",dons:"BoiteDons",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",urne:"UrneModele",urneC:"UrneCendrier",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA",conc:"Concession",croix:"CroixRemarque"};
@@ -389,7 +390,8 @@ async function send(){
       Crema:d.type==="Crémation"?d.crema:"",CremaLe:d.type==="Crémation"?d.crD:"",CremaA:d.type==="Crémation"?d.crH:"",UrneModele:d.type==="Crémation"?d.urne:"",UrneCendrier:d.type==="Crémation"&&d.crema==="Sarrebruck"?d.urneC:"",
       Papiers:d.pap,Emplacement:d.type==="Inhumation"?d.emp:"",Marbrier:d.type==="Inhumation"?d.mar:"",Notes:notesPack(),EnvoyePar:QUI||"Page Info de dossier",DossierID:dos.id,PrisPar:"Fiche du défunt",PrisLe:new Date().toISOString()};
     let infoId=d._infoId||0;
-    if(!infoId){ try{ const j=await gget(G+"InfoDossier/items?$expand=fields($select=DossierID)&$top=999",t); const m=(j.value||[]).filter(v=>+v.fields.DossierID===dos.id).sort((p,q)=>q.id-p.id)[0]; if(m) infoId=+m.id; }catch(x){} }
+    if(!infoId){ try{ const m=(await gall(G+"InfoDossier/items?$expand=fields($select=DossierID)&$top=999",t)).filter(v=>+v.fields.DossierID===dos.id).sort((p,q)=>q.id-p.id)[0]; if(m) infoId=+m.id; }catch(x){} }
+    const deja=!!(d._sent||infoId);   // une fiche existait déjà pour ce dossier (même rouverte un autre jour) : c'est une correction
     if(infoId) await gsend("PATCH",G+"InfoDossier/items/"+infoId+"/fields",t,IF); else { const c=await gsend("POST",G+"InfoDossier/items",t,{fields:IF}); infoId=+c.id; }
     d._infoId=infoId;
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
@@ -399,9 +401,10 @@ async function send(){
       ["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold","Départ : "+reposTxt()],
       ["Crémation",dCr&&iso(dCr,hCr),d.crema,d.urne?"Urne : "+d.urne+(d.urneC==="Oui"?" · cendrier":""):""],
       ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
-    let plan=[]; try{ const j=await gget(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t); plan=(j.value||[]).filter(v=>v.fields.Title===nom); }catch(x){}
     const plErr=[];
-    for(const [ty,q,l,rq,emp] of PL){
+    let plan=null; try{ plan=(await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t)).filter(v=>v.fields.Title===nom); }
+    catch(x){ console.warn("planning : lecture",x); plErr.push("lecture impossible, rien n'a été ajouté au Planning"); }   // sans la lecture, on n'écrit pas : jamais de ligne en double
+    for(const [ty,q,l,rq,emp] of (plan?PL:[])){
       // « Transfert » n'est pas dans les choix de la colonne : si SharePoint le refuse, la ligne part en « Autre » avec « Transfert » en remarque
       const x=plan.find(v=>v.fields.TypeInter===ty)||(ty==="Transfert"?plan.find(v=>v.fields.TypeInter==="Autre"&&/^Transfert/.test(v.fields.Remarques||"")):null);
       try{
@@ -415,9 +418,9 @@ async function send(){
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
     // 4) Journal du dossier
-    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:d._sent?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
+    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
-    let mailKo=""; try{ await mailRecap(nom,agence); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
+    let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
     d._sent=Date.now(); save(); render();
     if(mailKo||plErr.length) toast("⚠️ Enregistré, mais "+[mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
     else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?"envoyé à "+TEST+" (test)":"envoyé aux 2 agences"),6000);
@@ -447,7 +450,7 @@ async function fichesMission(){
     let imgs=await faire(2); if(imgs.reduce((n,x)=>n+x.length,0)>2.4e6) imgs=await faire(1.3);   // un mail Outlook reste sous 4 Mo
     return {imgs,docx:b64(new Uint8Array(await w.FICHES.docx())),codes:w.FICHES.codes()}; }
   finally{ f.remove(); } }
-async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
+async function mailRecap(nom,agence,corr=!!d._sent){ const t=await token(SC_MAIL,true);
   // les interventions dans l'ordre (même ordre que le Planning) : pour l'objet, les lignes « quand / quoi » et le secours sans fiche
   const ev=[], lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
   const add=(dt,h,ico,titre,col,lignes)=>{ const p=pDate(dt), q=pHeure(h); ev.push({k:p?p.d.getTime()+(q&&q.min!=null?q.min:0)*6e4:9e15,ico,titre,quand:lst(p?fdc(dt):(dt||"date à donner"),q?q.txt:h),col,lignes:lignes.filter(Boolean)}); };
@@ -462,7 +465,7 @@ async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
   const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:""), n=new Date(), cejour=`${JOURS[n.getDay()]} ${pad(n.getDate())}/${pad(n.getMonth()+1)} à ${n.getHours()} h ${pad(n.getMinutes())}`;
   let F=null; try{ F=await fichesMission(); }catch(x){ console.warn("fiches de mission",x); }
   const tete=`<p style="font-size:22px;font-weight:800;margin:0 0 2px">🧰 Bon de travail · ${esc(qui)}</p>
-   <p style="color:#6e6e73;margin:0 0 14px">${esc(lst(d._sent&&"✏️ Correction",QUI&&"Saisi par "+QUI,cejour,d.deces&&"† "+d.deces,d.fam&&"famille : "+d.fam))}</p>`;
+   <p style="color:#6e6e73;margin:0 0 14px">${esc(lst(corr&&"✏️ Correction",QUI&&"Saisi par "+QUI,cejour,d.deces&&"† "+d.deces,d.fam&&"famille : "+d.fam))}</p>`;
   const pied=`<p style="color:#6e6e73;font-size:13px;margin:14px 0 0">Tout est déjà dans le Planning · <a href="${PLANNING}">Ouvrir le Planning</a></p>`;
   const html=`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#1d1d1f;max-width:720px">${tete}${F
     ?`<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 14px">${ev.map(e=>`<tr><td style="padding:6px 12px;border-left:5px solid ${e.col};background:#f5f5f7;font-weight:700;white-space:nowrap">${e.ico} ${esc(e.quand)}</td><td style="padding:6px 14px 6px 4px;background:#f5f5f7">${esc(e.titre)}</td></tr><tr><td colspan="2" style="height:4px;font-size:0;line-height:0">&nbsp;</td></tr>`).join("")}</table>
@@ -473,7 +476,7 @@ async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
   const first=ev.find(e=>e.k<9e15), nf=nom.replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim();
   const pj=F?[...F.imgs.map((x,i)=>({"@odata.type":"#microsoft.graph.fileAttachment",name:"fiche-"+(i+1)+".png",contentType:"image/png",contentBytes:x,contentId:"fiche"+(i+1),isInline:true})),
     {"@odata.type":"#microsoft.graph.fileAttachment",name:`Fiche de mission - ${nf} - ${F.codes}.docx`,contentType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",contentBytes:F.docx}]:[];
-  await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:`${TEST?"TEST – ":""}${d._sent?"Correction – ":""}🧰 Bon de travail – ${nom}${first?" · "+first.ico+" "+first.quand:""}`,body:{contentType:"HTML",content:html},
+  await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:`${TEST?"TEST – ":""}${corr?"Correction – ":""}🧰 Bon de travail – ${nom}${first?" · "+first.ico+" "+first.quand:""}`,body:{contentType:"HTML",content:html},
     toRecipients:(TEST?[TEST]:DEST).map(a=>({emailAddress:{address:a}})),...(pj.length?{attachments:pj}:{})},saveToSentItems:!TEST}); }
 
 // ===================== Démarrage =====================
