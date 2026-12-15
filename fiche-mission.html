@@ -5,6 +5,7 @@
      Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
        m = un modèle : i01 | i02 | mbt (I03) | mbi (I04) | inh (I05) | urne | amb | sarre | semaine
        m = "auto" + i = l'Info de dossier de l'appli : la page choisit la ou les fiches de la situation
+       por / porMeb / acc (au même niveau que m et i) = porteurs (cérémonie), porteurs de la mise en bière et accompagnant choisis dans le Planning
            (crémation ou inhumation, avec ou sans cérémonie, Sarrebruck ou Saint-Avold…) et les remplit.
      « ⬇️ Word » : le Word de la situation, déjà rempli, à partir du modèle modeles/base.docx (on ajoute les porteurs, on imprime).
      Chaque fiche est décrite UNE fois (plus bas) : la même description sert à l'écran et au Word (lib/fiche-word.js).
@@ -86,7 +87,7 @@ function depot(rdv,j){ const r=String(rdv??"").replace(/^\s*(behren|forbach)\s*(
   return /\d{1,2}\s*[\/.]\s*\d{1,2}/.test(r)?[r,jj]:[jj,r]; }          // [jour, heure]
 // ---------- I01 : mise en bière (haut) + cérémonie (bas), copie du Word
 function i01(d){
-  const B="244F65",BL="DCE8EF",C="2F6B3F",CL="DDEBDF",P=noms(d);
+  const B="244F65",BL="DCE8EF",C="2F6B3F",CL="DDEBDF",P=noms(d),PM=String(d.porMeb??"").trim()?noms({por:d.porMeb}):P;   // porMeb = porteurs de la mise en bière (calendrier), sinon les mêmes
   const autre=/salle|cr[ée]mato|fun[ée]rarium|chambre fun|cimeti[èe]re|domicile|civil/i.test(d.egl||"");   // pas une église : le titre de la case s'adapte
   const [j1,h1]=depot(d.rdv,d.j), [j2,h2]=depot(d.rdv2,d.j2);
   const meb={cols:G20,rows:[
@@ -98,7 +99,7 @@ function i01(d){
     R(850,V(7,"PRÉSENCE FAMILLE",d.pf,{vs:30}),V(6,"SCELLÉS",d.sc),V(7,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
     R(850,BIG(20,"TRANSPORT APRÈS MISE EN BIÈRE",d.tr,B)),
     R(1871,N(20,d.note)),
-    ...POR(4,8,8,BL,B,P,1)]};
+    ...POR(4,8,8,BL,B,PM,1)]};
   const cer={cols:G20,rows:[
     R(737,T(9,"CÉRÉMONIE",C),V(6,"RDV DÉPÔT",j2,{b:false,fill:CL}),V(5,"À",h2,{b:false,fill:CL})),
     R(737,V(20,"OBSÈQUES DE",d.n,{vs:32})),
@@ -225,7 +226,7 @@ function depuisInfo(m,i,premiere){
   const habits=J(soins,pap&&"Papiers : "+pap), tombe=J(emp&&"Emplacement : "+emp,mar&&"Marbrier : "+mar);
   const notes=premiere&&libres, depart=t("tr")||repos, hMeb=heure(t("mebA"));
   const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
-  const base={n,tel:t("tel"),por:"",opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
+  const base={n,tel:t("tel"),por:String(D.por??""),porMeb:String(D.porMeb??""),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
@@ -242,7 +243,7 @@ function depuisInfo(m,i,premiere){
     case "inh": return {...base,rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille"),note:L(t("fam")&&"Famille : "+t("fam"),cercueil,tombe,notes)};
     case "urne": return {...base,rdv:DEPOT,j:"",cim:t("cim"),h:"",empl:"",opt:"",note:L(urne,contact&&"Famille : "+contact,notes)};
     case "amb": return {...base,rdv:DEPOT,j:"",lev:"",h:"",tr:repos,opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
-    case "sarre": return {...base,rdv:jour(t("crLe")),j:"",acc:"",fam:t("fam"),opt:"",discours:"",note:L(urne,notes)};
+    case "sarre": return {...base,rdv:jour(t("crLe")),j:"",acc:String(D.acc??""),fam:t("fam"),opt:"",discours:"",note:L(urne,notes)};
   }
   return base;
 }
