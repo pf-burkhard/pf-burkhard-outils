@@ -14,6 +14,7 @@
      ?test=prenom@pf-burkhard.fr : le mail ne part qu'à cette adresse, objet « TEST – … » (ignoré par le flux).
      ?demo : exemples inventés, rien ne part. Aucun fond sombre. La page n'écrit nulle part : elle envoie un mail, c'est tout. -->
 <script src="lib/dossiers-appli.js"></script>
+<script src="lib/gestes.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
@@ -191,6 +192,7 @@ const auj=()=>{ const d=new Date(); return d.getFullYear()+"-"+p2(d.getMonth()+1
 const D={sexe:"",prenom:"",nom:"",dossier:null,deLaPorte:false};   // le défunt
 let MAIRIES=[], MARBRIERS=[], DEFUNTS=[];                              // Annuaire, registre des défunts
 let M=null;                                                            // la mairie choisie
+let GESTE=null;                                                        // geste préparé à cocher après l'envoi (lib/gestes.js)
 let R=null;                                                            // la demande choisie
 const V={};                                                            // ce qui est rempli pour la demande
 let PJ=[];                                                             // les fichiers
@@ -353,7 +355,7 @@ function manques(){ const m=[];
   if(!M) m.push("la mairie"); else if(!mailOk(adresse())) m.push("l'adresse mail de la mairie");
   if(!R) m.push("la demande");
   else{ for(const c of R.champs) if(c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
-    if(R.pj&&!PJ.length) m.push("la pièce jointe"); }
+    /* 15/12 (Nathan) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
 function maj(){ // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
@@ -363,7 +365,7 @@ function maj(){ // boutons Madame / Monsieur
   const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("dOu").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"✓ repris du dossier, rien à retaper":"repris du dossier : choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
   const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
-  $("pjAide").textContent=R&&R.pj?"Pour cette demande, "+R.pj+".":R?"Facultatif pour cette demande.":"Acte, déclaration, demande signée, pouvoir…";
+  $("pjAide").textContent=R&&R.pj?(PJ.length?"Pour cette demande, "+R.pj+".":"💡 Conseillé : "+R.pj.replace(/^il faut /,"")+". Vous pouvez envoyer sans et l'envoyer plus tard."):R?"Facultatif pour cette demande.":"Acte, déclaration, demande signée, pouvoir…";
   const m=manques(); $("bVoir").disabled=!!m.length||occupe;
   $("manque").innerHTML=m.length?"Il manque : <b>"+m.map(esc).join("</b>, <b>")+"</b>.":"✅ <b>Tout est prêt.</b> Le mail part de contact@"+(TQ?" (essai : seulement à "+esc(TQ)+")":" vers "+esc(adresse()))+"."; }
 
@@ -376,7 +378,7 @@ function apercu(p){ return new Promise((ok,ko)=>{ const ov=document.createElemen
   ov.innerHTML='<div class="bx" role="dialog" aria-label="Aperçu du mail" tabindex="-1"><h3>👀 Aperçu du mail</h3>'+(TQ?'<div class="t">🧪 Essai : le mail part seulement à '+esc(TQ)+', pas à la mairie.</div>':DEMO?'<div class="t">Exemples inventés : rien ne partira.</div>':'')
    +'<div class="g"><b>De</b><span>'+esc(BOX)+'</span><b>À</b><span>'+esc(TQ?TQ+" (essai)":p.to)+'</span><b>Objet</b><input type="text" id="apS" value="'+esc(p.subject)+'"></div>'
    +'<textarea id="apB" aria-label="Texte du mail">'+esc(p.text)+'</textarea>'
-   +'<p class="aide">La formule « Bien cordialement, L\'équipe PF BURKHARD » et le logo sont ajoutés à la fin.</p>'
+   +'<p class="aide">La formule « Bien cordialement, L\'équipe des Pompes Funèbres BURKHARD » et le logo sont ajoutés à la fin.</p>'
    +'<div class="pj">'+(p.files.length?p.files.map(f=>'<span>📎 '+esc(f.name)+' · '+taille(f.size)+'</span>').join(""):'<span>Aucune pièce jointe</span>')+'</div>'
    +'<div class="ac"><button type="button" class="b" data-a="non">Annuler</button><button type="button" class="b go" data-a="oui">📨 Envoyer depuis contact@</button></div></div>';
   document.body.appendChild(ov);
@@ -404,7 +406,8 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
   let p; try{ p=await apercu({to:adresse(),subject:objet(),text:R.corps(V),files:PJ.slice()}); }catch(x){ dire("Envoi annulé : rien n'est parti."); return; }
   occupe=true; maj(); dire("⏳ Envoi en cours…");
   try{ const g=await partir(p); let nr=0;
-    if(g.sent){ try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
+    if(g.sent){ if(GESTE&&!DEMO&&window.PFGESTES){ try{ await PFGESTES.marquer({nom:GESTE.nom,token,test:TQ},GESTE.id,"mairie","mail : "+(TQ?"TEST – ":"")+p.subject); }catch(e){ console.warn("geste",e); } GESTE=null; }
+      try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
       R=null; PJ=[]; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
       dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
@@ -486,14 +489,22 @@ async function charger(interactive){
   catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(String(e&&e.message||e).slice(0,70))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
   try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
   try{ await lireScansRecus(); }catch(e){ console.warn("scans reçus",e); }
-  retrouver(); mairiesVite(); maj(); }
+  retrouver(); mairiesVite();
+  if(GESTE&&!M&&(V.cim||"").trim()){ const k=cle(V.cim).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
+  maj(); }
 $("bLogin").addEventListener("click",()=>charger(true));
 
 // ===================== Démarrage =====================
 if(TQ){ $("essai").hidden=false; $("essai").textContent="🧪 Mode essai : le mail partira seulement à "+TQ+" (objet « TEST – … »), jamais à la mairie."; }
 if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : rien ne part, rien n'est lu."; }
 (function(){ const arg=k=>{ try{ return (new URLSearchParams(location.hash.slice(1)).get(k)||Q.get(k)||"").trim(); }catch(e){ return ""; } };
-  const n=arg("defunt"); if(n){ const d=decoupe(n); if(d.nom||d.prenom) poserDefunt({prenom:d.prenom,nom:d.nom,cim:arg("cim")||arg("commune")||""},"porte"); } })();
+  const n=arg("defunt"); if(n){ const d=decoupe(n); if(d.nom||d.prenom) poserDefunt({prenom:d.prenom,nom:d.nom,cim:arg("cim")||arg("commune")||""},"porte"); }
+  /* Venu d'un geste préparé (page du dossier, lib/gestes.js) : la demande, le jour, l'heure et le cimetière sont déjà mis */
+  const dm=DEMANDES.find(x=>x.id===arg("demande"));
+  if(dm){ R=dm; R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
+    ["jour","heure","cim","lieu"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
+    const b=document.querySelector('#dem [data-d="'+dm.id+'"]'); if(b) b.classList.add("on"); dessinerChamps(); }
+  if(n&&arg("geste")) GESTE={nom:n,id:arg("geste")}; })();
 maj(); charger(false);
 </script>
 <script src="lib/dossier-barre.js"></script>

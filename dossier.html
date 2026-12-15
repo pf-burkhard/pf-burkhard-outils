@@ -114,6 +114,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  </div>
  <h2>Les bons</h2>
  <div class="bons" id="bons"></div>
+ <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) -->
  <h2>Le suivi : où ça en est</h2>
  <div class="bons" id="suivis"></div>
  <p class="libre">Rien n'est imposé : ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
@@ -121,6 +122,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 </section>
 </main>
 
+<script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script>
 "use strict";
 /* ===================== Réglages ===================== */
@@ -214,10 +216,10 @@ async function charger(interactive){
 }
 /* exemples inventés (?demo) : rien n'est lu ni enregistré */
 function demo(){ const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d; }, iso=d=>d.toISOString();
-  const a=j(1); a.setHours(14,0,0,0); const b=j(2); b.setHours(9,30,0,0); const c=j(2); c.setHours(10,30,0,0);
+  const a=j(1); a.setHours(14,0,0,0); const b=j(2); b.setHours(9,30,0,0); const c=j(2); c.setHours(10,30,0,0); const u=j(3); u.setHours(10,0,0,0);
   COMMUN={dos:[{id:"3",fields:{Defunt:"Paul DURAND",DateDeces:iso(j(0))}},{id:"2",fields:{Defunt:"Marie MARTIN",DateDeces:iso(j(-1)),DateObseques:iso(j(3)),Cimetiere:"Forbach"}},{id:"1",fields:{Defunt:"Jean DUPONT",DateDeces:iso(j(-2)),DateObseques:iso(b),Cimetiere:"Behren-lès-Forbach"}}],
     info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1}}],
-    plan:[{id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(a),Statut:"Prévu"}},{id:"2",fields:{Title:"Jean DUPONT",TypeInter:"Cérémonie",Quand:iso(b),Statut:"Prévu"}},{id:"3",fields:{Title:"Jean DUPONT",TypeInter:"Inhumation",Quand:iso(c),Statut:"Prévu"}}],
+    plan:[{id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(a),Statut:"Prévu"}},{id:"2",fields:{Title:"Jean DUPONT",TypeInter:"Cérémonie",Quand:iso(b),Statut:"Prévu"}},{id:"3",fields:{Title:"Jean DUPONT",TypeInter:"Inhumation",Quand:iso(c),Statut:"Prévu"}},{id:"4",fields:{Title:"Marie MARTIN",TypeInter:"Inhumation d'urne",Quand:iso(u),Lieu:"Exempleville",Emplacement:"Tombe familiale, allée B",Agence:"Behren",Statut:"Prévu"}}],
     reg:[{prenom:"Jean",nom:"DUPONT",outils:["Nécro","Gravure"]},{prenom:"Marie",nom:"MARTIN",outils:["Nécro"]}]}; }
 
 /* ===================== Un dossier = tout ce qu'on sait de ce défunt, toutes sources réunies ===================== */
@@ -301,6 +303,8 @@ function dossier(){ const d=CUR;
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
   $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>`<a class="card bon" href="${esc(vers("suivi/?t="+k))}"><span class="e">${e}</span><b>${esc(t)}</b></a>`).join("");
+  if(window.PFGESTES){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); const k=CUR&&CUR.k; if(k){ const n=DOS.find(x=>x.k===k); if(n){ CUR=n; $("sPla").innerHTML=etatPlan(n); $("pPla").textContent=prochainePlan(n); } } },
+    test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"nathan@pf-burkhard.fr"):null}).catch(e=>console.warn("gestes",e)); }
 }
 
 
