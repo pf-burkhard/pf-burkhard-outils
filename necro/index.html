@@ -133,7 +133,7 @@ header .modes button.on{background:var(--gold);color:#fff}
 .olbig:hover{background:#115ea3}.olbig.locked{background:#9ca3af;box-shadow:none}
 .olnote{font-size:13px;color:var(--soft);margin:6px 0 0;text-align:center}
 </style>
-<style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><link rel="stylesheet" href="../lib/apple.css"></head>
+<style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><link rel="stylesheet" href="../lib/apple.css"><script src="../lib/dossiers-appli.js"></script></head>
 <body>
 <header>
   <h1 id="hTitle">📰 Nécro et avis</h1>
@@ -978,22 +978,24 @@ new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true
 (function(){ if(!GRAPH_ON) return;
  const FILE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json", TOOL="Nécro";
  const U="https://graph.microsoft.com/v1.0/me/drive/root:/"+FILE.split("/").map(encodeURIComponent).join("/")+":/content";
- const MAP={sexe:"sexe",prenom:"prenom",nom:"nom",nee:"nomNaiss",dn:"dob",dd:"dod",cim:"cimetiere"};
+ const MAP={sexe:"sexe",prenom:"prenom",nom:"nom",nee:"nomNaiss",dn:"dob",dd:"dod",cim:"cimetiere",obs:"cerDate"};
  let list=[];
  const bar=document.createElement("div"); bar.className="dosbar"; bar.innerHTML='<b>📂 Dossier</b><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN">Connexion à contact@…</small>';
  const h=document.querySelector("header"); h.parentNode.insertBefore(bar,h.nextSibling);
  const el=id=>document.getElementById(id);
  const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.cim?" · "+x.cim:"")+(x.outils&&x.outils.length?" · "+x.outils.join(", "):"");
  async function tok(){ const t=await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()}); return t.accessToken; }
- async function load(){ try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); list=r.ok?await r.json():[]; }catch(e){ list=[]; }
-   el("dosL").innerHTML=list.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join(""); el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":""); }
+ async function load(interactive){ try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); list=r.ok?await r.json():[]; }catch(e){ list=[]; }
+   try{ await PFDOS.get(msalApp,gAccount(),interactive); }catch(e){ console.warn("dossiers appli",e); } list=PFDOS.mix(list);
+   el("dosL").innerHTML=list.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join(""); el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"");
+   PFDOS.link(el("dosN"),msalApp,gAccount(),load); }
  el("dosQ").addEventListener("change",()=>{ const x=list.find(x=>lab(x)===el("dosQ").value); if(!x) return;
    for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });
  window.dosSave=async function(){ if(!gAccount()||!clean(d.nom)) return; const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); 
    const key=x=>String(x.nom||"").toUpperCase()+"|"+String(x.prenom||"").toLowerCase();
    try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); if(r.ok) list=await r.json(); }catch(e){}
    const o=list.find(x=>key(x)===key(o0))||{outils:[]}; Object.assign(o,o0,{maj:new Date().toISOString().slice(0,10)}); o.outils=[...new Set([...(o.outils||[]),TOOL])];
-   list=[o,...list.filter(x=>x!==o)].slice(0,500);
+   list=[o,...list.filter(x=>x!==o&&!PFDOS.isAppli(x))].slice(0,500);
    try{ await fetch(U,{method:"PUT",headers:{Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},body:JSON.stringify(list)}); }catch(e){ console.warn("dossiers",e); } };
  let loaded=false, n=0; const iv=setInterval(()=>{ n++; if(!msalApp){ if(n>20){ clearInterval(iv); el("dosN").textContent="Liste des dossiers indisponible ici"; } return; }
    if(gAccount()){ if(!loaded){ loaded=true; load(); } return; }
