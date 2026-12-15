@@ -57,7 +57,7 @@ aside .x{position:absolute;right:16px;top:16px;width:34px;height:34px;border-rad
 aside h2{margin:8px 0 2px;font-size:25px;letter-spacing:-.01em}aside .s{color:#3a3a3c;font-size:15px;line-height:1.4}
 aside .rep{color:#166534;font-weight:700;font-size:13px;margin-top:4px}aside .rep a{color:var(--blue)}
 .lb{font-size:13px;font-weight:800;color:#6e6e73;text-transform:uppercase;letter-spacing:.03em;margin:18px 0 8px;display:flex;justify-content:space-between}
-.lb span{text-transform:none;font-size:13px}.lb .mid{color:#9a3412}.lb .okc{color:#166534}.lb .noc{color:var(--red)}
+.lb span{text-transform:none;font-size:13px}.lb .mid{color:#9a3412}.lb .okc{color:#166534}.lb .noc{color:var(--red)}.pvh .okc{color:#166534}.pvh .noc{color:var(--red)}
 .ch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ch button{background:#f5f5f7;border:1.5px solid transparent;border-radius:11px;padding:7px 2px;text-align:center;font-weight:600;font-size:13.5px;min-height:40px;line-height:1.15;overflow-wrap:anywhere}
 .ch button.on{background:var(--blue);color:#fff}
@@ -70,7 +70,9 @@ aside .rep{color:#166534;font-weight:700;font-size:13px;margin-top:4px}aside .re
 .mo{margin-top:8px;font-size:13.5px}.mo div{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .mo div.cur{font-weight:700}.mo em{font-style:normal;font-weight:700;color:#3a3a3c;text-align:right}
 .sms{background:#f5f5f7;border-radius:14px;padding:12px;margin-top:12px;font-size:13.5px}.sms textarea{width:100%;border:0;border-radius:10px;padding:8px;font:inherit;min-height:84px;resize:vertical}
-.sms a,.sms button{display:inline-block;margin:6px 6px 0 0;background:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:600;color:var(--blue);text-decoration:none;font-size:13.5px}
+.pv{background:#fff;border-radius:12px;padding:10px;margin-top:8px}.pvh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.pvh span{font-size:12.5px;font-weight:700}
+.sms .pv textarea{background:#f5f5f7;min-height:168px}.nt{color:#86868b;font-size:12.5px;margin-right:6px}
+.sms a,.sms button{display:inline-block;margin:6px 6px 0 0;background:#e8f1fd;border:0;border-radius:10px;padding:7px 10px;font-weight:600;color:var(--blue);text-decoration:none;font-size:13.5px}
 .grow{flex:1;min-height:14px}
 .bas{position:sticky;bottom:-20px;margin:0 -22px -20px;padding:12px 22px 18px;background:#fff;border-radius:0 0 20px 20px;box-shadow:0 -12px 14px -12px rgba(0,0,0,.10)}
 .m.dos{box-shadow:0 0 0 2.5px rgba(0,113,227,.55)}
@@ -235,7 +237,24 @@ const noms=s=>String(s??"").split(/[;,]/).map(x=>x.trim()).filter(Boolean);
 function ligne(id,f){ const q=f.Quand?new Date(f.Quand):null;
   const ty=f.TypeInter==="Autre"&&/^Transfert/i.test(f.Remarques||"")?"Transfert":(f.TypeInter||"Autre");
   return {id,title:String(f.Title||"").trim(),type:ty,start:q&&!isNaN(q)?q:null,conf:!!f.DateAConfirmer,lieu:f.Lieu||"",empl:f.Emplacement||"",agence:f.Agence||"",
-    por:noms(f.PorteursNoms),acc:String(f.Accompagnant||"").trim(),statut:f.Statut||"Prévu",source:f.Source||"",rem:f.Remarques||"",contact:f.ContactFamille||""}; }
+    por:noms(f.PorteursNoms),acc:String(f.Accompagnant||"").trim(),statut:f.Statut||"Prévu",source:f.Source||"",rem:f.Remarques||"",contact:f.ContactFamille||"",prev:prevLu(f.Prevenus)}; }
+// Trace « prévenu » : colonne Prevenus de la liste Planning. Début = ";cle;cle;" (lu par l'Appli Suivi), puis "|cle=quand · qui" pour la trace écrite.
+const toutPrev=l=>{ const q=estSarre(l)?(l.acc?[l.acc]:[]):l.por; return q.length>0&&q.every(n=>estPrev(l,n)); };
+const cleP=n=>norm(n).split(" ")[0];
+function prevLu(v){ const o={}, t=String(v||""), [k,...d]=t.split("|"); k.split(";").map(x=>x.trim()).filter(Boolean).forEach(c=>o[c]="");
+  d.forEach(x=>{ const i=x.indexOf("="); if(i>0) o[x.slice(0,i)]=x.slice(i+1); }); return o; }
+const prevTxt=o=>{ const k=Object.keys(o); return k.length?";"+k.join(";")+";"+k.filter(c=>o[c]).map(c=>"|"+c+"="+o[c]).join(""):""; };
+const estPrev=(l,n)=>Object.prototype.hasOwnProperty.call(l.prev||{},cleP(n));
+function marquerPrev(l,n){ const d=new Date(), o={...(l.prev||{})}; o[cleP(n)]=pad(d.getDate())+"/"+pad(d.getMonth()+1)+" "+d.getHours()+" h "+pad(d.getMinutes())+(QUI?" · "+QUI:"");
+  return ecrire(l,{Prevenus:prevTxt(o)},{prev:o}); }
+// le récap d'une mission, pour une personne (SMS ou WhatsApp) : tout ce qu'il faut savoir, et la suite du même défunt
+function recap(l,nom){ const g=groupe(l).filter(x=>x.start&&x!==l&&memeJ(x.start,l.start)&&x.start>l.start&&!/Annul/.test(x.statut)).sort((a,b)=>a.start-b.start);
+  const j=l.start?JOURS[l.start.getDay()]+" "+l.start.getDate()+"/"+pad(l.start.getMonth()+1)+(sansHeure(l)?"":" à "+hTxt(hDe(l.start))):"date à confirmer";
+  const avec=(estSarre(l)?[]:l.por).filter(x=>norm(x)!==norm(nom));
+  return `Bonjour ${nom}, mission PF BURKHARD :\n${ICO(l)} ${estSarre(l)?"Accompagnement crématorium de Sarrebruck":l.type} – ${l.title}\n📅 ${j}\n📍 ${l.lieu||"lieu à confirmer"}`
+    +(g.length?"\n"+g.map(x=>`puis ${x.type.toLowerCase()} ${hTxt(hDe(x.start))}${x.lieu?" · "+x.lieu:""}`).join("\n"):"")
+    +(avec.length?`\n👷 avec ${avec.join(", ")}`:"")+`\nLa fiche est au tableau à Behren. Merci de répondre OK. L'équipe PF BURKHARD`; }
+const numero=t=>{ let n=String(t||"").replace(/[^\d+]/g,""); if(/^0\d{9}$/.test(n)) n="+33"+n.slice(1); return n; };
 async function charger(interactive){
   if(DEMO){ if(!PRET){ demo(); PRET=true; } return true; }
   const t=await token(SC_READ,interactive);
@@ -263,6 +282,7 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
   inf("Rose DÉMO",{CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"9h30",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"10h30",MEBHeure:"8h"});
   inf("Louis MODÈLE",{Civilite:"Monsieur",CeremonieLieu:"Église Saint-Blaise, Behren",CeremonieLe:"18/12/2026",CeremonieA:"14h",Cimetiere:"Behren",InhumLe:"18/12/2026",InhumA:"15h"});
   inf("Paul MODÈLE",{Civilite:"Monsieur",Ceremonie:"Non",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"17/12/2026",CremaA:"11h30",MEBDate:"16/12/2026",MEBHeure:"9h"});
+  PORTEURS=SECOURS.map((n,i)=>({n,t:"06 00 00 00 0"+i}));
   DOSNOMS=["Rose DÉMO","Louis MODÈLE","Paul MODÈLE","Jeanne EXEMPLE","Marc ESSAI"]; }
 
 // ===================== Écriture (liste Planning) =====================
@@ -291,7 +311,7 @@ function couloirs(ev){   // missions qui se chevauchent : côte à côte
   if(grp.length) clos(); return max; }
 function carte(l,pos){ const e=etat(l), d=duree(l), s=LINES.find(x=>suiteDe(x)===l), long=sansHeure(l)?false:d>=1.5;
   const h1=sansHeure(l)?"":hTxt(hDe(l.start)), ligne2=long?`<span>${ICO(l)} ${h1} → ${hTxt(hDe(l.start)+d)}</span><span>${esc(lieuTxt(l))}</span>`:`<span>${ICO(l)} ${h1?h1+" · ":""}${esc(lieuTxt(l))}</span>`;
-  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}" data-s="${e.ko?"🔴 ?":e.c==="mid"?esc(e.t.replace(/^\S+\s(\d+) sur (\d+)$/,"$1/$2")):"✓"}">${esc(e.t)}</i></div>`; }
+  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}" data-s="${e.ko?"🔴 ?":e.c==="mid"?esc(e.t.replace(/^\S+\s(\d+) sur (\d+)$/,"$1/$2")):"✓"}">${esc(e.t)}${toutPrev(l)?" · 📲":""}</i></div>`; }
 function dessiner(){
   const J=semaineJours(), auj=jour0(new Date()), V=visibles(), sem=V.filter(l=>l.start&&l.start>=W&&l.start<addJ(W,J.length));
   $("wk").textContent=J[0].getDate()+(J[0].getMonth()!==J[J.length-1].getMonth()?" "+MOIS[J[0].getMonth()]:"")+" – "+J[J.length-1].getDate()+" "+MOIS[J[J.length-1].getMonth()];
@@ -337,7 +357,8 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   const puces=gens().map(nom=>{ const on=sar?norm(l.acc)===norm(nom):l.por.some(x=>norm(x)===norm(nom)), x=l.start&&!sansHeure(l)?pris(nom,l.start,fin(l),l):null;
     return `<button data-p="${esc(nom)}" class="${on?"on":x?"pr":""}">${on?"✓ ":""}${esc(nom)}${x?`<small>${on?"⚠ aussi":"pris"} · ${hTxt(hDe(x.start))} ${esc(court(x.title))}</small>`:""}</button>`; }).join("");
   const tel=PORTEURS.filter(q=>q.t&&(l.por.some(x=>norm(x)===norm(q.n))||norm(l.acc)===norm(q.n)));
-  const msg=`Bonjour, ${l.type.toLowerCase()} de ${l.title}${l.start?" "+JOURS[l.start.getDay()]+" "+l.start.getDate()+"/"+pad(l.start.getMonth()+1)+(sansHeure(l)?"":" à "+hTxt(hDe(l.start))):""}${l.lieu?", "+l.lieu:""}. Tu es dispo ? Merci, PF BURKHARD`;
+  const qui=sar?(l.acc?[l.acc]:[]):l.por, telDe=n=>(PORTEURS.find(q=>norm(q.n)===norm(n))||{}).t||"";
+  const nPrev=qui.filter(n=>estPrev(l,n)).length;
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(l.type==="Crémation"&&sar?"Crémation · Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
@@ -346,10 +367,13 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    <div class="lb">La fiche du dossier</div>
    <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b><small>${esc(fi.aide)}</small></div></div>
    ${g.length>1?`<div class="mo">`+g.filter(x=>!suiteDe(x)).map(x=>`<div data-id="${x.id}" class="${x===l?"cur":""}"><span>${ICO(x)} ${esc(x.type)} · ${JOURS[x.start.getDay()].slice(0,3)}. ${x.start.getDate()}${sansHeure(x)?"":" · "+hTxt(hDe(x.start))}</span><em>${esc(etat(x).t.replace(/^[✓🔴👷]\s*/u,""))}</em></div>`).join("")+`</div>`:""}
-   ${SMS?`<div class="sms"><b>📱 Message à envoyer</b><textarea id="smsT">${esc(msg)}</textarea>${tel.map(q=>`<a data-sms="${esc(q.t)}" href="#">✉️ ${esc(q.n)}</a>`).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va (numéro connu dans l'appli).</div>`}<button data-a="copie">📋 Copier le texte</button></div>`:""}
+   ${SMS?`<div class="sms"><b>📲 Prévenir par écrit</b>${qui.map((n,i)=>{ const t=telDe(n), pv=estPrev(l,n);
+      return `<div class="pv"><div class="pvh"><b>${esc(n)}</b>${pv?`<span class="okc">✓ prévenu${l.prev[cleP(n)]?" "+esc(l.prev[cleP(n)]):""}</span>`:`<span class="noc">pas prévenu</span>`}</div>
+       <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
+       ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
    <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
-   <div class="lk"><button data-a="sms">📱 Prévenir par SMS</button><button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
+   <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
 // ===================== Poser sur un créneau (urne, hors dossier) =====================
@@ -387,10 +411,16 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
   const p=e.target.closest("[data-p]"), a=e.target.closest("[data-a]"), m=e.target.closest(".mo [data-id]"), s=e.target.closest("[data-sms]");
   if(p){ estSarre(l)?accompagne(l,p.dataset.p):basculer(l,p.dataset.p); return; }
   if(m){ SEL=+m.dataset.id; const x=LINES.find(v=>v.id===SEL); if(x&&x.start) W=lundi(x.start); dessiner(); return; }
-  if(s){ e.preventDefault(); location.href="sms:"+s.dataset.sms.replace(/[^\d+]/g,"")+"?&body="+encodeURIComponent($("smsT").value); return; }
+  const v=e.target.closest("[data-env]");
+  if(v){ e.preventDefault(); const txt=$("smsT"+v.dataset.i).value, n=numero(v.dataset.t);
+    navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});   // copié aussi : sur un PC sans téléphone relié, Ctrl+V suffit
+    const url=v.dataset.env==="wa"?"https://wa.me/"+n.replace(/^\+/,"")+"?text="+encodeURIComponent(txt):"sms:"+n+"?&body="+encodeURIComponent(txt);
+    if(!TEST&&!DEMO) window.open(url,"_blank"); else toast((DEMO?"Exemple : ":"Test : ")+"rien n'est envoyé ("+(v.dataset.env==="wa"?"WhatsApp":"SMS")+" à "+v.dataset.n+")");
+    window.__dernierEnvoi=url; marquerPrev(l,v.dataset.n).then(()=>panneau()); return; }
   if(!a) return; const k=a.dataset.a;
   if(k==="x"){ SEL=null; dessiner(); } else if(k==="fait") fait(l); else if(k==="sms"){ SMS=!SMS; panneau(); }
-  else if(k==="copie"){ navigator.clipboard&&navigator.clipboard.writeText($("smsT").value).then(()=>toast("Texte copié")); }
+  else if(k==="copie"){ navigator.clipboard&&navigator.clipboard.writeText($("smsT"+a.dataset.i).value).then(()=>toast("Texte copié")); }
+  else if(k==="prev"){ marquerPrev(l,a.dataset.n).then(()=>panneau()); }
   else if(k==="retirer"){ if(a.dataset.sur){ retirer(l); } else { a.dataset.sur="1"; a.textContent="Cliquer encore pour retirer"; } } });
 $("pose").addEventListener("click",async e=>{ const ag=e.target.closest("[data-ag]"), a=e.target.closest("[data-a]");
   if(ag){ POSE.agence=ag.dataset.ag; try{ localStorage.setItem("pfb_agence",POSE.agence); }catch(x){} document.querySelectorAll("#poA button").forEach(b=>b.classList.toggle("on",b===ag)); return; }

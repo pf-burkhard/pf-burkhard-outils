@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déclarer les porteurs – PF BURKHARD</title>
+<!-- 15/12/2026 : reprise en page du site de « PRESTIM – Déclaration des porteurs.html » v11 (OneDrive contact@ › 7 - PERSONNEL › PRESTIM).
+     Mêmes 13 porteurs, même destinataire, même objet, même texte, même ouverture dans Outlook (rien ne part sans le clic « Envoyer » d'Outlook).
+     En plus : le jour, l'heure et les noms sont repris des missions posées au Planning (liste SharePoint Planning, lecture seule).
+     #jour=AAAA-MM-JJ = jour choisi d'avance (bouton du Planning). ?demo = exemples inventés, rien n'est lu. ?test=adresse = le mail va à cette adresse. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 16px 46px}
+small.m{display:block;color:#86868b;font-weight:600;font-size:13px}
+h1{margin:2px 0 4px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+p.s{color:#6e6e73;margin:0 0 16px;font-size:15.5px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.card h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:10px}
+.card h2 span{background:#0071e3;color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.days button{border:0;background:#f5f5f7;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer;color:#1d1d1f}
+.days button.on{background:#0071e3;color:#fff}
+.days button em{font-style:normal;font-size:12.5px;font-weight:700;margin-left:6px;background:#e8f1fd;color:#0071e3;border-radius:999px;padding:1px 7px}
+.days button.on em{background:rgba(255,255,255,.25);color:#fff}
+.mis{margin-top:12px;border-top:1px solid #f0f0f2}
+.mis div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #f0f0f2;font-size:15.5px}
+.mis div b{font-weight:600}.mis div span{color:#6e6e73;text-align:right}
+.ok{color:#166534;font-size:14.5px;font-weight:600;margin-top:8px}
+.info{color:#6e6e73;font-size:14.5px;margin-top:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+label{font-size:13.5px;color:#6e6e73;display:block;margin-bottom:4px;font-weight:600}
+input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#1d1d1f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.p{padding:10px;border:1.5px solid #e5e5ea;border-radius:14px;cursor:pointer;text-align:center;user-select:none;font-weight:600;background:#fff}
+.p small{display:block;font-size:12px;color:#86868b;margin-top:2px;font-weight:500}
+.p.on{border-color:#0071e3;background:#0071e3;color:#fff}.p.on small{color:#d6e8fc}
+.p.on::before{content:"✓ "}
+.ap{background:#f5f5f7;border-radius:14px;padding:14px;font-size:15px}
+.ap dl{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;margin:0 0 10px}
+.ap dt{color:#86868b}.ap dd{margin:0;font-weight:600;word-break:break-word}
+.ap pre{margin:0;white-space:pre-wrap;font:inherit;background:#fff;border-radius:12px;padding:12px;line-height:1.45}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;background:#0071e3;color:#fff;font-size:18px;font-weight:700;text-align:center;text-decoration:none;margin-top:14px}
+.btn.off{background:#c7c7cc;pointer-events:none}
+.sec{display:inline-block;border:0;background:none;color:#0071e3;font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0}
+.test{background:#fff7ed;color:#9a3412;border-radius:12px;padding:9px 14px;font-weight:700;margin-bottom:14px;font-size:15px}
+.foot{color:#86868b;font-size:13.5px;text-align:center;margin-top:14px}
+@media(max-width:520px){h1{font-size:28px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<small class="m">PF BURKHARD · PRESTIM</small>
+<h1>👷 Déclarer les porteurs</h1>
+<p class="s">Le jour, l'heure et les noms viennent du Planning. Vérifiez, puis ouvrez le mail dans Outlook.</p>
+<div id="testBar"></div>
+
+<div class="card">
+  <h2><span>1</span>Quel jour ?</h2>
+  <div class="days" id="days"></div>
+  <div id="mis"></div>
+  <div class="row">
+    <div><label for="date">Date</label><input type="date" id="date"></div>
+    <div><label for="heure">À partir de</label><input type="time" id="heure"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span>2</span>Qui ?</h2>
+  <div class="grid" id="liste"></div>
+  <input id="autre" placeholder="Autre porteur (Prénom NOM)" style="margin-top:10px">
+</div>
+
+<div class="card">
+  <h2><span>3</span>Aperçu du mail</h2>
+  <div class="ap" id="ap"></div>
+  <a class="btn off" id="ouvrir" target="_blank" rel="noopener">✉️ Ouvrir dans Outlook</a>
+  <div class="foot">Le mail s'ouvre prêt dans Outlook : il ne part qu'au clic « Envoyer ».</div>
+</div>
+</main>
+<script>
+// ===================== Réglages (repris de la v11) =====================
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=(Q.get("test")||"").trim();
+const DEST=TEST&&/@/.test(TEST)?TEST:"prestim@orange.fr";
+// Noms vérifiés avec le registre du personnel PRESTIM (novembre 2026) — liste identique à la v11
+const PORTEURS=[["Philippe","BERJOLET"],["Pierre","VASEL"],["Adrien","CANTARO"],["Arnaud","FOLMAR"],
+  ["Christophe","SCHOWING"],["Daniel","DEMMERLE"],["Freddy","ADRIAN","Alfred ADRIAN"],
+  ["Jean-François","BERGER"],["Martial","FORMERY"],["Michel","LAVALLEE"],["Raphael","FERRETTO"],
+  ["Stefan","SCHNEIDER"],["Vincent","BOUR"]];
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
+const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:", BOX="contact@pf-burkhard.fr";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const pad=n=>String(n).padStart(2,"0"), iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const jour0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()), addJ=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const nomPlein=x=>x[2]||(x[0]+" "+x[1]);
+const AUJ=new Date();
+
+// ===================== État =====================
+let LINES=[], choisis=[], manuel=false, SELJ=null;
+
+// un nom du Planning (« Philippe », « Freddy », « Alfred ADRIAN »…) → le porteur PRESTIM, sinon null
+function prestim(n){ const k=norm(n); return PORTEURS.find(x=>[x[0],nomPlein(x),x[0]+" "+x[1],x[1]].some(v=>norm(v)===k))||null; }
+
+// ===================== Planning (lecture seule) =====================
+let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(interactive){ await msalInit(); const a=acc(), sc=["Sites.Read.All"];
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  return (await app.acquireTokenPopup({scopes:sc,loginHint:BOX})).accessToken; }
+async function lire(interactive){
+  if(DEMO){ demo(); return true; }
+  const t=await token(interactive); let u="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/Planning/items?$expand=fields&$top=999", out=[];
+  while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; }
+  const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
+  LINES=out.map(it=>{ const f=it.fields||{}, q=f.Quand?new Date(f.Quand):null;
+    return {title:String(f.Title||"").trim(),type:f.TypeInter||"",start:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",statut:f.Statut||"Prévu",
+      por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}; })
+    .filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
+  return true; }
+function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return d; };
+  LINES=[{title:"Rose DÉMO",type:"Mise en bière",start:at(1,8),lieu:"Behren",statut:"Prévu",por:["Philippe","Pierre"]},
+    {title:"Rose DÉMO",type:"Cérémonie",start:at(1,9.5),lieu:"Église Saint-Rémi, Forbach",statut:"Prévu",por:["Philippe","Pierre","Denis","Michel"]},
+    {title:"Lucie SPÉCIMEN",type:"Inhumation d'urne",start:at(1,14.5),lieu:"Stiring",statut:"Prévu",por:["Freddy"]},
+    {title:"Louis MODÈLE",type:"Cérémonie",start:at(2,14),lieu:"Église Saint-Blaise, Behren",statut:"Prévu",por:["Philippe","Pierre"]}]; }
+
+// ===================== Jours =====================
+const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&l.statut!=="Fait").sort((a,b)=>a.start-b.start);
+const hTxt=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
+const NJ=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+function jours(){ const L=[]; for(let i=0;i<8;i++){ const d=addJ(AUJ,i); if(i<2||duJour(d).some(l=>l.por.length)) L.push(d); } return L; }
+function dessinerJours(){
+  $("days").innerHTML=jours().map(d=>{ const i=Math.round((jour0(d)-jour0(AUJ))/864e5), n=duJour(d).filter(l=>l.por.length).length;
+    return `<button data-j="${iso(d)}" class="${SELJ===iso(d)?"on":""}">${i===0?"Aujourd'hui":i===1?"Demain":NJ[d.getDay()]+" "+d.getDate()}${n?`<em>${n}</em>`:""}</button>`; }).join(""); }
+function choisirJour(j,auto){ SELJ=j; $("date").value=j; const d=new Date(j+"T12:00"), L=duJour(d), avec=L.filter(l=>l.por.length);
+  dessinerJours();
+  if(!LINES.length&&!DEMO){ $("mis").innerHTML=""; }
+  else if(!L.length) $("mis").innerHTML=`<div class="info">Rien au Planning ce jour-là : cochez les porteurs à la main.</div>`;
+  else { const hors=new Set(); avec.forEach(l=>l.por.forEach(p=>{ if(!prestim(p)) hors.add(p); }));
+    $("mis").innerHTML=`<div class="mis">${L.map(l=>`<div><b>${esc(hTxt(l.start))} · ${esc(l.type)} · ${esc(l.title)}</b><span>${l.por.length?esc(l.por.join(", ")):"🔴 personne"}</span></div>`).join("")}</div>`
+      +(avec.length?`<div class="ok">✓ Repris du Planning : jour, heure et porteurs.</div>`:"")
+      +(hors.size?`<div class="info">Pas chez PRESTIM, donc pas dans le mail : ${esc([...hors].join(", "))}.</div>`:""); }
+  if(avec.length){ $("heure").value=pad(avec[0].start.getHours())+":"+pad(avec[0].start.getMinutes());
+    if(!manuel||auto){ const s=[]; avec.forEach(l=>l.por.forEach(p=>{ const x=prestim(p); if(x&&!s.includes(nomPlein(x))) s.push(nomPlein(x)); })); choisis=s; } }
+  else if(!manuel) choisis=[];
+  dessinerListe(); maj(); }
+
+// ===================== Porteurs + mail (texte identique à la v11) =====================
+function dessinerListe(){ $("liste").innerHTML=PORTEURS.map((x,i)=>`<div class="p${choisis.includes(nomPlein(x))?" on":""}" data-i="${i}">${esc(x[0])}<small>${esc(x[1])}</small></div>`).join(""); }
+function tous(){ const a=$("autre").value.trim(); return a?choisis.concat([a]):choisis.slice(); }
+function contenu(){ const jour=new Date($("date").value+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"});
+  const h=($("heure").value||"").replace(":","h");
+  const sujet=(TEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs PF BURKHARD – "+jour;
+  const corps="Bonjour,\n\nMerci de bien vouloir déclarer pour PF BURKHARD, le "+jour+" à partir de "+h+" :\n"
+    +tous().map(x=>"- "+x).join("\n")+"\n\nMerci beaucoup et belle journée !\nBien cordialement,";
+  return {sujet,corps}; }
+function maj(){ const a=$("ouvrir"), ok=tous().length&&$("date").value&&$("heure").value, c=contenu();
+  $("ap").innerHTML=`<dl><dt>À</dt><dd>${esc(DEST)}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:"Choisissez au moins un porteur.")}</pre>`;
+  if(ok){ a.href="https://outlook.cloud.microsoft/mail/deeplink/compose?to="+encodeURIComponent(DEST)+"&subject="+encodeURIComponent(c.sujet)+"&body="+encodeURIComponent(c.corps); a.className="btn"; }
+  else { a.removeAttribute("href"); a.className="btn off"; } }
+
+$("liste").onclick=e=>{ const b=e.target.closest(".p"); if(!b) return; const n=nomPlein(PORTEURS[+b.dataset.i]), i=choisis.indexOf(n);
+  if(i>=0) choisis.splice(i,1); else choisis.push(n); manuel=true; dessinerListe(); maj(); };
+$("days").onclick=e=>{ const b=e.target.closest("[data-j]"); if(b){ manuel=false; choisirJour(b.dataset.j,true); } };
+$("date").addEventListener("input",()=>{ if($("date").value){ manuel=false; choisirJour($("date").value,true); } });
+["heure","autre"].forEach(id=>$(id).addEventListener("input",maj));
+
+// ===================== Démarrage =====================
+if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
+else if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : le mail ira à ${esc(DEST)}, pas à PRESTIM.</div>`;
+const H=new URLSearchParams(location.hash.slice(1)).get("jour");
+const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(addJ(AUJ,1));
+$("heure").value=pad(AUJ.getHours())+":"+pad(AUJ.getMinutes());   // comme la v11 si rien au Planning
+choisirJour(DEPART);
+lire(false).then(()=>choisirJour(DEPART,true)).catch(()=>{
+  $("mis").innerHTML=`<div class="info">Planning pas encore lu sur ce poste. <button class="sec" id="cx">🔑 Se connecter pour reprendre le Planning</button> ou cochez à la main.</div>`;
+  $("cx").onclick=()=>lire(true).then(()=>choisirJour(SELJ||DEPART,true)).catch(e=>{ $("mis").innerHTML=`<div class="info">⚠️ Planning illisible (${esc(e.message||e)}) : cochez à la main.</div>`; }); });
+</script>
+<script src="lib/dossier-barre.js"></script>
+</body>
+</html>
