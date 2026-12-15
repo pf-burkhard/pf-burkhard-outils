@@ -89,13 +89,14 @@ var PFBG=(function(){/* PFENVOI v2 */
  return {tok:tok,ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
-<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/defunt-bloc.js" defer></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
+<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/imprimer.js"></script><script src="lib/defunt-bloc.js" defer></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
 body{background:#f5f5f7}
 header{position:sticky;top:0;background:rgba(245,245,247,.92);backdrop-filter:blur(12px);border:0;padding:24px 40px 14px;align-items:flex-end}
 header h1{font-size:34px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f;line-height:1.1}
 header h1::after{content:"Choisissez le défunt puis le bon : tout ce qui est connu se remplit tout seul.";display:block;font-size:15px;font-weight:400;letter-spacing:0;color:#86868b;margin-top:6px}
 .btn.go{background:#0071e3;border-color:#0071e3;border-radius:12px;font-size:16px;padding:12px 22px}
 .btn.y{border-radius:12px}
+.btn:disabled{opacity:.45;cursor:default}#bPrint{color:#0071e3;border-color:#cfe3fb}
 .dosbar{background:none!important;border:0!important;padding:0 40px 6px!important;display:block!important}
 .dosbar>b{display:block;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:600;margin:6px 0 6px 16px}
 .dosbar .dosIn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px 16px}
@@ -113,13 +114,14 @@ aside h3{font-size:12px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
 <header><h1>📄 Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
 <button class="btn y" id="bLogin" hidden>🔑 Se connecter à contact@</button>
+<button class="btn" id="bPrint" disabled>🖨️ Imprimer</button>
 <button class="btn go" id="bSend" disabled>📨 Envoyer</button></header>
 <main>
 <aside id="list"></aside>
 <section>
 <div id="msg"></div>
 <div id="info" hidden></div>
-<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty">👈 Choisissez le bon à remplir.<br><small>Vous le remplissez ici, directement sur le document, puis « 📨 Envoyer » : il part depuis contact@ avec le PDF joint.</small></div></div>
+<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty">👈 Choisissez le bon à remplir.<br><small>Vous le remplissez ici, directement sur le document, puis « 📨 Envoyer » (il part depuis contact@ avec le PDF joint) ou « 🖨️ Imprimer ».</small></div></div>
 </section></main>
 <script type="module">
 const FORMS=[
@@ -155,7 +157,7 @@ async function token(){const a=PFBG.acc();if(!a)throw new Error("login");return 
 function who(){const a=PFBG.ready&&PFBG.acc();$("who").textContent=a?"✅ "+a.username:"";$("bLogin").hidden=!!a;return a}
 $("bLogin").onclick=()=>PFBG.login(t=>{say(t.replace(/Recliquez.*$/,"Choisissez votre bon."));who();if(cur)open(cur.id)});
 async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===id));
- $("bSend").disabled=true;$("bSend").textContent="📨 Envoyer à "+f.short;
+ $("bSend").disabled=true;$("bPrint").disabled=true;$("bSend").textContent="📨 Envoyer à "+f.short;
  $("info").hidden=false;showTo(f);
  if(!who()){say("🔑 Connectez-vous une fois à contact@ (bouton jaune en haut) : le bon s'ouvre ensuite ici.",true);return}
  if(f.to==="cfg"){f.toR=await dest(f);showTo(f);if(!f.toR)say("⚠️ Adresse de "+f.short+" introuvable dans le OneDrive (1 - OBSÈQUES › Outils – destinataires). Prévenez Nathan.",true)}
@@ -166,7 +168,7 @@ async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;docu
   // préremplissage du défunt
   const setF=(names,val)=>{if(!val)return;for(const n of names)for(const o of (fobj[n]||[]))if(o.id)doc.annotationStorage.setValue(o.id,{value:val})};
   if(f.prenom.length){setF(f.nom,(PRE.nom||"").toUpperCase());setF(f.prenom,cap(PRE.prenom))}else setF(f.nom,[(PRE.nom||"").toUpperCase(),cap(PRE.prenom)].filter(Boolean).join(" "));
-  viewer.setDocument(doc);$("empty").style.display="none";$("bSend").disabled=false;say("✏️ Remplissez le bon directement sur le document (zones jaunes), puis « 📨 Envoyer à "+f.short+" ».")}
+  viewer.setDocument(doc);$("empty").style.display="none";$("bSend").disabled=false;$("bPrint").disabled=false;say("✏️ Remplissez le bon directement sur le document (zones jaunes), puis « 📨 Envoyer à "+f.short+" » ou « 🖨️ Imprimer ».")}
  catch(x){console.warn(x);$("empty").textContent="⚠️ Le bon n'a pas pu s'ouvrir.";say(x.message==="login"?"🔑 Connectez-vous à contact@ (bouton jaune).":"⚠️ Le bon n'a pas pu s'ouvrir depuis le OneDrive ("+x.message+"). Rien n'est parti.",true)}}
 function val(names){const out=[];for(const n of names)for(const o of (fobj[n]||[])){if(!o.id)continue;const v=doc.annotationStorage.getValue(o.id,{value:o.value}).value;if(v&&String(v).trim()){out.push(String(v).trim());break}}return out.join(" ")}
 function goField(names){for(const n of names)for(const o of (fobj[n]||[])){const el=document.querySelector(`[data-element-id="${o.id}"] input,[data-element-id="${o.id}"] textarea`)||document.querySelector(`#pdfjs_internal_id_${o.id}`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>{el.classList.remove("flash");el.focus()},400);return}}}
@@ -186,6 +188,12 @@ $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.
   else say("📝 Envoi direct impossible : le brouillon est dans Outlook (contact@ › Brouillons), PDF déjà joint. Envoyez-le depuis Outlook.",true)}
  catch(x){console.warn(x);say("⚠️ "+(x.message==="pas connecté"?"Connectez-vous à contact@ (bouton jaune).":"Le mail n'a pas pu partir ("+x.message+")")+" : rien n'est parti.",true)}
  finally{$("bSend").disabled=false}};
+// 15/12 : 🖨️ imprimer le bon rempli (le même PDF que celui qui part par mail), en plus de l'envoi
+$("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom),pre=val(f.prenom),n=f.prenom.length?[nom.toUpperCase(),cap(pre)].filter(Boolean).join(" "):nom;
+ const ti=f.short+" – "+f.type.split(" / ")[0]+(n?" – "+n:""),w=PFPRINT.ouvrir(ti);$("bPrint").disabled=true;
+ try{const bytes=await doc.saveDocument();if(!PFPRINT.pdf(w,bytes,ti))throw new Error("fenêtre bloquée");say("🖨️ Le bon s'ouvre dans un nouvel onglet, prêt à imprimer. Si l'impression ne démarre pas : cliquez « 🖨️ Imprimer » en haut de cet onglet.")}
+ catch(x){console.warn("impression",x);PFPRINT.fermer(w);say("⚠️ L'impression n'a pas pu démarrer ("+x.message+"). Autorisez les fenêtres pour cette page, puis recliquez.",true)}
+ finally{$("bPrint").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel
 (function(){const bar=document.createElement("div");bar.className="dosbar";bar.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e5e5ea;padding:10px 28px";
  bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:12.5px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';

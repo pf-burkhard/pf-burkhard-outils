@@ -15,9 +15,9 @@
 @page land{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
 body{margin:0;background:#e9e8e4;font-family:Arial,Helvetica,sans-serif;color:#000}
-.bar{position:sticky;top:0;background:#1d1f23;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:2;flex-wrap:wrap}
-.bar button{font:600 15px Arial;padding:8px 18px;border-radius:18px;border:0;background:#f3c26b;color:#1d1f23;cursor:pointer}
-.bar button.sec{background:#3a3d44;color:#fff}
+.bar{position:sticky;top:0;background:rgba(245,245,247,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#1d1d1f;border-bottom:1px solid #d2d2d7;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:2;flex-wrap:wrap}
+.bar button{font:600 15px Arial;padding:8px 18px;border-radius:18px;border:1px solid #0071e3;background:#0071e3;color:#fff;cursor:pointer}
+.bar button.sec{background:#fff;color:#0071e3}
 .bar button:disabled{opacity:.6;cursor:default}
 .bar span{opacity:.85}
 .bar select{font:14px Arial;padding:6px 10px;border-radius:14px;border:0;max-width:340px}
@@ -82,12 +82,16 @@ function POR(s1,s2,s3,fill,col,P,lignes){
   return r;
 }
 
+// règle du 15/12 : le dépôt est toujours Behren, on ne l'écrit pas. RDV DÉPÔT = le jour, À = l'heure (on la complète).
+function depot(rdv,j){ const r=String(rdv??"").replace(/^\s*(behren|forbach)\s*(·|-)?\s*/i,"").trim(), jj=String(j??"").trim();
+  return /\d{1,2}\s*[\/.]\s*\d{1,2}/.test(r)?[r,jj]:[jj,r]; }          // [jour, heure]
 // ---------- I01 : mise en bière (haut) + cérémonie (bas), copie du Word
 function i01(d){
   const B="244F65",BL="DCE8EF",C="2F6B3F",CL="DDEBDF",P=noms(d),PM=d.porMeb==null?P:noms({por:d.porMeb});   // porMeb = porteurs de la mise en bière (calendrier ; vide = à écrire à la main) ; absent = les mêmes
   const autre=/salle|cr[ée]mato|fun[ée]rarium|chambre fun|cimeti[èe]re|domicile|civil/i.test(d.egl||"");   // pas une église : le titre de la case s'adapte
+  const [j1,h1]=depot(d.rdv,d.j), [j2,h2]=depot(d.rdv2,d.j2);
   const meb={cols:G20,rows:[
-    R(737,T(9,"MISE EN BIÈRE",B),V(6,"RDV DÉPÔT",d.rdv,{b:false,fill:BL}),V(5,"À",d.j,{b:false,fill:BL})),
+    R(737,T(9,"MISE EN BIÈRE",B),V(6,"RDV DÉPÔT",j1,{b:false,fill:BL}),V(5,"À",h1,{b:false,fill:BL})),
     R(737,V(20,"OBSÈQUES DE",d.n,{vs:32})),
     R(907,BIG(20,"LIEU DE REPOS",d.repos,B)),
     R(1020,BIG(7,"CERCUEIL",d.cerc,B),BIG(6,"CAPITON",d.cap,B),BIG(7,"EMBLÈME",d.emb,B)),
@@ -97,9 +101,9 @@ function i01(d){
     R(1871,N(20,d.note)),
     ...POR(4,8,8,BL,B,PM,1)]};
   const cer={cols:G20,rows:[
-    R(737,T(9,"CÉRÉMONIE",C),V(6,"RDV DÉPÔT",d.rdv2,{b:false,fill:CL}),V(5,"À",d.j2,{b:false,fill:CL})),
+    R(737,T(9,"CÉRÉMONIE",C),V(6,"RDV DÉPÔT",j2,{b:false,fill:CL}),V(5,"À",h2,{b:false,fill:CL})),
     R(737,V(20,"OBSÈQUES DE",d.n,{vs:32})),
-    R(1077,BIG(20,"TRANSPORT APRÈS MISE EN BIÈRE",d.dep??d.tr,C)),
+    R(1077,BIG(20,"LIEU DE REPOS",d.dep??(d.tr||d.repos),C)),
     R(1020,BIG(14,autre?"CÉRÉMONIE À":"EN L’ÉGLISE DE",autre?d.egl:String(d.egl??"").replace(/^(l['’]\s*)?[ée]glise\s+(de\s+|d['’]\s*)?/i,""),C),BIG(6,"À",d.cer,C,36)),
     R(396,CASES(10,DUO(d.dons,"Boîte à dons")),CASES(10,DUO(d.croix,"Croix de remarque"))),
     R(963,BIG(14,"INHUMATION AU CIMETIÈRE DE",d.cim,C),V(6,"PAR",d.par,{b:false})),
@@ -127,7 +131,8 @@ function i02(d){
 }
 // ---------- les autres fiches : même gabarit que l'I02 (demi-A4). nbPor = lignes de porteurs (2 noms par ligne)
 function demi(d,titre,C,CL,L,cases,nbPor=1){
-  const rows=[R(737,T(4,titre,C,titre.length>18?30:44),V(4,L.rdvLab||"RDV DÉPÔT",d.rdv,{b:false,fill:CL}),V(1,"À",d.j,{b:false,fill:CL})),
+  const [rj,rh]=L.rdvLab?[d.rdv,d.j]:depot(d.rdv,d.j);
+  const rows=[R(737,T(4,titre,C,titre.length>18?30:44),V(4,L.rdvLab||"RDV DÉPÔT",rj,{b:false,fill:CL}),V(1,"À",rh,{b:false,fill:CL})),
               R(737,V(9,L.nLab||"OBSÈQUES DE",d.n,{vs:32}))];
   for(const [l1,k1,l2,k2,petit] of L.big) rows.push(R(1020,BIG(7,l1,d[k1],C),petit?V(2,l2,d[k2]):BIG(2,l2,d[k2],C,36)));
   rows.push(R(453,CASES(9,cases,"left")),R(2664-396*nbPor,N(9,d.note)),...POR(1,5,3,CL,C,noms(d),nbPor));
@@ -211,23 +216,31 @@ function depuisInfo(m,i,premiere){
   const cercueil=J(t("cerc")&&"Cercueil : "+t("cerc"),t("cap")&&"Capiton : "+t("cap"),t("emb")&&"Emblème : "+t("emb"));
   const prevoir=low(i.opt).split(";").filter(Boolean).join(", ");
   const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
-  const notes=premiere&&t("notes"), depart=t("tr")||repos, hMeb=heure(t("mebA"));
+  // i.pap, i.emp, i.mar = colonnes Papiers, Emplacement, Marbrier de l'Info de dossier ; i.trLe / i.trA = transfert vers Saint-Avold.
+  // Les notes peuvent aussi les porter, une par ligne : « Transfert Saint-Avold : JJ/MM/AAAA 15h00 », « Papiers : … », « Emplacement : … », « Marbrier : … »
+  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier) : (.+)$/;
+  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
+  const trf=(X["Transfert Saint-Avold"]||"").match(/^(\S+)(?:\s+(.+))?$/)||[], trLe=t("trLe")||trf[1]||"", trA=t("trA")||trf[2]||"";
+  const transfert=cr&&trLe&&"Transfert au crématorium : "+jour(trLe)+(trA?" à "+heure(trA):"");
+  const pap=t("pap")||X.Papiers, emp=t("emp")||X.Emplacement, mar=t("mar")||X.Marbrier;
+  const habits=J(soins,pap&&"Papiers : "+pap), tombe=J(emp&&"Emplacement : "+emp,mar&&"Marbrier : "+mar);
+  const notes=premiere&&libres, depart=t("tr")||repos, hMeb=heure(t("mebA"));
   const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
   const base={n,tel:t("tel"),por:String(D.por??""),porMeb:D.porMeb==null?null:String(D.porMeb),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
       pf:oui("pf")?heure(t("famA"))||"Oui":low(i.pf)==="non"?"Non":"",sc:"",tr:t("tr"),
-      note:L(hMeb&&"Mise en bière à "+hMeb,t("fam")&&"Famille : "+t("fam"),soins,notes),
+      note:L(hMeb&&"Mise en bière à "+hMeb,t("fam")&&"Famille : "+t("fam"),habits,notes),
       rdv2:DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:"",
       cre:cr?J(t("crema"),autreJour("crLe","cerLe",""),heure(t("crA"))):"",
-      note2:inhu?J(t("inA")&&"Inhumation à "+heure(t("inA")),autreJour("inLe","cerLe","le "),t("conc")&&"Concession "+low(i.conc)):urne};
-    case "i02": return {...base,jour:jour(t("crLe")),hd:"",opt:cases(t("urne")&&"urne"),note:L(urne,notes)};
+      note2:inhu?L(J(t("inA")&&"Inhumation à "+heure(t("inA")),autreJour("inLe","cerLe","le "),t("conc")&&"Concession "+low(i.conc)),tombe):L(transfert,urne)};
+    case "i02": return {...base,jour:jour(t("crLe")),hd:"",opt:cases(t("urne")&&"urne"),note:L(premiere&&transfert,urne,notes)};
     case "mbt": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
-      note:L(famille,cercueil,soins,prevoir&&"À prévoir : "+prevoir,urne,autreJour("crLe","mebLe","Crémation le "),t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
+      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,urne,autreJour("crLe","mebLe","Crémation le "),transfert,t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
     case "mbi": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille"),
-      note:L(famille,cercueil,soins,prevoir&&"À prévoir : "+prevoir,autreJour("inLe","mebLe","Inhumation le "),t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
-    case "inh": return {...base,rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille"),note:L(t("fam")&&"Famille : "+t("fam"),cercueil,notes)};
+      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,autreJour("inLe","mebLe","Inhumation le "),tombe,t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
+    case "inh": return {...base,rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille"),note:L(t("fam")&&"Famille : "+t("fam"),cercueil,tombe,notes)};
     case "urne": return {...base,rdv:DEPOT,j:"",cim:t("cim"),h:"",empl:"",opt:"",note:L(urne,contact&&"Famille : "+contact,notes)};
     case "amb": return {...base,rdv:DEPOT,j:"",lev:"",h:"",tr:repos,opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
     case "sarre": return {...base,rdv:jour(t("crLe")),j:"",acc:String(D.acc??""),fam:t("fam"),opt:"",discours:"",note:L(urne,notes)};
@@ -340,6 +353,9 @@ document.addEventListener("input",e=>{
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.isContentEditable&&!e.target.classList.contains("note")){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener("paste",e=>{ if(e.target.isContentEditable){ e.preventDefault(); document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text")); } });
 window.addEventListener("hashchange",()=>location.reload());
+// pour la page Info de dossier (bon de travail par mail) : le Word de la situation, sans le télécharger
+window.FICHES={docx:async()=>{ lire(); if(!BASE){ const r=await fetch("modeles/base.docx"); if(!r.ok) throw new Error("modèle introuvable"); BASE=await r.arrayBuffer(); } return FicheWord.docx(PAGES,BASE); },
+  codes:()=>LISTE.map(m=>MODELES[m].code).join(" + ")};
 if(D.m==="auto"&&D.i){ const k=situation(D.i); choisir("s:"+k); if(k==="?") sel.selectedIndex=-1; }
 else if(MODELES[D.m]) choisir("m:"+D.m);
 else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none";
