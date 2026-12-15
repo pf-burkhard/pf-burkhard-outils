@@ -40,24 +40,26 @@ a.scan:hover{background:#fafafc}
 .fb>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff7e6;border-radius:20px;padding:14px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .fb i{font-style:normal;font-size:28px}.fb b{display:block;font-size:19px}.fb span{display:block;color:#6e6e73;font-size:15px}
 .fb .ac{margin-left:auto;display:flex;gap:8px}.fb a.pr{background:#0071e3;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px}
-.fb a.pr,.fb button{white-space:nowrap}@media(max-width:700px){.fb .ac{margin-left:0;width:100%}.fb .ac a.pr:first-child{flex:1;text-align:center}}
+.fb a.pr,.fb button{white-space:nowrap}@media(max-width:700px){.fb .ac{margin-left:0;width:100%;gap:6px}.fb a.pr,.fb button{font-size:15px;padding:10px 11px}.fb .ac a.pr:first-child{flex:1;text-align:center}}
 .fb button{border:0;background:#fff;color:#0071e3;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-.aussi{margin-top:22px}
-.aussi h2{margin:0 0 8px 4px;font-size:15px;color:#86868b;font-weight:600;letter-spacing:.02em}
-.au{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.au a{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:13px 14px;font-weight:600;font-size:16.5px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.au a:hover{background:#e8f1fd;color:#0071e3}
-.au a i{font-style:normal;font-size:22px}
-.au a small{display:block;font-weight:500;font-size:12.5px;color:#86868b}
+.t.pt{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:16px}.t.pt b{margin-top:0}.t.pt span{margin-top:0;margin-left:auto}
+.dm{background:#fff8e1;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;font-size:15px;margin:-8px 0 16px;display:flex;gap:10px;flex-wrap:wrap}.dm a{color:#0071e3;margin-left:auto}
+.plus{margin-top:24px}.plus summary{list-style:none;cursor:pointer;text-align:center;color:#0071e3;font-weight:600;font-size:16px;padding:8px}
+.plus summary::-webkit-details-marker{display:none}.plus summary span{display:block;color:#86868b;font-weight:500;font-size:13.5px;margin-top:2px}
+.plus[open] summary span{display:none}
+.pl{background:#fff;border-radius:18px;overflow:hidden;margin-top:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pl a{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid #f0f0f2}.pl a:first-child{border-top:0}.pl a:hover{background:#f5f5f7}
+.pl i{font-style:normal;font-size:22px;width:28px;text-align:center}.pl b{font-weight:600;font-size:17px}.pl span{color:#86868b;font-size:14px}.pl em{margin-left:auto;font-style:normal;color:#c7c7cc;font-size:22px}
 .app{display:block;margin-top:26px;text-align:center;color:#0071e3;font-weight:600;font-size:16px}
 .app span{display:block;color:#86868b;font-weight:500;font-size:14px;margin-top:2px}
-@media(max-width:700px){main{padding:20px 14px 36px}h1{font-size:30px}.grid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:dense}.grid>div.t,.grid>a.t:last-child{grid-column:1/-1}.t{padding:16px}.t b{font-size:19px;margin-top:6px}.t i{font-size:30px}.grid>a.t span{display:none}.au{grid-template-columns:1fr 1fr}.au a{font-size:15px;padding:11px 12px}.go{padding:20px;gap:14px}.go b{font-size:22px}.go em{display:none}.t{min-height:0}}
+@media(max-width:700px){main{padding:20px 14px 36px}h1{font-size:30px}.grid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:dense}.grid>div.t{grid-column:1/-1}.t.pt{grid-column:auto;display:block}.t.pt b{margin-top:6px}.t{padding:16px}.t b{font-size:19px;margin-top:6px}.t i{font-size:30px}.grid>a.t span{display:none}.pl span{display:none}.go{padding:20px;gap:14px}.go b{font-size:22px}.go em{display:none}.t{min-height:0}}
 </style>
 </head>
 <body>
 <main>
 <div class="hd"><small class="m">PF BURKHARD</small><span data-qui-chip></span></div>
 <h1>Que voulez-vous faire ?</h1>
+<div id="demoBar"></div>
 <a class="go" href="dossier.html"><i>＋</i><div><b>Nouveau dossier ou retrouver un défunt</b><span>Le nom se tape une seule fois : nécro, fiches porteurs, planning et bons suivent.</span></div><em>›</em></a>
 <div class="fb" id="fb"></div>
 <a class="scan" href="scans.html" data-qui><i>📎</i><div><b>Scans à ranger</b><span>Ce que vous scannez arrive ici : pour qui, quoi, et c'est rangé.</span></div><em id="nScan"></em></a>
@@ -67,16 +69,16 @@ a.scan:hover{background:#fafafc}
   <div class="ch"><a href="suivi/?t=u" data-qui>⚱️ Urnes</a><a href="suivi/?t=g" data-qui>🪦 Gravures</a><a href="suivi/?t=m" data-qui>🖼️ Médaillons</a><a href="suivi/?t=k" data-qui>🪨 Marbrerie</a></div></div>
 <a class="t" href="necro/"><i>📰</i><b>Nécro &amp; avis</b><span>Le texte pour le journal et l'avis de décès.</span></a>
 <a class="t" href="bons.html" data-qui><i>📨</i><b>Envoyer un bon</b><span>Gravure, médaillon, urne, Keskastel, crématorium, mairie.</span></a>
+<a class="t pt" href="porteurs.html" data-qui><i>👷</i><b>Déclarer les porteurs</b><span>À PRESTIM, jour et noms repris du Planning.</span></a>
 </div>
-<section class="aussi"><h2>AUSSI</h2><div class="au">
-<a href="porteurs.html" data-qui><i>👷</i><div>Déclarer les porteurs<small>PRESTIM, repris du Planning</small></div></a>
-<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>💶</i><div>Encaissements<small>dans l'Appli Suivi</small></div></a>
-<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>👥</i><div>Équipe<small>dans l'Appli Suivi</small></div></a>
-<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📒</i><div>Annuaire<small>dans l'Appli Suivi</small></div></a>
-<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>☀️</i><div>Aujourd'hui<small>dans l'Appli Suivi</small></div></a>
-<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>🚗</i><div>Véhicules<small>dans l'Appli Suivi</small></div></a>
-</div></section>
-<a class="app" href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">Ouvrir l'Appli Suivi BURKHARD ›<span>Chambre funéraire et tout le reste</span></a>
+<details class="plus"><summary>Plus <span>Annuaire, encaissements, équipe, véhicules</span></summary>
+<nav class="pl">
+<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📒</i><b>Annuaire</b><span>dans l'Appli Suivi</span><em>›</em></a>
+<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>💶</i><b>Encaissements</b><span>dans l'Appli Suivi</span><em>›</em></a>
+<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>👥</i><b>Équipe</b><span>numéros et porteurs, dans l'Appli Suivi</span><em>›</em></a>
+<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>🚐</i><b>Véhicules</b><span>dans l'Appli Suivi</span><em>›</em></a>
+<a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📱</i><b>Ouvrir l'Appli Suivi BURKHARD</b><span>chambre funéraire et tout le reste</span><em>›</em></a>
+</nav></details>
 </main>
 <script>
 /* On s'identifie une seule fois, ici (lib/qui.js) : le prénom est mémorisé sur l'appareil et toutes les pages le lisent.
@@ -85,6 +87,13 @@ a.scan:hover{background:#fafafc}
   function poser(n){ document.querySelectorAll("a[data-qui]").forEach(function(a){ var h=a.getAttribute("data-h")||a.getAttribute("href"); a.setAttribute("data-h",h);
     a.setAttribute("href",n?h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(n):h); }); }
   poser(q); document.addEventListener("pfqui",function(e){ poser(e.detail&&e.detail.qui); }); })();
+</script>
+<script>
+/* mode exemples : bandeau + ?demo sur tous les liens internes (le reste suit grâce à lib/qui.js) */
+(function(){ var q=new URLSearchParams(location.search); var on=q.has("demo"); try{ if(!on&&!q.has("findemo")&&sessionStorage.getItem("pfb_demo")==="1") on=true; }catch(e){} if(!on) return;
+  document.getElementById("demoBar").innerHTML='<div class="dm">👀 Exemples inventés : rien n’est lu ni envoyé.<a href="index.html?findemo">Quitter les exemples</a></div>';
+  document.querySelectorAll("main a[href]").forEach(function(a){ var h=a.getAttribute("href"); if(/^(https?:|#|index\.html\?findemo)/.test(h)||/[?&]demo/.test(h)) return;
+    var i=h.indexOf("#"), base=i<0?h:h.slice(0,i), hash=i<0?"":h.slice(i); a.setAttribute("href",base+(base.indexOf("?")<0?"?":"&")+"demo"+hash); a.setAttribute("data-h",a.getAttribute("href")); }); })();
 </script>
 <script src="lib/qui.js"></script>
 <script>
