@@ -80,7 +80,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  .rn{grid-column:1;grid-row:1}.row em{grid-column:2;grid-row:1}.rp{grid-column:1/-1;grid-row:2;max-width:none;justify-content:flex-start}
  .bons{grid-template-columns:1fr 1fr}.bon{padding:12px}.bon b{font-size:16px}
 }
-@media(max-width:420px){.bons{grid-template-columns:1fr}}
+@media(max-width:420px){.bons{grid-template-columns:1fr}#suivis{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <main>
@@ -115,6 +115,8 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  <div class="garde" id="garde" hidden></div>
  <h2>Les bons</h2>
  <div class="bons" id="bons"></div>
+ <h2>Le suivi : où ça en est</h2>
+ <div class="bons" id="suivis"></div>
  <p class="libre">Rien n'est imposé : ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
  <p class="note" id="noteB"></p>
 </section>
@@ -286,6 +288,8 @@ $("who").addEventListener("submit",e=>{ e.preventDefault(); const nom=$("nm").va
 /* ===================== Vue 2 : le dossier ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
   ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"]];
+/* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
+const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie","k"]];
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
 function dossier(){ const d=CUR; $("garde").hidden=true;
   $("dN").textContent=nomDe(d); $("dS").textContent=sousTitre(d); document.title=nomDe(d)+" – Dossier – PF BURKHARD";
@@ -293,6 +297,7 @@ function dossier(){ const d=CUR; $("garde").hidden=true;
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
+  $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>`<a class="card bon" href="${esc(vers("suivi/?t="+k))}"><span class="e">${e}</span><b>${esc(t)}</b></a>`).join("");
 }
 
 /* Une seule Info de dossier à la fois par poste : l'ouvrir pour un autre défunt efface celle qui est commencée et pas envoyée.
