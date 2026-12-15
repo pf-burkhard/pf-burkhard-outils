@@ -66,21 +66,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .done{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#1f7a4d;color:#fff;font-weight:700;text-align:center}.done.on{display:block}
 button.lnk{min-height:0;border:0;background:none;color:var(--mute);font-size:14px;font-weight:500;text-decoration:underline;margin:10px auto 0;padding:4px}
 #ligne{font-size:13px;min-height:60px;font-family:ui-monospace,Menlo,monospace;display:none}
-.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}
+.dlg{position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:9}
 .dlg.on{display:grid}
-.apx{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:50}.apx.on{display:grid}
+.apx{position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:50}.apx.on{display:grid}
 .apx .box{background:#fff;border-radius:16px;padding:22px 24px;max-width:760px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .apx h3{margin:0 0 12px;font-size:20px}.apx .meta{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:15px;margin-bottom:10px}
 .apx .meta b{color:var(--mute);font-weight:600}.apx input,.apx textarea{width:100%;font:inherit;font-size:15px;border:1px solid #ddd6c6;border-radius:10px;padding:10px}
 .apx textarea{min-height:220px;line-height:1.45}.apx .pj{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.apx .pj span{background:#f1eee6;border-radius:8px;padding:6px 10px;font-size:14px}
 .apx .row{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}.apx .row button{font-size:17px;padding:14px;border-radius:12px;cursor:pointer;border:1px solid #ddd6c6;background:#fff}
-.apx .row .go{background:#1e2a3a;color:#fff;border-color:#1e2a3a;font-weight:800}.apx .row .go:disabled{opacity:.5}
+.apx .row .go{background:#0071e3;color:#fff;border-color:#0071e3;font-weight:800}.apx .row .go:disabled{opacity:.5}
 .apx .test{background:#b00020;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:10px;display:none}
 
-.dlg div{background:var(--bg);border-radius:12px;padding:22px;max-width:380px;width:100%}
+.dlg div{background:#fff;border-radius:12px;padding:22px;max-width:380px;width:100%}.dlg>div{box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .dlg p{margin:0 0 16px;font-weight:600}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.reg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:8}.reg.on{display:grid}.reg .box{background:#fff;border-radius:14px;padding:20px;max-width:860px;width:100%;max-height:86vh;overflow:auto}
+.reg{position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:8}.reg.on{display:grid}.reg .box{background:#fff;border-radius:14px;padding:20px;max-width:860px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .reg h2{font-size:26px;margin:0 0 4px;font-weight:800}
 .reg .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:12px}
 .reg .top input{max-width:340px}
@@ -467,7 +467,7 @@ window.pfbCollect=collect;window.pfbFill=fill;
   let w;try{w=await fetch(U,{method:"PUT",headers:H,body:JSON.stringify(nl)})}catch(e){console.warn("dossiers",e);return}
   if(w.ok){list=PFDOS.mix(nl);return}if(w.status!==412&&w.status!==409){console.warn("dossiers : écriture "+w.status);return}}}
  BTN.forEach(b=>{const x=el(b);if(x)x.addEventListener("click",()=>setTimeout(save,300),true)});
- let n=0;const iv=setInterval(()=>{n++;if(PFBG.ready&&PFBG.acc()){clearInterval(iv);load()}else if(n>6&&PFBG.ready&&!PFBG.acc()){clearInterval(iv);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#1e2a3a;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter à contact@ pour retrouver les dossiers</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()})}else if(n>20){clearInterval(iv);el("dosN").textContent="Liste des dossiers indisponible ici"}},500);
+ let n=0;const iv=setInterval(()=>{n++;if(PFBG.ready&&PFBG.acc()){clearInterval(iv);load()}else if(n>6&&PFBG.ready&&!PFBG.acc()){clearInterval(iv);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter à contact@ pour retrouver les dossiers</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()})}else if(n>20){clearInterval(iv);el("dosN").textContent="Liste des dossiers indisponible ici"}},500);
 })();
 </script>
 <script>/* Appli Suivi BURKHARD : ?defunt=Prénom NOM préremplit le défunt */
