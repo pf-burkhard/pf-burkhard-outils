@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .row .n b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n small{display:block;color:var(--mute);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n small.late{color:var(--red);font-weight:600}
-.st{display:flex;align-items:flex-start;min-width:0}
+.st{display:flex;align-items:flex-start;min-width:0;width:100%;max-width:780px;margin:0 auto}
 .st div{flex:1;text-align:center;font-size:12px;line-height:1.2;color:var(--mute);position:relative;padding:0 3px;min-width:0}
 .st div i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:2px solid #d2d2d7;background:#fff;position:relative;z-index:1;font-style:normal;color:#fff;font-size:12px;line-height:18px}
 .st div:not(:last-child)::after{content:"";position:absolute;top:10px;left:50%;width:100%;height:2px;background:#d2d2d7}
@@ -234,12 +234,12 @@ function table(s,r,pas){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()
       lieu:iL.map(c=>S(tx[c])).filter(Boolean).join(" · "),charge:iC>=0?S(tx[iC]):""};
     if(s.of){ const ferme=typeof v[iF]==="number", pose=iP>=0&&S(v[iP]).indexOf("Caveau")===0;
       o.pas=[["Ouverture",iO>=0?S(tx[iO]):""],[pose?"Posé":"Fermé",ferme?S(tx[iF]):""]]; o.cur=ferme?2:typeof v[iO]==="number"?1:0;
-      o.done=ferme||/termin/i.test(o.statut); o.next=o.done?"":(pose?"Posé":"Fermé"); o.g="À fermer"; o.go=-1; o.sub=[iP>=0?S(tx[iP]):"",o.lieu].filter(Boolean).join(" · "); }
+      o.done=ferme||/termin/i.test(o.statut); o.next=o.done?"":(pose?"Posé":"Fermé"); o.g="Ouvertures-fermetures"; o.go=-1; o.sub=[iP>=0?S(tx[iP]):"",o.lieu].filter(Boolean).join(" · "); }
     else{ let c=dots.indexOf(o.etape); if(c<0) c=dots.findIndex(x=>norm(lab(x))===norm(lab(o.etape)));
       o.pas=dots.map(x=>[lab(x),""]); o.cur=c; o.hors=c<0;
       o.done=/termin/i.test(o.statut)||c===dots.length-1&&c>=0||/^✖/.test(o.etape);
       o.next=!o.done&&c>=0&&c<dots.length-1?lab(dots[c+1]):""; o.g=(s.pre?s.pre+" · ":"")+(lab(o.etape)||"Étape à choisir"); o.go=c>=0?c:50; o.sub=[o.lieu,o.charge].filter(Boolean).join(" · "); }
-    o.late=!o.done&&/relancer|rappeler|délai|en retard/i.test(o.action);
+    o.late=!o.done&&/relancer|rappeler|délai|en retard/i.test(o.action)&&!/attente/i.test(o.statut)&&!/^🟠/.test(o.action);
     return o; }); }
 function archive(a,r){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()), col=n=>hl.indexOf(n), colp=p=>hl.findIndex(x=>x.indexOf(p)===0);
   const iD=col("défunt"), iT=col("type"), iDate=["clôturé le","fermeture","posé le","archivé le"].map(col).filter(x=>x>=0), iLab=["détail","étape","prestation"].map(col).filter(x=>x>=0), iL=colp("cimetière");
@@ -256,7 +256,7 @@ async function chargerArch(){ const ty=TY, T=TYPES[ty], t=await token(false);
   if(DATA&&DATA.ty===ty){ DATA.arch=l; dessiner(); } }
 
 // ===================== Affichage =====================
-const ICO=[[/famille à (appeler|prévenir)|à contacter/i,"📞"],[/bon à envoyer/i,"📨"],[/ébauche/i,"🖼️"],[/chez|commandé/i,"⏳"],[/reçu|récupérée/i,"📦"],[/crémation/i,"🔥"],[/devis signé/i,"🔨"],[/devis envoyé/i,"📄"],[/famille contactée/i,"💬"],[/encaisser/i,"💶"],[/à fermer/i,"🪨"]];
+const ICO=[[/famille à (appeler|prévenir)|à contacter/i,"📞"],[/bon à envoyer/i,"📨"],[/ébauche/i,"🖼️"],[/chez|commandé/i,"⏳"],[/reçu|récupérée/i,"📦"],[/crémation/i,"🔥"],[/devis signé/i,"🔨"],[/devis envoyé/i,"📄"],[/famille contactée/i,"💬"],[/encaisser/i,"💶"],[/ouvertures-fermetures/i,"🪨"]];
 const ico=g=>(ICO.find(x=>x[0].test(g))||["",""])[1];
 const visible=r=>TEST?/SUPPRIMER/i.test(r.nom):!/SUPPRIMER/i.test(r.nom);
 const cherche=r=>{ const f=norm(FIL); if(!f) return true; const n=norm(r.nom); if(n.includes(f)) return true; const m=f.split(" ").filter(x=>x.length>1); return m.length>0&&m.every(x=>n.includes(x)); };
@@ -269,7 +269,7 @@ function entete(){ const T=TYPES[TY], par=QUI?"?qui="+encodeURIComponent(QUI):""
 function suivi(r){ if(r.arch) return ""; return `<div class="st${r.hors?" off":""}">`+r.pas.map((p,j)=>{ const c=r.hors?"":r.done||j<r.cur?"ok":j===r.cur?"now":""; return `<div class="${c}"><i>${c==="ok"?"✓":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}</div>`; }).join("")+`</div>`; }
 function ligne(r){ const op=OUV===r.k;
   const sous=r.arch?r.sub:r.done?r.sub:[r.action,r.sub].filter(Boolean).join(" · ");
-  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch||r.done?`<span class="chip ok">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`:r.next?`<button class="act" data-go="${esc(r.k)}"${PEND||OCC?" disabled":""}>✓ ${esc(r.next)}</button>`:`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
+  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip ok">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`:r.next?`<button class="act" data-go="${esc(r.k)}"${PEND||OCC?" disabled":""}>✓ ${esc(r.next)}</button>`:`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
   return `<div class="row${op?" op":""}" data-k="${esc(r.k)}"><div class="n"><b>${esc(r.nom)}</b><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act}</div><div class="chev">›</div></div>`+(op?detail(r):""); }
 function dateFin(r){ const i=r.h.findIndex(x=>/^(clôturé le|fermeture)$/i.test(x.trim())); return i>=0&&typeof r.v[i]==="number"?S(r.tx[i]):""; }
 const CACHE=/^(défunt|étape|prochaine action|où en est-on \?|statut|suivi|priorité|n|k|rang|rang conc\.|année|année conc\.|mois|vendu|type)$/i;
@@ -334,8 +334,9 @@ function demander(k){ if(PEND||OCC||!DATA) return; const r=DATA.rows.find(x=>x.k
 function annuler(){ if(!PEND) return; clearInterval(PEND.t); PEND=null; $("undo").style.display="none"; dessiner(); toast("Annulé, rien n'est changé."); }
 async function faire(r){ PEND=null; OCC=true; $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement dans le tableau…"; let res;
   try{ res=await ecrire(r); }catch(e){ res={ok:false,msg:"Le tableau n'a pas pu être modifié (ouvert ailleurs ou protégé ?). À vérifier dans le tableau. "+String(e&&e.message||e).slice(0,90)}; }
-  try{ await charger(false); }catch(e){}
-  if(res.ok&&DATA){ const l=DATA.rows.find(x=>x.src.tb===r.src.tb&&x.i===res.i); if(!l||norm(l.nom)!==norm(r.nom)||(res.of?!l.done:l.etape!==res.nv)) res={ok:false,msg:"À vérifier dans le tableau : "+r.nom+" n'a pas l'air d'avoir changé."}; }
+  const vu=()=>{ const l=DATA&&DATA.rows.find(x=>x.src.tb===r.src.tb&&x.i===res.i); return !!l&&norm(l.nom)===norm(r.nom)&&(res.of?l.done:l.etape===res.nv); };
+  for(const att of [0,1200,2500]){ if(att) await new Promise(ok=>setTimeout(ok,att)); try{ await charger(false); }catch(e){} if(!res.ok||vu()) break; }
+  if(res.ok&&!vu()) res={ok:false,msg:"À vérifier dans le tableau : "+r.nom+" n'a pas l'air d'avoir changé."};
   OCC=false; $("undo").style.display="none"; dessiner(); toast((res.ok?"✅ ":"⚠️ ")+res.msg+(res.ok&&DEMO?" (exemple, rien n'est écrit)":""),!res.ok); }
 
 // ===================== Clics =====================
