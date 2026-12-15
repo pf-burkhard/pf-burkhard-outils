@@ -12,9 +12,9 @@ header h1{font-size:19px;margin:0;flex:1;min-width:240px}
 .btn.y{background:var(--y);border-color:var(--y)}
 main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:20px 24px 60px}
 aside{position:sticky;top:90px;align-self:start}
-aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 4px 8px}
+aside h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 4px 8px}
 .tile{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.tile b{display:block}.tile small{color:var(--mute)}.tile .e{font-size:22px}
+.tile b{display:block}.tile small{color:var(--mute);font-size:13px}.tile .e{font-size:22px}
 .tile.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 #info{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 #info .k{color:var(--mute)}
@@ -70,14 +70,14 @@ var PFBG=(function(){/* PFENVOI v2 */
   var r=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(id)+"/send",{method:"POST",headers:{Authorization:"Bearer "+t.accessToken}});if(!r.ok)throw new Error("Envoi "+r.status)}
  function xlDate(s){var d=s?new Date(s+"T12:00:00"):new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)}
  function ask(p){return new Promise(function(ok,ko){var e=function(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
-  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(20,28,40,.55);z-index:99999;display:grid;place-items:center;padding:16px";
+  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:99999;display:grid;place-items:center;padding:16px";
   var to=TQ?TQ+" (TEST)":String(p.to||"").split(";").map(function(a){try{return decodeURIComponent(a.trim())}catch(_){return a.trim()}}).filter(Boolean).join(", ");
   ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px;color:#1e2a3a;font:15px/1.45 -apple-system,Segoe UI,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)">'
    +'<h3 style="margin:0 0 12px;font-size:20px">👀 Aperçu du mail</h3>'+(TQ?'<div style="background:#b00020;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:10px">🧪 MODE TEST : le mail part à '+e(TQ)+'</div>':'')
    +'<div style="display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin-bottom:10px"><b style="color:#6b7280">De</b><span>'+e(BOX)+'</span><b style="color:#6b7280">À</b><span>'+e(to)+'</span><b style="color:#6b7280">Objet</b><input data-k="s" style="font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:9px" value="'+e(p.subject)+'"></div>'
    +'<textarea data-k="b" style="width:100%;box-sizing:border-box;min-height:220px;font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:10px">'+e(p.text||"")+'</textarea>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+(p.attachments||[]).map(function(a){return '<span style="background:#f1eee6;border-radius:8px;padding:6px 10px;font-size:14px">📎 '+e(a.Name)+'</span>'}).join("")+'</div>'
-   +'<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px"><button type="button" data-a="no" style="font:inherit;font-size:17px;padding:14px;border-radius:12px;border:1px solid #ddd6c6;background:#fff;cursor:pointer">Annuler</button><button type="button" data-a="go" style="font:inherit;font-size:17px;font-weight:800;padding:14px;border-radius:12px;border:0;background:#1e2a3a;color:#fff;cursor:pointer">📨 Envoyer depuis contact@</button></div></div>';
+   +'<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px"><button type="button" data-a="no" style="font:inherit;font-size:17px;padding:14px;border-radius:12px;border:1px solid #ddd6c6;background:#fff;cursor:pointer">Annuler</button><button type="button" data-a="go" style="font:inherit;font-size:17px;font-weight:800;padding:14px;border-radius:12px;border:0;background:#0071e3;color:#fff;cursor:pointer">📨 Envoyer depuis contact@</button></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener("click",function(ev){var b=ev.target.closest("button[data-a]");if(!b)return;var s=ov.querySelector('[data-k="s"]').value,t=ov.querySelector('[data-k="b"]').value;ov.remove();
    if(b.dataset.a==="go")ok(Object.assign({},p,{subject:s,text:t,body:html(t)}));else ko(new Error("annulé"))})})}
@@ -98,18 +98,19 @@ header h1::after{content:"Choisissez le défunt puis le bon : tout ce qui est co
 .btn.y{border-radius:12px}
 .btn:disabled{opacity:.45;cursor:default}#bPrint{color:#0071e3;border-color:#cfe3fb}
 .dosbar{background:none!important;border:0!important;padding:0 40px 6px!important;display:block!important}
-.dosbar>b{display:block;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:600;margin:6px 0 6px 16px}
+.dosbar>b{display:block;font-size:13px!important;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:600;margin:6px 0 6px 16px}
 .dosbar .dosIn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px 16px}
 .dosbar input{flex:1 1 320px!important;max-width:none!important;border:0!important;background:#f5f5f7!important;border-radius:10px!important;padding:11px 14px!important;font-size:17px!important}
 .dosbar small{font-size:13px!important}
 main{padding:18px 40px 60px;grid-template-columns:320px minmax(0,1fr)}
-aside h3{font-size:12px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
+aside h3{font-size:13px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
 .tile{border:0;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .tile .e{font-size:24px}.tile b{font-size:16px}
 .tile.on{box-shadow:0 0 0 2px #0071e3}
 #info{border:0}
 #vwrap{background:#e8e8ed}
-@media(max-width:900px){header,.dosbar,main{padding-left:16px!important;padding-right:16px!important}}
+#empty .doigt::before{content:"👈"}
+@media(max-width:900px){header,.dosbar,main{padding-left:16px!important;padding-right:16px!important}main{grid-template-columns:minmax(0,1fr)}#empty .doigt::before{content:"👆"}}
 </style></head><body>
 <header><h1>📄 Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
@@ -121,7 +122,7 @@ aside h3{font-size:12px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
 <section>
 <div id="msg"></div>
 <div id="info" hidden></div>
-<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty">👈 Choisissez le bon à remplir.<br><small>Vous le remplissez ici, directement sur le document, puis « 📨 Envoyer » (il part depuis contact@ avec le PDF joint) ou « 🖨️ Imprimer ».</small></div></div>
+<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty"><span><span class="doigt"></span> Choisissez le bon à remplir.<br><small>Vous le remplissez ici, directement sur le document, puis « 📨 Envoyer » (il part depuis contact@ avec le PDF joint) ou « 🖨️ Imprimer ».</small></span></div></div>
 </section></main>
 <script type="module">
 const FORMS=[
@@ -157,6 +158,7 @@ async function token(){const a=PFBG.acc();if(!a)throw new Error("login");return 
 function who(){const a=PFBG.ready&&PFBG.acc();$("who").textContent=a?"✅ "+a.username:"";$("bLogin").hidden=!!a;return a}
 $("bLogin").onclick=()=>PFBG.login(t=>{say(t.replace(/Recliquez.*$/,"Choisissez votre bon."));who();if(cur)open(cur.id)});
 async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===id));
+ if(matchMedia("(max-width:900px)").matches){const sec=$("vwrap").parentNode,hd=document.querySelector("header");scrollTo({top:sec.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8,behavior:"smooth"})}   // au téléphone la liste est au-dessus : on descend jusqu'au bon
  $("bSend").disabled=true;$("bPrint").disabled=true;$("bSend").textContent="📨 Envoyer à "+f.short;
  $("info").hidden=false;showTo(f);
  if(!who()){say("🔑 Connectez-vous une fois à contact@ (bouton jaune en haut) : le bon s'ouvre ensuite ici.",true);return}
@@ -196,7 +198,7 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
  finally{$("bPrint").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel
 (function(){const bar=document.createElement("div");bar.className="dosbar";bar.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e5e5ea;padding:10px 28px";
- bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:12.5px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
+ bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:13px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
  const h=document.querySelector("header");h.parentNode.insertBefore(bar,h.nextSibling);
  if(PRE.nom||PRE.prenom)$("dosQ").value=[PRE.prenom,(PRE.nom||"").toUpperCase()].filter(Boolean).join(" ");
  let L=[];const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.dd?" · † "+x.dd.split("-").reverse().join("/"):"");
