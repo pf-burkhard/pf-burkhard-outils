@@ -617,7 +617,7 @@ async function go(){var C=document.getElementById("stkC");try{
  var L=v.slice(h+1).filter(function(x){return String(x[0]).trim()&&!/termin/i.test(String(x[iE]))&&!(iK>=0&&String(x[iK]).trim())});
  L.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]),"fr")});
  var n={a:0,c:0,"?":0};L.forEach(function(x){n[ou(x[iO])]++});
- var dt=new Date(),dd=dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · "+dt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
+ var dt=new Date(),dd=dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"})+" · "+dt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).replace(":"," h ");
  var rows=L.map(function(x){var o=ou(x[iO]);return "<tr><td><b>"+e(x[0])+"</b></td><td>"+e(String(x[iE]).replace(/^[●○\s]+/,""))+"</td><td>"+e(x[iD]||"—")+"</td><td>"+(o==="a"?"🏠 Agence":o==="c"?"🔥 Crématorium"+(x[iC]?" "+e(x[iC]):""):"à renseigner")+"</td><td class='ck'><span class='bx'></span>Agence <span class='bx'></span>Créma <span class='bx'></span>Plus là</td></tr>"}).join("");
  C.className="";C.innerHTML="<h1>PF BURKHARD · Stock des urnes</h1><div class='d'>Arrêté au "+e(dd)+" · d'après le tableau de suivi</div>"+
   "<div class='k'><div><b>"+n.a+"</b>🏠 à l'agence</div><div><b>"+n.c+"</b>🔥 au crématorium</div>"+(n["?"]?"<div><b>"+n["?"]+"</b>❓ à renseigner</div>":"")+"</div>"+
