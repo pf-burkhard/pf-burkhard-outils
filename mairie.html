@@ -73,6 +73,18 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #drop{border:2px dashed #b9d6f7;background:#f7fbff;border-radius:16px;padding:22px 16px;text-align:center;color:#0071e3;font-weight:600;cursor:pointer}
 #drop.sur{background:#e8f1fd;border-color:#0071e3}
 #drop small{display:block;color:#6e6e73;font-weight:500;font-size:14px;margin-top:3px}
+#scR{margin:0 0 14px}
+#scR .t{font-size:13px;font-weight:700;color:#6e6e73;margin:0 0 8px}
+#scR .t a{color:#0071e3;font-weight:600;text-decoration:none;margin-left:8px}
+#scR .l{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+#scR .s{flex:none;width:148px;border:1px solid #e5e5ea;border-radius:14px;background:#fff;padding:8px;text-align:left;color:#1d1d1f}
+#scR .s:hover{border-color:#0071e3}
+#scR .s.on{border-color:#0071e3;box-shadow:0 0 0 2px #0071e3;background:#f5faff}
+#scR .s .v{height:150px;border-radius:8px;background:#f5f5f7;overflow:hidden;display:grid;place-items:center;color:#86868b;font-size:13px}
+#scR .s .v canvas{width:100%;height:100%;object-fit:contain;background:#fff}
+#scR .s b{display:block;font-size:13.5px;margin-top:6px}#scR .s span{display:block;font-size:12.5px;color:#6e6e73}
+#scR .vide{color:#86868b;font-size:14px}
+.papier{width:100%;height:100%;background:#fff;padding:10px}#scR .papier b{font-size:10px;margin:0 0 6px;color:#1d1d1f}.papier i{display:block;height:4px;border-radius:2px;background:#e5e5ea;margin:5px 0}
 #pjL{display:grid;gap:6px;margin-top:10px}
 #pjL div{display:flex;align-items:center;gap:10px;background:#f5f5f7;border-radius:12px;padding:9px 12px;font-size:15px}
 #pjL div b{font-weight:600;overflow-wrap:anywhere}#pjL div span{color:#6e6e73;font-size:13.5px;margin-left:auto;white-space:nowrap}
@@ -143,7 +155,8 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 
 <section class="card" id="cPj">
   <h2><i id="n4">4</i>Les pièces jointes</h2>
-  <div id="drop" tabindex="0" role="button">📎 Glissez les scans ici, ou cliquez pour les choisir<small id="pjAide">Acte, déclaration, demande signée, pouvoir…</small></div>
+  <div id="scR" hidden></div>
+  <div id="drop" tabindex="0" role="button">📎 Un autre fichier ? Glissez-le ici, ou cliquez pour le choisir<small id="pjAide">Acte, déclaration, demande signée, pouvoir…</small></div>
   <input type="file" id="pjIn" multiple hidden>
   <div id="pjL"></div>
 </section>
@@ -327,7 +340,7 @@ async function ajouter(list){ for(const f0 of list){ if(!f0||!f0.size) continue;
     PJ.push(f); }
   dessinerPj(); maj(); }
 function dessinerPj(){ $("pjL").innerHTML=PJ.map((f,i)=>'<div><b>📎 '+esc(f.name)+'</b><span>'+taille(f.size)+'</span><button type="button" data-x="'+i+'" aria-label="Retirer '+esc(f.name)+'">Retirer</button></div>').join(""); }
-$("pjL").addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; PJ.splice(+b.dataset.x,1); dessinerPj(); maj(); });
+$("pjL").addEventListener("click",e=>{ const b=e.target.closest("[data-x]"); if(!b) return; PJ.splice(+b.dataset.x,1); dessinerPj(); if(!$("scR").hidden) dessinerScR(); maj(); });
 $("drop").addEventListener("click",()=>$("pjIn").click());
 $("drop").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("pjIn").click(); } });
 $("pjIn").addEventListener("change",()=>{ ajouter([...$("pjIn").files]); $("pjIn").value=""; });
@@ -390,14 +403,66 @@ async function partir(p){ // 1) brouillon dans contact@, 2) pièces jointes une 
 $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return;
   let p; try{ p=await apercu({to:adresse(),subject:objet(),text:R.corps(V),files:PJ.slice()}); }catch(x){ dire("Envoi annulé : rien n'est parti."); return; }
   occupe=true; maj(); dire("⏳ Envoi en cours…");
-  try{ const g=await partir(p);
-    if(g.sent){ const n=p.files.length, ou=esc(M.titre);
+  try{ const g=await partir(p); let nr=0;
+    if(g.sent){ try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
       R=null; PJ=[]; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
-      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+" Vous pouvez faire une autre demande pour le même défunt."); }
+      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
   finally{ occupe=false; maj(); } });
+
+// ===================== 📎 Scans reçus (dossier SCAN de contact@) : joindre = ranger, en un geste =====================
+/* Même règle que scans.html : le scan joint est copié, après l'envoi, dans
+   11 - APPLI BURKHARD/Scans/AAAA/MM - mois/AAAA-MM-JJ – Demande – NOM Prénom.pdf, et le mail reçoit l'étiquette « 📎 Scan rangé ».
+   Rien n'est déplacé ni supprimé. En essai (?test=) : rangé dans « Scans/⚠ SUPPRIMER - essais », mail pas touché. */
+const CAT_OK="📎 Scan rangé", CAT_NON="📎 Pas à garder";
+let SCR=[], pdfjs=null;
+const propreF=t=>String(t||"").replace(/[\\/:*?"<>|#%]/g," ").replace(/\s+/g," ").trim();
+const nomDef=()=>(String(D.nom||"").toUpperCase()+" "+cap(D.prenom||"")).trim();
+function quandScan(iso){ const d=new Date(iso), a=new Date(); const ec=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return (ec===0?"Aujourd'hui":ec===1?"Hier":"Le "+d.getDate()+" "+MOIS[d.getMonth()])+" à "+d.getHours()+" h "+p2(d.getMinutes()); }
+function cheminScan(iso,type){ const x=new Date(iso), y=x.getFullYear(), m=p2(x.getMonth()+1);
+  return (TQ?"11 - APPLI BURKHARD/Scans/⚠ SUPPRIMER - essais":"11 - APPLI BURKHARD/Scans")+"/"+y+"/"+m+" - "+MOIS[x.getMonth()]+"/"+y+"-"+m+"-"+p2(x.getDate())+" – "+propreF(type)+" – "+propreF(nomDef()||"Sans nom")+".pdf"; }
+async function lireScansRecus(){
+  if(DEMO){ const h=Date.now(); SCR=[{id:"d1",att:"a",recu:new Date(h-15*60000).toISOString(),demo:"DÉCLARATION DE DÉCÈS"},{id:"d2",att:"a",recu:new Date(h-50*60000).toISOString(),demo:"CERTIFICAT DE DÉCÈS"}]; return dessinerScR(); }
+  const t=await token(["Mail.ReadWrite"],false); let f=null;
+  for(const u of [GR+"me/mailFolders",GR+"me/mailFolders/inbox/childFolders"]){ const j=await gx("GET",u+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",t); if(j&&j.value&&j.value[0]){ f=j.value[0].id; break; } }
+  if(!f) return;
+  const depuis=new Date(Date.now()-7*864e5).toISOString();
+  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories&$orderby=receivedDateTime desc&$top=12",t);
+  const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)), out=[];
+  for(const m of L){ const a=await gx("GET",GR+"me/messages/"+encodeURIComponent(m.id)+"/attachments?$select=id,name,contentType,isInline",t);
+    (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,recu:m.receivedDateTime,cats:m.categories||[]})); }
+  SCR=out; dessinerScR(); }
+function dessinerScR(){ const box=$("scR"); box.hidden=false;
+  box.innerHTML='<div class="t">📎 SCANS REÇUS : cliquez pour joindre (ils seront rangés au nom du défunt)<a href="scans.html">Tous les scans ›</a></div>'
+   +(SCR.length?'<div class="l">'+SCR.map((x,i)=>'<button type="button" class="s'+(PJ.some(f=>f._scan===x)?" on":"")+'" data-sc="'+i+'"><div class="v">'+(x.demo?'<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i></div>':'<span>…</span>')+'</div><b>'+(PJ.some(f=>f._scan===x)?"✓ Joint":"＋ Joindre")+'</b><span>'+quandScan(x.recu)+'</span></button>').join("")+'</div>'
+     :'<div class="vide">Aucun scan à ranger ces 7 derniers jours.</div>');
+  vignettes(); }
+async function octetsScan(x){ if(x.bytes) return x.bytes; const t=await token(["Mail.ReadWrite"],false);
+  const r=await fetch(GR+"me/messages/"+encodeURIComponent(x.id)+"/attachments/"+encodeURIComponent(x.att)+"/$value",{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("scan "+r.status);
+  x.bytes=new Uint8Array(await r.arrayBuffer()); return x.bytes; }
+async function vignettes(){ for(const [i,x] of SCR.entries()){ if(x.demo) continue; const v=document.querySelector('#scR [data-sc="'+i+'"] .v'); if(!v||v.querySelector("canvas")) continue;
+    try{ if(x.cv){ v.innerHTML=""; v.appendChild(x.cv); continue; }
+      if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
+      const doc=await pdfjs.getDocument({data:(await octetsScan(x)).slice(0),isEvalSupported:false}).promise, pg=await doc.getPage(1), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:260/v1.width});
+      const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; x.cv=c; v.innerHTML=""; v.appendChild(c); }
+    catch(e){ console.warn("vignette",e); v.textContent="PDF"; } } }
+$("scR").addEventListener("click",async e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; const x=SCR[+b.dataset.sc];
+  const i=PJ.findIndex(f=>f._scan===x); if(i>=0){ PJ.splice(i,1); dessinerPj(); dessinerScR(); maj(); return; }
+  try{ const by=DEMO?new Uint8Array([37,80,68,70]):await octetsScan(x); const d=new Date(x.recu);
+    const f=new File([by],propreF((nomDef()||"Scan")+" – scan du "+p2(d.getDate())+"-"+p2(d.getMonth()+1))+(PJ.filter(z=>z._scan).length?" ("+(PJ.filter(z=>z._scan).length+1)+")":"")+".pdf",{type:"application/pdf"});
+    await ajouter([f]); const g=PJ.find(z=>z.name===f.name&&!z._scan); if(g) g._scan=x; dessinerPj(); dessinerScR(); maj(); }
+  catch(x2){ dire("⚠️ Ce scan n'a pas pu être joint ("+esc(String(x2&&x2.message||x2).slice(0,60))+").",true); } });
+async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan); if(!L.length||DEMO) return L.length;
+  let ok=0; const t=await token(["Files.ReadWrite"],true);
+  for(const f of L){ const x=f._scan; try{ const ch=cheminScan(x.recu,typeDem);
+      await gx("PUT",GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",t,f,true);
+      if(!TQ){ try{ const tm=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(x.id),tm,{categories:Array.from(new Set((x.cats||[]).concat(CAT_OK)))}); }catch(e){ console.warn("étiquette",e); } }
+      ok++; SCR=SCR.filter(y=>y!==x); }
+    catch(e){ console.warn("rangement scan",e); } }
+  return ok; }
 
 // ===================== Chargement : Annuaire et défunts déjà rentrés =====================
 async function lireAnnuaire(interactive){
@@ -420,6 +485,7 @@ async function charger(interactive){
   try{ await lireAnnuaire(interactive); quiSuisJe(); if($("msg").className==="err") dire(""); }
   catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(String(e&&e.message||e).slice(0,70))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
   try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
+  try{ await lireScansRecus(); }catch(e){ console.warn("scans reçus",e); }
   retrouver(); mairiesVite(); maj(); }
 $("bLogin").addEventListener("click",()=>charger(true));
 
