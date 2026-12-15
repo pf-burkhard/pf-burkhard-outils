@@ -80,7 +80,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #fin{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 #manque{flex:1 1 260px;font-size:15.5px;color:#6e6e73}
 #manque b{color:#1d1d1f}
-#msg{border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:600;background:#e4f8ea;color:#14532d}
+#msg{border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:600;background:#e4f8ea;color:#14532d;scroll-margin-top:110px}
 #msg.err{background:#fff1f2;color:#9f1239}
 #pfdBan button{margin-left:auto;background:#fff;color:#0071e3;border:1px solid #cfe3fb;border-radius:10px;padding:7px 14px;font-weight:700;font-size:14px}
 /* le bandeau du défunt et la ligne « Accueil » (posés par lib/dossier-barre.js) : même largeur que la page */
@@ -239,7 +239,7 @@ async function gx(m,u,t,body,brut){ const r=await fetch(u,{method:m,headers:{Aut
 function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":a?"✅ "+a.username:""; $("bLogin").hidden=DEMO||!!a; }
 
 // ===================== Messages =====================
-function dire(t,err){ const m=$("msg"); m.innerHTML=t; m.className=err?"err":""; m.hidden=!t; if(t) m.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+function dire(t,err){ const m=$("msg"); m.innerHTML=t; m.className=err?"err":""; m.hidden=!t; if(t) m.scrollIntoView({block:"start",behavior:"smooth"}); }
 
 // ===================== 1. Le défunt =====================
 function decoupe(s){ const w=String(s||"").replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").trim().split(/\s+/).filter(Boolean), N=[], P=[];
@@ -394,7 +394,7 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
     if(g.sent){ const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
       R=null; PJ=[]; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
-      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti chez "+esc(TQ)+", pas à la mairie":"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+".")+" Vous pouvez faire une autre demande pour le même défunt."); }
+      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+" Vous pouvez faire une autre demande pour le même défunt."); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
   finally{ occupe=false; maj(); } });
