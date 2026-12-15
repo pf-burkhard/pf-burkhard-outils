@@ -126,6 +126,10 @@ function pDate(s){ s=String(s||"").trim(); if(!s) return null; let g=s.replace(/
   const c=new Date(yy,mm-1,dd); if(c.getDate()!==dd) return false; return {d:c,txt:`${pad(dd)}/${pad(mm)}/${yy}`}; }
 function pHeure(s){ s=String(s||"").toLowerCase().replace(/\s/g,"").replace("h",":").replace(".",":"); if(!s) return null; if(/^\d{1,2}$/.test(s)) s+=":00"; if(/:$/.test(s)) s+="00"; const m=s.match(/^(\d{1,2}):(\d{2})$/); if(!m||+m[1]>23||+m[2]>59) return false; return {min:+m[1]*60+ +m[2],txt:`${+m[1]}h${m[2]}`}; }
 const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${t.slice(0,5)}`:t; };
+// inhumation « à la suite » de la cérémonie : même jour que la cérémonie, l'heure peut rester vide (cérémonie + 1 h dans le Planning)
+function suiteCer(){ return d.type==="Inhumation"&&d.cer==="Oui"&&!!d.cerD&&d.inD===d.cerD; }
+function inSuite(){ if(d.type==="Inhumation"&&!d.inD&&d.cer==="Oui"&&d.cerD&&pDate(d.cerD)) d.inD=d.cerD; }
+function inHeure(){ const h=pHeure(d.inH); if(h) return h; if(!suiteCer()) return h; const c=pHeure(d.cerH); return c?{min:c.min+60,txt:"à la suite"}:null; }
 function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=null) x.setMinutes(h.min); return x.toISOString(); }
 
 // ===================== Données =====================
@@ -135,7 +139,7 @@ let d=blank(), cur=0;
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.nom){ d={...blank(),...s};
     // saisie commencée avant le 16/12/2026 (sans le repère « modifié ») : si elle n'est pas envoyée et contient autre chose que le nom, on la traite comme modifiée
     if(!("_modif" in s)) d._modif=!d._sent&&Object.keys(s).some(k=>k[0]!=="_"&&k!=="nom"&&k!=="dosId"&&(Array.isArray(s[k])?s[k].length:!!s[k]))?1:0; } }catch(x){}
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} };
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} try{ partageBientot(); }catch(x){} };
 // ---------- Saisie gardée de côté ----------
 // Changer de défunt sans avoir envoyé ne perd plus rien : la saisie modifiée et pas encore envoyée est mise de côté sur ce poste
 // (7 jours, 12 défunts au plus) et la page propose de la reprendre quand on rouvre ce défunt. Rien ne quitte le navigateur.
@@ -186,19 +190,19 @@ const STEPS=[
    ${d.cer==="Oui"?`<label class="l">Lieu (tapez 3 lettres : bosco, rémi, salle…)</label><div class="ac"><input class="t" data-k="cerL" data-list="LIEUX" value="${esc(d.cerL)}" placeholder="église Saint-Rémi · Forbach"></div>
    <div class="row"><div><label class="l">Date</label>${dIn("cerD","18/12")}</div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14:30"></div></div>
    <label class="l">Boîte à dons</label>${seg("dons",["Oui","Non"])}`:""}`},
- {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&d.inH):false,
+ {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&(d.inH||suiteCer())):false,
   sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.crema==="Saint-Avold"&&d.trD&&"🚐 transfert "+fdc(d.trD)+(d.trH?" "+d.trH:""),d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
-  html:()=>`<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
+  html:()=>{ inSuite(); return `<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
     <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00"></div></div>
     ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold (la veille)</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Heure de départ</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="14:00"></div></div><div class="hint">Se met tout seul dans le Planning et dans le bon de travail.</div></div>`:""}
     <label class="l">⚱️ Urne</label>${seg("urne",URNE)}${d.crema==="Sarrebruck"?`<label class="l">Urne cendrier</label>${seg("urneC",["Oui","Non"])}`:""}`:""}
    ${d.type==="Inhumation"?`<label class="l">Cimetière (commune)</label><div class="ac"><input class="t" data-k="cim" data-list="COMMUNES" value="${esc(d.cim)}" placeholder="Behren-lès-Forbach"></div>
-    <div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10:00"></div></div>
+    <div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="${d.cer==="Oui"&&d.cerD?"à la suite":"10:00"}"></div></div>${d.cer==="Oui"&&d.cerD?`<div class="hint">⛪ À la suite de la cérémonie ? Le jour est repris tout seul ; l'heure peut rester vide.</div>`:""}
     <label class="l">Concession</label>${seg("conc",["Existante","Nouvelle"])}
     <label class="l">Emplacement (si connu)</label><input class="t" data-k="emp" value="${esc(d.emp)}" placeholder="section · rangée · n°">
     <label class="l">Marbrier</label>${seg("mar",["Keskastel","LANTZ","Autre"])}
-    <label class="l">Croix de remarque</label>${seg("croix",["Oui","Non"])}`:""}`},
+    <label class="l">Croix de remarque</label>${seg("croix",["Oui","Non"])}`:""}`; }},
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",ok:()=>!!d._sent,sum:()=>"",
   html:()=>envoiHTML()}
 ];
@@ -241,7 +245,7 @@ function renderFiche(){
 function envoiHTML(){
   const P=problems(), M=missingSoft();
   if(d._sent) return `<button type="button" class="big ok" id="send">✅ Enregistré et envoyé à l'agence · ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())} <small>(recliquer = renvoyer une correction)</small></button>
-    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="../planning/" target="_blank" rel="noopener">📅 Voir le Planning</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
+    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="../planning/${TESTQ!=null?"?test="+encodeURIComponent(TESTQ):""}#defunt=${encodeURIComponent(d.nom.trim())}">📅 Voir le Planning</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>
@@ -264,12 +268,12 @@ function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTx
 
 // ===================== Saisie =====================
 function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); x.setDate(x.getDate()-1); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
-function setK(k,v,re){ if(d[k]!==v) d._modif=1; d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function setK(k,v,re){ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
-  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; save(); render(); });
+  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ d._more=true; save(); render(); });
   document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); });
   document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k;
@@ -349,6 +353,38 @@ async function loadOutils(){ try{ const a=acc(); if(!a) return; const t=(await a
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+["1 - OBSÈQUES","Dossiers des outils – ne pas modifier.json"].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t}});
     if(r.ok) OUT=(await r.json()).filter(x=>x&&x.nom&&(TEST||!/SUPPRIMER/i.test(x.nom+" "+(x.prenom||"")))); }catch(e){ console.warn("outils",e); } }
 
+// ---------- saisie partagée entre les postes (Forbach ↔ Behren) ----------
+// Ce qui est tapé et pas encore envoyé est rangé tout seul, quelques secondes après la dernière frappe, dans le OneDrive de contact@
+// (« 1 - OBSÈQUES › Saisies en cours – ne pas modifier », un petit fichier par défunt, remplacé à chaque fois). Aucun bouton en plus.
+// Sur l'autre poste, le défunt apparaît « ⏳ commencé par … » dans la recherche et se rouvre avec tout ce qui a été tapé.
+// Une fois la fiche envoyée, le fichier est marqué « envoyé » : c'est alors la fiche de l'appli qui fait foi. Rien ne sort de l'agence.
+const PDIR="1 - OBSÈQUES/Saisies en cours – ne pas modifier", PPRE=TEST?"⚠️ SUPPRIMER - TEST – ":"";
+let PART=[], pTimer=0, nTimer=0;
+const pNom=nom=>PPRE+String(nom||"").normalize("NFC").replace(/[\\/:*?"<>|#%{}~&]/g," ").replace(/\s+/g," ").trim().toUpperCase()+".json";
+const pUrl=(nom,suite)=>"https://graph.microsoft.com/v1.0/me/drive/root:/"+[...PDIR.split("/"),pNom(nom)].map(encodeURIComponent).join("/")+":/"+(suite||"content");
+const partQui=p=>"commencé"+(p.par?" par "+p.par:" sur un autre poste")+" "+gQuand(p.t);
+async function pTok(){ await msalInit(); const a=acc(); if(!a) throw new Error("pas connecté"); return (await app.acquireTokenSilent({scopes:["Files.ReadWrite"],account:a})).accessToken; }
+async function pEcrire(o){ const t=await pTok(); const r=await fetch(pUrl(o.d.nom)+"?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(o)}); if(!r.ok) throw new Error("OneDrive "+r.status); }
+function partageBientot(){ if(!d._modif||d._sent||!String(d.nom||"").trim()||!(d._t>(d._tPart||0))) return; clearTimeout(pTimer);
+  pTimer=setTimeout(async()=>{ const t0=d._t, c={...d}; try{ await pEcrire({v:1,t:t0,par:QUI,envoye:0,d:c}); if(norm(d.nom)===norm(c.nom)) d._tPart=t0; try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} }catch(x){ console.warn("saisie partagée",x); } },3000); }
+function partageEnvoye(){ const c={...d}; pEcrire({v:1,t:Date.now(),par:QUI,envoye:1,d:c}).catch(x=>console.warn("saisie partagée (envoyée)",x)); }
+async function partLire(nom){ const t=await pTok(); const r=await fetch(pUrl(nom),{headers:{Authorization:"Bearer "+t}}); if(r.status===404) return null; if(!r.ok) throw new Error("OneDrive "+r.status); return r.json(); }
+// à l'ouverture d'un défunt : si un autre poste a tapé plus récemment et n'a pas encore envoyé, on reprend sa saisie
+async function reprendrePartage(siVide){ const nom=String(d.nom||"").trim(); if(!nom) return false; let p=null; try{ p=await partLire(nom); }catch(x){ console.warn("saisie partagée",x); return false; }
+  if(!p||!p.d||norm(p.d.nom)!==norm(d.nom)) return false;
+  if(!(p.t>(d._t||0))||!(p.t>(d._sent||0))) return false;   // ce poste a plus récent : on garde ce qui est à l'écran
+  if(p.envoye){ if(!d._modif) return false; const id=d.dosId; d={...blank(),...p.d}; if(!d.dosId&&id) d.dosId=id; d._t=p.t; d._tPart=p.t; save(); cur=5; render(); DOSQ.value=d.nom;   // envoyée depuis l'autre poste : la version envoyée remplace la saisie restée ici
+    toast("✅ Déjà envoyée"+(p.par?" par "+p.par:" depuis l'autre poste")+" "+gQuand(p.t),6000); return true; }
+  if(siVide&&Object.keys(d).some(k=>k[0]!=="_"&&!["nom","dosId","civ"].includes(k)&&(Array.isArray(d[k])?d[k].length:!!d[k]))) return false;
+  const id=d.dosId, info=d._infoId; d={...blank(),...p.d}; if(!d.dosId&&id) d.dosId=id; if(!d._infoId&&info) d._infoId=info;
+  d._modif=1; d._sent=0; d._t=p.t; d._tPart=p.t; save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom;
+  DOSN.textContent="⏳ Repris : "+partQui(p); toast("⏳ Repris : "+partQui(p)+". Complétez la suite.",6000); return true; }
+function nomBientot(){ clearTimeout(nTimer); nTimer=setTimeout(()=>reprendrePartage(true),2500); }
+async function loadPart(){ try{ const t=await pTok(); const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+PDIR.split("/").map(encodeURIComponent).join("/")+":/children?$top=200&$orderby=lastModifiedDateTime desc",{headers:{Authorization:"Bearer "+t}});
+    if(!r.ok) return; const lim=Date.now()-14*864e5, F=((await r.json()).value||[]).filter(f=>f.file&&/\.json$/.test(f.name)&&(TEST?f.name.startsWith(PPRE):!/^⚠️/.test(f.name))&&Date.parse(f.lastModifiedDateTime)>lim).slice(0,25);
+    const L=await Promise.all(F.map(f=>fetch(f["@microsoft.graph.downloadUrl"]||("https://graph.microsoft.com/v1.0/me/drive/items/"+f.id+"/content"),f["@microsoft.graph.downloadUrl"]?{}:{headers:{Authorization:"Bearer "+t}}).then(x=>x.ok?x.json():null).catch(()=>null)));
+    PART=L.filter(p=>p&&p.d&&!p.envoye&&String(p.d.nom||"").trim()).map(p=>({nom:p.d.nom.trim(),t:p.t,par:p.par||""})); }catch(e){ console.warn("saisies partagées",e); } }
+
 // ---------- barre Défunt : dossiers de l'appli ----------
 let DOS=[];
 const ymdFr=v=>{ if(!v) return ""; const x=new Date(v); return isNaN(x)?"":`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; };
@@ -360,16 +396,21 @@ async function loadDos(interactive){ try{ const t=await token(SC_READ,interactiv
   i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; L=DOS.filter(x=>norm(x.f.Defunt+" "+(x.f.NomNaissance||"")).includes(q)).slice(0,6);
     const enAppli=new Set(DOS.map(x=>norm(x.f.Defunt)));   // déjà dans l'appli : une seule ligne (la nécro complète le dossier au choix)
     L=L.concat(OUT.filter(o=>norm(nomOutil(o)+" "+(o.nee||"")).includes(q)&&!enAppli.has(norm(nomOutil(o)))).slice(0,4).map(o=>({o}))).slice(0,8);
-    box=document.createElement("div"); box.className="acl"; box.innerHTML=L.map((x,k)=>x.o?`<div class="${k?"":"on"}" data-n="${k}">📰 ${esc(nomOutil(x.o))}<small>${x.o.dd?"décès "+frISO(x.o.dd)+" · ":""}déjà rentré dans : ${esc((x.o.outils||[]).join(", ")||"un outil")}</small></div>`
-      :`<div class="${k?"":"on"}" data-n="${k}">🕊️ ${esc(x.f.Defunt)}<small>${x.f.DateDeces?"décès "+ymdFr(x.f.DateDeces):""}${x.f.TypeObseques?" · "+esc(x.f.TypeObseques):""}</small></div>`).join("")+`<div data-n="-1">➕ Nouveau défunt « ${esc(i.value.trim())} » (saisie à la main)</div>`; DOSBOX.appendChild(box);
+    // saisie commencée sur un autre poste et pas encore envoyée : elle apparaît aussi (« ⏳ commencé par… »)
+    const deja=new Set(L.map(x=>norm(x.o?nomOutil(x.o):x.f.Defunt)));
+    L=PART.filter(p=>norm(p.nom).includes(q)&&!deja.has(norm(p.nom))).slice(0,3).map(p=>({p})).concat(L).slice(0,9);
+    const enCours=x=>{ const p=PART.find(p=>norm(p.nom)===norm(x.o?nomOutil(x.o):x.f?x.f.Defunt:"")); return p?" · ⏳ "+esc(partQui(p)):""; };
+    box=document.createElement("div"); box.className="acl"; box.innerHTML=L.map((x,k)=>x.p?`<div class="${k?"":"on"}" data-n="${k}">⏳ ${esc(x.p.nom)}<small>${esc(partQui(x.p))} · pas encore envoyé</small></div>`:x.o?`<div class="${k?"":"on"}" data-n="${k}">📰 ${esc(nomOutil(x.o))}<small>${x.o.dd?"décès "+frISO(x.o.dd)+" · ":""}déjà rentré dans : ${esc((x.o.outils||[]).join(", ")||"un outil")}${enCours(x)}</small></div>`
+      :`<div class="${k?"":"on"}" data-n="${k}">🕊️ ${esc(x.f.Defunt)}<small>${x.f.DateDeces?"décès "+ymdFr(x.f.DateDeces):""}${x.f.TypeObseques?" · "+esc(x.f.TypeObseques):""}${enCours(x)}</small></div>`).join("")+`<div data-n="-1">➕ Nouveau défunt « ${esc(i.value.trim())} » (saisie à la main)</div>`; DOSBOX.appendChild(box);
     box.querySelectorAll("div").forEach(x=>x.onmousedown=ev=>{ ev.preventDefault(); choose(+x.dataset.n); }); });
   i.addEventListener("keydown",ev=>{ if(!box) return; const n=L.length+1; if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); idx=(idx+(ev.key==="ArrowDown"?1:-1)+n)%n; box.querySelectorAll("div").forEach((x,k)=>x.classList.toggle("on",k===idx)); } else if(ev.key==="Enter"){ ev.preventDefault(); choose(idx<L.length?idx:-1); } else if(ev.key==="Escape") close(); });
   i.addEventListener("blur",()=>setTimeout(close,150));
   async function choose(n){ close(); idx=0;
     if(n<0){ if(d.nom&&d.nom!==i.value.trim()){ garder(); d=blank(); } d.nom=i.value.trim(); d.dosId=0; save(); cur=0; render("civ"); DOSN.textContent="➕ Nouveau défunt : il sera ajouté à l'appli à l'envoi"; return; }
     const x=L[n];
-    if(x.o){ garder(); d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); return; }
-    await prendreDossier(x); save(); i.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); }
+    if(x.p){ garder(); d=blank(); d.nom=x.p.nom; save(); i.value=d.nom; await reprendrePartage(); return; }
+    if(x.o){ garder(); d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); reprendrePartage(); return; }
+    await prendreDossier(x); save(); i.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); reprendrePartage(); }
 })();
 // un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
 async function prendreDossier(x){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
@@ -396,7 +437,7 @@ async function send(){
   try{
     const t=await token(SC_WRITE,true);
     const nom=(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
-    const dDec=pDate(d.deces), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?pDate(d.inD):null, hIn=pHeure(d.inH);
+    const dDec=pDate(d.deces), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?(inSuite(),pDate(d.inD)):null, hIn=inHeure();
     const agence=d.repos==="Forbach"?"Forbach":"Behren";
     // 1) Dossiers (création si nouveau, sinon mise à jour)
     let dos=d.dosId?{id:d.dosId}:null;
@@ -427,7 +468,7 @@ async function send(){
       ["Cérémonie",dCer&&iso(dCer,hCer),d.cerL,d.dons==="Oui"?"Boîte à dons":""],
       ["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold","Départ : "+reposTxt()],
       ["Crémation",dCr&&iso(dCr,hCr),d.crema,d.urne?"Urne : "+d.urne+(d.urneC==="Oui"?" · cendrier":""):""],
-      ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
+      ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
     const plErr=[];
     let plan=null; try{ plan=(await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t)).filter(v=>v.fields.Title===nom); }
     catch(x){ console.warn("planning : lecture",x); plErr.push("lecture impossible, rien n'a été ajouté au Planning"); }   // sans la lecture, on n'écrit pas : jamais de ligne en double
@@ -448,7 +489,7 @@ async function send(){
     try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
     let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
-    d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render();
+    d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
     if(mailKo||plErr.length) toast("⚠️ Enregistré, mais "+[mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
     else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"),6000);
   }catch(e){ console.error(e); toast("⚠️ Rien n'est parti : "+String(e.errorCode||e.message||e).slice(0,120),10000); }
@@ -488,7 +529,7 @@ async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return
   if(d.cer==="Oui") add(d.cerD,d.cerH,"⛪","Cérémonie · "+(d.cerL||""),"#0071e3",[d.dons==="Oui"&&"Boîte à dons"]);
   if(d.type==="Crémation"&&d.crema==="Saint-Avold") add(d.trD,d.trH,"🚐","Transfert vers Saint-Avold","#ff9f0a",["Départ : "+esc(reposTxt())+" → crématorium de Saint-Avold"]);
   if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff3b30",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
-  if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
+  if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
   ev.sort((a,b)=>a.k-b.k);
   const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:""), n=new Date(), cejour=`${JOURS[n.getDay()]} ${pad(n.getDate())}/${pad(n.getMonth()+1)} à ${n.getHours()} h ${pad(n.getMinutes())}`;
   let F=null; try{ F=await fichesMission(); }catch(x){ console.warn("fiches de mission",x); }
@@ -515,7 +556,7 @@ if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ gard
 window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>d.deces?"† "+d.deces:"",place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 if(NEC){ DOSQ.value=d.nom; toast("📰 Repris de la Nécro : il reste la mise en bière et la suite",5000); }
-msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils();
+msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); loadPart();
   if(NEC){ // arrivée depuis la Nécro : si le dossier existe déjà dans l'appli, on reprend aussi sa dernière fiche (la nécro garde le dernier mot sur ce qu'elle connaît)
     const x=ok&&!d.dosId&&DOS.find(v=>norm(v.f.Defunt)===norm(d.nom));
     if(x){ d.dosId=x.id; if(!d.fam) d.fam=x.f.Famille||""; await fillFromInfo(x.id); depuisNecro(NEC,false); save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); }
@@ -526,8 +567,9 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils();
       if(x) await prendreDossier(x);
       else { if(ok) d.dosId=0; const o=d.nom&&OUT.find(o=>norm(nomOutil(o))===norm(d.nom)); if(o){ depuisNecro(o,true); DOSN.textContent="📰 Repris de : "+((o.outils||[]).join(", ")||"la saisie"); } }
       save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom; }
-    return; }
-  if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; fillFromInfo(x.id).then(()=>{ save(); render(); }); } } }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
+    await reprendrePartage(); return; }
+  if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
+  if(!d._sent) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
 </script>
 </body>
 </html>
