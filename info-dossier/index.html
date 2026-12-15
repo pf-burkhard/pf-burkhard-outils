@@ -86,7 +86,7 @@ const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f
 const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
 const DEST=[BOX,"jean@pf-burkhard.fr"];   // bon de travail : les 2 agences (Behren = contact@, Forbach = M. Burkhard), choix de Nathan le 15/12/2026
-const APPLI="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b";
+const PLANNING="https://nathanpetermann.github.io/pf-burkhard-outils/planning/"; // la page Planning (lien du mail et de la fin de saisie)
 const Q=new URLSearchParams(location.search), TEST=Q.get("test"); // ?test=nathan@… : rien n'est écrit pour de vrai sans le préfixe « SUPPRIMER TEST »
 const KEY="burkhard-info-dossier-v1";
 // la personne vient de l'appli (?qui=…), sinon du dernier choix sur ce poste (comme les autres pages) : jamais de question « Qui remplit ? »
@@ -216,7 +216,7 @@ function renderFiche(){
 function envoiHTML(){
   const P=problems(), M=missingSoft();
   if(d._sent) return `<button type="button" class="big ok" id="send">✅ Enregistré et envoyé à l'agence · ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())} <small>(recliquer = renvoyer une correction)</small></button>
-    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="${APPLI}" target="_blank" rel="noopener">📱 Ouvrir l'Appli Suivi BURKHARD</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
+    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="../planning/" target="_blank" rel="noopener">📅 Voir le Planning</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>
@@ -287,7 +287,8 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
   return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
-async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200)); return r.status===204?{}:r.json(); }
+async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200));
+  const tx=await r.text(); if(!tx) return {}; try{ return JSON.parse(tx); }catch(e){ return {}; } } // l'envoi du mail répond « 202 » sans contenu : ce n'est pas une erreur
 
 // ---------- reprise de ce qui est déjà tapé ailleurs (Nécro, Gravure, Keskastel…) ----------
 // même poste : le bouton « Ensuite : Info de dossier » de la page Nécro dépose la nécro dans le navigateur (rien dans l'adresse) ;
@@ -419,7 +420,7 @@ async function send(){
     let mailKo=""; try{ await mailRecap(nom,agence); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
     d._sent=Date.now(); save(); render();
     if(mailKo||plErr.length) toast("⚠️ Enregistré, mais "+[mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
-    else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail envoyé aux 2 agences",6000);
+    else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?"envoyé à "+TEST+" (test)":"envoyé aux 2 agences"),6000);
   }catch(e){ console.error(e); toast("⚠️ Rien n'est parti : "+String(e.errorCode||e.message||e).slice(0,120),10000); }
   finally{ sending=false; const b2=$("send"); if(b2&&!d._sent){ b2.textContent="📨 Enregistrer et envoyer à l'agence"; b2.classList.remove("off"); } }
 }
@@ -462,7 +463,7 @@ async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
   let F=null; try{ F=await fichesMission(); }catch(x){ console.warn("fiches de mission",x); }
   const tete=`<p style="font-size:22px;font-weight:800;margin:0 0 2px">🧰 Bon de travail · ${esc(qui)}</p>
    <p style="color:#6e6e73;margin:0 0 14px">${esc(lst(d._sent&&"✏️ Correction",QUI&&"Saisi par "+QUI,cejour,d.deces&&"† "+d.deces,d.fam&&"famille : "+d.fam))}</p>`;
-  const pied=`<p style="color:#6e6e73;font-size:13px;margin:14px 0 0">Tout est déjà dans le Planning de l'appli · <a href="${APPLI}">Ouvrir l'Appli Suivi BURKHARD</a></p>`;
+  const pied=`<p style="color:#6e6e73;font-size:13px;margin:14px 0 0">Tout est déjà dans le Planning · <a href="${PLANNING}">Ouvrir le Planning</a></p>`;
   const html=`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#1d1d1f;max-width:720px">${tete}${F
     ?`<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 14px">${ev.map(e=>`<tr><td style="padding:6px 12px;border-left:5px solid ${e.col};background:#f5f5f7;font-weight:700;white-space:nowrap">${e.ico} ${esc(e.quand)}</td><td style="padding:6px 14px 6px 4px;background:#f5f5f7">${esc(e.titre)}</td></tr><tr><td colspan="2" style="height:4px;font-size:0;line-height:0">&nbsp;</td></tr>`).join("")}</table>
      <p style="margin:0 0 10px"><b>📎 ${F.imgs.length>1?"Les "+F.imgs.length+" fiches de mission sont jointes":"La fiche de mission est jointe"} en Word</b> (${esc(F.codes)}) : ajoutez les porteurs, imprimez.</p>
