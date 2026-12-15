@@ -181,11 +181,11 @@ async function lireScans(){
   const t=await token(["Mail.ReadWrite"],false);
   const f=await dossierScan(t); const depuis=new Date(Date.now()-JOURS*864e5).toISOString();
   const base=f?GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages":GR+"me/mailFolders/inbox/messages";
-  let u=base+"?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,subject,receivedDateTime,categories&$orderby=receivedDateTime desc&$top=50", L=[];
+  let u=base+"?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,subject,receivedDateTime,categories&$expand=attachments($select=id,name,contentType,size,isInline)&$orderby=receivedDateTime desc&$top=50", L=[];
   while(u&&L.length<200){ const j=await gx("GET",u,t); (j.value||[]).forEach(m=>{ if(!f&&!/^\s*SCAN\s*$/i.test(m.subject||"")) return;
       if((m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)) return; L.push(m); }); u=j["@odata.nextLink"]; }
   const out=[];
-  for(const m of L){ const a=await gx("GET",GR+"me/messages/"+encodeURIComponent(m.id)+"/attachments?$select=id,name,contentType,size,isInline",t);
+  for(const m of L){ const a={value:m.attachments||[]};
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,nom:x.name,taille:x.size,recu:m.receivedDateTime,cats:m.categories||[]})); }
   SCANS=out; }
 async function octets(s){ if(s.bytes) return s.bytes; const t=await token(["Mail.ReadWrite"],false);
