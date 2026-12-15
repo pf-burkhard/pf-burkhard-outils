@@ -89,7 +89,27 @@ var PFBG=(function(){/* PFENVOI v2 */
  return {tok:tok,ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
-<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script></head><body>
+<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
+body{background:#f5f5f7}
+header{position:sticky;top:0;background:rgba(245,245,247,.92);backdrop-filter:blur(12px);border:0;padding:24px 40px 14px;align-items:flex-end}
+header h1{font-size:34px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f;line-height:1.1}
+header h1::after{content:"Choisissez le défunt puis le bon : tout ce qui est connu se remplit tout seul.";display:block;font-size:15px;font-weight:400;letter-spacing:0;color:#86868b;margin-top:6px}
+.btn.go{background:#0071e3;border-color:#0071e3;border-radius:12px;font-size:16px;padding:12px 22px}
+.btn.y{border-radius:12px}
+.dosbar{background:none!important;border:0!important;padding:0 40px 6px!important;display:block!important}
+.dosbar>b{display:block;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:600;margin:6px 0 6px 16px}
+.dosbar .dosIn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px 16px}
+.dosbar input{flex:1 1 320px!important;max-width:none!important;border:0!important;background:#f5f5f7!important;border-radius:10px!important;padding:11px 14px!important;font-size:17px!important}
+.dosbar small{font-size:13px!important}
+main{padding:18px 40px 60px;grid-template-columns:320px minmax(0,1fr)}
+aside h3{font-size:12px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
+.tile{border:0;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tile .e{font-size:24px}.tile b{font-size:16px}
+.tile.on{box-shadow:0 0 0 2px #0071e3}
+#info{border:0}
+#vwrap{background:#e8e8ed}
+@media(max-width:900px){header,.dosbar,main{padding-left:16px!important;padding-right:16px!important}}
+</style></head><body>
 <header><h1>📄 Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
 <button class="btn y" id="bLogin" hidden>🔑 Se connecter à contact@</button>
@@ -105,7 +125,6 @@ var PFBG=(function(){/* PFENVOI v2 */
 const FORMS=[
  {g:"Crématoriums",id:"sta",e:"🔥",short:"Saint-Avold",dest:"Crématorium de Saint-Avold",type:"Bon de réservation",to:"saint-avold@crematoriums.fr",path:"5 - CRÉMA/Saint-Avold – Bon de réservation.pdf",nom:["Défunt - Nom d'usage + naissance"],prenom:["Défunt - Prénom"],arch:"11 - APPLI BURKHARD/Bons de commande/Crématoriums",lang:"fr",phrase:"Ci-joint notre réservation de crémation pour {n}."},
  {g:"Crématoriums",id:"sbr",e:"🇩🇪",short:"Sarrebruck",dest:"Krematorium Saarbrücken",type:"Bon de réservation / Einäscherungsanfrage",to:"info@feuerbestattung-saar.de",path:"5 - CRÉMA/Sarrebruck – Bon de réservation.pdf",nom:["Défunt - Nom"],prenom:["Défunt - Prénom"],arch:"11 - APPLI BURKHARD/Bons de commande/Crématoriums",lang:"de"},
- {g:"Crématoriums",id:"pam",e:"🔥",short:"Pont-à-Mousson",dest:"Crématorium de Pont-à-Mousson",type:"Bon de réservation",to:"crematorium.pontamousson@crematoriums.fr",path:"5 - CRÉMA/Autres crémas/Pont-à-Mousson – Bon de réservation.pdf",nom:["Défunt - Nom"],prenom:["Défunt - Prénom"],arch:"11 - APPLI BURKHARD/Bons de commande/Crématoriums",lang:"fr",phrase:"Ci-joint notre réservation de crémation pour {n}."},
  {g:"Chambres funéraires",id:"sgm",e:"🏛️",short:"Sarreguemines",dest:"Chambre funéraire de Sarreguemines",type:"Demande d'admission",to:"cfg",path:"4 - CF/Sarreguemines – Demande d'admission.pdf",nom:["Défunt - Nom"],prenom:["Défunt - Prénom"],arch:"11 - APPLI BURKHARD/Bons de commande/Chambres funéraires",lang:"fr",phrase:"Ci-joint notre demande d'admission pour {n}."},
  {g:"Chambres funéraires",id:"put",e:"🏛️",short:"Puttelange",dest:"Chambre funéraire de Puttelange",type:"Demande d'admission",to:"cfg",path:"4 - CF/Puttelange – Demande d'admission.pdf",nom:["Défunt - Nom"],prenom:["Défunt - Prénom"],arch:"11 - APPLI BURKHARD/Bons de commande/Chambres funéraires",lang:"fr",phrase:"Ci-joint notre demande d'admission pour {n}."},
  {g:"Chambres funéraires",id:"hop",e:"🏛️",short:"L'Hôpital",dest:"Chambre funéraire de L'Hôpital",type:"Demande de dépôt de corps",to:"cfg",path:"4 - CF/L'Hôpital – Demande de dépôt de corps.pdf",nom:["Défunt - Nom et prénom"],prenom:[],arch:"11 - APPLI BURKHARD/Bons de commande/Chambres funéraires",lang:"fr",phrase:"Ci-joint notre demande de dépôt de corps pour {n}."},
@@ -120,7 +139,7 @@ let pdfjs,viewerMod,viewer,doc=null,cur=null,fobj={},bytesName="";
 // préremplissage : #pre=<base64url JSON {f:"sta",nom:"",prenom:""}> (reste dans le navigateur) ou ?defunt=Prénom NOM
 const PRE=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("pre");if(h){const s=h.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(s))))}}catch(_){}const d=new URLSearchParams(location.search).get("defunt");if(d){const p=d.trim().split(/\s+/);const up=p.filter(x=>x===x.toUpperCase()&&/\p{L}/u.test(x));return{nom:up.join(" ")||p.slice(-1).join(" "),prenom:p.filter(x=>!up.includes(x)).join(" ")}}return{}})();
 // liste
-(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"🔥 Bons crématorium","Chambres funéraires":"🏛️ Chambres funéraires","Marbrerie":"🪨 Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – PF BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}$("list").innerHTML=h})();
+(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"🔥 Bons crématorium","Chambres funéraires":"🏛️ Chambres funéraires","Marbrerie":"🪨 Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – PF BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}if(!GG||GG==="Marbrerie")h+=`<a class="tile" href="keskastel.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="e">🪨</span><span><b>Keskastel</b><small>Bon de travaux · s'ouvre dans sa page</small></span></a>`;$("list").innerHTML=h})();
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)open(b.dataset.f)});
 // ?f=sta|sbr|pam… : ouvre directement le bon (fenêtre « Envoyer… » de l'appli)
 window.addEventListener("load",()=>{const f=new URLSearchParams(location.search).get("f");if(f&&FORMS.some(x=>x.id===f))open(f)});
@@ -169,12 +188,13 @@ $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.
  finally{$("bSend").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel
 (function(){const bar=document.createElement("div");bar.className="dosbar";bar.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e5e5ea;padding:10px 28px";
- bar.innerHTML='<b style="font-size:16px">📂 Défunt</b><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt : tout se remplit tout seul" style="flex:1;min-width:260px;max-width:560px;border:2px solid #0071e3;border-radius:12px;padding:10px 14px;font-size:17px"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small>';
+ bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Barbone) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:12.5px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
  const h=document.querySelector("header");h.parentNode.insertBefore(bar,h.nextSibling);
  if(PRE.nom||PRE.prenom)$("dosQ").value=[PRE.prenom,(PRE.nom||"").toUpperCase()].filter(Boolean).join(" ");
  let L=[];const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.dd?" · † "+x.dd.split("-").reverse().join("/"):"");
- async function load(i){try{L=await PFDOS.get(PFBG.app(),PFBG.acc(),i)||[]}catch(e){L=[]}$("dosL").innerHTML=L.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join("");
-  $("dosN").textContent=L.length?L.length+" dossiers":"";if(!L.length)PFDOS.link($("dosN"),PFBG.app(),PFBG.acc(),load)}
+ async function reg(){try{const t=(await PFBG.tok(["Files.ReadWrite"],PFBG.acc())).accessToken;const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+"1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json".split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"});if(!r.ok)return [];const l=await r.json();return Array.isArray(l)?l:[]}catch(e){console.warn("registre",e);return []}}
+ async function load(i){let A=[];try{A=await PFDOS.get(PFBG.app(),PFBG.acc(),i)||[]}catch(e){A=[]}L=PFDOS.mix(await reg(),A);$("dosL").innerHTML=L.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join("");
+  $("dosN").textContent=L.length?L.length+" défunts":"";if(!PFDOS.cache())PFDOS.link($("dosN"),PFBG.app(),PFBG.acc(),load)}
  $("dosQ").addEventListener("change",()=>{const v=$("dosQ").value.trim();const x=L.find(x=>lab(x)===v);
   if(x){PRE.nom=x.nom;PRE.prenom=x.prenom;$("dosQ").value=[x.prenom,x.nom].filter(Boolean).join(" ");$("dosN").textContent="✅ repris du dossier"}
   else{const p=v.split(/\s+/).filter(Boolean),up=p.filter(w=>w.length>1&&w===w.toUpperCase()&&/\p{L}/u.test(w));PRE.nom=up.join(" ")||p.slice(-1).join(" ");PRE.prenom=p.filter(w=>!up.includes(w)&&w!==PRE.nom).join(" ");$("dosN").textContent=v?"✏️ nom pris tel quel":""}
