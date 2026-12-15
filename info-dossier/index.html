@@ -57,15 +57,16 @@ textarea.t{min-height:60px;resize:vertical}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .after a{display:block;background:#f5f5f7;border-radius:12px;padding:12px 14px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:600}
 .test{background:#fff3cd;color:#7a5b00;text-align:center;padding:6px;font-weight:700;font-size:14px}
+#dosBox.dosbar.pfdFind.pfdFind{position:relative!important}
 </style>
-<script src="../necro/communes-fr.js"></script>
+<script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 </head>
 <body>
 <div id="testBar"></div>
 <div class="top">
   <h1>📋 Info de dossier</h1>
   <p class="sub">Une étape à la fois. Ce que le dossier connaît déjà se remplit tout seul.</p>
-  <div class="dos" id="dosBox">📂 <b>Défunt</b><input id="dosQ" autocomplete="off" placeholder="Tapez le nom du défunt : tout se remplit tout seul"><small id="dosN">Connexion…</small></div>
+  <div class="dos dosbar" id="dosBox"><b>Défunt</b><input id="dosQ" autocomplete="off" placeholder="Tapez le nom du défunt : tout se remplit tout seul"><small id="dosN">Connexion…</small></div>
   <div class="chips" id="chips"></div>
 </div>
 <div class="wrap">
@@ -342,6 +343,7 @@ async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et le mail part à ${esc(TEST)}</div>`;
 // ouverture depuis l'appli : ?defunt=Prénom NOM&id=12
 (function(){ const n=Q.get("defunt"), id=+Q.get("id")||0; if(!n&&!id) return; if(!(d.nom===n||d.dosId===id)){ d=blank(); d.nom=n||""; d.dosId=id; save(); } })();
+window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>d.deces?"† "+d.deces:"",place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 msalInit().then(()=>loadDos(false)).then(ok=>{ if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ $("dosQ").value=x.f.Defunt; fillFromInfo(x.id).then(()=>{ save(); render(); }); } } }).catch(()=>{ $("dosN").textContent="Hors connexion : saisie à la main"; });
 </script>

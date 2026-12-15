@@ -1028,6 +1028,11 @@ new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true
    const o=list.find(x=>key(x)===key(o0))||{outils:[]}; Object.assign(o,o0,{maj:new Date().toISOString().slice(0,10)}); o.outils=[...new Set([...(o.outils||[]),TOOL])];
    list=[o,...list.filter(x=>x!==o&&!PFDOS.isAppli(x))].slice(0,500);
    try{ await fetch(U,{method:"PUT",headers:{Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},body:JSON.stringify(list)}); }catch(e){ console.warn("dossiers",e); } };
+ window.PFDEF={name:()=>!(clean(d.prenom)||clean(d.nom))?"":clean([d.sexe==="F"?"Madame":d.sexe==="M"?"Monsieur":"",clean(d.prenom),up(d.nom)].join(" ")),
+   sub:()=>d.dod?"† "+String(d.dod).split("-").reverse().join("/"):"",
+   place:()=>{ const s=STEPS[cur]; if(!(s&&s.id==="g_defunt")) return null; const b=document.querySelector("#stepBox .body"); return b&&b.firstElementChild||null; },
+   go:()=>{ const i=STEPS.findIndex(s=>s.id==="g_defunt"); if(i>=0) goStep(i); } };
+ setTimeout(()=>{ document.querySelectorAll(".nlCap,.nlHint").forEach(x=>{ if(/^Défunt$|Choisi dans la liste/.test(x.textContent.trim())) x.classList.add("pfdHide"); }); },1500);
  let loaded=false, n=0; const iv=setInterval(()=>{ n++; if(!msalApp){ if(n>20){ clearInterval(iv); el("dosN").textContent="Liste des dossiers indisponible ici"; } return; }
    if(gAccount()){ if(!loaded){ loaded=true; load(); } return; }
    if(!el("dosLog")){ el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#1e2a3a;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter à contact@ pour retrouver les dossiers</button>'; el("dosLog").onclick=()=>{ gLogin().catch(()=>msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"})); }; } },1000);
@@ -1051,6 +1056,6 @@ var go=async function(){try{
 var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n>30){clearInterval(iv);go()}},100);
 })();
 </script>
-<script src="communes-fr.js"></script><link rel="stylesheet" href="liste-necro.css"><script src="liste-necro.js"></script>
+<script src="communes-fr.js"></script><link rel="stylesheet" href="liste-necro.css"><script src="../lib/defunt-bloc.js" defer></script><script src="liste-necro.js"></script>
 </body>
 </html>
