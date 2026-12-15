@@ -53,7 +53,7 @@ textarea.t{min-height:60px;resize:vertical}
 .big.off{background:#a1a1a6;cursor:not-allowed}.big.ok{background:var(--okbg);color:var(--ok)}
 .miss{background:#fff8e6;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14.5px}
 .miss a{color:var(--blue);cursor:pointer;font-weight:600}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:#1d1d1f;color:#fff;border-radius:14px;padding:13px 20px;font-weight:600;transition:.25s;z-index:50;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0071e3;color:#fff;border-radius:14px;padding:13px 20px;font-weight:600;transition:.25s;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .after a{display:block;background:#f5f5f7;border-radius:12px;padding:12px 14px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:600}
 .test{background:#fff3cd;color:#7a5b00;text-align:center;padding:6px;font-weight:700;font-size:14px}
@@ -275,9 +275,11 @@ fetch("../necro/index.html",{cache:"force-cache"}).then(r=>r.text()).then(t=>{ c
 // ===================== Connexion Microsoft (compte contact@, comme la page Nécro) =====================
 const SC_READ=["Sites.Read.All"], SC_WRITE=["Sites.ReadWrite.All"], SC_MAIL=["Mail.Send"];
 let app=null;
+// adresse de retour : seule celle de la page Nécro est déclarée dans Entra (sinon la fenêtre de connexion échoue, AADSTS50011)
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
 const acc=()=>app&&app.getAllAccounts()[0]||null;
 async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
-  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
   try{ await app.handleRedirectPromise(); }catch(x){} return app; }
 async function token(sc,interactive){ await msalInit(); const a=acc();
   if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
@@ -338,11 +340,12 @@ async function loadDos(interactive){ try{ const t=await token(SC_READ,interactiv
     if(n<0){ if(d.nom&&d.nom!==i.value.trim()) d=blank(); d.nom=i.value.trim(); d.dosId=0; save(); cur=0; render("civ"); DOSN.textContent="➕ Nouveau défunt : il sera ajouté à l'appli à l'envoi"; return; }
     const x=L[n];
     if(x.o){ d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); return; }
-    d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
-    if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
-    await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true);
-    save(); i.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); }
+    await prendreDossier(x); save(); i.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); }
 })();
+// un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
+async function prendreDossier(x){ d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
+  if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
+  await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
 async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const j=await gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>{ const a=await gget(G+"InfoDossier/items?$expand=fields&$top=500",t); a.value=(a.value||[]).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id); return a; });
     const f=(j.value||[])[0]&&j.value[0].fields; if(!f) { DOSN.textContent="✅ Repris du dossier"; return; }
@@ -474,16 +477,24 @@ async function mailRecap(nom,agence){ const t=await token(SC_MAIL,true);
 
 // ===================== Démarrage =====================
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et le mail part à ${esc(TEST)}</div>`;
-// ouverture depuis l'appli : ?defunt=Prénom NOM&id=12
-(function(){ const n=Q.get("defunt"), id=+Q.get("id")||0; if(!n&&!id) return; if(!(d.nom===n||d.dosId===id)){ d=blank(); d.nom=n||""; d.dosId=id; save(); } })();
+// ouverture depuis la porte du dossier ou l'appli : le nom « Prénom NOM » et le n° du dossier arrivent après le # (#defunt=…&id=12 : rien ne quitte le navigateur) ou, à défaut, dans l'adresse (?defunt=…&id=12)
+const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
+if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
 window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>d.deces?"† "+d.deces:"",place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 if(NEC){ DOSQ.value=d.nom; toast("📰 Repris de la Nécro : il reste la mise en bière et la suite",5000); }
-msalInit().then(()=>loadDos(false)).then(async ok=>{ loadOutils();
+msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils();
   if(NEC){ // arrivée depuis la Nécro : si le dossier existe déjà dans l'appli, on reprend aussi sa dernière fiche (la nécro garde le dernier mot sur ce qu'elle connaît)
     const x=ok&&!d.dosId&&DOS.find(v=>norm(v.f.Defunt)===norm(d.nom));
     if(x){ d.dosId=x.id; if(!d.fam) d.fam=x.f.Famille||""; await fillFromInfo(x.id); depuisNecro(NEC,false); save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); }
     DOSN.textContent="📰 Repris de la Nécro"; return; }
+  if(ARR){ // arrivée depuis la porte : le dossier de l'appli (par son n°, sinon par le nom), sinon ce que la Nécro a déjà rangé pour ce nom
+    await pOut; if(d.nom) DOSQ.value=d.nom;
+    if(!d._infoId&&!d.mebD){ const x=ok&&((d.dosId&&DOS.find(v=>v.id===d.dosId))||(d.nom&&DOS.find(v=>norm(v.f.Defunt)===norm(d.nom))));
+      if(x) await prendreDossier(x);
+      else { if(ok) d.dosId=0; const o=d.nom&&OUT.find(o=>norm(nomOutil(o))===norm(d.nom)); if(o){ depuisNecro(o,true); DOSN.textContent="📰 Repris de : "+((o.outils||[]).join(", ")||"la saisie"); } }
+      save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom; }
+    return; }
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; fillFromInfo(x.id).then(()=>{ save(); render(); }); } } }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
 </script>
 </body>
