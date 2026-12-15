@@ -1034,7 +1034,7 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
    el("dosL").innerHTML=list.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join(""); el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"");
    PFDOS.link(el("dosN"),msalApp,gAccount(),load); }
  el("dosQ").addEventListener("change",()=>{ const x=list.find(x=>lab(x)===el("dosQ").value); if(!x) return;
-   for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });
+   for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); if(el("dosN")) el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });
  window.dosSave=async function(){ if(!gAccount()||!clean(d.nom)) return; const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); necPlus(o0);
 
    const key=x=>String(x.nom||"").toUpperCase()+"|"+String(x.prenom||"").toLowerCase();
@@ -1044,7 +1044,7 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
    list=[o,...list.filter(x=>x!==o&&!PFDOS.isAppli(x))].slice(0,500);
    try{ await fetch(U,{method:"PUT",headers:{Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},body:JSON.stringify(list)}); }catch(e){ console.warn("dossiers",e); } };
  window.PFDEF={name:()=>!(clean(d.prenom)||clean(d.nom))?"":clean([d.sexe==="F"?"Madame":d.sexe==="M"?"Monsieur":"",clean(d.prenom),up(d.nom)].join(" ")),
-   sub:()=>d.dod?"† "+String(d.dod).split("-").reverse().join("/"):"",
+   sub:()=>{ const f=x=>String(x).split("-").reverse().join("/"),F=d.sexe==="F"; return [d.dob?(F?"née":"né")+" le "+f(d.dob):"",d.dod?(F?"décédée":"décédé")+" le "+f(d.dod):""].filter(Boolean).join(" · "); },
    place:()=>{ const s=STEPS[cur]; if(!(s&&s.id==="g_defunt")) return null; const b=document.querySelector("#stepBox .body"); return b&&b.firstElementChild||null; },
    go:()=>{ const i=STEPS.findIndex(s=>s.id==="g_defunt"); if(i>=0) goStep(i); } };
  setTimeout(()=>{ document.querySelectorAll(".nlCap,.nlHint").forEach(x=>{ if(/^Défunt$|Choisi dans la liste/.test(x.textContent.trim())) x.classList.add("pfdHide"); }); },1500);

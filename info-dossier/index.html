@@ -611,7 +611,7 @@ if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches s
 // ouverture depuis la porte du dossier ou l'appli : le nom « Prénom NOM » et le n° du dossier arrivent après le # (#defunt=…&id=12 : rien ne quitte le navigateur) ou, à défaut, dans l'adresse (?defunt=…&id=12)
 const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
 if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ garder(); d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
-window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>d.deces?"† "+d.deces:"",place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
+window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>{ const F=d.civ==="Madame"; return [d.naiss?(F?"née":"né")+" le "+d.naiss:"",d.deces?(F?"décédée":"décédé")+" le "+d.deces:""].filter(Boolean).join(" · "); },place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 if(NEC){ DOSQ.value=d.nom; toast("📰 Repris de la Nécro : il reste la mise en bière et la suite",5000); }
 msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); loadPart();
