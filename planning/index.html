@@ -107,7 +107,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
 const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
-const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(Q.get("defunt")||"").trim();
+const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(new URLSearchParams(location.hash.slice(1)).get("defunt")||Q.get("defunt")||"").trim();   // le nom arrive après le dièse (il reste dans le navigateur) ; ancien format ?defunt= encore lu
 let DEFVU=false;
 const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
 // Durées (Nathan, 15/12) : cérémonie 3 h · mise en bière 2 h (4 h s'il y a un transfert derrière) · urne 1 h 30 · Sarrebruck 1 h 30. Le reste : 1 h par défaut.
@@ -394,12 +394,12 @@ if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rie
 function connexion(msg){ $("ag").style.display="block"; $("ag").innerHTML=`<div class="login"><h2>📅 Planning</h2><p>${esc(msg||"Connecte-toi avec le compte de l'agence pour voir le planning.")}</p><button class="go" id="login" style="width:100%">Se connecter (contact@)</button></div>`;
   $("login").onclick=()=>recharger(true); }
 const duDossier=l=>!!DEF&&(norm(l.title)===norm(DEF)||norm(l.title).endsWith(" "+norm(DEF)));
-function versDossier(){   // 1re arrivée avec ?defunt= : la semaine de sa prochaine mission, sa carte ouverte
+function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa prochaine mission, sa carte ouverte
   if(!DEF||DEFVU) return; DEFVU=true;
   const L=LINES.filter(l=>duDossier(l)&&l.statut!=="Annulé"), D=L.filter(l=>l.start).sort((a,b)=>a.start-b.start), auj=jour0(new Date());
   const c=D.find(l=>l.start>=auj)||D[D.length-1]||L[0];
   if(c){ if(c.start) W=lundi(c.start); SEL=c.id; $("dosB").innerHTML=""; }
-  else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/?defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
+  else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/#defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
 async function recharger(interactive){ try{ await charger(interactive); versDossier(); $("ag").style.display="grid"; dessiner(); }
   catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
 recharger(false);
