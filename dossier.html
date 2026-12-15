@@ -11,7 +11,11 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
 body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1040px;margin:0 auto;padding:18px 24px 56px}
 a{color:#0071e3}
-.top{display:inline-block;margin:4px 0 14px;color:#0071e3;text-decoration:none;font-weight:600;font-size:16px;padding:6px 2px}
+/* en haut à gauche de chaque page du site : le même « 🏠 Accueil » (ici en dur, ailleurs posé par lib/dossier-barre.js) */
+.haut{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:4px 0 14px}
+.home{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#fff;color:#0071e3;border:1px solid #cfe3fb;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}
+.home:hover{background:#f0f7ff}
+.top{display:inline-block;color:#0071e3;text-decoration:none;font-weight:600;font-size:16px;padding:6px 2px}
 .top:hover{text-decoration:underline}
 h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
 h2{margin:30px 2px 10px;font-size:20px;font-weight:700}
@@ -26,7 +30,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 #nm{text-transform:uppercase}#nm::placeholder{text-transform:none}
 .go{font:inherit;font-size:18px;font-weight:700;color:#fff;background:#0071e3;border:0;border-radius:14px;padding:0 24px;min-height:56px;cursor:pointer;white-space:nowrap}
 .go:hover{background:#0077ed}.go:disabled{opacity:.35;cursor:default}
-.go:focus-visible,.row:focus-visible,.tile:focus-visible,.bon:focus-visible,.top:focus-visible,.cx:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+.go:focus-visible,.row:focus-visible,.tile:focus-visible,.bon:focus-visible,.top:focus-visible,.home:focus-visible,.cx:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
 .hint{grid-column:1/-1;margin:0;color:#6e6e73;font-size:15px}
 /* --- la liste des dossiers --- */
 .list{overflow:hidden}
@@ -64,10 +68,6 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .bon b{font-size:17px;font-weight:700}
 .bon .st{margin-left:auto}
 .libre{margin:22px 2px 0;color:#6e6e73;font-size:15px}
-.garde{margin-top:16px;padding:16px 20px;border-radius:18px;background:#fff8e1;color:#4a3b00;font-size:16px}
-.garde p{margin:0 0 12px}.garde div{display:flex;flex-wrap:wrap;gap:10px}
-.garde a{display:inline-block;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;background:#fff;color:#0071e3;border:1.5px solid #cfe3fb}
-.garde a.p{background:#0071e3;color:#fff;border-color:#0071e3}
 .demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
 [hidden]{display:none!important}
 @media(max-width:820px){
@@ -88,7 +88,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 
 <!-- ============ Vue 1 : quel défunt ? ============ -->
 <section id="vA">
- <a class="top" id="appli" href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">‹ Appli Suivi BURKHARD</a>
+ <nav class="haut"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a></nav>
  <h1>📂 Dossier</h1>
  <p class="s">Le nom du défunt, une seule fois. Ensuite, tous les outils le connaissent.</p>
  <form class="card who" id="who" autocomplete="off">
@@ -104,7 +104,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 
 <!-- ============ Vue 2 : le dossier de ce défunt ============ -->
 <section id="vB" hidden>
- <a class="top" href="#">‹ Tous les dossiers</a>
+ <nav class="haut"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" href="#">‹ Tous les dossiers</a></nav>
  <div class="nom"><span class="e">🕊️</span><h1 id="dN"></h1></div>
  <p id="dS"></p>
  <div class="g3">
@@ -112,7 +112,6 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
   <a class="card tile" id="tInf"><span class="e">📋</span><b>Info de dossier</b><small>Mise en bière, cérémonie, cimetière : les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span><span class="o">Ouvrir ›</span></span></a>
   <a class="card tile" id="tPla"><span class="e">📅</span><b>Planning</b><small>Qui y va, quel jour, à quelle heure.</small><small class="pro" id="pPla"></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
  </div>
- <div class="garde" id="garde" hidden></div>
  <h2>Les bons</h2>
  <div class="bons" id="bons"></div>
  <h2>Le suivi : où ça en est</h2>
@@ -165,8 +164,13 @@ const hfr=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
 /* ===================== Ce que ce poste a en cours (brouillons des outils, jamais envoyés ailleurs) ===================== */
 function locaux(){ const out=[], lire=k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
   const n=lire("burkhard-necro-v4"); if(n&&(n.nom||n.prenom)) out.push({prenom:n.prenom||"",nom:n.nom||"",dd:ymd(n.dod),obs:ymd(n.cerDate),cim:n.cimetiere||"",loc:"necro"});
-  const i=lire("burkhard-info-dossier-v1"); if(i&&i.nom){ const c=couper(i.nom), riche=Object.keys(i).some(k=>k[0]!=="_"&&k!=="nom"&&k!=="dosId"&&(Array.isArray(i[k])?i[k].length:!!i[k]));
-    out.push({prenom:c.p,nom:c.n,id:+i.dosId||0,dd:ymd(i.deces),loc:i._sent?"infoOk":"info",riche}); }
+  /* Info de dossier : « en cours » seulement si quelqu'un y a saisi quelque chose (repère _modif posé par la page ;
+     sans lui, on regarde si la fiche contient autre chose que le nom). Une fiche juste ouverte ne compte pas. */
+  const i=lire("burkhard-info-dossier-v1"); if(i&&i.nom){ const c=couper(i.nom), riche=Object.keys(i).some(k=>k[0]!=="_"&&k!=="nom"&&k!=="dosId"&&(Array.isArray(i[k])?i[k].length:!!i[k])), touche=("_modif" in i)?!!i._modif:riche;
+    if(i._sent||touche) out.push({prenom:c.p,nom:c.n,id:+i.dosId||0,dd:ymd(i.deces),loc:i._sent?"infoOk":"info"}); }
+  /* saisies mises de côté par la page Info de dossier quand on passe à un autre défunt (elle les tient 7 jours) */
+  const g=lire("burkhard-info-dossier-garde-v1"); if(g&&typeof g==="object") Object.keys(g).forEach(k=>{ const x=g[k]; if(!x||!x.d||!x.d.nom||Date.now()-(+x.t||0)>7*864e5) return;
+    const c=couper(String(x.d.nom)); out.push({prenom:c.p,nom:c.n,id:+x.d.dosId||0,dd:ymd(x.d.deces),loc:"info"}); });
   ["gravure","medaillon","urne","keskastel"].forEach(p=>{ const b=lire("burkhard-brouillon-"+p); if(b&&b.o&&Date.now()-(+b.t||0)<7*864e5&&(b.o.nom||b.o.prenom)) out.push({prenom:b.o.prenom||"",nom:b.o.nom||"",loc:p}); });
   return out; }
 
@@ -217,17 +221,16 @@ function demo(){ const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); retu
     reg:[{prenom:"Jean",nom:"DUPONT",outils:["Nécro","Gravure"]},{prenom:"Marie",nom:"MARTIN",outils:["Nécro"]}]}; }
 
 /* ===================== Un dossier = tout ce qu'on sait de ce défunt, toutes sources réunies ===================== */
-let DOS=[], CUR=null, INFO_POSTE=null;   // INFO_POSTE : l'Info de dossier commencée sur ce poste et pas envoyée
+let DOS=[], CUR=null;
 const OUTIL={"Nécro":"necro","Gravure":"gravure","Médaillon":"medaillon","Urne":"urne","Bon Keskastel":"keskastel"};
 function fusion(){
   const M=new Map(), garde=n=>TEST||!/SUPPRIMER/i.test(String(n||""));
   const fiche=(prenom,nom)=>{ const k=cle(prenom+" "+nom); if(!k) return null; let d=M.get(k);
     if(!d){ d={k,prenom:"",nom:"",dd:"",obs:"",cim:"",id:0,fait:{},cours:{},plan:[]}; M.set(k,d); }
     if(!d.nom&&nom){ d.nom=nom; d.prenom=prenom; } return d; };
-  const DEMOLOC=DEMO?[{prenom:"Marie",nom:"MARTIN",loc:"info"}]:null; INFO_POSTE=null;
+  const DEMOLOC=DEMO?[{prenom:"Marie",nom:"MARTIN",loc:"info"}]:null;
   (DEMOLOC||locaux()).forEach(x=>{ if(!garde(x.nom+" "+x.prenom)) return; const d=fiche(x.prenom,x.nom); if(!d) return;
     if(x.loc==="infoOk") d.fait.infoPoste=1; else d.cours[x.loc]=1;
-    if(x.loc==="info"&&x.riche) INFO_POSTE=d;
     if(x.id&&!d.id) d.id=x.id; ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=x[c]; }); });
   COMMUN.dos.slice().sort((a,b)=>b.id-a.id).forEach(it=>{ const f=it.fields||{}; if(!f.Defunt||!garde(f.Defunt)) return; const c=couper(f.Defunt), d=fiche(c.p,c.n); if(!d) return;
     if(!d.id) d.id=+it.id||0; d.dd=ymd(f.DateDeces)||d.dd; d.obs=ymd(f.DateObseques)||d.obs; d.cim=f.Cimetiere||d.cim; });
@@ -291,7 +294,7 @@ const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Ch
 /* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
 const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie","k"]];
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
-function dossier(){ const d=CUR; $("garde").hidden=true;
+function dossier(){ const d=CUR;
   $("dN").textContent=nomDe(d); $("dS").textContent=sousTitre(d); document.title=nomDe(d)+" – Dossier – PF BURKHARD";
   $("tNec").href=vers("necro/",[["deces",d.dd],["obs",d.obs],["cim",d.cim]]); $("sNec").innerHTML=etatNecro(d);
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
@@ -300,12 +303,6 @@ function dossier(){ const d=CUR; $("garde").hidden=true;
   $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>`<a class="card bon" href="${esc(vers("suivi/?t="+k))}"><span class="e">${e}</span><b>${esc(t)}</b></a>`).join("");
 }
 
-/* Une seule Info de dossier à la fois par poste : l'ouvrir pour un autre défunt efface celle qui est commencée et pas envoyée.
-   On prévient avant, ici, plutôt que de perdre une saisie. */
-$("tInf").addEventListener("click",e=>{ const b=INFO_POSTE; if(!b||!CUR||b.k===CUR.k) return; e.preventDefault();
-  $("garde").innerHTML=`<p>⚠️ Sur ce poste, une Info de dossier est commencée pour <b>${esc(nomDe(b))}</b> et n'est pas encore envoyée. L'ouvrir pour <b>${esc(nomDe(CUR))}</b> efface ce qui a été saisi pour ${esc(nomDe(b))}.</p>
-   <div><a class="p" href="${esc("info-dossier/#defunt="+encodeURIComponent(nomDe(b))+(b.id?"&id="+b.id:""))}">Finir d'abord ${esc(nomDe(b))}</a><a href="${esc($("tInf").getAttribute("href"))}">Ouvrir quand même pour ${esc(nomDe(CUR))}</a></div>`;
-  $("garde").hidden=false; $("garde").scrollIntoView({block:"nearest",behavior:"smooth"}); });
 
 /* ===================== Aiguillage : le dièse dit quel dossier est ouvert ===================== */
 function lire(){ let H; try{ H=new URLSearchParams(location.hash.slice(1)); }catch(e){ return null; } const n=sansNee(H.get("defunt")||""); return n?{nom:n,id:+H.get("id")||0}:null; }
