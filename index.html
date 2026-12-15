@@ -38,6 +38,7 @@ a.scan:hover{background:#fafafc}
 .scan em:empty{display:none}
 .fb{margin-top:14px}.fb:empty{display:none}
 .fb>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff7e6;border-radius:20px;padding:14px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fb>a{display:flex;align-items:center;gap:14px;background:#fff7e6;border-radius:20px;padding:12px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.fb>a:hover{background:#fff2d6}.fb>a em{margin-left:auto;font-style:normal;color:#b9a77a;font-size:26px}
 .fb i{font-style:normal;font-size:28px}.fb b{display:block;font-size:19px}.fb span{display:block;color:#6e6e73;font-size:15px}
 .fb .ac{margin-left:auto;display:flex;gap:8px}.fb a.pr{background:#0071e3;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px}
 .fb a.pr,.fb button{white-space:nowrap}@media(max-width:700px){.fb .ac{margin-left:0;width:100%;gap:6px}.fb a.pr,.fb button{font-size:15px;padding:10px 11px}.fb .ac a.pr:first-child{flex:1;text-align:center}}
@@ -62,6 +63,7 @@ a.scan:hover{background:#fafafc}
 <div id="demoBar"></div>
 <a class="go" href="dossier.html"><i>＋</i><div><b>Nouveau dossier ou retrouver un défunt</b><span>Le nom se tape une seule fois : nécro, fiches porteurs, planning et bons suivent.</span></div><em>›</em></a>
 <div class="fb" id="fb"></div>
+<div class="fb" id="ap"></div><!-- 📞 familles à appeler après les obsèques : une ligne, seulement s'il y en a -->
 <div class="grid">
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b><span>Qui va où cette semaine, et les fiches à imprimer.</span></a>
 <div class="t"><i>📋</i><b>Suivis</b>
@@ -70,11 +72,12 @@ a.scan:hover{background:#fafafc}
 <a class="t" href="bons.html" data-qui><i>📨</i><b>Envoyer un bon</b><span>Gravure, médaillon, urne, Keskastel, LANTZ, crématorium, mairie.</span></a>
 <a class="t pt" href="porteurs.html" data-qui><i>👷</i><b>Déclarer les porteurs</b><span>À PRESTIM, jour et noms repris du Planning.</span></a>
 </div>
-<details class="plus"><summary>Plus <span>Encaissements, annuaire, scans</span></summary>
+<details class="plus"><summary>Plus <span>Encaissements, annuaire, scans, appels</span></summary>
 <nav class="pl">
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>💶</i><b>Encaissements</b><span>ouvre l'Appli Suivi : touchez ensuite « Encaissements »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📒</i><b>Annuaire</b><span>ouvre l'Appli Suivi : touchez ensuite « Annuaire »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📱</i><b>Appli Suivi BURKHARD</b><span>l'ancienne appli, pour tout le reste</span><em>›</em></a>
+<a href="appels/" data-qui><i>📞</i><b>À appeler</b><span id="nApp">les familles à rappeler après les obsèques</span><em>›</em></a>
 <a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan">ranger un scan reçu</span><em>›</em></a>
 </nav></details>
 </main>
@@ -114,6 +117,33 @@ a.scan:hover{background:#fafafc}
     n.textContent=c?c+" à ranger":"rien à ranger";
   }catch(e){} };
   document.head.appendChild(s); })();
+</script>
+<script src="lib/appels.js"></script>
+<script>
+/* « 📞 À appeler » : s'il reste des familles à appeler après les obsèques, une ligne le dit sous le grand bouton, et seulement dans ce cas ;
+   sinon rien ne prend de place (la page reste dans « Plus », avec son nombre). Mêmes lignes que la page appels/ (lib/appels.js).
+   Rien n'est lu si ce poste n'est pas déjà connecté à contact@ ; rien n'est affiché si une des deux sources n'a pas pu être lue. */
+(function(){ var box=document.getElementById("ap"), n=document.getElementById("nApp"); if(!box||!window.PFAPPELS) return;
+  var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
+  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
+    if(n) n.textContent=c?c+" à appeler":"personne à appeler";
+    box.innerHTML=c?'<a href="appels/'+suite+'"><i>📞</i><div><b>'+c+(c>1?" familles":" famille")+' à appeler</b><span>'+esc(quoi.slice(0,3).join(" · "))+'</span></div><em>›</em></a>':""; }
+  if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  function go(){ (async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); var a=app.getAllAccounts()[0]; if(!a) return;
+    var r=await PFAPPELS.lire({test:Q.has("test"),jeton:async function(sc){ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }});
+    if(!r.err.liste&&!r.err.urnes) dire(r.lignes);
+  }catch(e){} })(); }
+  /* la bibliothèque Microsoft est déjà demandée par « Scans à ranger » : on attend la même, sans la recharger */
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
 </script>
 <script>
 /* « 📥 Nouveau de Forbach » : une Info de dossier envoyée par Forbach (M. Burkhard) apparaît ici, sans mail en plus,
