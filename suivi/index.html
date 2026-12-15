@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai · exemples inventés · rien n'est envoyé";p.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:6px 14px;font:600 13px -apple-system,system-ui,sans-serif;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai · exemples";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:30;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:5px 12px;font:600 13px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);var b=document.body;if((parseFloat(getComputedStyle(b).paddingBottom)||0)<48)b.style.paddingBottom="48px";});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suivis – PF BURKHARD</title>
@@ -12,7 +12,7 @@
      ?demo = exemples inventés, rien n'est lu ni écrit. ?test=1 = seules les lignes « SUPPRIMER ». -->
 <style>
 *{box-sizing:border-box}
-:root{--ink:#1d1d1f;--mute:#86868b;--line:#f0f0f2;--blue:#0071e3;--red:#b91c1c;--green:#16a34a}
+:root{--ink:#1d1d1f;--mute:#86868b;--line:#f0f0f2;--blue:#0071e3;--red:#b91c1c;--green:#16a34a;--am:#8a5a00;--amb:#fff4e0}
 html,body{margin:0;background:#f5f5f7;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
 body{padding:18px 22px 90px}
 button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .seg{display:inline-flex;background:#e8e8ed;border-radius:12px;padding:3px}
 .seg button{border:0;background:none;padding:8px 18px;border-radius:9px;font-weight:600;font-size:14px;color:#3a3a3c}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.seg button.r{color:var(--red)}
+.seg button.r{color:var(--am)}.seg button.r.on{background:var(--amb)}   /* retard d'équipe : orange, jamais rouge (registre) */
 .ty{display:flex;gap:6px;flex-wrap:wrap}
 .ty a{background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13.5px;color:#3a3a3c;text-decoration:none}
 .ty a:hover{background:#ececf0}
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .row .n{min-width:0}
 .row .n b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n small{display:block;color:var(--mute);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .n small.late{color:var(--red);font-weight:600}
+.row .n small.late{color:var(--am);font-weight:600}
 .st{display:flex;align-items:flex-start;min-width:0;width:100%;max-width:780px;margin:0 auto}
 .st div{flex:1;text-align:center;font-size:13px;line-height:1.2;color:var(--mute);position:relative;padding:0 3px;min-width:0}
 .st div i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:2px solid #d2d2d7;background:#fff;position:relative;z-index:1;font-style:normal;color:#fff;font-size:12px;line-height:18px}
@@ -117,7 +117,8 @@ const S=v=>String(v===null||v===undefined?"":v).trim();
 const norm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const lab=s=>S(s).replace(/^[●○\s]+/,"").trim();
 const pad=n=>String(n).padStart(2,"0");
-let TY=TYPES[Q.get("t")]?Q.get("t"):"u", TAB="todo", FIL=DEF, DATA=null, OUV=null, PEND=null, OCC=false, N=0;
+let TY=TYPES[Q.get("t")]?Q.get("t"):"u", TAB=Q.get("tab")==="late"?"late":"todo",   /* &tab=late : ouvert depuis « À faire » (Ça traîne) */
+    FIL=DEF, DATA=null, OUV=null, PEND=null, OCC=false, N=0;
 
 // ===================== Connexion Microsoft =====================
 let app=null;

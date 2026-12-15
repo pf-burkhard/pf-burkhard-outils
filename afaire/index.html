@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai · exemples";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:30;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:5px 12px;font:600 13px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);var b=document.body;if((parseFloat(getComputedStyle(b).paddingBottom)||0)<48)b.style.paddingBottom="48px";});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,6 +35,10 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 .dots b{font-size:20px}.dots .d{display:flex;gap:7px;flex-wrap:wrap}
 .dots i{width:20px;height:20px;border-radius:50%;background:#e3e3e8;display:inline-block}
 .dots i.f{background:var(--green)}.dots i.c{background:#fff;border:3px solid var(--blue)}
+.dots i.a{background:#fff;border:3px solid var(--green)}   /* geste en cours d'enregistrement : pas encore vert */
+.dots i.r{background:#a1a1a6}   /* reporté à demain : gris, jamais vert */
+.loc{margin:14px 0 0;color:var(--mute);font-size:15px}
+.tous{display:none;margin:4px 4px 0;font-weight:700;font-size:17px;background:none;border:0;color:var(--blue);padding:12px 0;min-height:44px}
 .card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tag{border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;background:#f2f2f7;color:#3a3a3c}
@@ -75,13 +80,15 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 .cat.on{color:var(--blue)}
 .list{margin-top:6px}
 .done{text-align:center;padding:46px 30px}
-.done .ok{font-size:64px;line-height:1}.done h2{font-size:38px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
+.done .ok{font-size:64px;line-height:1;color:#a1a1a6}.done .ok.v{color:var(--green)}.done h2{font-size:38px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
 .five{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .five a{background:#f2f2f7;border-radius:14px;padding:12px 18px;font-weight:600;text-decoration:none;color:var(--ink)}
-#undo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;max-width:94vw;font-weight:600}
-#undo button{border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
+#undo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;font-weight:600}
+#undoT{flex:1 1 auto}
+#undo button{flex:none;min-height:44px;white-space:nowrap;border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
+#msg:empty{display:none}
 .login{background:#fff;border-radius:24px;padding:30px;text-align:center}.login p{color:var(--mute)}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{order:2}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{order:2}.tous{display:block}}
 @media(max-width:600px){body{padding:12px 12px 90px}h1{font-size:34px}.card{padding:22px 20px;border-radius:24px}.card h2{font-size:27px}.card p{font-size:17px}
  .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.big{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -92,6 +99,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <h1>À faire</h1>
 <p class="sub">Une chose à la fois. Quand c'est fait, la suivante arrive.</p>
 <div id="demoBar"></div>
+<div id="msg" class="demo" role="alert"></div>
 <div class="wrap">
  <main id="main"><div class="card"><p>Chargement…</p></div></main>
  <aside class="side">
@@ -104,13 +112,13 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
     <label>📅 <input id="pbD" type="date" aria-label="Choisir le jour"></label>
    </div>
    <button class="pbOk" id="pbOk" disabled>Noter</button>
-   <p class="note" id="pbN" style="margin-top:8px">Il reviendra ici le jour venu.</p>
+   <p class="note" id="pbN" style="margin-top:8px">Il reviendra ici le jour venu. Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>
   </section>
   <section aria-labelledby="wkH">
    <h4 id="wkH">Cette semaine, ensemble</h4>
    <div class="big" id="wkN">0<small>réglées</small></div>
    <div class="bar"><i id="wkB" style="width:0"></i></div>
-   <p class="note">Behren et Forbach comptent ensemble.</p>
+   <p class="note">Behren et Forbach comptent ensemble (sans ce qui est noté sur ce poste seulement).</p>
   </section>
   <section aria-labelledby="tlH">
    <h4 id="tlH">Toute la liste</h4>
@@ -157,17 +165,18 @@ async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+
 const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["dos","📝","Dossiers à finir"],["pb","📌","Pense-bêtes"]];
 const ROOT="../";
 const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
-function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:"📞",src:"appel",l,
-  titre:"Appeler la famille de "+(l.defunt||l.nom),
+const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
+function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:"📞",src:"appel",l,nom:PN(l.defunt||l.nom),
+  titre:"Appeler la famille de "+PN(l.defunt||l.nom),
   texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
-  tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(l.defunt||l.nom)})); }
+  tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
 const SUIVIS={u:["⚱️","l'urne"],g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
 function retard(t,nom,action,age){ const s=SUIVIS[t];
-  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",titre:action.replace(/^[^\wÀ-ÿ]+/,"")+" · "+nom,
+  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
     texte:"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
     tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:"ouvrir",
-    url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"#defunt="+encodeURIComponent(nom)}; }
-function refermes(nom,jours){ return {k:"m:"+nom,cat:"fam",ico:"🪨",src:"local",titre:"Appeler la famille de "+nom,
+    url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
+function refermes(nom,jours){ return {k:"m:"+nom,cat:"fam",ico:"🪨",src:"local",nom,titre:"Appeler la famille de "+nom,
   texte:"Le monument est refermé"+(jours<=0?" aujourd'hui":jours===1?" depuis hier":" depuis "+jours+" jours")+". On leur dit qu'ils peuvent aller au cimetière.",
   tags:[["b","📞 Famille à rappeler"],["","Monument refermé"]],age:jours,go:"fait",url:dossierUrl(nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
@@ -176,15 +185,17 @@ function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00")
 
 // exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
 function exemples(){ return {
-  tra:[retard("g","Lucie EXEMPLE","✏️ Relancer JS Gravure",24),retard("k","Paul MODÈLE","🔴 En retard de 8 j · relancer Keskastel",8),retard("m","Anne ESSAI","Relancer DT Céramique : épreuve",12)],
+  // ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
+  tra:[retard("g","Louis ESSAI","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Jeanne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8),retard("u","Paul MODÈLE","📞 Rappeler la famille (dernier appel il y a 35 j)",35)],
   fam:[refermes("Henri EXEMPLE",2)],
   dos:[{k:"d:1",cat:"dos",ico:"📝",src:"local",titre:"Finir le dossier de Louis EXEMPLE",texte:"Obsèques jeudi. Il manque : le porteur au Planning, le récap pour la famille.",tags:[["o","📝 Dossier à finir"],["","Avant les obsèques"]],age:1,go:"ouvrir",url:dossierUrl("Louis EXEMPLE")},
-       {k:"d:2",cat:"dos",ico:"💛",src:"local",titre:"Prendre des nouvelles de la famille de Rose MODÈLE",texte:"Les obsèques étaient il y a 7 jours. « Tout va bien ? Besoin d'aide ? Voilà où on en est. »",tags:[["b","📞 Appel de suivi"],["","7 jours après"]],age:0,go:"fait",url:dossierUrl("Rose MODÈLE")}],
+       {k:"d:2",cat:"fam",ico:"💛",src:"local",nom:"Rose MODÈLE",titre:"Prendre des nouvelles de la famille de Rose MODÈLE",texte:"Les obsèques étaient il y a 7 jours. « Tout va bien ? Besoin d'aide ? Voilà où on en est. »",tags:[["b","📞 Appel de suivi"],["","7 jours après"]],age:0,go:"fait",url:dossierUrl("Rose MODÈLE")}],
   semaine:23}; }
 
 // ===================== État =====================
-let L=[], FAITS=0, TOTAL=0, CAT="", PEND=null, SEM=0, ERR=[];
+let L=[], FAITS=0, TOTAL=0, CAT="", PEND=null, SEM=0, ERR=[], ATT=0;   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
 const PLUS_TARD="pfb_afaire_plustard", PB="pfb_pensebetes", LOCFAIT="pfb_afaire_fait";
+const reportees=()=>{ const pt=mem.get(PLUS_TARD,{}), a=jour(); return Object.keys(pt).filter(k=>pt[k]>a).length; };   /* « Plus tard » d'aujourd'hui : pour demain */
 function filtrer(lignes){ const pt=mem.get(PLUS_TARD,{}), lf=mem.get(LOCFAIT,{}), auj=jour();
   return lignes.filter(l=>!(pt[l.k]&&pt[l.k]>auj)&&!lf[l.k]); }
 function trier(a){ const rang={fam:0,tra:1,pb:2,dos:3}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
@@ -215,54 +226,71 @@ async function charger(){
 }
 
 // ===================== Dessin =====================
-function points(){ const n=TOTAL, f=FAITS; if(!n) return "";
-  const d=[]; for(let i=0;i<Math.min(n,14);i++) d.push(`<i class="${i<f?"f":i===f?"c":""}"></i>`);
-  return `<div class="dots"><b>Aujourd'hui : ${f} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`; }
+/* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = reporté à demain · cerclé bleu = la carte du moment */
+function points(){ const r=reportees(), n=FAITS+r+L.length, v=FAITS-ATT; if(!n) return "";
+  const d=[]; for(let i=0;i<Math.min(n,14);i++) d.push(`<i class="${i<v?"f":i<FAITS?"a":i<FAITS+r?"r":i===FAITS+r?"c":""}"></i>`);
+  const txt=L.length?`${FAITS} sur ${n}`:`${FAITS} ${FAITS>1?"faites":"faite"}${r?` · ${r} pour demain`:""}`;
+  return `<div class="dots"><b>Aujourd'hui : ${txt}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`; }
 function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
   <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"||l.cat==="fam"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}">Ouvrir le suivi ›</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
-   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div></div>`; }
+   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>
+  ${l.go==="fait"&&l.src!=="appel"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
 function chipDe(l){ return l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.cat==="dos"?`<span class="chip o">à finir</span>`:`<span class="chip">famille</span>`; }
-function fini(){ return `<div class="card done"><div class="ok">✓</div><h2>Tout est à jour</h2><p>Plus rien n'attend pour aujourd'hui. Merci.</p>
+function fini(){ const r=reportees(), net=!r&&!ATT&&!ERR.length;   /* vert seulement si rien n'est reporté, en attente ni illisible */
+  const h=ERR.length?"Une partie n'a pas pu être lue":ATT?"Enregistrement en cours…":r?"Le reste est prévu pour demain":"Tout est à jour";
+  const p=ERR.length?"Rechargez la page dans un instant.":ATT?"Encore un instant.":r?`${FAITS} ${FAITS>1?"faites":"faite"} aujourd'hui · ${r} pour demain. Merci.`:"Plus rien n'attend pour aujourd'hui. Merci.";
+  return `<div class="card done"><div class="ok${net?" v":""}">${ATT?"⏳":"✓"}</div><h2>${h}</h2><p>${esc(p)}</p>
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
   <div class="five"><a href="${ROOT}scans.html${suite}">📎 Ranger un scan</a><a href="${ROOT}suivi/${suite}">📋 Regarder les suivis</a><a href="${ROOT}appels/${suite}">📞 Les appels de la semaine</a></div></div>`; }
 function dessiner(){
   $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue (${esc(ERR.join(", "))}). Le reste est juste.</div>`:"";
   const cur=L[0];
-  $("main").innerHTML=points()+(cur?carte(cur)+(L.length>1?`<div class="ens">Ensuite</div>`+L.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
+  $("main").innerHTML=points()+(cur?carte(cur)+(L.length>1?`<div class="ens">Ensuite</div>`+L.slice(1,3).map(l=>rangee(l,chipDe(l))).join("")+`<button class="tous" data-tous>Toute la liste (${L.length}) ↓</button>`:""):fini());
   const n=c=>L.filter(l=>l.cat===c).length;
   $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
   $("catL").innerHTML=CAT?(L.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")||`<p class="note">Rien ici.</p>`):"";
-  $("wkN").innerHTML=(SEM+FAITS)+"<small>réglées"+(L.length?" · encore "+L.length:"")+"</small>";
-  const tot=SEM+FAITS+L.length; $("wkB").style.width=(tot?Math.round(100*(SEM+FAITS)/tot):0)+"%"; }
-function connexion(){ $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button></div>`;
-  $("co").onclick=async()=>{ try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }catch(e){} }; }
+  const ok=FAITS-ATT, rest=L.length+reportees();   /* la barre ne compte que le fait ; un « Plus tard » reste à faire */
+  $("wkN").innerHTML=(SEM+ok)+"<small>réglées"+(rest?" · encore "+rest:"")+"</small>";
+  const tot=SEM+ok+rest+ATT; $("wkB").style.width=(tot?Math.round(100*(SEM+ok)/tot):0)+"%"; }
+function connexion(){ $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
+  $("co").onclick=async()=>{ $("coE").textContent=""; $("co").disabled=true;
+    try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }
+    catch(e){ $("co").disabled=false; $("coE").textContent=/user_cancelled|popup_window|block/i.test(String(e&&(e.errorCode||e.message)))?"La fenêtre Microsoft s'est fermée ou a été bloquée. Réessayez, et autorisez la fenêtre si on vous le demande.":"Microsoft ne répond pas. Réessayez dans un instant."; } }; }
 
 // ===================== Gestes =====================
 function avant(k){ const i=L.findIndex(l=>l.k===k); if(i>0){ const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); } }
 function plusTard(k){ const pt=mem.get(PLUS_TARD,{}); pt[k]=plusJ(1); Object.keys(pt).forEach(x=>{ if(pt[x]<=jour()) delete pt[x]; }); mem.set(PLUS_TARD,pt);
-  L=L.filter(l=>l.k!==k); TOTAL=Math.max(FAITS,TOTAL-1); dessiner(); }
-function fait(k){ if(PEND) return; const l=L.find(x=>x.k===k); if(!l) return;
-  L=L.filter(x=>x.k!==k); FAITS++; dessiner();
-  let s=5; $("undo").style.display="flex"; $("undoB").hidden=false; $("undoT").textContent="✓ Noté · "+s+" s pour annuler";
-  PEND={l,t:setInterval(()=>{ s--; if(s>0){ $("undoT").textContent="✓ Noté · "+s+" s pour annuler"; return; } clearInterval(PEND.t); ecrire(PEND.l); PEND=null; },1000)}; }
-$("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND.l); FAITS--; PEND=null; $("undo").style.display="none"; dessiner(); };
-async function ecrire(l){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…";
+  L=L.filter(l=>l.k!==k); dessiner(); }
+const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":"noté");
+function fait(k){ const l=L.find(x=>x.k===k); if(!l) return;
+  if($("msg").dataset.k===k) $("msg").textContent="";   /* on refait le geste qui avait échoué */
+  if(PEND){ const p=PEND; clearInterval(p.t); PEND=null; ecrire(p.l,true); }   /* un 2e geste pendant les 5 s : le 1er s'enregistre d'abord, jamais ignoré */
+  L=L.filter(x=>x.k!==k); FAITS++; ATT++; dessiner();
+  let s=5; const t=()=>"✓ "+quoi(l)+" · "+s+" s pour annuler";
+  $("undo").style.display="flex"; $("undoB").hidden=false; $("undoT").textContent=t();
+  PEND={l,t:setInterval(()=>{ s--; if(s>0){ $("undoT").textContent=t(); return; } clearInterval(PEND.t); const x=PEND.l; PEND=null; ecrire(x); },1000)}; }
+$("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND.l); FAITS--; ATT--; PEND=null; $("undo").style.display="none"; dessiner(); };
+/* discret : un autre geste a déjà son message « Annuler » à l'écran ; on ne parle que si l'enregistrement échoue */
+async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…"; }
   let ok=true, msg="Enregistré.";
   try{
-    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=r.msg+(DEMO?" (exemple, rien n'est écrit)":""); }
-    else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé."; }
-    else { const lf=mem.get(LOCFAIT,{}); lf[l.k]=jour(); mem.set(LOCFAIT,lf); msg=DEMO?"Noté (exemple, rien n'est écrit).":"Noté sur ce poste."; }
+    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=(r.ok?quoi(l):r.msg)+(DEMO?" (exemple, rien n'est écrit)":""); }
+    else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
+    else { const lf=mem.get(LOCFAIT,{}); lf[l.k]=jour(); mem.set(LOCFAIT,lf); msg=DEMO?"Noté sur ce poste (exemple, rien n'est écrit).":"Noté sur ce poste seulement."; }
   }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
-  if(!ok){ L.unshift(l); FAITS--; dessiner(); }
-  $("undoT").textContent=(ok?"✅ ":"")+msg; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); }
+  ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
+  dessiner();
+  if(discret&&ok) return;
+  if(!discret||!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
 document.addEventListener("click",e=>{
   const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait);
   const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
+  if(e.target.closest("[data-tous]")) return $("tlH").scrollIntoView({behavior:"smooth",block:"start"});
   const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
   const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
 
@@ -275,11 +303,13 @@ $("pbT").addEventListener("input",()=>{ $("pbOk").disabled=!S($("pbT").value); }
 $("pbT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&S($("pbT").value)) $("pbOk").click(); });
 $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=mem.get(PB,[]);
   P.push({id:Date.now().toString(36),txt,pour:POUR,de:qui(),le:jour()}); mem.set(PB,P); $("pbT").value=""; $("pbOk").disabled=true;
-  const j=POUR.split("-").reverse().slice(0,2).join("/"); $("pbN").textContent="✓ Noté. Il reviendra ici le "+j+".";
-  if(POUR<=jour()){ L.push(pense(P[P.length-1])); TOTAL++; dessiner(); } };
+  const j=POUR.split("-").reverse().slice(0,2).join("/");
+  $("pbN").textContent=POUR<=jour()?"✓ Noté sur ce poste. Il est dans la liste d'aujourd'hui.":"✓ Noté sur ce poste. Il reviendra ici le "+j+".";
+  if(POUR<=jour()){ L.push(pense(P[P.length-1])); dessiner(); }
+  POUR=plusJ(1); $("pbD").value=""; [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x.dataset.q==="1")); };
 
 // ===================== Départ =====================
-async function go(){ const r=await charger(); if(r===null){ connexion(); return; } L=r; TOTAL=L.length; FAITS=0; dessiner(); }
+async function go(){ const r=await charger(); if(r===null){ connexion(); return; } L=r; FAITS=0; ATT=0; dessiner(); }
 go();
 }
 </script>
