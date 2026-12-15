@@ -212,7 +212,11 @@ async function msalInit(){ if(app) return app; if(!window.msal) await new Promis
 async function token(sc,interactive){ await msalInit(); const a=acc();
   if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
   if(!interactive) throw new Error("pas connecté");
-  return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  try{ return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  catch(e){   // fenêtre de connexion bloquée ou restée muette : on passe par la page entière (aller-retour Microsoft, retour ici tout seul)
+    if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({scopes:sc,account:a||undefined,loginHint:BOX,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
 async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200)); return r.status===204?{}:r.json(); }
@@ -397,7 +401,7 @@ function versDossier(){   // 1re arrivée avec ?defunt= : la semaine de sa proch
   if(c){ if(c.start) W=lundi(c.start); SEL=c.id; $("dosB").innerHTML=""; }
   else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/?defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
 async function recharger(interactive){ try{ await charger(interactive); versDossier(); $("ag").style.display="grid"; dessiner(); }
-  catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
+  catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
 recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
