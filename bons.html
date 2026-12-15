@@ -20,7 +20,7 @@ a.app{display:block;margin-top:18px;text-align:center;color:#0071e3;text-decorat
 <main>
 <p class="s">Choisissez le bon. Dans l'outil, tapez le nom du défunt : tout se remplit. Rien ne part sans votre clic.</p>
 <nav class="list">
-<a href="gravure.html"><i>✏️</i><div><b>Gravure</b><span>JS Gravure · suivi + brouillon</span></div><em>›</em></a>
+<a href="gravure.html"><i>✏️</i><div><b>Gravure</b><span>JS Gravure · envoi du bon + suivi</span></div><em>›</em></a>
 <a href="medaillon.html"><i>🖼️</i><div><b>Médaillon</b><span>DT Céramic · suivi, puis commande sur leur site</span></div><em>›</em></a>
 <a href="urne.html"><i>⚱️</i><div><b>Urne</b><span>Entrée dans le suivi des urnes</span></div><em>›</em></a>
 <a href="keskastel.html"><i>🪨</i><div><b>Keskastel</b><span>Ouverture, fermeture, travaux de marbrerie</span></div><em>›</em></a>
@@ -28,9 +28,13 @@ a.app{display:block;margin-top:18px;text-align:center;color:#0071e3;text-decorat
 </nav>
 </main>
 <script>
-/* La personne connectée (?qui=) suit vers les outils : pas de « Qui remplit ? » à refaire. */
-(function(){ var q=new URLSearchParams(location.search).get("qui"); if(!q) return;
-  document.querySelectorAll("nav.list a").forEach(function(a){ var h=a.getAttribute("href"); a.setAttribute("href",h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(q)); }); })();
+/* La personne connectée (?qui=) et le défunt du dossier (#defunt=, après le dièse) suivent vers les outils :
+   pas de « Qui remplit ? » ni de nom à retaper. */
+(function(){ var q=new URLSearchParams(location.search).get("qui");
+  var liens=[].slice.call(document.querySelectorAll("nav.list a")); liens.forEach(function(a){ a.setAttribute("data-h",a.getAttribute("href")); });
+  function poser(){ var d=/defunt=/.test(location.hash)?location.hash:"";
+    liens.forEach(function(a){ var h=a.getAttribute("data-h"); if(q) h+=(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(q); a.setAttribute("href",h+d); }); }
+  poser(); addEventListener("hashchange",poser); })();
 </script>
 <script src="lib/dossier-barre.js"></script>
 </body></html>
