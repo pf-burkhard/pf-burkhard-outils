@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À appeler – PF BURKHARD</title>
+<!-- 15/12/2026 : « 📞 À appeler » : les familles à rappeler APRÈS les obsèques, une seule liste pour Behren et Forbach.
+     Rien à remplir : les lignes arrivent toutes seules (facture de JS Gravure ou de Keskastel reçue = le travail est fait ;
+     tableau des urnes = un appel est demandé). On appelle, on touche « Appelé ✓ » : la ligne est cochée, et l'appel est
+     noté dans le fil du dossier (qui, quand). N'importe qui peut cocher : rien ne dépend d'une personne.
+     Toute la lecture et l'écriture sont dans lib/appels.js (partagé avec l'accueil et la page du dossier).
+     Le nom d'un défunt se passe après le dièse : #defunt=Prénom NOM. ?demo = exemples inventés, rien n'est lu ni écrit.
+     ?test=1 = seules les lignes « SUPPRIMER ». Aucun mail ne part d'ici. Aucun fond sombre, pas de rouge. -->
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#f0f0f2;--blue:#0071e3;--green:#16a34a}
+html,body{margin:0;background:#f5f5f7;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+body{padding:18px 22px 96px;max-width:1040px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pfEye{display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px}
+.top h1{font-size:34px;margin:0;font-weight:700;letter-spacing:-.02em}
+.sp{flex:1}
+.sub{margin:4px 0 10px;color:#6e6e73;font-size:15px;line-height:1.4}
+.nb{background:#fff;border:0;border-radius:10px;padding:8px 13px;font-weight:600;font-size:14.5px;white-space:nowrap}.nb:hover{background:#ececf0}
+.test{background:#fff8e1;color:#6b5200;border-radius:12px;padding:8px 14px;font-weight:700;margin-top:12px}
+.dosB{background:#eef5ff;color:#0b4a8f;border-radius:14px;padding:10px 16px;font-weight:600;margin-top:12px}
+.dosB button{background:none;border:0;color:var(--blue);font-weight:600;padding:0 0 0 8px}
+.prog{background:#fff;border-radius:18px;padding:16px 22px;margin-top:16px}
+.prog .pt{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.prog b{font-size:18px}.prog span{color:var(--mute);font-size:15px}
+.pb{height:10px;border-radius:980px;background:#eef0f3;margin-top:10px;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:980px;background:var(--green);transition:width .4s}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+.seg{display:inline-flex;background:#e8e8ed;border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:9px 18px;border-radius:9px;font-weight:600;font-size:15px;color:#3a3a3c}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.list{background:#fff;border-radius:18px;padding:6px 0;overflow:hidden}
+.grp{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;padding:16px 24px 8px;border-top:8px solid #f5f5f7}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;padding:15px 24px;border-top:1px solid var(--line)}
+.list>.row:first-child{border-top:0}
+.row .n{min-width:0}
+.row .n b{display:block;font-size:18px;overflow-wrap:break-word}
+.row .n small{display:block;color:var(--mute);font-size:15px;margin-top:3px;overflow-wrap:break-word}
+.row .n small.p2{color:#3a3a3c}
+.box{display:none}
+a.tel{font-weight:700;text-decoration:none;white-space:nowrap}a.tel:hover{text-decoration:underline}
+.ac{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.act{border:0;color:#fff;background:var(--blue);border-radius:12px;padding:11px 18px;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap}
+.act:hover{background:#0a7cf0}.act:disabled{opacity:.45;cursor:default;background:var(--blue)}
+.lk2{border:0;background:none;color:var(--blue);font-weight:600;font-size:14px;padding:3px 4px;line-height:1.2}.lk2:hover{text-decoration:underline}.lk2:disabled{opacity:.45;cursor:default;text-decoration:none}
+.chip{display:inline-block;border-radius:8px;padding:5px 10px;font-weight:600;font-size:13.5px;background:#f2f2f7;color:#3a3a3c}
+.chip.ok{background:#ecfdf5;color:#166534}
+.chip.am{background:#fff7e6;color:#8a5a00}
+small .chip{margin-left:8px;padding:2px 8px;font-size:13px}
+.vide{padding:44px 24px;text-align:center;color:var(--mute);font-size:17px}
+.vide b{display:block;color:var(--ink);font-size:21px;margin-bottom:4px}
+.plus{padding:14px 24px;color:var(--mute);font-size:14.5px;border-top:1px solid var(--line)}
+.info{margin-top:12px;background:#fff7e6;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;font-size:14.5px}
+.info button{background:none;border:0;color:var(--blue);font-weight:700;padding:0 0 0 6px}
+.login{margin:40px auto;max-width:520px;background:#fff;border-radius:20px;padding:30px;text-align:center}.login h2{margin:0 0 6px}.login p{color:var(--mute)}
+.go{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;width:100%}
+#undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;max-width:94vw;font-weight:600}
+#undo button{border:0;background:#f2f2f7;border-radius:10px;padding:8px 14px;font-weight:700;color:var(--blue);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.12);border-radius:12px;padding:11px 18px;font-weight:600;display:none;z-index:50;max-width:92vw}
+#toast.err{background:#fff7e6;color:#6b5200;border-color:#f3dfb0}
+.pr{display:none}
+/* téléphone : le nom et le bouton sur la même ligne, les détails en pleine largeur dessous ; une ligne déjà appelée : tout l'un sous l'autre */
+@media(max-width:700px){body{padding:14px 12px 96px}.top h1{font-size:30px}.grp{padding:14px 14px 8px}.plus{padding:12px 14px}.prog{padding:14px 16px}.act{padding:10px 14px}.seg{display:flex;width:100%}.seg button{flex:1;padding:9px 6px}
+ .row{padding:13px 14px;gap:3px 10px}.row .n{display:contents}.row .n b{grid-column:1;grid-row:1;align-self:center}.row .ac{grid-column:2;grid-row:1}.row .n small{grid-column:1/-1;margin-top:0}
+ .row.f .n b{grid-column:1/-1}.row.f .ac{grid-column:1/-1;grid-row:auto;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:5px}
+ #undo,#toast{left:12px;right:12px;transform:none;max-width:none}#undo{justify-content:space-between}}
+@media print{.nb,.act,.lk2,#undo,#toast,.bar,.prog,.plus,.info,#dosB button,.sub,#testBar{display:none!important}
+ html,body{background:#fff;font-size:12pt}body{padding:0;max-width:none}.list{border-radius:0;padding:0}.row{padding:9px 0;border-top:1px solid #bbb;break-inside:avoid}
+ .box{display:inline;margin-right:8px;font-weight:400}.pr{display:block;margin:2px 0 10px;font-size:11pt}.pfEye{color:inherit}a.tel{color:inherit}.chip,.chip.ok,.chip.am{background:none;padding:0;color:inherit}
+ .grp{border-top:0;padding:14px 0 4px;color:inherit}.row .n small,.row .n small.p2{color:inherit}.dosB{background:none;padding:0;color:inherit}}
+</style>
+</head>
+<body>
+<div class="top"><small class="pfEye">Pompes Funèbres BURKHARD</small><h1>À appeler</h1><span class="sp"></span><button class="nb" id="print" title="Imprimer la liste">🖨️ Imprimer</button><button class="nb" id="reload" title="Recharger">⟳</button></div>
+<p class="sub">Après les obsèques : un appel, et la famille sait où on en est.</p>
+<p class="pr" id="prT"></p>
+<div id="testBar"></div>
+<div id="dosB"></div>
+<div id="prog"></div>
+<div class="bar"><div class="seg" id="tabs"></div></div>
+<div id="list"></div>
+<div id="note"></div>
+<div id="undo"><span id="undoT"></span><button id="undoB">Annuler</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../lib/qui.js"></script><!-- le prénom choisi une fois, et les noms complets à afficher -->
+<script src="../lib/appels.js"></script>
+<script>
+// ===================== Réglages =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const Q=new URLSearchParams(location.search);
+const TEST=Q.has("test"), DEMO=Q.has("demo");
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=v=>String(v===null||v===undefined?"":v).trim();
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+const defunt=()=>{ try{ return (new URLSearchParams(location.hash.slice(1)).get("defunt")||"").trim(); }catch(e){ return ""; } };
+const MAX=12;                                   // une liste courte : au-delà, « tout afficher »
+let L=null, ERR={}, TAB="todo", FIL=defunt(), ANC=false, TOUT=false, PEND=null, OCC=false, N=0, VU=0;
+
+/* le prénom choisi une fois sur l'appareil (lib/qui.js) : lu au moment où l'on coche, jamais demandé ici */
+const qui=()=>{ try{ return (window.PFQUI&&PFQUI.get())||""; }catch(e){ return ""; } };
+const nomQui=k=>{ k=S(k); if(!k) return ""; if(k.indexOf("@")>0) k=k.split("@")[0]; try{ return window.PFQUI&&PFQUI.nom?PFQUI.nom(k):k; }catch(e){ return k; } };
+
+// ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+/* Adresse de retour : seule la page necro/ est déclarée dans Entra (vérifié le 15/12/2026). On passe donc par elle. */
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+let app=null, pret=null;
+const acc=()=>app&&(app.getActiveAccount()||app.getAllAccounts()[0])||null;
+function msalInit(){ return pret||(pret=(async()=>{
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>{ sc.remove(); ko(new Error("microsoft injoignable")); }; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; })().catch(e=>{ pret=null; throw e; })); }
+async function token(sc,interactive,changer){ await msalInit(); const a=changer?null:acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const dem={scopes:sc,account:a||undefined,loginHint:BOX,...(changer?{prompt:"select_account"}:{})};
+  try{ const r=await app.acquireTokenPopup(dem); if(r.account) app.setActiveAccount(r.account); return r.accessToken; }
+  catch(e){   // fenêtre de connexion bloquée ou restée muette : on passe par la page entière (aller-retour Microsoft, retour ici tout seul)
+    if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+/* ce que lib/appels.js reçoit : le prénom, le mode, et de quoi obtenir un jeton (fenêtre de connexion permise ou non) */
+const opt=inter=>({demo:DEMO,test:TEST,qui:qui(),jeton:sc=>token(sc,inter)});
+
+// ===================== Lecture =====================
+async function charger(inter,changer){
+  if(inter&&!DEMO) await token(PFAPPELS.SC.lire,true,changer);        // une seule fenêtre de connexion, pas une par source
+  const r=await PFAPPELS.lire(opt(false)); L=r.lignes; ERR=r.err||{}; VU=Date.now(); }
+
+// ===================== Affichage =====================
+const pourDefunt=l=>!FIL||PFAPPELS.memeNom(l.brut,FIL);
+const lundi=()=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return +d; };
+const pl=(n,un,des)=>n+" "+(n>1?des:un);
+function ligne(l){ const occ=PEND||OCC?" disabled":"";
+  const sous=[l.ico+" "+l.motif,l.etat==="todo"?PFAPPELS.depuisTxt(l):""].filter(Boolean).join(" · ");
+  const chips=(l.aVerifier?`<span class="chip">nom à vérifier</span>`:"")+(l.delai?`<span class="chip am">délai d'un an</span>`:"");
+  const p2=[l.tel?`<a class="tel" href="tel:${esc(l.tel.replace(/[^\d+]/g,""))}">${esc(l.tel)}</a>`:"",esc(l.contact||""),l.recuPar?"dossier rempli par "+esc(nomQui(l.recuPar)):""].filter(Boolean).join(" · ");
+  const act=l.etat==="fait"
+    ?`<span class="chip ok">✓ ${esc(PFAPPELS.faitTxt(l))}${l.faitPar?" · "+esc(nomQui(l.faitPar)):""}</span>`+(l.src==="liste"?`<button class="lk2" data-re="${esc(l.k)}"${occ}>Remettre à appeler</button>`:"")
+    :`<button class="act" data-ok="${esc(l.k)}"${occ}>Appelé ✓</button>`;
+  return `<div class="row${l.etat==="fait"?" f":""}" data-k="${esc(l.k)}"><div class="n"><b><span class="box" aria-hidden="true">${l.etat==="fait"?"☑":"☐"}</span>${esc(l.nom)}</b><small>${esc(sous)}${chips}</small>${p2?`<small class="p2">${p2}</small>`:""}</div><div class="ac">${act}</div></div>`; }
+function entete(){
+  $("testBar").innerHTML=TEST?`<div class="test">🧪 Mode essai : seules les lignes « SUPPRIMER » sont affichées.</div>`:DEMO?`<div class="test">Exemples inventés : rien n'est lu ni écrit.</div>`:"";
+  $("dosB").innerHTML=FIL?`<div class="dosB">Seules les lignes de ce défunt sont affichées.<button id="tous">Voir toutes les familles</button></div>`:""; }
+function dessiner(){ if(!L) return; entete();
+  const vis=L.filter(pourDefunt), neuf=PFAPPELS.aFaire(vis,false), vieux=PFAPPELS.aFaire(vis,true), faits=PFAPPELS.faits(vis);
+  /* pour un défunt précis, tout se voit d'un coup : pas de « plus anciennes » à déplier */
+  const todo=FIL?PFAPPELS.aFaire(vis,false).concat(PFAPPELS.aFaire(vis,true)):neuf, sem=faits.filter(l=>+l.faitLe>=lundi()).length;
+  $("tabs").innerHTML=[["todo","À appeler · "+todo.length],["fait","Appelées · "+faits.length]].map(t=>`<button data-tab="${t[0]}" class="${TAB===t[0]?"on":""}">${t[1]}</button>`).join("");
+  /* la jauge : ce qui est fait d'abord, ce qui reste ensuite (jamais de rouge) */
+  $("prog").innerHTML=!sem&&!todo.length?"":`<div class="prog"><div class="pt"><b>${todo.length?pl(sem,"famille appelée","familles appelées")+" cette semaine":"🎉 Tout est appelé"}</b> <span>${todo.length?"encore "+todo.length+" à appeler":pl(sem,"famille","familles")+" cette semaine"}</span></div><div class="pb"><i style="width:${Math.round(100*sem/(sem+todo.length))}%"></i></div></div>`;
+  let html="";
+  if(TAB==="fait"){ html=faits.length?faits.slice(0,60).map(ligne).join(""):`<div class="vide">Aucun appel noté pour l'instant.</div>`; }
+  else{
+    const vus=TOUT?todo:todo.slice(0,MAX);
+    html=vus.length?vus.map(ligne).join("")+(todo.length>vus.length?`<div class="plus">+ ${todo.length-vus.length} autres. <button class="lk2" data-tout="1">Tout afficher</button></div>`:"")
+      :`<div class="vide"><b>🎉 ${FIL?"Personne à appeler pour ce défunt.":"Rien de nouveau à appeler."}</b> ${FIL?"":"Les nouvelles lignes arrivent ici toutes seules."}</div>`;
+    if(!FIL&&vieux.length) html+=ANC?`<div class="grp">Plus anciennes, d'avant le 15/12 · ${vieux.length}</div>`+vieux.map(ligne).join("")+`<div class="plus"><button class="lk2" data-anc="0">Masquer les plus anciennes</button></div>`
+      :`<div class="plus">${pl(vieux.length,"ligne plus ancienne","lignes plus anciennes")}, d'avant le 15/12. <button class="lk2" data-anc="1">Afficher</button></div>`; }
+  $("list").innerHTML=`<div class="list">${html}</div>`;
+  $("note").innerHTML=ERR.urnes?`<div class="info">Le tableau des urnes n'a pas pu être lu : les appels pour les urnes ne sont pas affichés.<button id="encore">Réessayer</button></div>`
+    :ERR.liste?`<div class="info">La liste des gravures et travaux terminés n'a pas pu être lue : seuls les appels pour les urnes sont affichés.<button id="encore">Réessayer</button></div>`:"";
+  const d=new Date(); $("prT").textContent=(TAB==="fait"?"Familles appelées":"Familles à appeler")+" · liste du "+d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(FIL?" · "+FIL:""); }
+function connexion(msg,changer){ $("tabs").innerHTML=""; $("prog").innerHTML=""; $("note").innerHTML=""; entete();
+  $("list").innerHTML=`<div class="login"><h2>📞 À appeler</h2><p>${esc(msg||"Connectez-vous avec le compte de l'agence pour voir les familles à appeler.")}</p><button class="go" id="login">Se connecter (contact@)</button></div>`;
+  $("login").onclick=()=>recharger(true,changer); }
+function toast(t,err){ const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?7000:2800); }
+async function recharger(inter,changer){ const n=++N; if(!L){ entete(); $("list").innerHTML=`<div class="list"><div class="vide">Chargement…</div></div>`; }
+  try{ await charger(inter,changer); if(n!==N) return; dessiner(); }
+  catch(e){ if(n!==N) return; const m=String(e&&e.message||e), c=String(e&&e.errorCode||"");
+    if(L){ toast("Pas rechargé pour l'instant : "+m.slice(0,90),true); return; }
+    if(e&&(e.status===404||e.status===403)) connexion("Ces listes ne s'ouvrent qu'avec le compte de l'agence (contact@). Reconnectez-vous avec ce compte.",true);
+    else connexion(/injoignable|failed to fetch|networkerror/i.test(m)?"Connexion à Microsoft impossible pour l'instant (pas d'Internet ?). Touchez le bouton pour réessayer."
+      :/pas connecté|interaction|login|no_account|consent/i.test(m+c)?"":/cancel/i.test(m+c)?"Connexion annulée. Touchez le bouton pour recommencer.":"Lecture impossible pour l'instant : "+m.slice(0,120)); } }
+
+// ===================== « Appelé ✓ » =====================
+/* 5 secondes pour annuler, puis on écrit ; la page relit ensuite pour vérifier que c'est bien noté. */
+function demander(k){ if(PEND||OCC||!L) return; const l=L.find(x=>x.k===k&&x.etat==="todo"); if(!l) return;
+  PEND={l,n:5}; const tic=()=>{ $("undoT").textContent=`${l.nom} → appel noté · dans ${PEND.n} s`; };
+  $("undo").style.display="flex"; $("undoB").hidden=false; tic(); dessiner();
+  PEND.t=setInterval(()=>{ if(--PEND.n>0) return tic(); clearInterval(PEND.t); faire(l,"appele"); },1000); }
+function annuler(){ if(!PEND) return; clearInterval(PEND.t); PEND=null; $("undo").style.display="none"; dessiner(); toast("Annulé, rien n'est changé."); }
+async function faire(l,quoi){ PEND=null; OCC=true; $("undoB").hidden=true; $("undo").style.display="flex"; $("undoT").textContent="⏳ Enregistrement…"; dessiner(); let res;
+  try{ res=await PFAPPELS[quoi](l,opt(true)); }
+  catch(e){ res={ok:false,msg:(quoi==="appele"?"L'appel n'a pas pu être noté":"La ligne n'a pas pu être remise")+" (liste ou tableau ouvert ailleurs ?). Réessayez dans un instant. "+String(e&&e.message||e).slice(0,80)}; }
+  const vu=()=>{ const x=L&&L.find(y=>y.k===l.k&&y.brut===l.brut); return quoi==="appele"?!x||x.etat==="fait":!!x&&x.etat==="todo"; };
+  for(const att of [0,1200,2500]){ if(att) await pause(att); try{ await charger(false); }catch(e){} if(!res.ok||vu()) break; }
+  if(res.ok&&!vu()) res={ok:false,msg:"À vérifier : "+l.nom+" n'a pas l'air d'avoir changé."};
+  OCC=false; $("undo").style.display="none"; dessiner();
+  toast((res.ok?"✅ ":res.deja?"👍 ":"")+res.msg+(res.ok&&res.fil===false?" (pas noté dans le fil du dossier)":"")+(res.ok&&DEMO?" (exemple, rien n'est écrit)":""),!res.ok&&!res.deja); }
+
+// ===================== Clics =====================
+$("list").addEventListener("click",e=>{
+  const ok=e.target.closest("[data-ok]"); if(ok) return demander(ok.dataset.ok);
+  const re=e.target.closest("[data-re]"); if(re){ if(PEND||OCC||!L) return; const l=L.find(x=>x.k===re.dataset.re&&x.etat==="fait"); if(l) faire(l,"remettre"); return; }
+  const an=e.target.closest("[data-anc]"); if(an){ ANC=an.dataset.anc==="1"; return dessiner(); }
+  if(e.target.closest("[data-tout]")){ TOUT=true; dessiner(); } });
+$("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ TAB=b.dataset.tab; dessiner(); } });
+$("dosB").addEventListener("click",e=>{ if(e.target.id==="tous"){ FIL=""; dessiner(); } });
+$("note").addEventListener("click",async e=>{ if(e.target.id!=="encore"||PEND||OCC) return;
+  try{ if(!DEMO) await token(ERR.urnes?PFAPPELS.SC.fichiers:PFAPPELS.SC.lire,true); }catch(x){}      // la source qui manque : on redemande l'accord si besoin
+  recharger(false); });
+$("undoB").onclick=annuler;
+$("reload").onclick=()=>{ if(!PEND&&!OCC) recharger(false).then(()=>L&&toast("À jour.")); };
+$("print").onclick=()=>window.print();
+window.addEventListener("hashchange",()=>{ FIL=defunt(); dessiner(); });
+/* la liste est commune aux 2 agences : on la relit en revenant sur la page, et toutes les 3 minutes */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&L&&!PEND&&!OCC&&Date.now()-VU>60000) recharger(false); });
+setInterval(()=>{ if(!DEMO&&document.visibilityState==="visible"&&L&&!PEND&&!OCC) recharger(false); },180000);
+recharger(false);
+</script>
+<script src="../lib/dossier-barre.js"></script>
+</body>
+</html>
