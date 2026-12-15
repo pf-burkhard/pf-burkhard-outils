@@ -631,7 +631,7 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
   let w;try{w=await fetch(U,{method:"PUT",headers:H,body:JSON.stringify(nl)})}catch(e){console.warn("dossiers",e);return}
   if(w.ok){list=PFDOS.mix(nl);return}if(w.status!==412&&w.status!==409){console.warn("dossiers : écriture "+w.status);return}}}
  BTN.forEach(b=>{const x=el(b);if(x)x.addEventListener("click",()=>setTimeout(save,300),true)});
- let n=0;const iv=setInterval(()=>{n++;if(PFBG.ready&&PFBG.acc()){clearInterval(iv);load()}else if(n>6&&PFBG.ready&&!PFBG.acc()){clearInterval(iv);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter à contact@ pour retrouver les dossiers</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()})}else if(n>20){clearInterval(iv);el("dosN").textContent="Liste des dossiers indisponible ici"}},500);
+ let n=0;const iv=setInterval(()=>{n++;if(PFBG.ready&&PFBG.acc()){clearInterval(iv);load()}else if(n>6&&PFBG.ready&&!PFBG.acc()){clearInterval(iv);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter (une seule fois) pour retrouver le défunt</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()})}else if(n>20){clearInterval(iv);el("dosN").textContent="Pas de connexion ici : remplissez à la main ci-dessous"}},500);
 })();
 </script>
 <script>/* Appli Suivi BURKHARD : ?defunt=Prénom NOM préremplit le défunt */
