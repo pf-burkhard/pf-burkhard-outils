@@ -6,6 +6,7 @@
   var hd=$("header"),pr=$(".prog");if(!hd||!pr||$(".nlTop"))return;
   document.body.classList.add("nl");
   var top=el("div","nlTop"),col=el("div","nlCol");top.appendChild(col);
+  col.appendChild(el("small","pfEye","Pompes Funèbres BURKHARD"));
   col.appendChild(el("h1",null,"Nécro &amp; avis"));
   col.appendChild(el("p","nlSub","On choisit le défunt : il ne reste que sa vie et la parution."));
   var B=el("div","nlBtns");col.appendChild(B);
