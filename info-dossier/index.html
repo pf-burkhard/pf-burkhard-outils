@@ -390,7 +390,7 @@ function rHTML(plus,imp){ const fam=rFam(), td='style="border:1px solid #bbb;pad
    <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres BURKHARD</b></p>`; }
 function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("dialog"); w.id="recapDlg"; document.body.appendChild(w); }
   w.innerHTML=`<form method="dialog" class="rc"><h2>💌 Récap pour la famille</h2>
-   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : le mail ne part qu'à ${esc(TEST_MAIL||"personne (pas d'adresse de l'agence)")}`:""}</p>
+   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
    <label class="l">✉️ Mail de la famille</label><input class="t" id="rcTo" type="email" placeholder="famille@exemple.fr" autocomplete="off">
    <label class="l">📝 De leur côté (facultatif, une ligne par chose)</label><textarea class="t" id="rcPlus" rows="2" placeholder="ex. apporter les vêtements avant mercredi"></textarea>
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
@@ -544,7 +544,7 @@ async function send(){
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
     // 4) Journal du dossier
-    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
+    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:QUI||"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
     let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
     d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
