@@ -91,7 +91,10 @@ const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
 const DEST=[BOX,"jean@pf-burkhard.fr"];   // bon de travail : les 2 agences (Behren = contact@, Forbach = M. Burkhard), choix de Nathan le 15/12/2026
 const PLANNING="https://nathanpetermann.github.io/pf-burkhard-outils/planning/"; // la page Planning (lien du mail et de la fin de saisie)
-const Q=new URLSearchParams(location.search), TEST=Q.get("test"); // ?test=nathan@… : rien n'est écrit pour de vrai sans le préfixe « SUPPRIMER TEST »
+const Q=new URLSearchParams(location.search);
+// Mode test : ?test=prenom@pf-burkhard.fr → tout est écrit avec « SUPPRIMER TEST » devant le nom et le bon de travail ne part qu'à cette adresse.
+// L'adresse doit être une adresse de l'agence (@pf-burkhard.fr). Toute autre valeur (?test=1, autre domaine, vide) : on reste en mode test mais AUCUN mail ne part.
+const TESTQ=Q.get("test"), TEST_MAIL=TESTQ!=null&&/^[a-z0-9._%+-]+@pf-burkhard\.fr$/i.test(TESTQ.trim())?TESTQ.trim():"", TEST=TESTQ!=null?(TEST_MAIL||"sans mail"):null;
 const KEY="burkhard-info-dossier-v1";
 // la personne vient de l'appli (?qui=…), sinon du dernier choix sur ce poste (comme les autres pages) : jamais de question « Qui remplit ? »
 const QUI=(()=>{ const OK=["Denis","M. Burkhard","Nathan","Fabienne"], q=Q.get("qui"); try{ if(OK.includes(q)) localStorage.setItem("pfb_par",q); const p=localStorage.getItem("pfb_par"); return OK.includes(p)?p:""; }catch(x){ return OK.includes(q)?q:""; } })();
@@ -242,7 +245,7 @@ function envoiHTML(){
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>
-   <p class="hint">Enregistré dans l'Appli Suivi BURKHARD (fiche du défunt, Planning). Le bon de travail part aux 2 agences : les fiches de mission dans le mail, et en Word pour ajouter les porteurs${TEST?` · 🧪 TEST : tout est marqué « SUPPRIMER TEST », le mail ne part qu'à ${esc(TEST)}`:""}.</p>`;
+   <p class="hint">Enregistré dans l'Appli Suivi BURKHARD (fiche du défunt, Planning). Le bon de travail part aux 2 agences : les fiches de mission dans le mail, et en Word pour ajouter les porteurs${TEST?` · 🧪 TEST : tout est marqué « SUPPRIMER TEST », ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}.</p>`;
 }
 const trfTxt=()=>d.type==="Crémation"&&d.crema==="Saint-Avold"&&d.trD?"Transfert Saint-Avold : "+d.trD+(d.trH?" "+d.trH:""):"";
 // La liste InfoDossier n'a pas de colonne pour le transfert vers Saint-Avold : il est rangé en 1re ligne de « Notes »
@@ -447,7 +450,7 @@ async function send(){
     let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
     d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render();
     if(mailKo||plErr.length) toast("⚠️ Enregistré, mais "+[mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
-    else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?"envoyé à "+TEST+" (test)":"envoyé aux 2 agences"),6000);
+    else toast("✅ "+nom+" : enregistré dans l'appli, bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"),6000);
   }catch(e){ console.error(e); toast("⚠️ Rien n'est parti : "+String(e.errorCode||e.message||e).slice(0,120),10000); }
   finally{ sending=false; const b2=$("send"); if(b2&&!d._sent){ b2.textContent="📨 Enregistrer et envoyer à l'agence"; b2.classList.remove("off"); } }
 }
@@ -474,7 +477,8 @@ async function fichesMission(){
     let imgs=await faire(2); if(imgs.reduce((n,x)=>n+x.length,0)>2.4e6) imgs=await faire(1.3);   // un mail Outlook reste sous 4 Mo
     return {imgs,docx:b64(new Uint8Array(await w.FICHES.docx())),codes:w.FICHES.codes()}; }
   finally{ f.remove(); } }
-async function mailRecap(nom,agence,corr=!!d._sent){ const t=await token(SC_MAIL,true);
+async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return;   // essai sans adresse de l'agence : aucun mail
+  const t=await token(SC_MAIL,true);
   // les interventions dans l'ordre (même ordre que le Planning) : pour l'objet, les lignes « quand / quoi » et le secours sans fiche
   const ev=[], lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
   const add=(dt,h,ico,titre,col,lignes)=>{ const p=pDate(dt), q=pHeure(h); ev.push({k:p?p.d.getTime()+(q&&q.min!=null?q.min:0)*6e4:9e15,ico,titre,quand:lst(p?fdc(dt):(dt||"date à donner"),q?q.txt:h),col,lignes:lignes.filter(Boolean)}); };
@@ -501,10 +505,10 @@ async function mailRecap(nom,agence,corr=!!d._sent){ const t=await token(SC_MAIL
   const pj=F?[...F.imgs.map((x,i)=>({"@odata.type":"#microsoft.graph.fileAttachment",name:"fiche-"+(i+1)+".png",contentType:"image/png",contentBytes:x,contentId:"fiche"+(i+1),isInline:true})),
     {"@odata.type":"#microsoft.graph.fileAttachment",name:`Fiche de mission - ${nf} - ${F.codes}.docx`,contentType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",contentBytes:F.docx}]:[];
   await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:`${TEST?"TEST – ":""}${corr?"Correction – ":""}🧰 Bon de travail – ${nom}${first?" · "+first.ico+" "+first.quand:""}`,body:{contentType:"HTML",content:html},
-    toRecipients:(TEST?[TEST]:DEST).map(a=>({emailAddress:{address:a}})),...(pj.length?{attachments:pj}:{})},saveToSentItems:!TEST}); }
+    toRecipients:(TEST?[TEST_MAIL]:DEST).map(a=>({emailAddress:{address:a}})),...(pj.length?{attachments:pj}:{})},saveToSentItems:!TEST}); }
 
 // ===================== Démarrage =====================
-if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et le mail part à ${esc(TEST)}</div>`;
+if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches sont marquées « SUPPRIMER TEST » et ${TEST_MAIL?"le mail part à "+esc(TEST_MAIL):"aucun mail ne part (pour le recevoir : ?test=prenom@pf-burkhard.fr)"}</div>`;
 // ouverture depuis la porte du dossier ou l'appli : le nom « Prénom NOM » et le n° du dossier arrivent après le # (#defunt=…&id=12 : rien ne quitte le navigateur) ou, à défaut, dans l'adresse (?defunt=…&id=12)
 const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
 if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ garder(); d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
