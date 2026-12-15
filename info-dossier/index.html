@@ -356,11 +356,11 @@ async function loadOutils(){ try{ const a=acc(); if(!a) return; const t=(await a
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+["1 - OBSÈQUES","Dossiers des outils – ne pas modifier.json"].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t}});
     if(r.ok) OUT=(await r.json()).filter(x=>x&&x.nom&&(TEST||!/SUPPRIMER/i.test(x.nom+" "+(x.prenom||"")))); }catch(e){ console.warn("outils",e); } }
 
-// ---------- 💌 Récap pour la famille (EN ESSAI : visible seulement en mode test tant que Nathan n'a pas validé) ----------
+// ---------- 💌 Récap pour la famille (ouvert à toute l'équipe le 15/12) ----------
 // Après le rendez-vous : le récap des obsèques, épuré comme le « Récapitulatif des obsèques » d'AVA (2 - AVA › 1 - MODÈLES AVA) :
 // un tableau Étape · Lieu · Date · Heure avec les seules infos du dossier, très peu de phrases. Aperçu, envoi au clic depuis contact@,
 // et la même chose sur une feuille A4 noir et blanc pour les familles sans mail. Signature « Pompes Funèbres Burkhard » (jamais « PF »).
-const RECAP_ON=TEST!=null;
+const RECAP_ON=true;   // validé par Nathan le 15/12 à 22 h 38 (carte « Oui, ouvre-le »)
 const JL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], ML=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function rJour(t){ const p=pDate(t); if(!p) return ""; const x=p.d; return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+ML[x.getMonth()]; }
 function rH(h){ const q=pHeure(h); return q?q.txt.replace(/h00$/,"h").replace("h"," h ").trim():""; }
@@ -387,10 +387,10 @@ function rHTML(plus,imp){ const fam=rFam(), td='style="border:1px solid #bbb;pad
    ${d.type==="Crémation"?`<p><b>Remise de l'urne</b><br>${URNE_TXT}</p>`:""}
    ${P.length?`<p><b>De votre côté</b><br>${P.map(x=>"• "+esc(x)).join("<br>")}</p>`:""}
    <p>Une question ? Appelez-nous.<br>Behren-lès-Forbach : 03 87 87 00 21 · Forbach : 03 87 88 29 64</p>
-   <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres Burkhard</b></p>`; }
+   <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres BURKHARD</b></p>`; }
 function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("dialog"); w.id="recapDlg"; document.body.appendChild(w); }
   w.innerHTML=`<form method="dialog" class="rc"><h2>💌 Récap pour la famille</h2>
-   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : le mail ne part qu'à ${esc(TEST_MAIL||"personne (pas d'adresse de l'agence)")}`:""}</p>
+   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
    <label class="l">✉️ Mail de la famille</label><input class="t" id="rcTo" type="email" placeholder="famille@exemple.fr" autocomplete="off">
    <label class="l">📝 De leur côté (facultatif, une ligne par chose)</label><textarea class="t" id="rcPlus" rows="2" placeholder="ex. apporter les vêtements avant mercredi"></textarea>
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
@@ -544,7 +544,7 @@ async function send(){
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
     // 4) Journal du dossier
-    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
+    try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:QUI||"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
     let mailKo=""; try{ await mailRecap(nom,agence,deja); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); }
     d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();

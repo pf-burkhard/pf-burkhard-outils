@@ -81,8 +81,9 @@ input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;f
 </main>
 <script>
 // ===================== Réglages (repris de la v11) =====================
-const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=(Q.get("test")||"").trim();
-const DEST=TEST&&/@/.test(TEST)?TEST:"prestim@orange.fr";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), ENTEST=Q.has("test"), TEST=(Q.get("test")||"").trim();
+// en test : seulement une adresse de test @pf-burkhard.fr, sinon AUCUN destinataire (jamais la vraie adresse de PRESTIM)
+const DEST=ENTEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(TEST)?TEST:""):"prestim@orange.fr";
 // Noms vérifiés avec le registre du personnel PRESTIM (novembre 2026) — liste identique à la v11
 const PORTEURS=[["Philippe","BERJOLET"],["Pierre","VASEL"],["Adrien","CANTARO"],["Arnaud","FOLMAR"],
   ["Christophe","SCHOWING"],["Daniel","DEMMERLE"],["Freddy","ADRIAN","Alfred ADRIAN"],
@@ -117,7 +118,7 @@ async function lire(interactive){
   if(DEMO){ demo(); return true; }
   const t=await token(interactive); let u="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/Planning/items?$expand=fields&$top=999", out=[];
   while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; }
-  const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
+  const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   LINES=out.map(it=>{ const f=it.fields||{}, q=f.Quand?new Date(f.Quand):null;
     return {title:String(f.Title||"").trim(),type:f.TypeInter||"",start:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",statut:f.Statut||"Prévu",
       por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}; })
@@ -155,13 +156,13 @@ function dessinerListe(){ $("liste").innerHTML=PORTEURS.map((x,i)=>`<div class="
 function tous(){ const a=$("autre").value.trim(); return a?choisis.concat([a]):choisis.slice(); }
 function contenu(){ const jour=new Date($("date").value+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"});
   const h=($("heure").value||"").replace(":","h");
-  const sujet=(TEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs PF BURKHARD – "+jour;
-  const corps="Bonjour,\n\nMerci de bien vouloir déclarer pour PF BURKHARD, le "+jour+" à partir de "+h+" :\n"
+  const sujet=(ENTEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs PF BURKHARD – "+jour;
+  const corps="Bonjour,\n\nMerci de bien vouloir déclarer pour Pompes Funèbres BURKHARD, le "+jour+" à partir de "+h+" :\n"
     +tous().map(x=>"- "+x).join("\n")+"\n\nMerci beaucoup et belle journée !\nBien cordialement,";
   return {sujet,corps}; }
 function maj(){ const a=$("ouvrir"), ok=tous().length&&$("date").value&&$("heure").value, c=contenu();
-  $("ap").innerHTML=`<dl><dt>À</dt><dd>${esc(DEST)}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:"Choisissez au moins un porteur.")}</pre>`;
-  if(ok){ a.href="https://outlook.cloud.microsoft/mail/deeplink/compose?to="+encodeURIComponent(DEST)+"&subject="+encodeURIComponent(c.sujet)+"&body="+encodeURIComponent(c.corps); a.className="btn"; }
+  $("ap").innerHTML=`<dl><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:"Choisissez au moins un porteur.")}</pre>`;
+  if(ok){ a.href="https://outlook.cloud.microsoft/mail/deeplink/compose?"+(DEST?"to="+encodeURIComponent(DEST)+"&":"")+"subject="+encodeURIComponent(c.sujet)+"&body="+encodeURIComponent(c.corps); a.className="btn"; }
   else { a.removeAttribute("href"); a.className="btn off"; } }
 
 $("liste").onclick=e=>{ const b=e.target.closest(".p"); if(!b) return; const n=nomPlein(PORTEURS[+b.dataset.i]), i=choisis.indexOf(n);
@@ -172,7 +173,7 @@ $("date").addEventListener("input",()=>{ if($("date").value){ manuel=false; choi
 
 // ===================== Démarrage =====================
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
-else if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : le mail ira à ${esc(DEST)}, pas à PRESTIM.</div>`;
+else if(ENTEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : ${DEST?"le mail ira à "+esc(DEST)+", pas à PRESTIM.":"aucun destinataire, rien ne peut partir chez PRESTIM."}</div>`;
 const H=new URLSearchParams(location.hash.slice(1)).get("jour");
 const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(addJ(AUJ,1));
 $("heure").value=pad(AUJ.getHours())+":"+pad(AUJ.getMinutes());   // comme la v11 si rien au Planning

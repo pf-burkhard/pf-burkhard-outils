@@ -251,9 +251,9 @@ function marquerPrev(l,n){ const d=new Date(), o={...(l.prev||{})}; o[cleP(n)]=p
 function recap(l,nom){ const g=groupe(l).filter(x=>x.start&&x!==l&&memeJ(x.start,l.start)&&x.start>l.start&&!/Annul/.test(x.statut)).sort((a,b)=>a.start-b.start);
   const j=l.start?JOURS[l.start.getDay()]+" "+l.start.getDate()+"/"+pad(l.start.getMonth()+1)+(sansHeure(l)?"":" à "+hTxt(hDe(l.start))):"date à confirmer";
   const avec=(estSarre(l)?[]:l.por).filter(x=>norm(x)!==norm(nom));
-  return `Bonjour ${nom}, mission PF BURKHARD :\n${ICO(l)} ${estSarre(l)?"Accompagnement crématorium de Sarrebruck":l.type} – ${l.title}\n📅 ${j}\n📍 ${l.lieu||"lieu à confirmer"}`
+  return `Bonjour ${nom}, mission Pompes Funèbres BURKHARD :\n${ICO(l)} ${estSarre(l)?"Accompagnement crématorium de Sarrebruck":l.type} – ${l.title}\n📅 ${j}\n📍 ${l.lieu||"lieu à confirmer"}`
     +(g.length?"\n"+g.map(x=>`puis ${x.type.toLowerCase()} ${hTxt(hDe(x.start))}${x.lieu?" · "+x.lieu:""}`).join("\n"):"")
-    +(avec.length?`\n👷 avec ${avec.join(", ")}`:"")+`\nLa fiche est au tableau à Behren. Merci de répondre OK. L'équipe PF BURKHARD`; }
+    +(avec.length?`\n👷 avec ${avec.join(", ")}`:"")+`\nLa fiche est au tableau à Behren. Merci de répondre OK. L'équipe des Pompes Funèbres BURKHARD`; }
 const numero=t=>{ let n=String(t||"").replace(/[^\d+]/g,""); if(/^0\d{9}$/.test(n)) n="+33"+n.slice(1); return n; };
 async function charger(interactive){
   if(DEMO){ if(!PRET){ demo(); PRET=true; } return true; }
@@ -373,7 +373,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
    <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
-   <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
+   <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
 // ===================== Poser sur un créneau (urne, hors dossier) =====================
