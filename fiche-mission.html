@@ -107,16 +107,20 @@ function i01(d){
     ...POR(4,8,8,CL,C,P,2)]};
   return {tbls:[meb,cer]};
 }
-// ---------- I02 : crématorium, copie du Word (demi-A4)
+// ---------- I02 : crémation (règle Nathan 15/12) : le corps est déjà au crématorium, le dépôt est toujours Behren.
+// RDV dépôt (jour + heure), crématorium + heure, famille 30 min avant, à prendre, une remarque, porteur.
+function moins30(h){ const m=String(h??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); if(!m) return "";
+  let t=+m[1]*60+ +(m[2]||0)-30; if(t<0) return ""; return Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); }
 function i02(d){
-  const O="A4501A",OL="F7E3D5";
+  const O="A4501A",OL="F7E3D5", date=s=>/\d{1,2}\s*[\/.]\s*\d{1,2}/.test(s);
+  const r=String(d.rdv??"").replace(/^\s*(behren|forbach)\s*(·|-)?\s*/i,"").trim();     // « Behren · » n'est plus écrit
+  const jr=d.jour??(date(r)?r:d.j), hr=d.hd??(date(r)?d.j:r), fam=d.famh??moins30(d.creh);
   return {demi:true,tbls:[{cols:GI02,rows:[
-    R(737,T(4,"CRÉMATORIUM",O),V(4,"RDV DÉPÔT",d.rdv,{b:false,fill:OL}),V(1,"À",d.j,{b:false,fill:OL})),
+    R(737,T(4,"CRÉMATION",O,36),V(4,"RDV DÉPÔT LE",jr,{fill:OL}),V(1,"À",hr,{fill:OL})),
     R(737,V(9,"OBSÈQUES DE",d.n,{vs:32})),
-    R(1134,BIG(9,"TRANSPORT APRÈS MISE EN BIÈRE",d.tr,O)),
     R(1020,BIG(7,"CRÉMATORIUM DE",d.cre,O),BIG(2,"CRÉMATION À",d.creh,O,36)),
-    R(850,V(3,"LEVÉE DU CORPS À",d.lev,{vs:30}),V(4,"ARRIVÉE AVANT",d.arr,{vs:30}),V(2,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
-    R(453,CASES(2,K(opt(d,"famille"),"Famille présente"),"left"),CASES(3,K(opt(d,"urne"),"Urne"),"left"),CASES(3,K(opt(d,"fleurs"),"Fleurs"),"left"),CASES(1,K(opt(d,"photo"),"Photo"),"left")),
+    R(1020,BIG(7,"FAMILLE AU CRÉMATORIUM À",fam,O),V(2,"TÉL FAMILLE",d.tel,{vs:22,b:false})),
+    R(453,CASES(9,[{x:"À prendre :   ",sz:20},...SUITE(K(opt(d,"urne"),"Urne"),K(opt(d,"fleurs"),"Fleurs"),K(opt(d,"photo"),"Photo"),K(opt(d,"dossier"),"Dossier papier"))],"left")),
     R(2268,N(9,d.note)),
     ...POR(1,5,3,OL,O,noms(d),1)]}]};
 }
@@ -148,7 +152,7 @@ const sarre=d=>demi(d,"ACCOMPAGNEMENT SARREBRUCK","A4501A","F7E3D5",{rdvLab:"RDV
 
 const MODELES={
   i01:{code:"I01",nom:"I01 · Mise en bière + cérémonie",f:i01},
-  i02:{code:"I02",nom:"I02 · Crématorium",f:i02},
+  i02:{code:"I02",nom:"I02 · Crémation (crématorium)",f:i02},
   mbt:{code:"I03",nom:"I03 · Mise en bière + transfert direct au crématorium",f:mbt},
   mbi:{code:"I04",nom:"I04 · Mise en bière + inhumation directe",f:mbi},
   inh:{code:"I05",nom:"I05 · Inhumation simple",f:inh},
@@ -217,7 +221,7 @@ function depuisInfo(m,i,premiere){
       rdv2:DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:"",
       cre:cr?J(t("crema"),autreJour("crLe","cerLe",""),heure(t("crA"))):"",
       note2:inhu?J(t("inA")&&"Inhumation à "+heure(t("inA")),autreJour("inLe","cerLe","le "),t("conc")&&"Concession "+low(i.conc)):urne};
-    case "i02": return {...base,rdv:DEPOT,j:jour(t("crLe")),tr:depart,lev:"",arr:"",opt:cases(t("urne")&&"urne"),note:L(urne,notes)};
+    case "i02": return {...base,jour:jour(t("crLe")),hd:"",opt:cases(t("urne")&&"urne"),note:L(urne,notes)};
     case "mbt": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
       note:L(famille,cercueil,soins,prevoir&&"À prévoir : "+prevoir,urne,autreJour("crLe","mebLe","Crémation le "),t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
     case "mbi": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille"),
