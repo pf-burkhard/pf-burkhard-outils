@@ -279,7 +279,7 @@ function detail(r){ const c=r.h.map((h,i)=>[h.trim(),S(r.tx[i])]).filter(x=>x[1]
 function dessiner(){ if(!DATA) return; entete();
   const rows=DATA.rows.filter(visible), open=rows.filter(r=>!r.done), late=open.filter(r=>r.late);
   $("tabs").innerHTML=[["todo","À faire · "+open.length,""],["late","En retard · "+late.length,late.length?"r":""],["done","Terminées",""]].map(t=>`<button data-tab="${t[0]}" class="${TAB===t[0]?"on ":""}${t[2]}">${t[1]}</button>`).join("");
-  $("dosB").innerHTML=DEF&&norm(FIL)===norm(DEF)?`<div class="dosB">👤 Dossier de ${esc(DEF)}<button id="tous">Voir tous les dossiers</button></div>`:"";
+  $("dosB").innerHTML=DEF&&norm(FIL)===norm(DEF)?`<div class="dosB">Seules les lignes de ce défunt sont affichées.<button id="tous">Voir tous les dossiers</button></div>`:"";
   let l, html="";
   if(TAB==="done"){ if(!DATA.arch&&!DATA.archEnCours){ DATA.archEnCours=true; chargerArch().catch(()=>{ if(DATA){ DATA.arch=[]; dessiner(); } }); }
     l=rows.filter(r=>r.done).map(r=>({...r,tri:99999})).concat(DATA.arch||[]).filter(visible).filter(cherche).sort((a,b)=>b.tri-a.tri);
