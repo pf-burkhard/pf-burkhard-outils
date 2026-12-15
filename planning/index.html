@@ -349,7 +349,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    ${SMS?`<div class="sms"><b>📱 Message à envoyer</b><textarea id="smsT">${esc(msg)}</textarea>${tel.map(q=>`<a data-sms="${esc(q.t)}" href="#">✉️ ${esc(q.n)}</a>`).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va (numéro connu dans l'appli).</div>`}<button data-a="copie">📋 Copier le texte</button></div>`:""}
    <div class="grow"></div>
    <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
-   <div class="lk"><button data-a="sms">📱 Prévenir par SMS</button><button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
+   <div class="lk"><button data-a="sms">📱 Prévenir par SMS</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
 // ===================== Poser sur un créneau (urne, hors dossier) =====================
