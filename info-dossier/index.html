@@ -148,7 +148,7 @@ const STEPS=[
    <div class="row"><div><label class="l">Date</label><input class="t" data-k="cerD" data-date="1" value="${esc(d.cerD)}" placeholder="18/12"></div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14h30"></div></div>
    <label class="l">Boîte à dons</label>${seg("dons",["Oui","Non"])}`:""}`},
  {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH):d.type==="Inhumation"?!!(d.cim&&d.inD&&d.inH):false,
-  sum:()=>d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
+  sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
   html:()=>`<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
     <div class="row"><div><label class="l">Date</label><input class="t" data-k="crD" data-date="1" value="${esc(d.crD)}" placeholder="19/12"></div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10h"></div></div>
@@ -177,7 +177,7 @@ function missingSoft(){ const M=[]; STEPS.slice(0,5).forEach((s,i)=>{ if(!s.ok()
 // ===================== Rendu =====================
 function render(focus){
   $("chips").innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i===cur?"cur":s.ok()?"ok":""}" data-go="${i}">${s.ok()&&i!==cur?"✅ ":s.ico+" "}${i<5?(i+1)+" · ":""}${s.t}</button>`).join("");
-  let h=""; STEPS.forEach((s,i)=>{ if(i<cur&&i<5) h+=`<div class="done" data-go="${i}"><span>${s.ok()?"✅":"⚪️"} ${i+1} · ${s.t}${s.sum()?" : "+esc(s.sum()):""}</span><a>✏️ Modifier</a></div>`; });
+  let h="";
   const S=STEPS[cur];
   h+=`<section class="card now"><h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
   if(cur<5) h+=`<div class="nav">${cur>0?`<button type="button" class="back" data-go="${cur-1}">← Retour</button>`:"<span></span>"}<button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
