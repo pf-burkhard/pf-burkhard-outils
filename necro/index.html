@@ -905,39 +905,48 @@ async function sendDraft(p,w,fallback,fbUrl){
 async function photoAtt(){ try{ if(typeof d!=="undefined"&&d.photo==="1"&&typeof photoBlob!=="undefined"&&photoBlob){ return {Name:`Photo – ${clean(up(d.nom))} ${clean(cap(d.prenom))}.jpg`,ContentBytes:await b64(await photoJpeg())}; } }catch(x){} return null; }
 // photo d'origine téléchargée à côté du Word (mode sans Premium)
 async function photoDl(){ try{ if(typeof d!=="undefined"&&d.photo==="1"&&typeof photoBlob!=="undefined"&&photoBlob){ const ext=/png/.test(photoBlob.type)?"png":"jpg"; await new Promise(r=>setTimeout(r,800)); const dl=await getDl(); await dl.save({filename:`Photo – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"}.${ext}`,data:photoBlob}); } }catch(x){} }
+/* 15/12 : anti-doublon. Un double clic ne renvoie rien ; un 2e envoi du même défunt demande confirmation (correction). */
+const _sendT={};
+function sendGuard(k){ const now=Date.now(); if(_sendT[k]&&now-_sendT[k]<20000){ toast("⏳ Déjà en cours d'envoi…"); return false; }
+  const prev=k==="avis"?d._doneAv:d._doneNec;
+  if(prev&&!window._quiet&&!confirm((k==="avis"?"L'avis":"La nécro")+" de ce défunt est déjà parti. Renvoyer une correction ? (le fichier rangé sera remplacé)")) return false;
+  _sendT[k]=now; return true; }
 // ---- Nécro → Républicain Lorrain ----
 async function outlookRL(){
+  if(!sendGuard("necro")) return;
   const w=waitWin(); const {o}=state();
-  const fileName=`Nécro – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"} – ${stamp()}.docx`;
+  const fileName=`Nécro – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"}.docx`;
   const att=[{Name:fileName,ContentBytes:await b64(await necroDocx())}]; const ph=await photoAtt(); if(ph) att.push(ph);
   d._sent=Date.now(); save(); necroCopie(fileName);
-  await sendDraft({kind:"necro",to:RL_MAIL,subject:o.objet,text:rlMail(o),body:html(rlMail(o)),fileName,attachments:att},w,async()=>{ await wordNecro(); await photoDl(); },compose(RL_MAIL,o.objet,rlMail(o)));
+  const okN=await sendDraft({kind:"necro",to:RL_MAIL,subject:o.objet,text:rlMail(o),body:html(rlMail(o)),fileName,attachments:att},w,async()=>{ await wordNecro(); await photoDl(); },compose(RL_MAIL,o.objet,rlMail(o)));
+  if(okN){ d._doneNec=Date.now(); save(); }
 }
 // ---- Nécro → relecture famille ----
 async function outlookFam(){
   const to=(d.famMail||"").trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){ toast("✉️ Saisissez d'abord le mail de la famille"); return; }
   const w=waitWin(); const {o}=state();
   const subject=`Nécrologie de ${F()?"Madame":"Monsieur"} ${cap(d.prenom)} ${up(d.nom)} – à relire`;
-  const fileName=`Nécro – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"} – relecture famille – ${stamp()}.docx`;
+  const fileName=`Nécro – ${clean(up(d.nom))||"NOM"} ${clean(cap(d.prenom))||"Prénom"} – relecture famille.docx`;
   const att=[{Name:fileName,ContentBytes:await b64(await necroDocx())}]; const ph=await photoAtt(); if(ph) att.push(ph);
   await sendDraft({kind:"famille",to,subject,text:famMail(o),body:html(famMail(o)),fileName,attachments:att},w,async()=>{ await wordNecro(); await photoDl(); },compose(to,subject,famMail(o)));
 }
 /* 14/12 : l'avis part à contact@ + l'adresse marketing de l'agence, et le Word est rangé dans 11 - APPLI BURKHARD › Avis de décès */
 async function avisCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
   const path="11 - APPLI BURKHARD/Avis de décès/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
-  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()}); return r.ok; }catch(x){ console.warn("copie avis",x); return false; } }
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()}); return r.ok; }catch(x){ console.warn("copie avis",x); return false; } }
 /* 14/12 : chaque nécro envoyée au RL est rangée dans 11 - APPLI BURKHARD › Nécrologies › année › mois */
 async function necroCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
   const path="11 - APPLI BURKHARD/Nécrologies/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
-  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await necroDocx()}); return r.ok; }catch(x){ console.warn("copie nécro",x); return false; } }
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await necroDocx()}); return r.ok; }catch(x){ console.warn("copie nécro",x); return false; } }
 // ---- Avis de décès → contact@ + marketing (agence) ----
 async function outlookAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));
   if(E.length){ toast("🔒 "+E[0].m); return; }
+  if(!sendGuard("avis")) return;
   const w=waitWin(); const A=avis(d);
-  const fileName=`${clean(A.file)} – ${stamp()}.docx`;
+  const fileName=`${clean(A.file)}.docx`;
   const body=`Bonjour,\n\nVoici l'avis de décès de ${A.nom} en pièce jointe.\n\nMerci beaucoup !`;
-  const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
+  const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok){ d._doneAv=Date.now(); save(); } if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
 }
 // 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page
 async function printAvis(){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer l'avis",8000); return; }
@@ -955,6 +964,7 @@ document.addEventListener("click",ev=>{
     gLogin().then(r=>toast("✅ Connecté à Outlook ("+(r&&r.account?r.account.username:"")+"). Recliquez sur le bouton : le brouillon se crée directement.",10000)).catch(e=>{ const c=String(e&&e.errorCode||e); if(/popup/i.test(c)){ toast("Connexion Microsoft…"); msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); } else toast("Connexion annulée : "+c.slice(0,60)); }); return; }
   if(a.id==="aAll"){ ev.preventDefault(); ev.stopImmediatePropagation(); const r=ready(); if(!r.ok){ if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } return; }
     const g=GRAPH_ON&&gAccount(); if(g&&!SEND_ON) window.open("https://outlook.office.com/mail/drafts","_blank");
+    if((d._doneNec||d._doneAv)&&!confirm("La nécro et l'avis de ce défunt sont déjà partis. Renvoyer une correction des deux ? (les fichiers rangés seront remplacés)")) return;
     (async()=>{ window._quiet=true; try{ await outlookRL(); await new Promise(z=>setTimeout(z,1500)); d._sentAvis=Date.now(); save(); await outlookAvis(); }finally{ window._quiet=false; }
       toast(g&&SEND_ON?"✅ Nécro RL + avis : terminé.":g?"✅ 2 brouillons prêts dans Outlook › Brouillons (RL + avis), avec les pièces jointes. Relisez, puis Envoyer.":"✅ 2 mails téléchargés (RL + avis) : cliquez sur chacun en haut à droite du navigateur.",14000); renderStep(); })(); return; }
   if(a.classList.contains("locked")) return; // l'ancien contrôle affiche l'erreur
