@@ -69,7 +69,7 @@ textarea.t{min-height:60px;resize:vertical}
 .trf{border:1.5px solid #ff9f0a;background:#fff8ec;border-radius:16px;padding:4px 14px 14px;margin-top:14px}.trf h3{font-size:15px;margin:10px 0 0}
 
 #recapDlg{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.18)}#recapDlg::backdrop{background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#recapDlg .rc{padding:22px}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
+#recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 </head>
@@ -356,56 +356,58 @@ async function loadOutils(){ try{ const a=acc(); if(!a) return; const t=(await a
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+["1 - OBSÈQUES","Dossiers des outils – ne pas modifier.json"].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t}});
     if(r.ok) OUT=(await r.json()).filter(x=>x&&x.nom&&(TEST||!/SUPPRIMER/i.test(x.nom+" "+(x.prenom||"")))); }catch(e){ console.warn("outils",e); } }
 
-// ---------- 💌 Récap pour la famille (16/12, EN ESSAI : visible seulement en mode test tant que Nathan n'a pas validé le ton) ----------
-// Après le rendez-vous : un mail simple qui reprend ce qui est prévu, avec les seules infos du dossier (rien d'inventé), aperçu modifiable,
-// envoi seulement au clic depuis contact@, et la même chose sur une feuille A4 noir et blanc pour les familles sans mail.
+// ---------- 💌 Récap pour la famille (EN ESSAI : visible seulement en mode test tant que Nathan n'a pas validé) ----------
+// Après le rendez-vous : le récap des obsèques, épuré comme le « Récapitulatif des obsèques » d'AVA (2 - AVA › 1 - MODÈLES AVA) :
+// un tableau Étape · Lieu · Date · Heure avec les seules infos du dossier, très peu de phrases. Aperçu, envoi au clic depuis contact@,
+// et la même chose sur une feuille A4 noir et blanc pour les familles sans mail. Signature « Pompes Funèbres Burkhard » (jamais « PF »).
 const RECAP_ON=TEST!=null;
 const JL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], ML=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function rJour(t){ const p=pDate(t); if(!p) return ""; const x=p.d; return JL[x.getDay()]+" "+(x.getDate()===1?"1er":x.getDate())+" "+ML[x.getMonth()]; }
-function rHeure(h){ const q=pHeure(h); return q?" à "+q.txt.replace(/h00$/,"h").replace("h"," h "):""; }
-function rQuand(dt,h){ const j=rJour(dt); return j?j+rHeure(h).trimEnd():""; }
+function rH(h){ const q=pHeure(h); return q?q.txt.replace(/h00$/,"h").replace("h"," h ").trim():""; }
 function rFam(){ const f=String(d.fam||"").split(",")[0].trim(); let m=f.match(/^(Mme|Madame|Mlle)\.?\s+(.*)$/i), c="Madame";
   if(!m){ m=f.match(/^(M\.|Mr\.?|Monsieur)\s+(.*)$/i); c="Monsieur"; } if(!m) return "";
   const mots=m[2].trim().split(/\s+/), maj=mots.filter(w=>w.length>1&&w===w.toUpperCase()); return c+" "+(maj.length?maj.join(" "):mots[mots.length-1]); }
-function rTexte(plus){ const qui=[d.civ,d.nom].filter(Boolean).join(" ").trim(), L=[], fam=rFam();
-  if(d.mebD) L.push("• Mise en bière : "+rQuand(d.mebD,d.mebH)+(reposTxt()?", "+rLieuRepos():"")+"."+(d.pf==="Oui"?" Vous pouvez y assister"+(d.famA?" : merci d'arriver"+rHeure(d.famA)+"":"")+".":""));
-  if(d.cer==="Oui") L.push("• Cérémonie : "+rQuand(d.cerD,d.cerH)+(d.cerL?", "+d.cerL.replace(" · ",", "):"")+".");
-  if(d.type==="Crémation") L.push("• Crémation : "+rQuand(d.crD,d.crH)+(d.crema?", au crématorium de "+d.crema:"")+".");
-  if(d.type==="Inhumation") L.push("• Inhumation : "+(!d.inH&&suiteCer()?rJour(d.inD)+", à la suite de la cérémonie":rQuand(d.inD,d.inH))+(d.cim?", au cimetière de "+d.cim:"")+".");
-  const t=[(fam?"Bonjour "+fam+",":"Bonjour,"),"",
-    "Merci pour votre confiance. Pour vous aider à vous y retrouver, voici ce qui est prévu pour "+(qui||"votre proche")+".","",
-    ...(L.length?L:["• (les dates seront précisées)"]),"",
-    "De notre côté, nous organisons chacune de ces étapes."];
-  if(String(plus||"").trim()) t.push("","De votre côté :",...String(plus).trim().split(/\n+/).map(x=>"• "+x.replace(/^[•\-\s]+/,"").replace(/^./,c=>c.toUpperCase())));
-  t.push("","Une question, un doute ? Appelez-nous au 03 87 87 00 21, nous sommes là pour vous.","","Prenez soin de vous.");
-  return t.join("\n"); }
-function rLieuRepos(){ const r=reposTxt(); return {Behren:"à la chambre funéraire de Behren-lès-Forbach",Forbach:"à notre salon funéraire de Forbach",Habsterdick:"à la chambre funéraire d'Habsterdick"}[d.repos]||(r?"à "+r.replace(/^./,c=>c.toLowerCase()):""); }
-const rObjet=()=>"Obsèques de "+[d.civ,d.nom].filter(Boolean).join(" ")+" : ce qui est prévu";
-const SIG="Bien cordialement,\nL'équipe PF BURKHARD";
+function rLieuRepos(){ const r=reposTxt(); return {Behren:"Chambre funéraire de Behren-lès-Forbach",Forbach:"Salon funéraire de Forbach",Habsterdick:"Chambre funéraire d'Habsterdick"}[d.repos]||r; }
+const rQui=()=>[d.civ,d.nom].filter(Boolean).join(" ").trim();
+function rLignes(){ const L=[], R=(e,l,dt,h)=>L.push([e,l||"",rJour(dt),h||""]);
+  if(reposTxt()) R("Repos",rLieuRepos(),"","");
+  if(d.pf==="Oui"&&d.famA) R("Arrivée de la famille",rLieuRepos(),d.mebD,rH(d.famA));
+  if(d.mebD) R("Mise en bière",rLieuRepos(),d.mebD,rH(d.mebH));
+  if(d.cer==="Oui") R("Cérémonie",String(d.cerL||"").replace(" · ",", "),d.cerD,rH(d.cerH));
+  if(d.type==="Crémation") R("Crémation",d.crema?"Crématorium de "+d.crema:"",d.crD,rH(d.crH));
+  if(d.type==="Inhumation") R("Inhumation",d.cim?"Cimetière de "+d.cim:"",d.inD,!d.inH&&suiteCer()?"à la suite":rH(d.inH));
+  return L; }
+const URNE_TXT="L'urne est disponible environ 2 jours après la crémation. Nous vous appelons quelques jours après pour organiser ensemble sa remise, son inhumation ou la dispersion des cendres.";   // phrase du « Récapitulatif des obsèques crémation » d'AVA
+const rObjet=()=>"Récapitulatif des obsèques – "+rQui();
+function rHTML(plus,imp){ const fam=rFam(), td='style="border:1px solid #bbb;padding:7px 10px;text-align:left;vertical-align:top"', th='style="border:1px solid #bbb;padding:7px 10px;text-align:left;background:#f2f2f2"';
+  const rows=rLignes().map(r=>(r[1]=String(r[1]).replace(/^./,c=>c.toUpperCase()),r)).map(r=>`<tr><td ${td}><b>${esc(r[0])}</b></td><td ${td}>${esc(r[1])}</td><td ${td.replace('style="','style="white-space:nowrap;')}>${esc(r[2])}</td><td ${td.replace('style="','style="white-space:nowrap;')}>${esc(r[3])}</td></tr>`).join("");
+  const P=String(plus||"").trim().split(/\n+/).map(x=>x.replace(/^[•\-\s]+/,"").replace(/^./,c=>c.toUpperCase())).filter(Boolean);
+  return `${imp?"":`<p>${fam?"Bonjour "+esc(fam)+",":"Bonjour,"}</p>`}<p>Voici le récapitulatif des obsèques de <b>${esc(rQui()||"votre proche")}</b>.</p>
+   <table style="border-collapse:collapse;width:98%;max-width:640px;font-size:inherit"><tr><th ${th}>Étape</th><th ${th}>Lieu</th><th ${th}>Date</th><th ${th}>Heure</th></tr>${rows||`<tr><td ${td} colspan="4">Les dates vous seront précisées.</td></tr>`}</table>
+   ${d.type==="Crémation"?`<p><b>Remise de l'urne</b><br>${URNE_TXT}</p>`:""}
+   ${P.length?`<p><b>De votre côté</b><br>${P.map(x=>"• "+esc(x)).join("<br>")}</p>`:""}
+   <p>Une question ? Appelez-nous.<br>Behren-lès-Forbach : 03 87 87 00 21 · Forbach : 03 87 88 29 64</p>
+   <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres Burkhard</b></p>`; }
 function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("dialog"); w.id="recapDlg"; document.body.appendChild(w); }
   w.innerHTML=`<form method="dialog" class="rc"><h2>💌 Récap pour la famille</h2>
-   <p class="hint">Préparé avec ce qui est saisi. Relisez, modifiez si besoin, puis envoyez ou imprimez.${TEST?` · 🧪 TEST : le mail ne part qu'à ${esc(TEST_MAIL||"personne (pas d'adresse de l'agence)")}`:""}</p>
+   <p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : le mail ne part qu'à ${esc(TEST_MAIL||"personne (pas d'adresse de l'agence)")}`:""}</p>
    <label class="l">✉️ Mail de la famille</label><input class="t" id="rcTo" type="email" placeholder="famille@exemple.fr" autocomplete="off">
    <label class="l">📝 De leur côté (facultatif, une ligne par chose)</label><textarea class="t" id="rcPlus" rows="2" placeholder="ex. apporter les vêtements avant mercredi"></textarea>
-   <label class="l">Objet</label><input class="t" id="rcObj">
-   <label class="l">Le mail</label><textarea class="t" id="rcTxt" rows="16"></textarea>
-   <p class="hint">La signature « ${SIG.replace("\n"," ")} » est ajoutée en bas.</p>
+   <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
    <div class="rcB"><button type="button" class="go" id="rcSend">📨 Envoyer à la famille</button><button type="button" class="back" id="rcPrint">🖨️ Imprimer (A4)</button><button type="submit" class="back">Fermer</button></div></form>`;
-  const T=$("rcTxt"), P=$("rcPlus"); let touche=false; $("rcObj").value=rObjet(); T.value=rTexte("");
-  T.oninput=()=>touche=true; P.oninput=()=>{ if(!touche) T.value=rTexte(P.value); };
-  $("rcPrint").onclick=()=>recapImprimer(T.value);
+  const P=$("rcPlus"), maj=()=>$("rcPrev").innerHTML=rHTML(P.value); maj(); P.oninput=maj;
+  $("rcPrint").onclick=()=>recapImprimer(P.value);
   $("rcSend").onclick=async()=>{ const to=$("rcTo").value.trim(); if(!TEST&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ toast("✋ Il manque le mail de la famille",4000); $("rcTo").focus(); return; }
     if(TEST&&!TEST_MAIL){ toast("🧪 Test sans adresse de l'agence : aucun mail ne part",5000); return; }
     const dest=TEST?TEST_MAIL:to; if(!confirm("Envoyer le récap à "+dest+" ?")) return;
     $("rcSend").disabled=true; try{ const t=await token(SC_MAIL,true);
-      const html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45">'+esc(T.value+"\n\n"+SIG).replace(/\n/g,"<br>")+"</div>";
-      await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:(TEST?"TEST – ":"")+$("rcObj").value,body:{contentType:"HTML",content:html},toRecipients:[{emailAddress:{address:dest}}]},saveToSentItems:true});
+      const html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45">'+rHTML(P.value)+"</div>";
+      await gsend("POST","https://graph.microsoft.com/v1.0/me/sendMail",t,{message:{subject:(TEST?"TEST – ":"")+rObjet(),body:{contentType:"HTML",content:html},toRecipients:[{emailAddress:{address:dest}}]},saveToSentItems:true});
       toast("✅ Récap envoyé à "+dest,6000); w.close(); }
     catch(e){ toast("⚠️ Le récap n'est pas parti : "+String(e.message||e).slice(0,100),9000); } finally{ $("rcSend").disabled=false; } };
   w.showModal(); }
-function recapImprimer(txt){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer",5000); return; }
-  const h=esc(txt+"\n\n"+SIG).replace(/\n/g,"<br>").replace(/<br>• /g,'<br><span class="b">•</span> ');
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(rObjet())}</title><style>@page{size:A4;margin:22mm 20mm}body{font:15pt/1.5 Georgia,"Times New Roman",serif;color:#000;background:#fff;margin:0}h1{font:700 13pt Arial,sans-serif;letter-spacing:.12em;margin:0 0 18mm}.b{font-weight:700}@media screen{body{max-width:170mm;margin:12mm auto}}</style><h1>PF BURKHARD</h1><div>${h}</div><script>setTimeout(()=>print(),400)<\/script>`);
+function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer",5000); return; }
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(rObjet())}</title><style>@page{size:A4;margin:18mm 18mm}body{font:14pt/1.5 Arial,Helvetica,sans-serif;color:#000;background:#fff;margin:0}h1{font-size:12pt;letter-spacing:.14em;margin:0 0 4mm}h2{font-size:20pt;margin:0 0 8mm}table{max-width:none!important}@media screen{body{max-width:180mm;margin:12mm auto}}</style><h1>POMPES FUNÈBRES BURKHARD</h1><h2>Récapitulatif des obsèques</h2>${rHTML(plus,true)}<script>setTimeout(()=>print(),400)<\/script>`);
   w.document.close(); }
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-recap]"); if(!a) return; ev.preventDefault(); recapOuvrir(); });
 
