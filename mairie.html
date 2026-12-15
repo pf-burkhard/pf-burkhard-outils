@@ -355,7 +355,7 @@ function manques(){ const m=[];
   if(!M) m.push("la mairie"); else if(!mailOk(adresse())) m.push("l'adresse mail de la mairie");
   if(!R) m.push("la demande");
   else{ for(const c of R.champs) if(c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
-    if(R.pj&&!PJ.length) m.push("la pièce jointe"); }
+    /* 15/12 (Nathan) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
 function maj(){ // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
@@ -365,7 +365,7 @@ function maj(){ // boutons Madame / Monsieur
   const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("dOu").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"✓ repris du dossier, rien à retaper":"repris du dossier : choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
   const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
-  $("pjAide").textContent=R&&R.pj?"Pour cette demande, "+R.pj+".":R?"Facultatif pour cette demande.":"Acte, déclaration, demande signée, pouvoir…";
+  $("pjAide").textContent=R&&R.pj?(PJ.length?"Pour cette demande, "+R.pj+".":"💡 Conseillé : "+R.pj.replace(/^il faut /,"")+". Vous pouvez envoyer sans et l'envoyer plus tard."):R?"Facultatif pour cette demande.":"Acte, déclaration, demande signée, pouvoir…";
   const m=manques(); $("bVoir").disabled=!!m.length||occupe;
   $("manque").innerHTML=m.length?"Il manque : <b>"+m.map(esc).join("</b>, <b>")+"</b>.":"✅ <b>Tout est prêt.</b> Le mail part de contact@"+(TQ?" (essai : seulement à "+esc(TQ)+")":" vers "+esc(adresse()))+"."; }
 
