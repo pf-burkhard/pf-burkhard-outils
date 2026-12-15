@@ -126,6 +126,10 @@ function pDate(s){ s=String(s||"").trim(); if(!s) return null; let g=s.replace(/
   const c=new Date(yy,mm-1,dd); if(c.getDate()!==dd) return false; return {d:c,txt:`${pad(dd)}/${pad(mm)}/${yy}`}; }
 function pHeure(s){ s=String(s||"").toLowerCase().replace(/\s/g,"").replace("h",":").replace(".",":"); if(!s) return null; if(/^\d{1,2}$/.test(s)) s+=":00"; if(/:$/.test(s)) s+="00"; const m=s.match(/^(\d{1,2}):(\d{2})$/); if(!m||+m[1]>23||+m[2]>59) return false; return {min:+m[1]*60+ +m[2],txt:`${+m[1]}h${m[2]}`}; }
 const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${t.slice(0,5)}`:t; };
+// inhumation « à la suite » de la cérémonie : même jour que la cérémonie, l'heure peut rester vide (cérémonie + 1 h dans le Planning)
+function suiteCer(){ return d.type==="Inhumation"&&d.cer==="Oui"&&!!d.cerD&&d.inD===d.cerD; }
+function inSuite(){ if(d.type==="Inhumation"&&!d.inD&&d.cer==="Oui"&&d.cerD&&pDate(d.cerD)) d.inD=d.cerD; }
+function inHeure(){ const h=pHeure(d.inH); if(h) return h; if(!suiteCer()) return h; const c=pHeure(d.cerH); return c?{min:c.min+60,txt:"à la suite"}:null; }
 function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=null) x.setMinutes(h.min); return x.toISOString(); }
 
 // ===================== Données =====================
@@ -186,19 +190,19 @@ const STEPS=[
    ${d.cer==="Oui"?`<label class="l">Lieu (tapez 3 lettres : bosco, rémi, salle…)</label><div class="ac"><input class="t" data-k="cerL" data-list="LIEUX" value="${esc(d.cerL)}" placeholder="église Saint-Rémi · Forbach"></div>
    <div class="row"><div><label class="l">Date</label>${dIn("cerD","18/12")}</div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14:30"></div></div>
    <label class="l">Boîte à dons</label>${seg("dons",["Oui","Non"])}`:""}`},
- {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&d.inH):false,
+ {id:"ensuite",t:"Ensuite",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&(d.inH||suiteCer())):false,
   sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.crema==="Saint-Avold"&&d.trD&&"🚐 transfert "+fdc(d.trD)+(d.trH?" "+d.trH:""),d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
-  html:()=>`<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
+  html:()=>{ inSuite(); return `<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
     <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00"></div></div>
     ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold (la veille)</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Heure de départ</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="14:00"></div></div><div class="hint">Se met tout seul dans le Planning et dans le bon de travail.</div></div>`:""}
     <label class="l">⚱️ Urne</label>${seg("urne",URNE)}${d.crema==="Sarrebruck"?`<label class="l">Urne cendrier</label>${seg("urneC",["Oui","Non"])}`:""}`:""}
    ${d.type==="Inhumation"?`<label class="l">Cimetière (commune)</label><div class="ac"><input class="t" data-k="cim" data-list="COMMUNES" value="${esc(d.cim)}" placeholder="Behren-lès-Forbach"></div>
-    <div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10:00"></div></div>
+    <div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="${d.cer==="Oui"&&d.cerD?"à la suite":"10:00"}"></div></div>${d.cer==="Oui"&&d.cerD?`<div class="hint">⛪ À la suite de la cérémonie ? Le jour est repris tout seul ; l'heure peut rester vide.</div>`:""}
     <label class="l">Concession</label>${seg("conc",["Existante","Nouvelle"])}
     <label class="l">Emplacement (si connu)</label><input class="t" data-k="emp" value="${esc(d.emp)}" placeholder="section · rangée · n°">
     <label class="l">Marbrier</label>${seg("mar",["Keskastel","LANTZ","Autre"])}
-    <label class="l">Croix de remarque</label>${seg("croix",["Oui","Non"])}`:""}`},
+    <label class="l">Croix de remarque</label>${seg("croix",["Oui","Non"])}`:""}`; }},
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",ok:()=>!!d._sent,sum:()=>"",
   html:()=>envoiHTML()}
 ];
@@ -241,7 +245,7 @@ function renderFiche(){
 function envoiHTML(){
   const P=problems(), M=missingSoft();
   if(d._sent) return `<button type="button" class="big ok" id="send">✅ Enregistré et envoyé à l'agence · ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())} <small>(recliquer = renvoyer une correction)</small></button>
-    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="../planning/" target="_blank" rel="noopener">📅 Voir le Planning</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
+    <div class="after"><a href="${ficheMissionURL()}" target="_blank" rel="noopener">🖨️ Imprimer les fiches de mission</a><a href="../planning/${TESTQ!=null?"?test="+encodeURIComponent(TESTQ):""}#defunt=${encodeURIComponent(d.nom.trim())}">📅 Voir le Planning</a><a data-new="1" href="#">🆕 Nouveau défunt</a></div>`;
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>
@@ -396,7 +400,7 @@ async function send(){
   try{
     const t=await token(SC_WRITE,true);
     const nom=(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
-    const dDec=pDate(d.deces), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?pDate(d.inD):null, hIn=pHeure(d.inH);
+    const dDec=pDate(d.deces), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?(inSuite(),pDate(d.inD)):null, hIn=inHeure();
     const agence=d.repos==="Forbach"?"Forbach":"Behren";
     // 1) Dossiers (création si nouveau, sinon mise à jour)
     let dos=d.dosId?{id:d.dosId}:null;
@@ -427,7 +431,7 @@ async function send(){
       ["Cérémonie",dCer&&iso(dCer,hCer),d.cerL,d.dons==="Oui"?"Boîte à dons":""],
       ["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold","Départ : "+reposTxt()],
       ["Crémation",dCr&&iso(dCr,hCr),d.crema,d.urne?"Urne : "+d.urne+(d.urneC==="Oui"?" · cendrier":""):""],
-      ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
+      ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
     const plErr=[];
     let plan=null; try{ plan=(await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t)).filter(v=>v.fields.Title===nom); }
     catch(x){ console.warn("planning : lecture",x); plErr.push("lecture impossible, rien n'a été ajouté au Planning"); }   // sans la lecture, on n'écrit pas : jamais de ligne en double
@@ -488,7 +492,7 @@ async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return
   if(d.cer==="Oui") add(d.cerD,d.cerH,"⛪","Cérémonie · "+(d.cerL||""),"#0071e3",[d.dons==="Oui"&&"Boîte à dons"]);
   if(d.type==="Crémation"&&d.crema==="Saint-Avold") add(d.trD,d.trH,"🚐","Transfert vers Saint-Avold","#ff9f0a",["Départ : "+esc(reposTxt())+" → crématorium de Saint-Avold"]);
   if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff3b30",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
-  if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
+  if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
   ev.sort((a,b)=>a.k-b.k);
   const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:""), n=new Date(), cejour=`${JOURS[n.getDay()]} ${pad(n.getDate())}/${pad(n.getMonth()+1)} à ${n.getHours()} h ${pad(n.getMinutes())}`;
   let F=null; try{ F=await fichesMission(); }catch(x){ console.warn("fiches de mission",x); }
