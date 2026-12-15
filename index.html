@@ -62,7 +62,6 @@ a.scan:hover{background:#fafafc}
 <div id="demoBar"></div>
 <a class="go" href="dossier.html"><i>＋</i><div><b>Nouveau dossier ou retrouver un défunt</b><span>Le nom se tape une seule fois : nécro, fiches porteurs, planning et bons suivent.</span></div><em>›</em></a>
 <div class="fb" id="fb"></div>
-<a class="scan" href="scans.html" data-qui><i>📎</i><div><b>Scans à ranger</b><span>Ce que vous scannez arrive ici : pour qui, quoi, et c'est rangé.</span></div><em id="nScan"></em></a>
 <div class="grid">
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b><span>Qui va où cette semaine, et les fiches à imprimer.</span></a>
 <div class="t"><i>📋</i><b>Suivis</b>
@@ -71,11 +70,12 @@ a.scan:hover{background:#fafafc}
 <a class="t" href="bons.html" data-qui><i>📨</i><b>Envoyer un bon</b><span>Gravure, médaillon, urne, Keskastel, LANTZ, crématorium, mairie.</span></a>
 <a class="t pt" href="porteurs.html" data-qui><i>👷</i><b>Déclarer les porteurs</b><span>À PRESTIM, jour et noms repris du Planning.</span></a>
 </div>
-<details class="plus"><summary>Plus <span>Encaissements, annuaire (dans l'ancienne appli)</span></summary>
+<details class="plus"><summary>Plus <span>Encaissements, annuaire, scans</span></summary>
 <nav class="pl">
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>💶</i><b>Encaissements</b><span>ouvre l'Appli Suivi : touchez ensuite « Encaissements »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📒</i><b>Annuaire</b><span>ouvre l'Appli Suivi : touchez ensuite « Annuaire »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📱</i><b>Appli Suivi BURKHARD</b><span>l'ancienne appli, pour tout le reste</span><em>›</em></a>
+<a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan">ranger un scan reçu</span><em>›</em></a>
 </nav></details>
 </main>
 <script>
@@ -111,7 +111,7 @@ a.scan:hover{background:#fafafc}
     var depuis=new Date(Date.now()-7*864e5).toISOString();
     var j=await (await fetch(G+"/"+encodeURIComponent(f.value[0].id)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=categories&$top=200",{headers:{Authorization:"Bearer "+t}})).json();
     var c=(j.value||[]).filter(function(m){ return !(m.categories||[]).some(function(x){ return /^📎 (Scan rangé|Pas à garder)$/.test(x); }); }).length;
-    n.textContent=c?c+" à ranger":"✓ à jour";
+    n.textContent=c?c+" à ranger":"rien à ranger";
   }catch(e){} };
   document.head.appendChild(s); })();
 </script>
