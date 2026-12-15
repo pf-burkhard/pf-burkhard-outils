@@ -31,6 +31,11 @@ a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgb
 .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .ch a{background:#f5f5f7;border-radius:13px;padding:11px 12px;font-weight:600;font-size:17px;white-space:nowrap}
 .ch a:hover{background:#e8f1fd;color:#0071e3}
+.scan{display:flex;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:16px 22px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+a.scan:hover{background:#fafafc}
+.scan i{font-style:normal;font-size:30px}.scan b{display:block;font-size:21px;font-weight:700}.scan span{display:block;color:#6e6e73;font-size:15.5px}
+.scan em{margin-left:auto;font-style:normal;background:#e8f1fd;color:#0071e3;font-weight:700;border-radius:980px;padding:6px 14px;font-size:16px;white-space:nowrap}
+.scan em:empty{display:none}
 .app{display:block;margin-top:26px;text-align:center;color:#0071e3;font-weight:600;font-size:16px}
 .app span{display:block;color:#86868b;font-weight:500;font-size:14px;margin-top:2px}
 @media(max-width:700px){main{padding:20px 14px 36px}h1{font-size:30px}.grid{grid-template-columns:1fr}.go{padding:20px;gap:14px}.go b{font-size:22px}.go em{display:none}.t{min-height:0}}
@@ -41,6 +46,7 @@ a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgb
 <div class="hd"><small class="m">PF BURKHARD</small><span data-qui-chip></span></div>
 <h1>Que voulez-vous faire ?</h1>
 <a class="go" href="dossier.html"><i>＋</i><div><b>Nouveau dossier ou retrouver un défunt</b><span>Le nom se tape une seule fois : nécro, fiches porteurs, planning et bons suivent.</span></div><em>›</em></a>
+<a class="scan" href="scans.html" data-qui><i>📎</i><div><b>Scans à ranger</b><span>Ce que vous scannez arrive ici : pour qui, quoi, et c'est rangé.</span></div><em id="nScan"></em></a>
 <div class="grid">
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b><span>Qui va où cette semaine, et les fiches à imprimer.</span></a>
 <div class="t"><i>📋</i><b>Suivis</b>
@@ -59,5 +65,26 @@ a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgb
   poser(q); document.addEventListener("pfqui",function(e){ poser(e.detail&&e.detail.qui); }); })();
 </script>
 <script src="lib/qui.js"></script>
+<script>
+/* « 📎 Scans à ranger » : le nombre s'affiche seulement si ce poste est déjà connecté à contact@ (sans rien demander). */
+(function(){ var n=document.getElementById("nScan"); if(!n) return;
+  if(/[?&]demo/.test(location.search)){ n.textContent="3 à ranger"; return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  var s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous";
+  s.onload=async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); var a=app.getAllAccounts()[0]; if(!a) return;
+    var t=(await app.acquireTokenSilent({scopes:["Mail.ReadWrite"],account:a})).accessToken, G="https://graph.microsoft.com/v1.0/me/mailFolders";
+    var f=await (await fetch(G+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",{headers:{Authorization:"Bearer "+t}})).json();
+    if(!f.value||!f.value[0]) f=await (await fetch(G+"/inbox/childFolders?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",{headers:{Authorization:"Bearer "+t}})).json();
+    if(!f.value||!f.value[0]) return;
+    var depuis=new Date(Date.now()-7*864e5).toISOString();
+    var j=await (await fetch(G+"/"+encodeURIComponent(f.value[0].id)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=categories&$top=200",{headers:{Authorization:"Bearer "+t}})).json();
+    var c=(j.value||[]).filter(function(m){ return !(m.categories||[]).some(function(x){ return /^📎 (Scan rangé|Pas à garder)$/.test(x); }); }).length;
+    n.textContent=c?c+" à ranger":"✓ à jour";
+  }catch(e){} };
+  document.head.appendChild(s); })();
+</script>
 </body>
 </html>
