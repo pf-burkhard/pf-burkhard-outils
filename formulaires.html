@@ -119,7 +119,7 @@ body.aFiche #msg,body.aFiche #info{grid-column:1/-1}
 body.aFiche #fiche{max-height:calc(100vh - 210px);overflow:auto;position:sticky;top:120px;border-radius:18px}
 @media(max-width:1200px){body.aFiche main>section{grid-template-columns:minmax(0,1fr)}body.aFiche #fiche{max-height:none;position:static;overflow:visible}body.aFiche #vwrap{height:80vh}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body>
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script></head><body>
 <header><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
 <button class="btn y" id="bLogin" hidden>🔑 Se connecter à contact@</button>
@@ -209,7 +209,7 @@ $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.
 // 15/12 : 🖨️ imprimer le bon rempli (le même PDF que celui qui part par mail), en plus de l'envoi
 $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom),pre=val(f.prenom),n=f.prenom.length?[nom.toUpperCase(),cap(pre)].filter(Boolean).join(" "):nom;
  const ti=f.short+" – "+f.type.split(" / ")[0]+(n?" – "+n:""),w=PFPRINT.ouvrir(ti);$("bPrint").disabled=true;
- try{const bytes=await doc.saveDocument();if(!PFPRINT.pdf(w,bytes,ti))throw new Error("fenêtre bloquée");say("🖨️ Le bon s'ouvre dans un nouvel onglet, prêt à imprimer. Si l'impression ne démarre pas : cliquez « 🖨️ Imprimer » en haut de cet onglet.")}
+ try{const bytes=await doc.saveDocument();if(!PFPRINT.pdf(w,bytes,ti))throw new Error("fenêtre bloquée");/* 16/12 : impression = une ligne « Info » au Journal (l'envoi, lui, est noté par le flux « Suivi des envois » grâce à l'objet normé) */try{if(window.PFJOURNAL&&n)PFJOURNAL.noter({nom:n,etape:"INFO",libelle:(f.g==="Crématoriums"?"Bon crématorium ":f.g==="Marbrerie"?"Bon marbrerie ":"Bon chambre funéraire ")+f.short+" imprimé",etat:"Info"},{app:PFBG.app,unique:10})}catch(x){console.warn("journal",x)}say("🖨️ Le bon s'ouvre dans un nouvel onglet, prêt à imprimer. Si l'impression ne démarre pas : cliquez « 🖨️ Imprimer » en haut de cet onglet.")}
  catch(x){console.warn("impression",x);PFPRINT.fermer(w);say("⚠️ L'impression n'a pas pu démarrer ("+x.message+"). Autorisez les fenêtres pour cette page, puis recliquez.",true)}
  finally{$("bPrint").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel

@@ -52,7 +52,7 @@ input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;f
 .foot{color:#86868b;font-size:13.5px;text-align:center;margin-top:14px}
 @media(max-width:520px){h1{font-size:30px}.row{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script></head>
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
@@ -203,6 +203,13 @@ $("mis").onclick=e=>{ if(e.target.closest("#cx")) demarrer(true); };
 $("days").onclick=e=>{ const b=e.target.closest("[data-j]"); if(b){ manuel=false; choisirJour(b.dataset.j,true); } };
 $("date").addEventListener("input",()=>{ if($("date").value){ manuel=false; choisirJour($("date").value,true); } });
 ["heure","autre"].forEach(id=>$(id).addEventListener("input",maj));
+/* 16/12 : « Ouvrir dans Outlook » = une ligne « Info » au Journal de chaque défunt du jour qui a des porteurs au Planning
+   (lib/journal.js ; ?demo : rien ; ?test= : lignes « SUPPRIMER TEST »). Le mail part d'Outlook : la page ne peut pas savoir
+   s'il est envoyé, d'où « Info ». Un 2e clic dans la demi-heure ne réécrit rien. */
+$("ouvrir").addEventListener("click",()=>{ if(!$("ouvrir").getAttribute("href")||!window.PFJOURNAL||!$("date").value) return;
+  const d=new Date($("date").value+"T12:00"), jj=pad(d.getDate())+"/"+pad(d.getMonth()+1), vus=new Set();
+  duJour(d).filter(l=>l.por.length).forEach(l=>{ const k=norm(l.title); if(vus.has(k)) return; vus.add(k);
+    PFJOURNAL.noter({nom:l.title,etape:"PORT",libelle:"Déclaration des porteurs préparée pour le "+jj+" (mail PRESTIM ouvert dans Outlook)",etat:"Info"},{app:()=>app,unique:30}).catch(x=>console.warn("journal",x)); }); });
 
 // ===================== Démarrage =====================
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
