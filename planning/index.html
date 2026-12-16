@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai · exemples";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:30;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:5px 12px;font:600 13px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);var b=document.body;if((parseFloat(getComputedStyle(b).paddingBottom)||0)<48)b.style.paddingBottom="48px";});}}catch(e){}})();</script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planning – PF BURKHARD</title>
@@ -278,17 +278,20 @@ async function charger(interactive){
 // exemples inventés (?demo=1) : la semaine affichée, rien n'est lu ni écrit
 function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return d; }; let id=1;
   const mk=(title,type,j,h,lieu,por,x)=>({id:id++,title,type,start:at(j,h),conf:false,lieu,empl:"",agence:"Behren",por:por||[],acc:"",statut:"Prévu",source:"Info de dossier",rem:"",contact:"",...(x||{})});
-  LINES=[mk("Jeanne EXEMPLE","Crémation",1,10,"Saint-Avold"),mk("Paul MODÈLE","Mise en bière",2,9,"Behren"),mk("Rose DÉMO","Mise en bière",3,8,"Behren",["Philippe","Pierre"]),
-    mk("Paul MODÈLE","Crémation",3,11.5,"Sarrebruck"),mk("Lucie SPÉCIMEN","Inhumation d'urne",3,14.5,"Stiring",["Freddy"],{source:"Planning"}),
-    mk("Rose DÉMO","Cérémonie",4,9.5,"Église Saint-Rémi, Forbach",["Philippe","Pierre","Denis","Nathan"]),mk("Rose DÉMO","Inhumation",4,10.5,"Forbach"),
-    mk("Louis MODÈLE","Cérémonie",4,14,"Église Saint-Blaise, Behren",["Philippe","Pierre"]),mk("Louis MODÈLE","Mise en bière",3,16,"Behren",["Philippe","Pierre"]),
-    mk("Anne ESSAI","Mise en bière",4,14,"Forbach",["Michel"]),mk("Marc ESSAI","Inhumation d'urne",4,15,"Behren",["Freddy"],{source:"Planning"})];
+  LINES=[mk("Jeanne EXEMPLE","Crémation",1,10,"Saint-Avold"),mk("Paul MODÈLE","Mise en bière",2,9,"Behren"),mk("Hélène MODÈLE","Mise en bière",3,8,"Behren",["Alex","Sam"]),
+    mk("Paul MODÈLE","Crémation",3,11.5,"Sarrebruck"),mk("Lucie SPÉCIMEN","Inhumation d'urne",3,14.5,"Stiring",["Luc"],{source:"Planning"}),
+    mk("Hélène MODÈLE","Cérémonie",4,9.5,"Église Saint-Rémi, Forbach",["Alex","Sam","Denis","Nathan"]),mk("Hélène MODÈLE","Inhumation",4,10.5,"Forbach"),
+    mk("Louis MODÈLE","Cérémonie",4,14,"Église Saint-Blaise, Behren",["Alex","Sam"]),mk("Louis MODÈLE","Mise en bière",3,16,"Behren",["Alex","Sam"]),
+    mk("Anne ESSAI","Mise en bière",4,14,"Forbach",["Camille"]),mk("Marc ESSAI","Inhumation d'urne",4,15,"Behren",["Luc"],{source:"Planning"})];
   const inf=(Title,o)=>INFO[norm(Title)]={Title,Civilite:"Madame",Repos:"Behren",Ceremonie:"Oui",Obseques:"Inhumation",MEBDate:"17/12/2026",MEBHeure:"16h",Cercueil:"TALLYS",...o};
-  inf("Rose DÉMO",{CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"9h30",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"10h30",MEBHeure:"8h"});
+  inf("Hélène MODÈLE",{CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"9h30",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"10h30",MEBHeure:"8h"});
   inf("Louis MODÈLE",{Civilite:"Monsieur",CeremonieLieu:"Église Saint-Blaise, Behren",CeremonieLe:"18/12/2026",CeremonieA:"14h",Cimetiere:"Behren",InhumLe:"18/12/2026",InhumA:"15h"});
   inf("Paul MODÈLE",{Civilite:"Monsieur",Ceremonie:"Non",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"17/12/2026",CremaA:"11h30",MEBDate:"16/12/2026",MEBHeure:"9h"});
-  PORTEURS=SECOURS.map((n,i)=>({n,t:"06 00 00 00 0"+i}));
-  DOSNOMS=["Rose DÉMO","Louis MODÈLE","Paul MODÈLE","Jeanne EXEMPLE","Marc ESSAI"]; }
+  PORTEURS=["Alex","Sam","Camille","Luc","Denis","Nathan"].map((n,i)=>({n,t:"06 00 00 00 0"+i}));   // prénoms inventés en exemple
+  /* Rose DÉMO : même histoire que sa page (dossier.html) : tout est fait, 3 jours ouvrés plus tôt (jamais un dimanche) */
+  const R=(h)=>{ const x=new Date(); x.setDate(x.getDate()-3); if(!x.getDay()) x.setDate(x.getDate()-1); x.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return x; };
+  LINES.push({...mk("Rose DÉMO","Mise en bière",0,10,"Behren",["Alex","Sam"]),start:R(10),statut:"Fait"},{...mk("Rose DÉMO","Cérémonie",0,14.5,"Salle de cérémonie, Behren-lès-Forbach",["Alex","Sam"]),start:R(14.5),statut:"Fait"},{...mk("Rose DÉMO","Crémation",0,16.5,"Sarrebruck"),start:R(16.5),statut:"Fait",acc:"Alex"});
+  DOSNOMS=["Hélène MODÈLE","Louis MODÈLE","Paul MODÈLE","Jeanne EXEMPLE","Marc ESSAI"]; }
 
 // ===================== Écriture (liste Planning) =====================
 function toast(t,err){ const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2200); }
