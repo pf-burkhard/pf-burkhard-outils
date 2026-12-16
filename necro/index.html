@@ -417,7 +417,7 @@ const badge=w=>""; const badge0=w=>w==="n"?'<span class="pb n">📰 Nécro</span
    « Autorisation de publication de l'avis de décès ») signée par la famille, sinon l'avis ne part pas. Le choix est écrit
    dans l'objet et en haut du mail de l'avis (agence + marketing) et noté au Journal du dossier. */
 function reseauxOk(){ return d.reseaux==="non"||(d.reseaux==="oui"&&!!d.papierOk); }
-function reseauxBloque(){ toast(d.reseaux==="oui"?"🔒 Faites d'abord signer la page 2 du Pouvoir (D01) et cochez « Papier signé », ou choisissez Non":"🔒 Choisissez d'abord : l'avis paraît-il sur Facebook et les réseaux ? Oui ou Non",9000); try{ const i=STEPS.findIndex(x=>x.id==="avis"); goStep(i<0?STEPS.length-1:i); }catch(x){} }
+function reseauxBloque(){ toast(d.reseaux==="oui"?"🔒 Faites d'abord signer la page 2 du Pouvoir (D01) et cochez « Papier signé », ou choisissez Non":"🔒 Choisissez d'abord : l'avis paraît-il sur Facebook et les réseaux ? Oui ou Non",9000); try{ const i=STEPS.findIndex(x=>x.keys&&x.subs&&x.subs.some(y=>y.id==="reseaux")); goStep(i<0?STEPS.length-1:i); }catch(x){} }
 function reseauxLib(){ return d.reseaux==="oui"?"Réseaux : Oui (papier signé)":"Réseaux : Non"; }
 async function reseauxJournal(){ if(!GRAPH_ON||!gAccount()) return;
   try{ const acc=gAccount(); let t; try{ t=(await msalApp.acquireTokenSilent({scopes:["Sites.ReadWrite.All"],account:acc})).accessToken; }catch(e){ t=(await msalApp.acquireTokenPopup({scopes:["Sites.ReadWrite.All"],account:acc})).accessToken; }
@@ -427,7 +427,7 @@ async function reseauxJournal(){ if(!GRAPH_ON||!gAccount()) return;
       body:JSON.stringify({fields:{Title:(tq?"SUPPRIMER TEST ":"")+nom,Etape:"N0",Libelle:"📱 "+reseauxLib(),Etat:"Info",Par:par||"Page Nécro & avis",Quand:new Date().toISOString(),Origine:"Appli"}})});
     if(!r.ok) throw new Error(r.status); }
   catch(e){ console.warn("journal réseaux",e); toast("⚠️ Avis parti, mais le choix « réseaux » n'a pas pu s'écrire au Journal du dossier",8000); } }
-function reseauxHTML(){ return `<div class="rsxBox"><label class="rsxQ">📱 Parution de l'avis sur les réseaux sociaux <span class="rsxReq">· obligatoire</span></label><div class="rsx">${pick("reseaux",[{v:"oui",e:"",t:"Oui"},{v:"non",e:"",t:"Non"}])}</div>
+function reseauxHTML(){ return `<div><p class="rsxReq" style="margin:0 0 10px">Obligatoire pour envoyer l'avis</p><div class="rsx">${pick("reseaux",[{v:"oui",e:"",t:"Oui"},{v:"non",e:"",t:"Non"}])}</div>
    ${d.reseaux==="oui"?`<div class="rsxWarn">📝 Faire signer la <b>page 2 du Pouvoir (D01)</b> par la famille, case <b>OUI</b> cochée.</div><label class="rsxChk"><input type="checkbox" data-k="papierOk" ${d.papierOk?"checked":""}> Papier signé</label>`:""}
    ${!d.reseaux?`<p class="rsxLock">🔒 Choisissez Oui ou Non pour envoyer l'avis.</p>`:d.reseaux==="oui"&&!d.papierOk?`<p class="rsxLock">🔒 L'avis part dès que « Papier signé » est coché.</p>`:""}</div>`; }
 const SUB=[
@@ -488,17 +488,19 @@ const SUB=[
   html:()=>`${MODE==="avis"?"":`<div class="only">🪧 Pour l'avis de décès seulement · n'apparaît jamais dans la nécro</div>`}<label>Où repose ${F()?"Madame":"Monsieur"} ?</label>${pick("repose",Object.entries(REPOSE).filter(([v])=>v!=="dom"||d.repose==="dom").map(([v,r])=>({v,e:{behren:"🏛️",pax:"🏛️",hab:"🏛️",morgue:"⚰️",dom:"🏠",autre:"✏️"}[v],t:r.t})))}
     ${d.repose==="morgue"?inp("morgueCom","Morgue de (commune)","Morsbach"):""}
     ${d.repose==="autre"?inp("reposeTxt","Repose… (fin de la phrase)","à la chambre funéraire de Sarreguemines"):""}`},
- {id:"avis",t:"L'avis de décès",ico:"🪧",keys:[],ok:()=>reseauxOk(),
+ {id:"reseaux",t:"Parution sur les réseaux sociaux",ico:"📱",keys:[],ok:()=>reseauxOk(),
+  html:()=>reseauxHTML()},
+ {id:"avis",t:"L'avis de décès",ico:"🪧",keys:[],ok:()=>true,
   html:()=>avisHTML()},
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",keys:["famMail","okFam"],ok:()=>ready().ok,
   html:()=>envoiHTML()}
-].filter(s=>MODE==="avis"?["sexe","nom","naiss","deces","photo","obseques","repose","avis"].includes(s.id):(s.id!=="photo"&&!(MODE==="necro"&&["avis","repose"].includes(s.id))));
+].filter(s=>MODE==="avis"?["sexe","nom","naiss","deces","photo","obseques","repose","reseaux","avis"].includes(s.id):(s.id!=="photo"&&!(MODE==="necro"&&["avis","repose","reseaux"].includes(s.id))));
 const GROUPS=[
  {id:"g_par",t:MODE==="avis"?"La photo":"La parution",ico:MODE==="avis"?"📷":"📰",ids:["parution","photo"]},
  {id:"g_defunt",t:"Le défunt",ico:"🕊️",ids:["sexe","nom","naiss","deces"]},
  {id:"g_vie",t:"Sa famille et sa vie",ico:"👨‍👩‍👧",ids:["couple","famille","vie"]},
  {id:"g_obs",t:"Les obsèques",ico:"⛪",ids:["obseques"]},
- {id:"avis",t:"L'avis de décès",ico:"🪧",ids:["repose","avis"]},
+ {id:"avis",t:"L'avis de décès",ico:"🪧",ids:["repose","reseaux","avis"]},
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",ids:["envoi"]}];
 const STEPS=GROUPS.map(g=>{ const S=g.ids.map(i=>SUB.find(s=>s.id===i)).filter(Boolean); if(!S.length) return null; if(g.id==="envoi") return S[0];
   return {id:g.id,t:g.t,ico:g.ico,subs:S,keys:[...new Set(S.flatMap(s=>s.keys))],ok:()=>S.every(s=>s.ok()),
@@ -594,7 +596,7 @@ function avisHTML(){
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>`<label>${l}</label><input data-av="${k}" spellcheck="true" lang="fr" value="${esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||""))}">`).join("")}
    ${A.edited?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>
    <div class="blk"><h3>🪧 L'avis</h3>
-   ${reseauxHTML()}${MODE==="both"?"":`<button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
+   ${MODE==="both"?"":`<button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
    <p class="olnote">Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word de l'avis déjà joint. Relisez, puis Envoyer.</p>
    `}${MODE==="avis"?`<button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">🖨 Imprimer l'avis</button>`:""}<div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 L\'envoi se fait à la dernière étape : ① la nécro, puis ② l\'avis.</p>':""}${MODE==="avis"?GO_INFO+'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
 }
