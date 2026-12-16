@@ -102,6 +102,9 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
 .agL{display:none}
+.leg i{border:1px solid rgba(0,0,0,.22);box-sizing:border-box}
+body.attente .leg,body.attente .gl{display:none!important}
+body.attente .top .nb,body.attente .vw{display:none!important}
 @media screen and (max-width:700px){.gl{display:none!important}
 /* la grille reste construite hors de l'écran (mêmes mesures qu'avant) pour que l'impression depuis le téléphone ne change pas */
 .body .ag{position:absolute!important;left:-99999px;top:0;width:940px;height:660px;visibility:hidden}.agL{display:block;margin-top:4px}
@@ -111,12 +114,17 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 .agL .m{position:static!important;height:auto!important;width:auto!important;white-space:normal;margin:0 0 8px;padding:8px 10px;font-size:16px;min-height:44px}
 .agL .m b,.agL .m span{white-space:normal;overflow:visible;text-overflow:clip}
 .agL .rien{color:var(--mute);font-size:15px;margin:0 0 6px}
+.leg{font-size:15px;gap:8px 16px;margin:4px 0 12px}.leg i{width:16px;height:16px;vertical-align:-3px}.leg .ordi{display:none}
+.top{gap:8px}.top h1{flex-basis:100%;margin:0}.top .sp,.top .who{display:none}
+.top #prev,.top #next{min-width:48px;font-size:22px;padding:4px 0}.top #wk{flex:1;text-align:center}
+.top #today{flex-basis:100%;order:5}.top #reload,.top #print{flex:1;order:6}
+.agL .login{margin:10px 0}
 .agL .aj{display:block;width:100%;min-height:44px;border:1px dashed #c7c7cc;border-radius:12px;background:none;color:var(--blue);font-weight:600;font-size:16px;margin:0 0 6px}}
 </style>
 </head>
 <body>
 <div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Planning</h1><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button>
-  <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Recharger">⟳</button><button class="nb" id="print">🖨 Semaine</button></div>
+  <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Actualiser">⟳ Actualiser</button><button class="nb" id="print">🖨 Semaine</button></div>
 <p class="pfSub" style="margin:4px 0 10px;color:#6e6e73;font-size:15px;line-height:1.4">Qui fait quoi, et quand. Touchez une carte pour la fiche de mission, les porteurs ou l'impression.</p>
 <div id="testBar"></div>
 <div id="dosB"></div>
@@ -126,7 +134,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 <div class="gl">↔ Faites glisser pour voir les autres jours</div>
 <div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" hidden></aside></div>
 <div class="agL" id="agL"></div>
-<div class="leg"><span><i style="background:#fef9c3"></i>Cérémonie</span><span><i style="background:#e0f2fe"></i>Sarrebruck</span><span><i style="background:#fff7ed"></i>Saint-Avold</span><span><i style="background:#f5f3ff"></i>Mise en bière</span><span><i style="background:#eef2ff"></i>Inhumation</span><span><i style="background:#ecfdf5"></i>Urne</span><span><i style="background:#fff;border:2px solid #e11d48"></i>Contour rouge = il manque quelqu'un</span><span style="color:#86868b">Un clic sur un créneau = poser une urne</span></div>
+<div class="leg"><span><i style="background:#fef9c3"></i>Cérémonie</span><span><i style="background:#e0f2fe"></i>Sarrebruck</span><span><i style="background:#fff7ed"></i>Saint-Avold</span><span><i style="background:#f5f3ff"></i>Mise en bière</span><span><i style="background:#eef2ff"></i>Inhumation</span><span><i style="background:#ecfdf5"></i>Urne</span><span><i style="background:#fff;border:2px solid #e11d48"></i>Contour foncé = il manque quelqu'un</span><span class="ordi" style="color:#86868b">Un clic sur un créneau = poser une urne</span></div>
 <dialog id="pose"></dialog>
 <div id="toast"></div>
 <script>
@@ -236,7 +244,7 @@ const acc=()=>app&&app.getAllAccounts()[0]||null;
 /* Adresse de retour de la connexion Microsoft : seule la page necro/ est déclarée dans Entra
    (vérifié le 15/12/2026 : planning/ et info-dossier/ répondent AADSTS50011). On passe donc par elle. */
 const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
-async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas (réseau). Vérifiez la connexion internet puis touchez le bouton.")); document.head.appendChild(sc); });
   app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
   try{ await app.handleRedirectPromise(); }catch(x){} return app; }
 async function token(sc,interactive){ await msalInit(); const a=acc();
@@ -473,8 +481,10 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&SEL!=null&&!$("pos
 // ===================== Démarrage =====================
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : seules les lignes « SUPPRIMER TEST » sont affichées, et ce qui est posé ici est marqué « SUPPRIMER TEST ».</div>`;
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu ni enregistré.</div>`;
-function connexion(msg){ $("ag").style.display="block"; $("ag").innerHTML=`<div class="login"><h2>📅 Planning</h2><p>${esc(msg||"Connecte-toi avec le compte de l'agence pour voir le planning.")}</p><button class="go" id="login" style="width:100%">Se connecter (contact@)</button></div>`;
-  $("login").onclick=()=>recharger(true); }
+function connexion(msg){ document.body.classList.add("attente");
+  const h=`<div class="login"><h2>📅 Planning</h2><p>${esc(msg||"Pour voir le planning, connectez-vous une fois avec le compte de l'agence.")}</p><button class="go lg" style="width:100%;min-height:48px">Se connecter (contact@)</button></div>`;
+  $("ag").style.display="block"; $("ag").innerHTML=h; $("agL").innerHTML=h;   // #agL = ce que voit le téléphone (16/12/2026)
+  document.querySelectorAll(".lg").forEach(b=>b.onclick=()=>recharger(true)); }
 const duDossier=l=>!!DEF&&(norm(l.title)===norm(DEF)||norm(l.title).endsWith(" "+norm(DEF)));
 function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa prochaine mission, sa carte ouverte
   if(!DEF||DEFVU) return; DEFVU=true;
@@ -482,8 +492,9 @@ function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa proch
   const c=D.find(l=>l.start>=auj)||D[D.length-1]||L[0];
   if(c){ if(c.start) W=lundi(c.start); SEL=c.id; $("dosB").innerHTML=""; }
   else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/#defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
-async function recharger(interactive){ try{ await charger(interactive); versDossier(); $("ag").style.display="grid"; dessiner(); }
+async function recharger(interactive){ try{ await charger(interactive); versDossier(); document.body.classList.remove("attente"); $("ag").style.display="grid"; dessiner(); }
   catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
+document.body.classList.add("attente"); $("agL").innerHTML=`<p class="rien" style="padding:20px 4px">Chargement du planning…</p>`;
 recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
