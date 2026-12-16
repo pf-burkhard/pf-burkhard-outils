@@ -61,6 +61,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .ap{display:flex;align-items:center;gap:14px;background:#fff7e6;border-radius:20px;padding:12px 20px;margin-top:16px;color:#1d1d1f;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .ap:hover{background:#fff2d6}.ap i{font-style:normal;font-size:24px;line-height:1}.ap span{min-width:0}.ap b{display:block;font-size:17px;font-weight:700}.ap small{display:block;font-size:14px;color:#6e6e73}.ap em{margin-left:auto;font-style:normal;color:#b9a77a;font-size:26px;line-height:1}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.pro1{display:inline-block;margin:14px 0 4px;padding:10px 16px;border-radius:12px;background:#eaf3ff;color:#0058b0;font-weight:700;font-size:16px;text-decoration:none}.pro1:hover{background:#d8e9ff}.pro1.nb{background:#f2f2f7;color:#1d1d1f}
 .tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 22px 20px;text-decoration:none;color:#1d1d1f;border:2px solid transparent;min-height:190px}
 .tile:hover{border-color:#0071e3}
 .tile .e{font-size:38px;line-height:1.1}
@@ -154,8 +155,8 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 .pro0 em{font-style:normal;flex:none;background:#0071e3;color:#fff;border-radius:980px;padding:9px 18px;font-weight:700;font-size:16px;white-space:nowrap}
 a.pro0:hover em{background:#0077ed}
 h2.qv{font-size:26px;margin:30px 2px 14px}
-.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.g6 .tile{grid-column:span 2}.g6 .tile:nth-child(4),.g6 .tile:nth-child(5){grid-column:span 3;min-height:120px}
-.g6 .tile{min-height:160px;padding:22px 22px 20px;cursor:pointer}
+.g6{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}.g6 .tile,.g6 .tile:nth-child(4),.g6 .tile:nth-child(5){grid-column:auto;min-height:0}
+.g6 .tile{padding:14px 14px 12px;cursor:pointer;gap:4px}.g6 .tile .e{font-size:26px}.g6 .tile b{font-size:17px}.g6 .tile small{font-size:13px}.g6 .tile .cs{display:none!important}
 .g6 .tile small:empty{display:none}
 .okT{color:#187a33;font-weight:700}.orT{color:#b25000;font-weight:700}
 .g6 .tile .st{align-self:flex-start}
@@ -252,27 +253,26 @@ dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
  <h1 id="dT"><span id="dN"></span></h1>
  <p id="dS"></p>
+ <!-- 16/12 18 h 58 (Nathan) : « Ce qu'on sait » en premier, puis la chose à faire, puis les boutons (petits, sans annotations) -->
+ <div class="sait2"><div id="dEtat" hidden></div><div id="dSait" hidden></div></div>
  <div id="dPro"></div><!-- 16/12 17 h (Nathan : « on ne sait plus par où rentrer ») : UNE chose à faire maintenant, avec son bouton -->
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
- <h2 class="qv">Que voulez-vous faire&nbsp;?</h2>
  <div class="g6">
   <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
   <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small id="sPla"></small></a>
-  <a class="card tile" id="tBon" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">✉️</span><b>Envoyer un bon</b><small id="sBon">Crématorium, chambre funéraire, gravure, urne, mairie…</small></a>
-  <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM">Une fiche par mission, toute remplie</small></a>
+  <a class="card tile" id="tBon" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">✉️</span><b>Envoyer un bon</b><small id="sBon"></small></a>
+  <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM"></small></a>
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small id="sNec"></small></a>
  </div>
  <div id="dCom" hidden></div><!-- 16/12 (Nathan) : fiches commencées et pas encore envoyées, sur n'importe quel poste (lib/saisie-partagee.js) -->
  <p class="libre" id="dLibre" hidden></p>
- <h2 class="qv" id="hSait">Ce qu'on sait</h2><!-- 16/12 18 h 05 (Nathan : « ce qu'on sait, c'est important de le montrer ») : toujours ouvert -->
- <div class="sait2"><div id="dEtat" hidden></div><div id="dSait" hidden></div></div>
  <h3 class="plab">Pour en savoir plus</h3>
  <div class="card plis">
-  <details id="pSuiv"><summary><b>Où ça en est</b><span id="rSuiv">Urne, gravure, médaillon, marbrerie</span></summary>
+  <details id="pSuiv"><summary><b>Où ça en est</b><span id="rSuiv"></span></summary>
    <div class="pin"><div class="card list" id="suivis"></div><div id="suivisAutre"></div><div id="gestes" hidden></div></div></details>
   <details id="pFil"><summary><b>Ce qui a été fait</b><span id="rFil"></span></summary>
    <div class="pin"><div id="dFil" hidden></div></div></details>
-  <details id="pEnc"><summary><b>Encaissements</b><span>Chèque, espèces, débours</span></summary>
+  <details id="pEnc"><summary><b>Encaissements</b></summary>
    <div class="pin"><div id="dEnc" hidden></div></div></details><!-- 16/12 18 h 05 (Nathan) : peu utilisé, la tuile est retirée -->
  </div>
  <div id="dFiches" data-off="1" hidden></div><p class="intro" id="dI" hidden></p>
@@ -678,10 +678,11 @@ function etatFM(d){ const auj=new Date(); auj.setHours(0,0,0,0);
 const TXTC={tInf:{"À finir":"Finir l'Info de dossier","À reprendre":"Reprendre l'Info de dossier commencée","Pour commencer":"Remplir l'Info de dossier : tout part de là"},
   tNec:{"À finir":"Finir la Nécro & avis","Ensuite":"Rentrer la Nécro & avis"},tBon:{"Ensuite":"Envoyer le bon du crématorium"}};
 function voirPro(d,c,pro,sous){ const el=$("dPro");
-  if(c){ const t=c.t==="tPla"?(/accompagnant/.test(c.txt)?"Choisir l'accompagnant au Planning":"Poser les porteurs au Planning"):(TXTC[c.t]||{})[c.txt]||"";
-    const h=c.bon?(BONS.find(x=>x[4]===c.bon)||[])[2]:null, href=h?vers(h):$(c.t).getAttribute("href")||"#";
-    if(t){ el.innerHTML=`<a class="pro0" id="aPro" href="${esc(href)}"><i aria-hidden="true">👉</i><span><b>À faire maintenant :</b> ${esc(t)}${pro?`<small>${esc(pro)}</small>`:""}</span><em>Le faire ›</em></a>`; return; } }
-  el.innerHTML=pro?`<div class="pro0"><i aria-hidden="true">👉</i><span><b>Prochaine étape :</b> ${esc(pro)}${sous?`<small>${esc(sous)}</small>`:""}</span></div>`:""; }
+  /* 16/12 18 h 55 (Nathan) : les porteurs ne se posent plus au Planning : ils se tapent sur la fiche de mission */
+  if(c){ const t=c.t==="tPla"?"Faire la fiche de mission":(TXTC[c.t]||{})[c.txt]||"";
+    const h=c.bon?(BONS.find(x=>x[4]===c.bon)||[])[2]:null, href=c.t==="tPla"?$("tFM").getAttribute("href")||"#":h?vers(h):$(c.t).getAttribute("href")||"#";
+    if(t){ el.innerHTML=`<a class="pro1" id="aPro" href="${esc(href)}">👉 ${esc(t)} ›</a>`; return; } }
+  el.innerHTML=pro?`<div class="pro1 nb">👉 ${esc(pro)}</div>`:""; }
 
 /* ---------- 📞 la famille à appeler (lib/appels.js) : le même NOM, et pas un autre prénom ---------- */
 const PETITS={M:1,MME:1,MLLE:1,MR:1,MONSIEUR:1,MADAME:1,MADEMOISELLE:1,FACTURE:1,SUPPRIMER:1,TEST:1};
@@ -913,7 +914,9 @@ function voirSuivis(d){ const S=PLUS.suiv?PLUS.suiv.filter(l=>garde(l.nom)&&meme
   const ordre=U?SUIVIS.slice().sort((a,b)=>(U.suiv.indexOf(a[2])+1||9)-(U.suiv.indexOf(b[2])+1||9)):SUIVIS,
     devant=x=>!U||U.suiv.includes(x[2])||S.some(l=>l.t===x[2]), A=ordre.filter(devant), B=ordre.filter(x=>!devant(x));
   $("suivis").innerHTML=A.map(ligne).join("");
-  autre("suivisAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne pour ce dossier.":"Crémation : ces suivis ne servent pas d'habitude.",B.length?`<div class="card list">${B.map(ligne).join("")}</div>`:""); }
+  /* 16/12 18 h 57 (Nathan) : une inhumation n'a JAMAIS d'urne : on n'en parle pas du tout */
+  const B2=ty==="Inhumation"?B.filter(x=>x[2]!=="u"):B;
+  autre("suivisAutre","Autre chose…",ty==="Inhumation"?"":"Crémation : ces suivis ne servent pas d'habitude.",B2.length?`<div class="card list">${B2.map(ligne).join("")}</div>`:""); }
 
 /* ---------- ⚱️ les gestes de l'urne (lib/gestes.js) : pas pour une inhumation sans urne au Planning ---------- */
 const gestesUtiles=d=>d.type!=="Inhumation"||d.plan.some(p=>URNES.includes(p.type));
@@ -929,7 +932,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("tFM").href=ficheURL(d); $("sFM").innerHTML=etatFM(d);
   if($("tEnc")) $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
-  const c=conseil(d,ty); ["tNec","tInf","tPla","tBon","tFM"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
+  const c=conseil(d,ty); ["tNec","tInf","tPla","tBon","tFM"].forEach(id=>{ const t=$(id), on=!!c&&(c.t==="tPla"?"tFM":c.t)===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
   const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};
   const bc=c&&c.bon;
@@ -938,9 +941,13 @@ function voir(){ const d=CUR; if(!d) return;
   const tri=L=>bc?L.filter(x=>x[4]===bc).concat(L.filter(x=>x[4]!==bc)):L;
   $("bons").innerHTML=tri(BONS.filter(devant)).map(bon).join("");
   $("pBonsS").textContent="Pour "+nomDe(d)+(ty?" · "+ty.toLowerCase()+" : le bon utile est en premier.":".");
-  autre("bonsAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne ni de crématorium pour ce dossier.":ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
-    BONS.filter(x=>!devant(x)).length?`<div class="bons">${BONS.filter(x=>!devant(x)).map(bon).join("")}</div>`:"");
+  const derriere=BONS.filter(x=>!devant(x)&&!(ty==="Inhumation"&&(x[4]==="urne"||x[4]==="crema")));   // inhumation : ni urne ni crématorium
+  autre("bonsAutre","Autre chose…",ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
+    derriere.length?`<div class="bons">${derriere.map(bon).join("")}</div>`:"");
   voirEtat(d,S,ty,c); voirCom(d);
+  /* 16/12 18 h 58 (Nathan : « les petites annotations, pourquoi tu les laisses ? ») : sous les boutons, seulement un statut court */
+  $("sPla").textContent=""; $("sBon").textContent=""; $("sInf").textContent=d.fait.info||d.fait.infoPoste?"✓ Envoyée":"";
+  $("sFM").textContent=/imprim/i.test($("sFM").textContent)&&/✓/.test($("sFM").textContent)?"✓ Imprimée":"";
   voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
@@ -953,7 +960,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("dLibre").hidden=!lu||!neuf&&!attend;
   $("rFil").textContent=F&&F.length?F.length+" action"+(F.length>1?"s":"")+(F[0].q?" · dernière "+leTxt(F[0].q):""):PLUS.jou?"rien encore":"";
   if(!F||!F.length) $("dFil").hidden=true;
-  $("rSuiv").textContent=(ty==="Crémation"?"Urne":ty==="Inhumation"?"Marbrerie, gravure, médaillon":"Urne, gravure, médaillon, marbrerie");
+  $("rSuiv").textContent="";
   $("pSuiv").hidden=!$("suivis").innerHTML.trim()&&!$("suivisAutre").innerHTML.trim(); }
 /* 16/12/2026 (Nathan) : ce qui a été tapé pour ce défunt et pas encore envoyé, sur n'importe quel poste */
 const EMO={"Nécro & avis":"📰","Bon de gravure":"🪦","Bon de médaillon":"🖼️","Bon d'urne":"⚱️","Marbrerie de Keskastel":"🏛️"};
@@ -968,10 +975,21 @@ function voirCom(d){ const el=$("dCom"); if(!el) return; const L=(PLUS.fic||[]).
 document.addEventListener("click",async e=>{ const b=e.target.closest(".crx"); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(!b.classList.contains("sur")){ b.classList.add("sur"); b.textContent="Sûr ? Supprimer"; setTimeout(()=>{ if(b.isConnected&&!b.disabled){ b.classList.remove("sur"); b.textContent="Supprimer"; } },5000); return; }
   b.disabled=true; b.textContent="Suppression…";
-  try{ if(window.PFSAISIE) await PFSAISIE.abandonner(b.dataset.sup);
+  try{ await supprimerFic(b.dataset.sup,b.dataset.nom,b.dataset.titre);
     PLUS.fic=(PLUS.fic||[]).filter(x=>!(x.titre===b.dataset.titre&&cle(x.nom)===cle(b.dataset.nom)));
     if(CUR) voirCom(CUR); }
-  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée (connexion à contact@ ?) : réessayez."); } },true);
+  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée ("+(x.message||x)+") : réessayez."); } },true);
+/* 16/12 18 h 57 (Nathan : toujours « n'a pas pu être supprimée » sur le PC de l'agence) : la page le fait elle-même, avec SA connexion
+   (celle qui a lu la liste), et retrouve le fichier par son nom si le numéro manque. Renommé « ⚠️ SUPPRIMÉ - … », jamais effacé. */
+async function supprimerFic(id,nom,titre){ if(DEMO) return;
+  const t=await token(SC_FILES,true), H={Authorization:"Bearer "+t}, DIRU="https://graph.microsoft.com/v1.0/me/drive/root:/"+SAISIES.split("/").map(encodeURIComponent).join("/")+":";
+  let n="";
+  if(id){ const g=await fetch("https://graph.microsoft.com/v1.0/me/drive/items/"+id+"?$select=name",{headers:H}); if(g.ok) n=(await g.json()).name||""; else id=""; }
+  if(!id){ const r=await fetch(DIRU+"/children?$top=999&$select=name,id",{headers:H,cache:"no-store"}); if(!r.ok) throw new Error("OneDrive "+r.status);
+    const f=((await r.json()).value||[]).find(x=>!/^⚠️ SUPPRIM/.test(x.name)&&cle(x.name.replace(/\.json$/i,"").split(" – ")[0].replace(/^⚠️ SUPPRIMER - TEST\s*/,""))===cle(nom)&&x.name.includes(titre));
+    if(!f) throw new Error("fichier introuvable"); id=f.id; n=f.name; }
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/items/"+id+"?@microsoft.graph.conflictBehavior=rename",{method:"PATCH",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({name:"⚠️ SUPPRIMÉ - "+(n||"fiche.json")})});
+  if(!r.ok) throw new Error("OneDrive "+r.status); }
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=nomDe(d); document.title=nomDe(d)+" – Dossier – Pompes Funèbres BURKHARD";
   suivisDemande(); voir();
