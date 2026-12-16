@@ -162,6 +162,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
   <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small>Qui y va, quel jour, à quelle heure.</small><small class="pro" id="pPla"></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
  </div>
  <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
+ <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
  <h2>Envoyer un bon</h2>
  <div class="bons" id="bons"></div>
  <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) -->
@@ -174,7 +175,8 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 </main>
 
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
-<script src="lib/appels.js"></script><!-- 📞 les familles à appeler (lecture seule ici) -->
+<script src="lib/appels.js"></script>
+<script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
 "use strict";
 /* ===================== Réglages ===================== */
@@ -618,6 +620,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("dI").textContent=c?"En bleu : la suite conseillée. Rien n'est obligatoire.":"Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.";
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
   voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
+  if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO});
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */
   const neuf=!d.id&&!Object.keys(d.fait).length&&!Object.keys(d.cours).length&&!d.plan.length&&!d.sais, lu=CONN==="ok"&&F&&!F.length&&(DEMO||PLUS.fini);
