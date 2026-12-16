@@ -153,7 +153,7 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 .pro0 em{font-style:normal;flex:none;background:#0071e3;color:#fff;border-radius:980px;padding:9px 18px;font-weight:700;font-size:16px;white-space:nowrap}
 a.pro0:hover em{background:#0077ed}
 h2.qv{font-size:26px;margin:30px 2px 14px}
-.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.g6 .tile{grid-column:span 2}.g6 .tile:nth-child(4),.g6 .tile:nth-child(5){grid-column:span 3;min-height:120px}
 .g6 .tile{min-height:160px;padding:22px 22px 20px;cursor:pointer}
 .g6 .tile small:empty{display:none}
 .okT{color:#187a33;font-weight:700}.orT{color:#b25000;font-weight:700}
@@ -169,7 +169,7 @@ h2.qv{font-size:26px;margin:30px 2px 14px}
 .plis summary:hover{background:#f5f9ff}.plis summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:-3px}
 .pin{padding:0 18px 18px}.pin .card{box-shadow:none;border:1px solid #ececf0}.pin>div>.card:first-child,.pin .etat{margin-top:0}
 .pin h2{font-size:18px}
-.pin .sait .sh h2,#dFil>h2{display:none}.pin .sait .sh:empty,.pin .sait .sh:has(h2:only-child){display:none}#dFil .fil{margin-top:0}
+.pin .sait .sh h2,#dFil>h2,.sait2 .sait .sh h2{display:none}.sait2 .sait .sh:not(:has(small)){display:none}.sait2 .sait{margin-top:12px}.sait2 .etat{margin-top:0}.pin .sait .sh:empty,.pin .sait .sh:has(h2:only-child){display:none}#dFil .fil{margin-top:0}
 dialog#pBons{border:0;border-radius:26px;padding:30px 32px;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px);box-shadow:0 20px 60px rgba(0,0,0,.18);color:#1d1d1f}
 dialog#pBons::backdrop{background:rgba(245,245,247,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog#pBons h2#pBonsT{margin:0 0 4px;font-size:28px!important;letter-spacing:-.3px}.pbs{margin:0 0 18px;color:#6e6e73}
@@ -179,9 +179,10 @@ dialog#pBons .bon.c{background:#eaf3ff;border-color:#0071e3}dialog#pBons .bon.c 
 dialog#pBons .bon::after{content:"›";margin-left:auto;color:#0071e3;font-size:24px;padding-left:8px}
 dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left:0}
 .fx{position:absolute;top:22px;right:24px;font:inherit;font-size:16px;font-weight:600;color:#0071e3;background:none;border:0;cursor:pointer;padding:8px}
-@media(max-width:820px){#dT{font-size:32px}.g6{grid-template-columns:1fr 1fr;gap:10px}.g6 .tile{min-height:0;display:flex;padding:16px}.g6 .tile .e{font-size:30px}.g6 .tile b{font-size:18px}
+@media(max-width:820px){#dT{font-size:32px}.g6{grid-template-columns:1fr 1fr;gap:10px}.g6 .tile,.g6 .tile:nth-child(4),.g6 .tile:nth-child(5){grid-column:auto}.g6 .tile{min-height:0;display:flex;padding:16px}.g6 .tile .e{font-size:30px}.g6 .tile b{font-size:18px}
  .pro0{flex-wrap:wrap}.pro0 em{margin-left:auto}.plis summary span{display:none}dialog#pBons{padding:24px 18px}}
 @media(max-width:420px){.g6{grid-template-columns:1fr}}
+#hSait{margin-top:30px}
 [hidden]{display:none!important}
 @media(max-width:820px){
  main{padding:12px 14px 44px}h1{font-size:30px}
@@ -253,23 +254,24 @@ dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
  <h2 class="qv">Que voulez-vous faire&nbsp;?</h2>
  <div class="g6">
+  <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
+  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small id="sPla"></small></a>
   <a class="card tile" id="tBon" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">✉️</span><b>Envoyer un bon</b><small id="sBon">Crématorium, chambre funéraire, gravure, urne, mairie…</small></a>
   <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM">Une fiche par mission, toute remplie</small></a>
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small id="sNec"></small></a>
-  <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
-  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small id="sPla"></small></a>
-  <a class="card tile" id="tEnc"><i class="cs"></i><span class="e">💶</span><b>Encaissement</b><small>Chèque, espèces, débours</small></a>
  </div>
  <div id="dCom" hidden></div><!-- 16/12 (Nathan) : fiches commencées et pas encore envoyées, sur n'importe quel poste (lib/saisie-partagee.js) -->
  <p class="libre" id="dLibre" hidden></p>
+ <h2 class="qv" id="hSait">Ce qu'on sait</h2><!-- 16/12 18 h 05 (Nathan : « ce qu'on sait, c'est important de le montrer ») : toujours ouvert -->
+ <div class="sait2"><div id="dEtat" hidden></div><div id="dSait" hidden></div></div>
  <h3 class="plab">Pour en savoir plus</h3>
  <div class="card plis">
-  <details id="pSait"><summary><b>Ce qu'on sait</b><span id="rSait">Repos, dates, famille, habits, papiers</span></summary>
-   <div class="pin"><div id="dEtat" hidden></div><div id="dSait" hidden></div><div id="dEnc" hidden></div></div></details>
   <details id="pSuiv"><summary><b>Où ça en est</b><span id="rSuiv">Urne, gravure, médaillon, marbrerie</span></summary>
    <div class="pin"><div class="card list" id="suivis"></div><div id="suivisAutre"></div><div id="gestes" hidden></div></div></details>
   <details id="pFil"><summary><b>Ce qui a été fait</b><span id="rFil"></span></summary>
    <div class="pin"><div id="dFil" hidden></div></div></details>
+  <details id="pEnc"><summary><b>Encaissements</b><span>Chèque, espèces, débours</span></summary>
+   <div class="pin"><div id="dEnc" hidden></div></div></details><!-- 16/12 18 h 05 (Nathan) : peu utilisé, la tuile est retirée -->
  </div>
  <div id="dFiches" data-off="1" hidden></div><p class="intro" id="dI" hidden></p>
  <dialog id="pBons" aria-labelledby="pBonsT"><form method="dialog"><button class="fx" aria-label="Fermer">Fermer</button></form>
@@ -900,7 +902,7 @@ function voir(){ const d=CUR; if(!d) return;
   if(!$("sNec").innerHTML) $("sNec").textContent="Avis de décès et nécrologie";
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=prochainePlan(d)?esc(prochainePlan(d)):d.plan.length?esc(d.plan.length+" au planning"):"Rien de posé pour l'instant";
   $("tFM").href=ficheURL(d); $("sFM").innerHTML=etatFM(d);
-  $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
+  if($("tEnc")) $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
   const c=conseil(d,ty); ["tNec","tInf","tPla","tBon","tFM"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
