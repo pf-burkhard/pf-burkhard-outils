@@ -682,10 +682,14 @@ const ETAPES=[{id:"sor",e:"🚐",l:"Sortie de corps",plan:["Sortie de corps","Tr
 /* une ligne du Journal qui dit qu'une étape a été FAITE (pas une demande, pas un bon, pas un mail à la mairie) */
 const PAS_PREUVE=/demande|bon |envoy|mairie|r[ée]cap|info de dossier|appel|relance|pr[ée]vu|annul/i;
 function preuveJournal(d,E){ if(!PLUS.jou) return null; const now=Date.now();
-  const L=PLUS.jou.filter(f=>garde(f.Title)&&(f.Etat==="Fait"||f.Etape==="RETOUR")&&E.jou.test(f.Libelle||"")&&!PAS_PREUVE.test(f.Libelle||"")
+  /* 16/12 (contrôle) : la SEULE preuve au Journal = un retour de mission reporté, et il ne prouve que la mise en bière.
+     Une fiche imprimée (FM), un débours tranché (ENC), un appel… ne disent pas que l'étape a eu lieu. */
+  if(E.id!=="meb") return null;
+  const L=PLUS.jou.filter(f=>garde(f.Title)&&f.Etape==="RETOUR"&&E.jou.test(f.Libelle||"")
     &&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&(cle(f.Title)===d.k||memeDefunt(d,f.Title))))&&f.Quand&&Date.parse(f.Quand)<=now)
     .sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand));
-  return L[0]?new Date(L[0].Quand):null; }
+  if(!L[0]) return null; const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(L[0].Motif||"");   // le jour de la mission (début du Motif), pas le jour de la saisie
+  return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(L[0].Quand); }
 /* « aujourd'hui à 14 h », « demain à 14 h », « jeu. 17/12 à 14 h » */
 function quandCourt(q,avecH){ const a=new Date(); a.setHours(0,0,0,0); const j=new Date(q); j.setHours(0,0,0,0); const n=Math.round((j-a)/864e5);
   const jour=n===0?"aujourd'hui":n===1?"demain":n===-1?"hier":jcourt(q); return jour+(avecH?" à "+hfr(q):""); }
