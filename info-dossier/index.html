@@ -63,7 +63,7 @@ textarea.t{min-height:60px;resize:vertical}
 .miss a{color:var(--blue);cursor:pointer;font-weight:600}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0071e3;color:#fff;border-radius:14px;padding:13px 20px;font-weight:600;transition:.25s;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.after a .rcEt{display:block;font-size:13px;font-weight:600;color:#86868b;margin-top:2px}.after a .rcEt.ok{color:#1d7a3a}.rcEtat{margin:-4px 0 10px;font-size:14px;font-weight:600;color:#86868b}.rcEtat.ok{color:#1d7a3a}
+.after a .rcEt{display:block;font-size:13px;font-weight:600;color:#86868b;margin-top:2px}.after a .rcEt.ok{color:#1d7a3a}.rcEtat{margin:-4px 0 10px;font-size:14px;font-weight:600;color:#86868b}.rcEtat.ok{color:#1d7a3a}.rcEtat.re,.after a .rcEt.re,#rcManque{color:#c2410c}
 .after a{display:block;background:#f5f5f7;border-radius:12px;padding:12px 14px;margin-top:8px;color:var(--ink);text-decoration:none;font-weight:600}
 .test{background:#fff3cd;color:#7a5b00;text-align:center;padding:6px;font-weight:700;font-size:14px}
 #dosBox.dosbar.pfdFind.pfdFind{position:relative!important}
@@ -77,7 +77,7 @@ textarea.t{min-height:60px;resize:vertical}
 #recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <div id="testBar"></div>
 <div class="top">
@@ -389,6 +389,8 @@ function rLignes(){ const L=[], R=(e,l,dt,h)=>L.push([e,l||"",rJour(dt),h||""]);
   if(d.pf==="Oui"&&d.famA) R("Arrivée de la famille",rLieuRepos(),d.mebD,rH(d.famA));
   if(d.mebD) R("Mise en bière",rLieuRepos(),d.mebD,rH(d.mebH));
   if(d.cer==="Oui") R("Cérémonie",String(d.cerL||"").replace(" · ",", "),d.cerD,rH(d.cerH));
+  /* 16/12 (Nathan) : on dit à la famille d'arriver 40 min avant la crémation, pour une vraie demi-heure de recueillement */
+  if(d.type==="Crémation"&&window.PFRECAP&&PFRECAP.arrivee(d.crH)) R("Arrivée de la famille",d.crema?"Crématorium de "+d.crema:"",d.crD,PFRECAP.arrivee(d.crH));
   if(d.type==="Crémation") R("Crémation",d.crema?"Crématorium de "+d.crema:"",d.crD,rH(d.crH));
   if(d.type==="Inhumation") R("Inhumation",d.cim?"Cimetière de "+d.cim:"",d.inD,!d.inH&&suiteCer()?"à la suite":rH(d.inH));
   return L; }
@@ -405,12 +407,13 @@ function rHTML(plus,imp){ const fam=rFam(), td='style="border:1px solid #bbb;pad
    <p>Bien cordialement,<br><b>L'équipe des Pompes Funèbres BURKHARD</b></p>`; }
 function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("dialog"); w.id="recapDlg"; document.body.appendChild(w); }
   w.innerHTML=`<form method="dialog" class="rc"><h2>💌 Récap pour la famille</h2>
-   <p class="rcEtat" id="rcEtat"></p><p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
+   <p class="rcEtat" id="rcEtat"></p><p class="rcEtat" id="rcManque"></p><p class="hint">Fait avec ce qui est saisi.${TEST?` · 🧪 TEST : ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}</p>
    <label class="l">✉️ Mail de la famille</label><input class="t" id="rcTo" type="email" placeholder="famille@exemple.fr" autocomplete="off">
    <label class="l">📝 De leur côté (facultatif, une ligne par chose)</label><textarea class="t" id="rcPlus" rows="2" placeholder="ex. apporter les vêtements avant mercredi"></textarea>
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
    <div class="rcB"><button type="button" class="go" id="rcSend">📨 Envoyer à la famille</button><button type="button" class="back" id="rcPrint">🖨️ Imprimer (A4)</button><button type="submit" class="back">Fermer</button></div></form>`;
   const P=$("rcPlus"), maj=()=>$("rcPrev").innerHTML=rHTML(P.value); maj(); P.oninput=maj;
+  const mq=window.PFRECAP?PFRECAP.manque(d):[]; $("rcManque").textContent=mq.length?"🟠 Il manque : "+mq.join(", "):"";
   $("rcPrint").onclick=()=>recapImprimer(P.value);
   $("rcSend").onclick=async()=>{ const to=$("rcTo").value.trim(); if(!TEST&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ toast("✋ Il manque le mail de la famille",4000); $("rcTo").focus(); return; }
     if(TEST&&!TEST_MAIL){ toast("🧪 Test sans adresse de l'agence : aucun mail ne part",5000); return; }
@@ -431,26 +434,31 @@ function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("�
 const R_LIB="Récap envoyé à la famille", QNOM={"Denis":"Denis LEROY","M. Burkhard":"Jean BURKHARD","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"};
 let RECAP_ETAT=null, RECAP_CLE="";   // null = pas encore lu (ou pas connecté) · false = pas encore envoyé · {quand,par}
 const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
+const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&/^sig:/.test(RECAP_ETAT.motif||"")&&RECAP_ETAT.motif.slice(4)!==PFRECAP.sig(d));   // 16/12 : une date a changé depuis l'envoi
 function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
   const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
+  if(rARenvoyer()) return "À renvoyer : une date a changé depuis l'envoi"+(isNaN(x)?"":" du "+z(x.getDate())+"/"+z(x.getMonth()+1));
   return isNaN(x)?"Déjà envoyé":"Envoyé le "+z(x.getDate())+"/"+z(x.getMonth()+1)+" à "+x.getHours()+" h "+z(x.getMinutes())+(p?" par "+(QNOM[p]||p):""); }
 function rEtatMaj(){ const t=rEtatTxt();
   document.querySelectorAll("[data-recap]").forEach(a=>{ let s=a.querySelector(".rcEt"); if(!t){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="rcEt"; a.appendChild(s); }
-    s.textContent=(RECAP_ETAT?"✓ ":"")+t; s.classList.toggle("ok",!!RECAP_ETAT); });
+    const ok=!!RECAP_ETAT&&!rARenvoyer(); s.textContent=(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t; s.classList.toggle("ok",ok); s.classList.toggle("re",!!RECAP_ETAT&&!ok); });
   const sb=$("rcSend"); if(sb) sb.textContent=RECAP_ETAT?"📨 Renvoyer à la famille":"📨 Envoyer à la famille";
-  const h=$("rcEtat"); if(h){ h.textContent=t?(RECAP_ETAT?"✓ ":"")+t:""; h.classList.toggle("ok",!!RECAP_ETAT); } }
+  const h=$("rcEtat"); if(h){ const ok=!!RECAP_ETAT&&!rARenvoyer(); h.textContent=t?(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!RECAP_ETAT&&!ok); } }
 async function recapEtat(){ const cle=norm(rNom())+"|"+(d.dosId||""); if(!cle||cle==="|") return; RECAP_CLE=cle;
   try{ const t=await token(SC_READ,false), n=norm(rNom());
-    const L=await gall(G+"Journal%20dossiers/items?$expand=fields($select=Title,Libelle,Par,Quand,DossierID)&$top=999",t);
+    const L=await gall(G+"Journal%20dossiers/items?$expand=fields($select=Title,Libelle,Par,Quand,DossierID,Motif)&$top=999",t);
     const m=L.map(v=>v.fields||{}).filter(f=>f.Libelle===R_LIB&&((d.dosId&&+f.DossierID===+d.dosId)||norm(f.Title)===n)).sort((a,b)=>Date.parse(b.Quand||0)-Date.parse(a.Quand||0))[0];
-    if(RECAP_CLE===cle) RECAP_ETAT=m?{quand:m.Quand,par:m.Par}:false; }catch(e){ if(RECAP_CLE===cle) RECAP_ETAT=null; }
+    if(RECAP_CLE===cle) RECAP_ETAT=m?{quand:m.Quand,par:m.Par,motif:m.Motif||""}:false; }catch(e){ if(RECAP_CLE===cle) RECAP_ETAT=null; }
   rEtatMaj(); }
-async function recapNoter(dest){ RECAP_ETAT={quand:new Date().toISOString(),par:QUI}; rEtatMaj();
+async function recapNoter(dest){ const sg=window.PFRECAP?"sig:"+PFRECAP.sig(d):""; RECAP_ETAT={quand:new Date().toISOString(),par:QUI,motif:sg}; rEtatMaj();
   try{ const t=await token(SC_WRITE,true);
-    await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli"}}); }
+    await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli",...(sg?{Motif:sg}:{})}}); }
   catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }
 setInterval(()=>{ if(!RECAP_ON||!document.querySelector("[data-recap]")||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
   if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
+/* 16/12 : arrivée par #…&recap=1 (bouton « 💌 Récap famille » du Planning et de la page du défunt) : la fenêtre du récap s'ouvre seule */
+(()=>{ if(!/(^|[#&])recap=1(&|$)/.test(location.hash)) return; let n=0; const k=setInterval(()=>{ n++; if(n>40){ clearInterval(k); return; }
+  if(RECAP_ON&&d&&d.nom&&d.nom.trim()){ clearInterval(k); setTimeout(recapOuvrir,1200); } },250); })();   // 1,2 s : le temps de reprendre l'Info de dossier du défunt
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-recap]"); if(!a) return; ev.preventDefault(); recapOuvrir(); });
 
 // ---------- saisie partagée entre les postes (Forbach ↔ Behren) ----------
