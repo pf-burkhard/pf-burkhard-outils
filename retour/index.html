@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8">
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retours de mission – Pompes Funèbres BURKHARD</title>
+<!-- 16/12/2026 (Nathan : « on n'a pas de retour de ce qui a été fait par les équipes », scellés, famille, habits).
+     Les porteurs ne touchent pas l'ordinateur : le RETOUR est la moitié du bas de chaque fiche de mission (fiche-mission.html),
+     ils le cochent sur place, plient la feuille et la rendent au bureau. Ici, au bureau : reporter une fiche rendue
+     en 1 écran (même ordre que le papier) → 1 ligne au « Journal dossiers » (Etape RETOUR), visible sur la page du défunt ;
+     « Qui l'a faite » corrige l'équipe du Planning si elle a changé.
+     Les règles et les questions sont dans ../lib/retours.js. ?demo : exemples, rien n'est écrit. ?test=… : lignes « SUPPRIMER TEST ». -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:880px;margin:0 auto;padding:18px 24px 56px}
+a{color:#0071e3}
+.haut{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:4px 0 14px}
+.home{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;min-height:44px;border-radius:10px;background:#fff;color:#0071e3;border:1px solid #cfe3fb;font-size:15px;font-weight:700;text-decoration:none}
+.top{display:inline-flex;align-items:center;min-height:44px;color:#0071e3;text-decoration:none;font-weight:600;font-size:16px;padding:6px 2px;background:none;border:0;cursor:pointer;font-family:inherit}
+.pfEye{display:block;color:#86868b;font-weight:600;font-size:13px;margin:0 0 2px 2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+h2{margin:30px 2px 10px;font-size:20px;font-weight:700}
+.s{margin:6px 2px 18px;color:#6e6e73;font-size:17px}
+.card{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 20px;min-height:64px;color:#1d1d1f;border-top:1px solid #f0f0f2;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left;cursor:pointer}
+.list .row:first-child{border-top:0}.row:hover{background:#f5f9ff}
+.rn{min-width:0;flex:1 1 auto}.rn b{display:block;font-size:19px;font-weight:700}.rn span{display:block;font-size:14px;color:#6e6e73;margin-top:1px}
+.row em{font-style:normal;color:#c7c7cc;font-size:24px;line-height:1}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#f0f0f2;color:#424245}
+.chip.o{background:#fff1dc;color:#8a4b00}.chip.v{background:#e9f7ed;color:#187a33}.chip.b{background:#eaf3ff;color:#0058b0}
+.orange{border-radius:24px;background:#fff4e5;overflow:hidden}.orange .row{border-color:#f7dfbf}.orange .row:hover{background:#ffedd2}
+.vide{padding:18px 22px;color:#6e6e73;font-size:16px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.btn{min-height:50px;font:inherit;font-size:17px;font-weight:700;border-radius:14px;padding:12px 20px;cursor:pointer;border:1.5px solid #0071e3;background:#fff;color:#0071e3;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.p{background:#0071e3;color:#fff}.btn:disabled{background:#e8e8ed;border-color:#e8e8ed;color:#86868b;cursor:not-allowed}
+.btn.s{min-height:40px;font-size:15px;padding:7px 14px;border-radius:12px}
+details.dej summary{cursor:pointer;list-style:none;margin:30px 2px 10px;font-size:20px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+details.dej summary::-webkit-details-marker{display:none}details.dej summary span{color:#6e6e73;font-weight:500;font-size:15px}
+/* le formulaire : libellé AU-DESSUS, grosses cases pleine largeur (règle de Nathan 15/12) */
+.rap{padding:16px 22px;margin:0 0 14px}.rap b{font-size:22px}.rap span{display:block;color:#6e6e73;font-size:15px;margin-top:2px}
+.sec{margin:22px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#86868b}
+.q{padding:16px 22px;border-top:1px solid #f0f0f2}.q:first-child{border-top:0}
+.q label,.q .l{display:block;font-size:17px;font-weight:700;margin:0 0 8px 2px}
+.q .aide{font-size:14px;color:#6e6e73;margin:8px 2px 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:52px;font:inherit;font-size:17px;font-weight:600;border-radius:14px;padding:10px 18px;cursor:pointer;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;flex:1 1 180px;text-align:left}
+.seg button[aria-pressed="true"]{border-color:#0071e3;background:#eaf3ff;color:#0058b0}
+.seg button.al[aria-pressed="true"]{border-color:#e08a00;background:#fff4e5;color:#8a4b00}
+.q input,.q textarea{font:inherit;font-size:19px;border:1.5px solid #d2d2d7;border-radius:14px;padding:12px 14px;min-height:54px;width:100%;background:#fff;color:#1d1d1f}
+.q textarea{min-height:110px;resize:vertical}
+.q input:focus,.q textarea:focus,.btn:focus-visible,.seg button:focus-visible,.row:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:1px}
+.sub{margin-top:12px}
+.alerte{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:#fff4e5;color:#8a4b00;font-size:16px;font-weight:600}
+.ok{margin:14px 0 0;padding:14px 18px;border-radius:14px;background:#e9f7ed;color:#187a33;font-size:17px;font-weight:600}
+.note{margin:18px 2px 0;color:#6e6e73;font-size:15px}
+.login{padding:28px;text-align:center}.login h2{margin:0 0 8px}
+@media (max-width:600px){main{padding:12px 14px 48px}h1{font-size:28px}.seg button{flex:1 1 100%}}
+</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body>
+<main>
+<nav class="haut"><a class="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a><button class="top" id="bRet" hidden>‹ Tous les retours</button></nav>
+<div id="bandeau"></div>
+<small class="pfEye">Pompes Funèbres BURKHARD</small>
+
+<section id="vL">
+ <h1>Retours de mise en bière</h1>
+ <p class="s">Le retour est le bas de la fiche de mise en bière&nbsp;: scellés posés, avis de vitrine, photo, fleurs, bijoux, tenture, registre. Les porteurs le cochent, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
+ <div class="alerte" id="zErr" hidden></div>
+ <div id="zA"></div>
+ <h2>À venir · le retour sort avec la fiche de mission</h2>
+ <div class="card list" id="zV"></div>
+ <details class="dej" id="dD"><summary>✓ Déjà reportés <span id="nD"></span></summary><div class="card list" id="zD"></div></details>
+ <p class="note">Scellés (CGCT L. 2213-14 et R. 2213-45)&nbsp;: obligatoires pour toute crémation, posés devant un policier, un agent de police municipale ou le garde champêtre&nbsp;; pour un transport hors de la commune, nous fermons devant un membre de la famille, sinon devant la police. La fiche le rappelle aux porteurs.</p>
+</section>
+
+<section id="vF" hidden></section>
+</main>
+
+<script src="../lib/retours.js"></script>
+<script>
+{
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test");
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const qui=()=>{ try{ return (window.PFQUI&&PFQUI.get())||""; }catch(e){ return ""; } };
+const R=PFRETOUR, auj=R.ymd(new Date()), plus=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return R.ymd(d); };
+const dmy=s=>{ const d=new Date(s); return isNaN(d)?"":String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"); };
+if(DEMO) $("bandeau").innerHTML='<div class="demo">👀 Exemples inventés : rien n’est lu ni écrit.</div>';
+else if(TEST) $("bandeau").innerHTML='<div class="demo">🧪 Mode test : les retours sont écrits « SUPPRIMER TEST … ».</div>';
+
+// ---------- connexion Microsoft (compte contact@, comme Planning) ----------
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+let app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+async function msalInit(){ if(app) return app;
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas (réseau). Vérifiez la connexion internet.")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  try{ return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({scopes:sc,account:a||undefined,loginHint:BOX,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+
+// ---------- liste ----------
+let M=[], CUR=null, REP={};
+function ligne(m,o){ o=o||{};
+  const sc=m.cremation&&m.secs.includes("meb")?(m.demScel?`<span class="chip b">scellés demandés le ${dmy(m.demScel)}</span>`:`<span class="chip o">scellés : pas de demande vue</span>`):"";
+  const sub=[R.jourTxt(m.jour)+(m.heure?" · "+m.heure:""),m.por.join(", ")||"équipe pas encore notée"].join(" · ");
+  const fin=o.vue?`<span class="chip ${/⚠️/.test(m.retour.Libelle||"")?"o":"v"}">${/⚠️/.test(m.retour.Libelle||"")?"⚠️ à regarder":"✓ reporté"}</span>`
+    :`<em>›</em>`;
+  return `<button class="row" data-m="${esc(m.k)}"><div class="rn"><b>${esc(m.nom)}</b><span>${esc(m.titre)}</span><span>${esc(sub)}</span>${sc?`<span style="margin-top:4px">${sc}</span>`:""}${o.vue?`<span>${esc((m.retour.Libelle||"").replace(/^⚠️ /,"").replace(/^Retour de mission : /,""))}</span>`:""}</div>${fin}</button>`; }
+function dessiner(){
+  const a=M.filter(m=>!m.retour&&m.jour<=auj&&(DEMO||m.jour>=R.DEBUT)), v=M.filter(m=>m.jour>auj), d=M.filter(m=>m.retour).reverse();
+  $("zA").innerHTML=`<h2>${a.length?"⏳ À reporter · fiche rendue ?":"✓ Rien à reporter"}</h2>`+(a.length?`<div class="orange">${a.map(m=>ligne(m)).join("")}</div>`
+    :`<div class="card vide">Toutes les mises en bière passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
+  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mise en bière prévue au Planning pour les 7 prochains jours.</div>`;
+  $("nD").textContent=d.length?"("+d.length+")":""; $("zD").innerHTML=d.length?d.map(m=>ligne(m,{vue:1})).join(""):`<div class="vide">Aucun retour reporté pour l'instant.</div>`;
+}
+async function charger(interactive){
+  try{ const r=await R.lire({demo:DEMO,test:TEST,de:plus(-14),a:plus(7),jeton:sc=>token(sc,interactive)}); M=r.missions;
+    $("zErr").hidden=!r.err.length; $("zErr").textContent=r.err.length?"Le Journal n'a pas pu être lu : la liste « à reporter » peut être fausse. Rechargez la page dans un instant.":"";
+    dessiner(); return true; }
+  catch(e){ if(/pas connecté|interaction_required|no_account/i.test(String(e&&(e.message||e.errorCode)))){ connexion(); return false; }
+    $("zErr").hidden=false; $("zErr").textContent="Le Planning n'a pas pu être lu ("+(e.message||e)+"). Rechargez la page ; si cela revient, vérifiez que ce poste est connecté avec contact@."; return false; } }
+function connexion(){ $("zA").innerHTML=`<div class="card login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste&nbsp;: ensuite les missions du Planning arrivent toutes seules.</p><button class="btn p" id="co">Se connecter</button></div>`;
+  $("co").onclick=async()=>{ $("co").disabled=true; $("co").textContent="Un instant…"; if(!await charger(true)){ $("co").disabled=false; $("co").textContent="Se connecter"; } }; }
+
+// ---------- reporter une fiche (même ordre que le papier) ----------
+function ouvrir(k){ const m=M.find(x=>x.k===k); if(!m) return;
+  if(m.retour){ voirRetour(m); return; }
+  CUR=m; REP={}; const Qs=R.questions(m);
+  let h=`<div class="card rap"><b>${esc(m.nom)}</b><span>${esc(m.titre)} · ${esc(R.jourTxt(m.jour))}${m.heure?" · "+esc(m.heure):""}</span><span>${esc(m.por.join(", "))}</span></div>
+    <p class="s" style="margin-top:0">Recopiez ce qui est coché sur la fiche. Une case vide sur le papier&nbsp;: laissez vide ici aussi.</p>`;
+  let sec=null, open=false;
+  Qs.forEach(q=>{ if(q.sec!==sec){ if(open) h+=`</div>`; sec=q.sec; h+=`<div class="sec">${esc(q.sec?R.TITRE[q.sec]:"Pour finir")}</div><div class="card">`; open=true; }
+    h+=`<div class="q">`+(q.txt?`<label for="qNote">${q.ico?q.ico+" ":""}${esc(q.lab)}</label><textarea id="qNote" placeholder="Ce qui est écrit en bas de la fiche"></textarea>`
+      :`<span class="l">${q.ico?q.ico+" ":""}${esc(q.lab)}${q.multi?` <span style="font-weight:400;color:#6e6e73">(touchez chaque case cochée sur la fiche)</span>`:""}</span><div class="seg${q.multi?" multi":""}" data-q="${q.id}">${q.ch.map(c=>`<button type="button" class="${(q.alerte||[]).includes(c)?"al":""}" aria-pressed="false" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`
+        +(q.heure?`<div class="sub" id="scDet" hidden><label for="qH">À quelle heure ?</label><input id="qH" type="time" style="max-width:220px"></div><p class="aide">${esc(q.aide||"")}</p>`:"")
+        +(q.id==="scel"&&m.demScel?`<p class="aide">Demande à la mairie partie le ${dmy(m.demScel)}.</p>`:""))+`</div>`; });
+  if(open) h+=`</div>`;
+  h+=`<div class="act" style="margin-top:18px"><button class="btn p" id="bOk">Enregistrer le retour</button></div><div id="fMsg"></div>`;
+  $("vF").innerHTML=h; $("vL").hidden=true; $("vF").hidden=false; $("bRet").hidden=false; window.scrollTo(0,0);
+  $("bOk").onclick=enregistrer; }
+function voirRetour(m){ const f=m.retour;
+  $("vF").innerHTML=`<div class="card rap"><b>${esc(m.nom)}</b><span>${esc(m.titre)} · ${esc(R.jourTxt(m.jour))}</span><span>Reporté le ${dmy(f.Quand)}${f.Par?" par "+esc(f.Par):""}</span></div>
+    <div class="card"><div class="q"><span class="l">${esc(f.Libelle||"")}</span><p class="aide" style="font-size:16px;color:#1d1d1f">${esc(String(f.Motif||"").slice(13)).split(" · ").join("<br>")}</p></div></div>
+    <div class="act" style="margin-top:18px"><a class="btn" href="../dossier.html${DEMO?"?demo":""}#defunt=${encodeURIComponent(m.nom)}">Ouvrir le dossier ›</a></div>`;
+  $("vL").hidden=true; $("vF").hidden=false; $("bRet").hidden=false; window.scrollTo(0,0); }
+function fermer(){ CUR=null; $("vF").hidden=true; $("vL").hidden=false; $("bRet").hidden=true; dessiner(); }
+$("bRet").onclick=fermer;
+async function enregistrer(){ const m=CUR; if(!m) return; const b=$("bOk");
+  REP.note=($("qNote")||{}).value||""; REP.scelH=($("qH")||{}).value||"";
+  if(REP.scelH) REP.scelH=REP.scelH.replace(":"," h ");
+  document.querySelectorAll(".seg.multi[data-q]").forEach(g=>{ REP[g.dataset.q]=[...g.querySelectorAll("button[aria-pressed=true]")].map(x=>x.dataset.v); });
+  if(!Object.keys(REP).some(k=>String(REP[k]||"").replace(/,/g,"").trim())){ $("fMsg").innerHTML=`<div class="alerte">Rien n'est coché : recopiez au moins une case de la fiche.</div>`; return; }
+  b.disabled=true; b.textContent="⏳ Enregistrement…";
+  try{ const r=await R.ecrire(m,REP,{demo:DEMO,test:TEST,qui:qui(),jeton:sc=>token(sc,true)}); const x=R.resume(m,REP);
+    const reste=M.filter(y=>!y.retour&&y.jour<=auj&&(DEMO||y.jour>=R.DEBUT));
+    $("fMsg").innerHTML=`<div class="ok">✅ Retour noté dans le dossier de ${esc(m.nom)}${DEMO?" (exemple, rien n'est écrit)":""}.</div>`
+      +(x.alerte?`<div class="alerte">⚠️ Un point demande votre attention (case orange) : il est marqué « ⚠️ » dans le dossier.</div>`:"")
+      +`<div class="act" style="margin-top:14px">${reste.length?`<button class="btn p" data-m="${esc(reste[0].k)}">Fiche suivante : ${esc(reste[0].nom)} ›</button>`:""}<button class="btn" id="bFin">‹ Tous les retours</button></div>`;
+    b.hidden=true; $("bFin").onclick=fermer; }
+  catch(e){ b.disabled=false; b.textContent="Enregistrer le retour";
+    $("fMsg").innerHTML=`<div class="alerte">Pas enregistré (${esc(e.message||e)}). Réessayez ; si la fenêtre Microsoft s'ouvre, autorisez-la.</div>`; } }
+document.addEventListener("click",e=>{
+  const mp=e.target.closest(".seg.multi button"); if(mp){ mp.setAttribute("aria-pressed",mp.getAttribute("aria-pressed")==="true"?"false":"true"); return; }
+  const s=e.target.closest(".seg button"); if(s){ const g=s.parentNode, k=g.dataset.q, on=s.getAttribute("aria-pressed")!=="true";
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false")); if(on) s.setAttribute("aria-pressed","true"); REP[k]=on?s.dataset.v:"";
+    if(k==="scel"&&$("scDet")) $("scDet").hidden=REP.scel!=="Oui"; return; }
+  const r=e.target.closest("[data-m]"); if(r) ouvrir(r.dataset.m); });
+charger(false).then(ok=>{ if(ok&&Q.get("m")) ouvrir(Q.get("m")); });
+}
+</script>
+<script src="../lib/qui.js"></script>
+</body></html>

@@ -137,7 +137,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <script src="../lib/qui.js"></script>
 <script src="../lib/appels.js"></script>
-<script src="../lib/relance.js"></script><!-- « Préparer la relance » (besoins 5-6) -->
+<script src="../lib/relance.js"></script><script src="../lib/retours.js"></script><!-- fiches retour de mission à reporter (16/12) --><!-- « Préparer la relance » (besoins 5-6) -->
 <script>
 {
 // ===================== Réglages =====================
@@ -189,6 +189,18 @@ function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.
     texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part de contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
     tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:f?"relance":"ouvrir",
     url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
+/* 16/12/2026 : mission passée dont la fiche retour (papier des porteurs) n'est pas encore reportée (lib/retours.js) */
+function deRetour(m){ const n=Math.max(0,Math.round((Date.parse(jour()+"T12:00:00")-Date.parse(m.jour+"T12:00:00"))/864e5));
+  return {k:"rm:"+m.k,cat:"tra",ico:"📋",src:"retour",nom:m.nom,titre:"Reporter la fiche retour · "+m.nom,
+    texte:m.titre+" "+(n===1?"d'hier":"du "+PFRETOUR.jourTxt(m.jour))+". La fiche est revenue (le bas, plié) ? On recopie les cases en une minute.",
+    tags:[["o","📋 Retour de mise en bière"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:n,go:"ouvrir",bouton:"Reporter la fiche ›",
+    url:ROOT+"retour/"+(suite?suite+"&":"?")+"m="+encodeURIComponent(m.k)}; }
+/* 16/12/2026 : mise en bière toute proche dont la fiche de mission n'est pas sortie de la page du défunt (Journal « FM ») */
+function deFiche(m){ const n=Math.round((Date.parse(m.jour+"T12:00:00")-Date.parse(jour()+"T12:00:00"))/864e5);
+  return {k:"fm:"+m.k,cat:"tra",ico:"🖨️",src:"fiche",nom:m.nom,titre:"Faire la fiche de mise en bière · "+m.nom,
+    texte:"Mise en bière "+(n===0?"aujourd'hui":n===1?"demain":"le "+PFRETOUR.jourTxt(m.jour))+(m.heure?" à "+m.heure:"")+". La fiche est déjà remplie depuis la page du défunt : on vérifie dans les grandes cases, puis Imprimer.",
+    tags:[["o","🖨️ Fiche de mise en bière"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:0,go:"ouvrir",bouton:"Faire la fiche ›",
+    url:ROOT+"dossier.html"+(suite?suite:"")+"#defunt="+encodeURIComponent(m.nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
   return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",
     tags:[["","📌 Pense-bête"]],age:n,go:"fait",url:p.defunt?dossierUrl(p.defunt):""}; }
@@ -247,7 +259,8 @@ const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];  
 async function charger(){
   const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
   if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
-    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...pbs])))); }
+    const RM=(await PFRETOUR.lire({demo:true})).missions, rm=[...PFRETOUR.sansFiche(RM).map(deFiche),...PFRETOUR.manquants(RM,true).map(deRetour)];
+    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...rm,...pbs])))); }
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
   try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
@@ -263,6 +276,9 @@ async function charger(){
     const [r,pas]=await Promise.all([gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t),ln?liste(wb,ln):null]);
     out.push(...traine(ty,!ln,r,pas));
   }catch(e){ if(ERR.indexOf(NOMS[ty])<0) ERR.push(NOMS[ty]); } }));
+  try{ const r=await PFRETOUR.lire({test:Q.has("test"),de:plusJ(-14),a:plusJ(2),jeton:sc=>token(sc,false)});
+    if(r.err.length) ERR.push("retours de mission"); else out.push(...PFRETOUR.sansFiche(r.missions).map(deFiche),...PFRETOUR.manquants(r.missions).map(deRetour)); }
+  catch(e){ ERR.push("retours de mission"); }
   return ordre(trier(vus(await taire(out))));
 }
 /* les cartes déjà relancées (Journal, ligne REL, moins de 7 jours) sortent de la liste du jour et vont dans RELS ; Journal illisible : on le dit, rien ne se tait */
@@ -286,13 +302,13 @@ function carte(l){ return `<div class="card" aria-live="polite">
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
   ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
-  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
+  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">${esc(l.bouton||"Ouvrir le suivi ›")}</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
    ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
   ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
 function rangeeRel(l){ return `<div class="row rel"><span class="ic">✉️</span><span class="t">${esc(l.titre)}</span><span class="chip">relancé le ${esc(String(l.rel.quand.getDate()).padStart(2,"0")+"/"+String(l.rel.quand.getMonth()+1).padStart(2,"0"))}</span></div>`; }
-function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
+function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.src==="fiche"?`<span class="chip o">à imprimer</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
 const fs=n=>n+" "+(n>1?"faites":"faite");
 function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"")+(rl?" · "+rl+(rl>1?" relances en attente":" relance en attente"):"");
   let ok="", h, p;
