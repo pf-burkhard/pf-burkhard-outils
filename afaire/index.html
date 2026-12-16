@@ -51,6 +51,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 .dots i.f{background:var(--green)}.dots i.c{background:#fff;border:3px solid var(--blue)}
 .dots i.a{background:#fff;border:3px solid var(--green)}   /* geste en cours d'enregistrement : pas encore vert */
 .dots i.r{background:#a1a1a6}   /* remis à plus tard : gris, jamais vert */
+.dots i.w{background:#fff4e5;border:3px solid #c77700}   /* appel noté, mais il reste quelque chose à faire (gravure à fermer) : jamais vert */
 .wk{margin:0 0 14px;color:var(--mute);font-size:16px}
 .loc{margin:14px 0 0;color:var(--mute);font-size:15px}
 .card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06);margin-top:12px}
@@ -169,7 +170,7 @@ const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un p
 const ROOT="../";
 const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
 const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
-function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:"📞",src:"appel",l,nom:PN(l.defunt||l.nom),
+function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:l.ico||"📞",src:"appel",l,nom:PN(l.defunt||l.nom),
   titre:"Appeler la famille de "+PN(l.defunt||l.nom),
   texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
   tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
@@ -215,11 +216,11 @@ function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), co
 
 // exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
 // ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
-const exemples=()=>[retard("g","Louis ESSAI","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Jeanne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8)];
+const exemples=()=>[retard("g","Henri EXEMPLE","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Anne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8)];   // le jeu d'exemples commun (lib/appels.js)
 
 // ===================== État =====================
 const VUS=new Set(JSON.parse(sessionStorage.getItem("pfb_afaire_vus")||"[]"));   /* « Ça traîne » ouverts dans le suivi pendant cette visite : la ligne est relue au retour */
-let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false;   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
+let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false, RESTE=0;   /* RESTE = appels notés dont la gravure n'a pas pu être fermée (orange, jamais vert) */   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
 const TARD=new Set();   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
 const PB="pfb_pensebetes";
 function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
@@ -253,8 +254,8 @@ async function charger(){
 
 // ===================== Dessin =====================
 /* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = remis à plus tard · cerclé bleu = la carte du moment */
-function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT; if(!n) return semaine();
-  const d=[]; for(let i=0;i<Math.min(n,14);i++){ const l=R[i-FAITS]; d.push(`<i class="${i<v?"f":i<FAITS?"a":TARD.has(l.k)?"r":i===FAITS?"c":""}"></i>`); }
+function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT-RESTE; if(!n) return semaine();
+  const d=[]; for(let i=0;i<Math.min(n,14);i++){ const l=R[i-FAITS]; d.push(`<i class="${i<v?"f":i<v+RESTE?"w":i<FAITS?"a":TARD.has(l.k)?"r":i===FAITS?"c":""}"></i>`); }
   return `<div class="dots"><b>Aujourd'hui : ${FAITS} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`+semaine(); }
 function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
   return `<p class="wk">Cette semaine : ${SEMA?SEMA+(SEMA>1?" familles appelées":" famille appelée"):"aucune famille appelée pour l'instant"}</p>`; }
@@ -315,14 +316,21 @@ $("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND
 async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…"; }
   let ok=true, msg="Enregistré.";
   try{
-    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=(r.ok?quoi(l):r.msg)+(DEMO?" (exemple, rien n'est écrit)":"");
+    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja;
+      /* 2e passe (R2, D2, D3) : on affiche TOUJOURS ce que l'écriture a répondu : gravure à fermer ou non retrouvée, Journal refusé */
+      const reste=r.ok&&r.gravureOuverte, fil=r.ok&&r.fil===false;
+      msg=(r.ok?quoi(l)+(reste?" · ⚠️ la gravure n'a pas pu être fermée dans le suivi":"")+(fil?" · pas noté dans le fil du dossier":""):r.msg)+(DEMO?" (exemple, rien n'est écrit)":"");
+      if(reste) RESTE++;
+      if(reste||fil){ $("msg").innerHTML=esc(l.nom+" : appel noté.")+(reste?" "+esc(/non retrouvée/.test(r.msg)?"⚠️ La gravure n'a pas été retrouvée dans le suivi : vérifiez-la.":"⚠️ La gravure n'a pas pu être fermée : fermez-la dans le suivi.")
+          +` <a href="${esc(ROOT+"suivi/"+(suite?suite+"&":"?")+"t=g#defunt="+encodeURIComponent(l.nom))}">Ouvrir le suivi des gravures ›</a>`:"")
+          +(fil?" "+esc("Le fil du dossier (Journal) n'a pas pu être écrit."):""); $("msg").dataset.k=""; }
       if(r.ok&&SEMA!==null) SEMA++; }
     else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
   }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
   ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
   dessiner();
-  if(discret&&ok) return;
-  if(!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
+  if(discret&&ok&&!/⚠️|pas noté/.test(msg)) return;
+  if(!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok&&!/⚠️|pas noté/.test(msg)?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
 document.addEventListener("click",e=>{
   const u=e.target.closest("[data-vu]"); if(u){ VUS.add(u.dataset.vu); try{ sessionStorage.setItem("pfb_afaire_vus",JSON.stringify([...VUS])); }catch(x){} return; }
   const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
@@ -348,7 +356,7 @@ $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=me
   POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
 
 // ===================== Départ =====================
-async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; TARD.clear(); dessiner(); }
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; TARD.clear(); dessiner(); }
 go();
 }
 </script>

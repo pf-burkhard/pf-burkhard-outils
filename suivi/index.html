@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 #q:focus{box-shadow:0 0 0 3px rgba(0,113,227,.25)}
 .lnk{font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .new{background:var(--blue);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none;white-space:nowrap}
-.test{background:#fff7ed;color:#9a3412;border-radius:12px;padding:8px 14px;font-weight:700;margin-top:10px}
+.test{background:#fff8e1;color:#6b5200;border-radius:12px;padding:8px 14px;font-weight:700;margin-top:10px}
 .dosB{background:#eef5ff;color:#0b4a8f;border-radius:14px;padding:10px 16px;font-weight:600;margin-top:12px}
 .dosB button{background:none;border:0;color:var(--blue);font-weight:600;padding:0 0 0 8px}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .st .ok i{background:var(--green);border-color:var(--green)}.st .ok::after{background:var(--green)!important}
 .st .now i{background:var(--blue);border-color:var(--blue)}.st .now{color:var(--blue);font-weight:700}
 .st.off{opacity:.45}
+.st .nx i{background:#e8e8ed;border-color:#a1a1a6;color:#3a3a3c}   /* fini avant le 15/12, appel inconnu : gris neutre */
 .st .na i{background:#e8e8ed;border-color:#a1a1a6;color:#3a3a3c}.st .na small{display:block;font-size:13.5px;color:#3a3a3c;font-weight:600}   /* étape famille passée sans appel noté : jamais verte */
 .ac{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .lk2{border:0;background:none;color:var(--blue);font-weight:600;font-size:13.5px;padding:3px 4px;line-height:1.2}.lk2:hover{text-decoration:underline}.lk2:disabled{opacity:.45;cursor:default;text-decoration:none}
@@ -77,8 +78,9 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .row .n a.nom{font-weight:700;color:var(--ink);text-decoration:none}.row .n a.nom:hover{color:var(--blue);border-color:var(--blue)}.row.opt{background:#f3fbf5}
 #undo button{border:0;background:#f2f2f7;border-radius:10px;padding:8px 14px;font-weight:700;color:var(--blue);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.12);border-radius:12px;padding:11px 18px;font-weight:600;display:none;z-index:50;max-width:92vw}
-#toast.err{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
+#toast.err{background:#fff4e5;color:#8a4b00;border-color:#f5c07a}   /* échec : orange foncé, jamais rouge (2e passe, D6) */
 @media(max-width:900px){body{padding:14px 12px 90px}#q{width:100%;order:9}.row{grid-template-columns:1fr auto 18px;gap:8px 12px;padding:12px 14px}.row .n small,.row .n b,.row .n a.nom{white-space:normal}.row .n{grid-column:1/-1;grid-row:1}.st{margin:4px 0 2px}.ac{grid-column:1/-1;grid-row:3;align-items:stretch}.ac .act{width:100%;font-size:17px;min-height:48px}.ac .lk2{align-self:center}.chev{display:none}.st{grid-column:1/-1;grid-row:2}.grp{padding:14px 14px 8px}.det{padding:4px 14px 16px}}
+@media(max-width:420px){.st div{padding:0}.row{padding-left:8px;padding-right:8px}body{padding-left:8px;padding-right:8px}.seg button,.nb{min-height:44px}}   /* D5 : plus de mots coupés au téléphone */
 @media print{#q,.lnk,.new,.bar .ty,.nb,.act,.lk2,.chev,#undo,#toast{display:none!important}body{background:#fff;padding:0}}
 </style>
 </head>
@@ -137,13 +139,13 @@ const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf
 async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
   app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
   try{ await app.handleRedirectPromise(); }catch(x){} return app; }
-async function token(interactive,changer,sc){ if(DEMO) return ""; sc=sc||SC; await msalInit(); const a=changer?null:acc();
+async function token(interactive,changer,sc,sansRedir){ if(DEMO) return ""; sc=sc||SC; await msalInit(); const a=changer?null:acc();
   if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
   if(!interactive) throw new Error("pas connecté");
   const dem={scopes:sc,account:a||undefined,loginHint:BOX,...(changer?{prompt:"select_account"}:{})};
   try{ return (await app.acquireTokenPopup(dem)).accessToken; }
   catch(e){   // fenêtre de connexion bloquée ou restée muette : on passe par la page entière (aller-retour Microsoft, retour ici tout seul)
-    if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+    if(!sansRedir&&/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
       await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
     throw e; } }
 
@@ -164,73 +166,9 @@ const serie=()=>{ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(
 const jjmm=()=>{ const d=new Date(); return pad(d.getDate())+"/"+pad(d.getMonth()+1); };
 
 // ===================== Exemples inventés (?demo) =====================
-const DEMOWB=(()=>{ const jj=(n)=>{ const d=new Date(); d.setDate(d.getDate()-n); return [Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000),pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()]; };
-  const tab=(adr,h,rows)=>({address:adr,values:[h,...rows.map(r=>r.map(c=>Array.isArray(c)?c[0]:c))],text:[h,...rows.map(r=>r.map(c=>Array.isArray(c)?c[1]:String(c)))]});
-  const EU=["●○○○  Crémation faite","●●○○  Urne récupérée","●●●○  Famille à appeler","●●●●  Destination faite"];
-  const EG=["●○○○  Bon à envoyer à JS","●●○○  Chez JS Gravure","●●●○  Faite, famille à prévenir","●●●●  Terminée"];
-  const EM=["●○○○○  Ébauche à valider","●●○○○  Commandé chez DT","●●●○○  Reçu, à poser","●●●●○  Posé, famille à appeler","●●●●●  Terminé"];
-  const EK=["●○○○○○  À contacter","●●○○○○  Famille contactée","●●●○○○  Devis envoyé","●●●●○○  Devis signé, à poser","●●●●●○  Posé, à encaisser","●●●●●●  Terminé (payé)","✖  Refusé","✖  Vendu ailleurs","✖  Pas de monument prévu","⏸  En pause"];
-  const u=(n,e,a,rec,app,dest,st,cl,ou,cr)=>[n,e,a,rec,app,"",dest,"",st,cl,"",1,ou,"",cr,"",""];
-  const g=(n,ch,e,a,co,ci,ob,st,cl)=>[n,ch,e,a,co,ci,ob,st,cl,"",3];
-  const k=(n,ch,e,a,dc,po,rq,st)=>[n,ch,e,a,dc,"",po,"",rq,jj(150),1,st,1,2026,0,"",""];
-  return {
-   [WB_GMU]:{names:{EtapesUrne:EU,EtapesGravure:EG,EtapesMedaillon:EM},
-    DossiersUrnes:tab("'⚱️ Urnes'!A3:Q12",["Défunt","Étape","Prochaine action","Urne reçue le","Dernier appel","Échéance 1 an","Destination","Observation","Statut","Clôturé le","Priorité","n","Où est l'urne","Urne","Crématorium","Prévu en plus","Payée"],[
-      u("Jeanne EXEMPLE",EU[2],"📞 Appeler la famille",jj(20),"","","🔴 À faire","","🏠 Agence","Saint-Avold"),
-      u("Paul MODÈLE",EU[2],"📞 Rappeler la famille (dernier appel il y a 35 j)",jj(60),jj(35),"","🔴 À faire","","🏠 Agence","Sarrebruck"),
-      u("Marie TEST",EU[2],"📋 Organiser : columbarium de Forbach",jj(40),jj(6),"Columbarium Forbach","🔴 À faire","","🏠 Agence","Saint-Avold"),
-      u("Louis ESSAI",EU[1],"📞 Appeler la famille",jj(3),"","","🔴 À faire","","🏠 Agence","Sarrebruck"),
-      u("Marie MARTIN",EU[1],"📞 1er appel à la famille",jj(3),"","","🔴 À faire","","🏠 Agence","Saint-Avold"),   // ⚠️ même ligne que lib/appels.js (page du défunt)
-      u("Anne DÉMO",EU[0],"⏳ Urne à récupérer au crématorium","","","","🟠 En attente","","","Saint-Avold"),
-      u("Rose DÉMO",EU[3],"","" ,"","Dispersion","🟢 Terminé",jj(9),"","Sarrebruck"),
-      u("⚠️ SUPPRIMER - TEST – Essai URNE",EU[0],"⏳ Urne à récupérer au crématorium","","","","🟠 En attente","","",""),
-      u("","","","","","","","","","")]),
-    DossiersGravures:tab("'🪦 Gravures'!A3:K11",["Défunt","Chargé","Étape","Prochaine action","Commandée le","Cimetière","Observation","Statut","Clôturé le","Priorité","n"],[
-      g("Jeanne EXEMPLE","Denis",EG[0],"📨 Envoyer le bon à JS Gravure","","Behren-lès-Forbach","","🔴 À faire",""),
-      g("Marc ESSAI","M. Burkhard",EG[0],"📨 Envoyer le bon à JS Gravure","","Forbach","devis à valider","🔴 À faire",""),
-      g("Paul MODÈLE","Nathan",EG[1],"⏳ Chez JS depuis 12 j","" ,"Stiring-Wendel","","🟠 En attente",""),
-      g("Louis ESSAI","Denis",EG[1],"📞 Relancer JS Gravure (commandée il y a 40 j)",jj(40),"Forbach","","🔴 À faire",""),
-      g("Marie TEST","Denis",EG[2],"📞 Prévenir la famille",jj(30),"Morsbach","","🔴 À faire",""),
-      g("Rose DÉMO","Nathan",EG[3],"",jj(50),"Forbach","","🟢 Terminé",jj(4)),
-      g("Jean DUPONT","Denis",EG[2],"📞 Prévenir la famille",jj(20),"Behren-lès-Forbach","","🔴 À faire",""),   // ⚠️ même ligne que lib/appels.js
-      g("","","","","","","","","")]),
-    DossiersMedaillons:tab("'🖼️ Médaillons'!A3:K10",["Défunt","Chargé","Étape","Prochaine action","Envoyé / commandé le","Cimetière","Observation","Statut","Clôturé le","Priorité","n"],[
-      g("Jeanne EXEMPLE","Nathan",EM[0],"📷 Envoyer la photo à DT et noter la date","","Behren-lès-Forbach","","🔴 À faire",""),
-      g("Marc ESSAI","Denis",EM[1],"⏳ Commandé chez DT",jj(8),"Forbach","","🟠 En attente",""),
-      g("Paul MODÈLE","Denis",EM[2],"🔨 Poser le médaillon",jj(25),"Forbach","","🔴 À faire",""),
-      g("Marie TEST","Nathan",EM[3],"📞 Appeler la famille",jj(45),"Morsbach","","🔴 À faire",""),
-      g("Marie MARTIN","Denis",EM[3],"📞 Appeler la famille",jj(10),"Forbach","","🔴 À faire",""),   // ⚠️ même ligne que lib/appels.js
-      g("Henri DÉMO","Denis",EM[4],"",jj(60),"Forbach","","🟢 Terminé",jj(12)),
-      g("","","","","","","","","")]),
-    DossiersArchives:tab("Archives!A3:H7",["Type","Défunt","Cimetière / Lieu","Chargé","Détail","Observation","Clôturé le","Archivé le"],[
-      ["Gravure","Henri ARCHIVE","Forbach","Denis","●●●●  Terminée","",jj(40),jj(30)],
-      ["Urne","Lucie ARCHIVE","Columbarium Behren","","●●●●  Destination faite","",jj(70),jj(60)],
-      ["Médaillon","Henri ARCHIVE","Forbach","Nathan","●●●●●  Terminé","",jj(55),jj(50)],
-      ["Urne","Émile ARCHIVE","Dispersion","","●●●●  Destination faite","",jj(120),jj(100)]])},
-   [WB_KES]:{names:{ChoixEtapeMonument:EK},
-    OF:tab("'🪨 Ouvertures-fermetures'!A3:O8",["Défunt","Cimetière","Prestation","Ouverture","Objectif (+6 sem.)","Fermeture","Délai (j)","Où en est-on ?","Nouvelle concession","Remarques","Suivi","Année","Rang","Rang conc.","Mois"],[
-      ["Jeanne EXEMPLE","Behren-lès-Forbach","Caveau 2 places",jj(50),jj(8),"",50,"🔴 En retard de 8 j · relancer Keskastel","Oui","","🔴 À faire",2026,1,1,11],
-      ["Paul MODÈLE","Forbach","Ouverture-fermeture tombe",jj(12),jj(-30),"",12,"🟠 À fermer avant le 14/01","","","🟠 En attente",2026,2,"",12],
-      ["Marie TEST","Morsbach","Ouverture-fermeture tombe",jj(20),jj(-22),"",20,"🔴 Fermer","","","🔴 À faire",2026,3,"",11],
-      ["Rose DÉMO","Forbach","Caveau 1 place",jj(60),jj(18),jj(25),35,"🟢 Fermé","Oui","","🟢 Terminé",2026,4,2,10],
-      ["","","","","","","","","","","","","","",""]]),
-    Monuments:tab("'🗿 Monuments'!A3:Q10",["Défunt","Chargé","Étape","Prochaine action","Dernier contact","Relance le","Posé le","Raison (refus, ailleurs)","Remarques","Concession le","k","Suivi","Rang","Année conc.","Vendu","Clôturé le","Devis demandé"],[
-      k("Jeanne EXEMPLE","",EK[0],"🔴  Relancer Keskastel","","","","🔴 À faire"),
-      k("Marc ESSAI","Denis",EK[0],"🟠  Pas de démarche avant le 15/01 (3 mois après les obsèques)","","","","🟠 En attente"),
-      k("Paul MODÈLE","Nathan",EK[2],"🟠  Attendre la réponse de la famille",jj(10),"","","🟠 En attente"),
-      k("Louis ESSAI","Denis",EK[3],"🟠  Faire poser par Keskastel",jj(30),"","","🟠 En attente"),
-      k("Marie TEST","",EK[9],"🟠  En pause (voir Remarques)","","","La famille rappelle au printemps","🟠 En attente"),
-      k("Anne DÉMO","",EK[7],"","","","","🟢 Terminé"),
-      k("","","","","","","","")]),
-    MonumentsAutres:tab("'🗿 Monuments'!A19:O21",["Défunt","Chargé","Étape","Prochaine action","Dernier contact","Relance le","Posé le","Raison (refus, ailleurs)","Remarques","Concession le ","k ","Suivi ","Rang ","Année conc.","Vendu"],[
-      ["Émile ESSAI","",EK[4],"🔴  Encaisser le monument","","",jj(200),"","Monument sur tombe existante","",5,"🔴 À faire","",2026,1],
-      ["","","","","","","","","","","","","","",""]]),
-    Archives:tab("'🗄️ Archives'!A3:K5",["Type","Défunt","Cimetière","Prestation","Ouverture","Fermeture","Nouvelle concession","Remarques","Année","Rang conc.","Délai (j)"],[
-      ["Travaux","Henri ARCHIVE","Forbach","Caveau 2 places",jj(120),jj(95),"Oui","",2026,1,25],
-      ["Travaux","Lucie ARCHIVE","Behren-lès-Forbach","Ouverture-fermeture tombe",jj(160),jj(140),"","",2026,"",20]]),
-    MonumentsArchives:tab("'🗿 Monuments archivés'!A3:N4",["Défunt","Chargé","Étape","Dernier contact","Posé le","Raison","Remarques","Concession le","k","Suivi","Année conc.","Vendu","Clôturé le","Archivé le"],[
-      ["Henri ARCHIVE","","●●●●●●  Terminé (payé)","",jj(100),"","",jj(300),6,"🟢 Terminé",2026,1,jj(80),jj(70)]])}
-  }; })();
+/* UN SEUL JEU D'EXEMPLES (16/12/2026, 2e passe) : les tableaux viennent de lib/appels.js (PFAPPELS.exemples), les mêmes que
+   la page du défunt et À faire lisent : cliquer d'une page à l'autre retombe sur le même défunt, à la même étape. */
+const DEMOWB=(()=>{ const X=PFAPPELS.exemples(); return {[WB_GMU]:X.gmu,[WB_KES]:X.kes}; })();
 const FAUX={
   plage:async(wb,tb)=>JSON.parse(JSON.stringify(DEMOWB[wb][tb])),
   liste:async(wb,nom)=>DEMOWB[wb].names[nom].slice(),
@@ -244,7 +182,7 @@ const FAUX={
 const API=DEMO?FAUX:GRAPH;
 
 // ===================== Les lignes =====================
-function table(s,r,pas){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()), col=n=>hl.indexOf(n), colp=p=>hl.findIndex(x=>x.indexOf(p)===0);
+function table(s,r,pas,P){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()), col=n=>hl.indexOf(n), colp=p=>hl.findIndex(x=>x.indexOf(p)===0);
   const iD=col("défunt"), iE=col("étape"), iA=s.of?col("où en est-on ?"):col("prochaine action"), iS=col("statut")>=0?col("statut"):col("suivi"), iF=col("fermeture"), iO=col("ouverture"), iP=col("prestation");
   const iL=[colp("cimetière"),col("destination"),col("crématorium")].filter(x=>x>=0), iC=col("chargé");
   const dots=(pas||[]).filter(x=>x.indexOf("●")===0);
@@ -262,9 +200,19 @@ function table(s,r,pas){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()
       /* l'étape « famille » : o.fj = sa place ; o.appel = date d'appel notée (urne : « Dernier appel » ; gravure, médaillon : « Clôturé le »).
          o.fam = le bouton de la ligne est « 📞 Famille prévenue ✓ » (il note l'appel ET avance l'étape). Urne : depuis « Urne récupérée »,
          et à « Famille à appeler » tant que le tableau demande un appel (📞) ou qu'aucun appel n'est noté ; ensuite « ✓ Destination faite ». */
+      /* 2e passe (choix du directeur, à confirmer par Nathan) :
+         urne : preuve = « Dernier appel ». « Urne récupérée » → seul bouton « 📞 Famille prévenue ✓ » (o.fam) ; à « Famille à appeler »,
+                « ✓ Destination faite » est TOUJOURS possible, et « 📞 Famille prévenue ✓ » reste à côté tant que l'appel du jour n'est pas noté (o.appelBtn).
+         gravure, médaillon : preuve = ligne « Appel » du Journal (o.appel : true / false / null si Journal illisible) ; l'étape famille ne se ferme
+                que par l'appel (o.fam), sauf si l'appel est déjà au Journal depuis moins de 30 jours (facture JS appelée) : « ✓ Terminée · appel déjà noté » (o.ferme).
+         Ligne close avant le 15/12 sans preuve (page blanche) : gris neutre, sans « appel non noté » (o.ancien). */
       if(s.fam){ const ia=colp(s.fam.col); o.fj=vis.findIndex(x=>/famille à (appeler|prévenir)/i.test(lab(x)));
-        o.appel=ia>=0&&typeof v[ia]==="number"; o.appelAuj=ia>=0&&v[ia]===serie();
-        if(!o.done&&c>=0&&o.fj>=0) o.fam=s.fam.src==="urne"?(c===o.fj-1||c===o.fj&&!o.appelAuj&&(!o.appel||/📞/.test(o.action))):c===o.fj; }
+        if(s.fam.src==="urne"){ o.appel=ia>=0&&typeof v[ia]==="number"; o.appelAuj=ia>=0&&v[ia]===serie(); o.appelTxt=o.appel?S(tx[ia]):"";
+          if(!o.done&&c>=0&&o.fj>=0){ o.fam=c===o.fj-1; o.appelBtn=c===o.fj&&!o.appelAuj; } }
+        else{ const p=PFAPPELS.preuve(P,o.nom,s.fam.src), ik=colp("clôturé le");
+          o.appel=P?!!p:null; o.appelLe=p?p.quand:null;
+          o.ancien=!p&&o.done&&ik>=0&&typeof v[ik]==="number"&&v[ik]<PFAPPELS.S_COUPE;
+          if(!o.done&&c>=0&&o.fj>=0&&c===o.fj){ o.fam=true; o.ferme=!!p&&+p.quand>=Date.now()-30*864e5; } } }
       o.g=(s.pre?s.pre+" · ":"")+(lab(o.etape)||"Étape à choisir"); o.go=c>=0?c:50; o.sub=[o.lieu,o.charge].filter(Boolean).join(" · "); }
     o.late=!o.done&&/relancer|rappeler|délai|en retard/i.test(o.action)&&!/attente/i.test(o.statut)&&!/^🟠/.test(o.action);
     return o; }); }
@@ -275,7 +223,10 @@ function archive(a,r){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()),
     return {k:"a:"+a.tb+":"+i,arch:true,h,v,tx,nom:S(v[iD]),sub:[iLab.map(c=>lab(tx[c])).find(Boolean)||"",iL>=0?S(tx[iL]):""].filter(Boolean).join(" · "),quand:d>=0?S(tx[d]):"",tri:d>=0?v[d]:0}; }); }
 async function charger(inter,changer){ const ty=TY, T=TYPES[ty], t=await token(inter,changer), cache={};
   const liste=n=>cache[n]||(cache[n]=API.liste(T.wb,n,t));
-  const srcs=await Promise.all(T.src.map(async s=>{ const [r,pas]=await Promise.all([API.plage(T.wb,s.tb,t),s.liste?liste(s.liste):null]); return table(s,r,pas); }));
+  /* gravure, médaillon : la preuve de l'appel = la ligne « Appel » du Journal (jamais « Clôturé le », que le tri de nuit écrit aussi).
+     Journal illisible = null : on ne dit ni « noté » ni « non noté ». Jamais de fenêtre Microsoft pour cette lecture. */
+  const pv=T.src.some(s=>s.fam&&s.fam.src!=="urne")?PFAPPELS.preuves({demo:DEMO,jeton:sc=>token(false,false,sc,true)}).catch(()=>null):Promise.resolve(null);
+  const srcs=await Promise.all(T.src.map(async s=>{ const [r,pas,P]=await Promise.all([API.plage(T.wb,s.tb,t),s.liste?liste(s.liste):null,pv]); return table(s,r,pas,P); }));
   DATA={ty,rows:srcs.flat(),arch:null,url:DATA&&DATA.ty===ty?DATA.url:""};
   if(!DATA.url) API.lien(T.wb,t).then(u=>{ if(DATA&&DATA.ty===ty){ DATA.url=u||""; entete(); } }).catch(()=>{}); }
 async function chargerArch(){ const ty=TY, T=TYPES[ty], t=await token(false);
@@ -294,11 +245,18 @@ function entete(){ const T=TYPES[TY], par=QUI?"?qui="+encodeURIComponent(QUI):""
   $("types").innerHTML=Object.keys(TYPES).filter(k=>k!==TY).map(k=>`<a href="?t=${k}" data-t="${k}">${TYPES[k].ico} ${TYPES[k].nom}</a>`).join("");
   $("testBar").innerHTML=TEST?`<div class="test">🧪 Mode essai : seules les lignes « SUPPRIMER » sont affichées.</div>`:DEMO?`<div class="test">Exemples inventés : rien n'est lu ni écrit dans les tableaux.</div>`:""; }
 function suivi(r){ if(r.arch) return ""; const o=OPT.get(r.k), cur=r.cur+(o&&!o.p?o.d:0); return `<div class="st${r.hors?" off":""}">`+r.pas.map((p,j)=>{ let c=r.hors?"":r.done||j<cur?"ok":j===cur?"now":"";
-    if(c==="ok"&&j===r.fj&&!r.appel) c=o&&o.f?"now":"na";      // jamais de faux vert : étape famille passée sans appel noté
-    return `<div class="${c}"><i>${c==="ok"?"✓":c==="na"?"!":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}${c==="na"?"<small>appel non noté</small>":""}</div>`; }).join("")+`</div>`; }
+    let pt="";
+    if(c==="ok"&&j===r.fj&&r.appel!==true){ if(o&&o.f) c="now"; else if(r.ancien) c="nx"; else{ c="na"; pt=r.appel===null?"appel non vérifié":"appel non noté"; } }   // jamais de faux vert : étape famille passée sans appel noté
+    return `<div class="${c}"><i>${c==="ok"?"✓":c==="na"?"!":c==="nx"?"✓":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}${pt?`<small>${pt}</small>`:""}</div>`; }).join("")+`</div>`; }
+const jm=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
 function ligne(r){ const op=OUV===r.k;
-  const sous=r.arch?r.sub:r.done?r.sub:[r.action,r.sub].filter(Boolean).join(" · ");
-  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip ok">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`:r.next?(r.fam?`<button class="act fam" data-fam="${esc(r.k)}">📞 Famille prévenue ✓</button>`:`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)}</button>`)+(r.appelAuj&&!r.fam&&TY==="u"?`<span class="lk2 ok">📞 appel noté aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
+  const sous=r.arch?r.sub:r.done?r.sub:[r.appelTxt&&r.cur===r.fj?"📞 famille prévenue le "+r.appelTxt.slice(0,5):"",r.action,r.sub].filter(Boolean).join(" · ");
+  const sansPreuve=!r.arch&&r.src&&r.src.fam&&r.appel!==true;          // fini sans appel noté : jamais de chip verte
+  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip${sansPreuve?"":" ok"}">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`
+    :r.next?(r.fam&&r.ferme?`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)} · appel déjà noté le ${jm(r.appelLe)}</button>`
+      :r.fam?`<button class="act fam" data-fam="${esc(r.k)}">📞 Famille prévenue ✓</button>`:`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)}</button>`)
+      +(r.appelBtn?`<button class="lk2" data-fam="${esc(r.k)}">📞 Famille prévenue ✓ (noter l'appel)</button>`:"")
+      +(r.appelAuj&&TY==="u"?`<span class="lk2 ok">📞 appel noté aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
   const o=OPT.get(r.k); const act2=o?`<span class="chip ok">${o.d<0?"↩":"✓"} ${esc(o.t)}</span>`:act;
   return `<div class="row${op?" op":""}${o?" opt":""}" data-k="${esc(r.k)}"><div class="n"><a class="nom" href="${esc(dosLien(r.nom))}" title="Ouvrir le dossier de ${esc(r.nom)}">${esc(r.nom)}</a><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act2}</div><div class="chev">›</div></div>`+(op?detail(r):""); }
 function dosLien(n){ return "../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(n); }
@@ -356,7 +314,7 @@ async function ecrire(r,recul){ const T=TYPES[TY], s=r.src, t=await token(true),
       return {ok:true,msg:S(v[i][iD])+" : revenu à « "+lab(nv)+" » (les dates déjà notées restent dans le tableau)",i,nv}; }
     if(act>=pas.length) return {ok:false,msg:`${r.nom} : pas d'étape après « ${lab(e)} »`};
     /* garde-fou : une étape « famille » ne passe à la suite que par l'appel noté (bouton « 📞 Famille prévenue ✓ ») */
-    if(s.fam&&r.fam) return {ok:false,msg:`${r.nom} : cette étape se ferme par « 📞 Famille prévenue ✓ » (l'appel est noté en même temps)`};
+    if(s.fam&&r.fam&&!r.ferme) return {ok:false,msg:`${r.nom} : cette étape se ferme par « 📞 Famille prévenue ✓ » (l'appel est noté en même temps)`};
     nv=pas[act]; const arr=act+1, der=arr===pas.length; vals[iE]=nv;
     for(const p of s.poses){ if(!(p[0]===arr||(p[0]===0&&der))) continue; const ic=h.findIndex(x=>x.indexOf(p[1])===0); if(ic<0) continue;
       if(!p[3]&&S(v[i][ic])!=="") continue; if(p[2]==="") date(ic); else vals[ic]=p[2]; }
@@ -369,13 +327,21 @@ async function ecrire(r,recul){ const T=TYPES[TY], s=r.src, t=await token(true),
 const COURT={urne:"urne disponible",gravure:"gravure terminée",medaillon:"médaillon posé"};
 async function famille(r){ const f=r.src.fam;
   const l={src:f.src,i:r.i,brut:r.nom,nom:r.nom,etape:r.etape,court:f.src==="urne"&&r.appel?"urne, rappel":COURT[f.src],dossierId:0};
-  const x=await PFAPPELS.appele(l,{api:API,demo:DEMO,qui:QUI||"Page Suivis",jeton:sc=>token(true,false,sc)});
+  /* jamais de fenêtre ni de redirection ici : le droit d'écrire au Journal a été demandé DANS le clic (demander) ; s'il manque, fil:false et on le dit */
+  const x=await PFAPPELS.appele(l,{api:API,demo:DEMO,qui:QUI||"Page Suivis",jeton:sc=>token(false,false,sc,true)});
   return x.ok?{ok:true,msg:r.nom+" : appel noté"+(x.nv?" · "+lab(x.nv):"")+(x.fil===false?" (le fil du dossier n'a pas pu être écrit)":""),i:x.i,nv:x.nv,c:x.c,urne:x.urne,fam:true}:{ok:false,msg:x.msg}; }
 /* Un clic = l'écran change TOUT DE SUITE ; « Annuler » reste 3 s ; l'écriture dans le tableau se fait derrière,
    une à la fois (file), et on prévient seulement si elle échoue (la ligne revient alors comme avant).
    mode : "go" (étape suivante) · "back" (étape d'avant) · "fam" (📞 Famille prévenue ✓ : appel noté + étape) */
-function demander(k,mode){ if(!DATA) return; const r=DATA.rows.find(x=>x.k===k); if(!r) return;
-  if(mode==="go"&&(!r.next||r.fam)) return; if(mode==="fam"&&!r.fam) return;
+let DROIT=false;   /* droit d'écrire au Journal en cours de demande (un seul à la fois) */
+async function demander(k,mode,btn){ if(!DATA) return; let r=DATA.rows.find(x=>x.k===k); if(!r) return;
+  if(mode==="go"&&(!r.next||r.fam&&!r.ferme)) return; if(mode==="fam"&&!r.fam&&!r.appelBtn) return;
+  /* D1 : le droit d'écrire au Journal est demandé ICI, dans le clic (la fenêtre Microsoft n'est pas bloquée), AVANT les 3 s d'« Annuler ».
+     Refusé ou bloqué : rien ne bouge, rien de vert, on le dit. Jamais de redirection de la page pour le Journal. */
+  if(mode==="fam"&&!DEMO){ if(DROIT) return; DROIT=true; if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
+    try{ await token(true,false,PFAPPELS.SC.ecrire,true); }
+    catch(e){ DROIT=false; dessiner(); toast("⚠️ "+r.nom+" : rien n'est noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande.",true); return; }
+    DROIT=false; r=DATA&&DATA.rows.find(x=>x.k===k); if(!r) return; }
   if(PEND) valider();
   const reste=mode==="fam"&&TY==="u"&&r.cur===r.fj;          // urne déjà à « Famille à appeler » : l'appel est noté, l'étape reste
   const quoi=mode==="back"?"retour à « "+lab(r.pas[r.cur-1]?r.pas[r.cur-1][0]:"")+" »":mode==="fam"?"famille prévenue"+(reste?"":" · "+r.next):r.next;
@@ -387,7 +353,7 @@ function valider(){ if(!PEND) return; const p=PEND; clearInterval(p.t); PEND=nul
 function annuler(){ if(!PEND) return; clearInterval(PEND.t); OPT.delete(PEND.r.k); PEND=null; $("undo").style.display="none"; dessiner(); toast("Annulé, rien n'est changé."); }
 function faire(r,mode){ FILE=FILE.then(async()=>{ OCC=true; let res;
   try{ res=mode==="fam"?await famille(r):await ecrire(r,mode==="back"); }catch(e){ res={ok:false,msg:"Le tableau n'a pas pu être modifié (ouvert ailleurs ou protégé ?). À vérifier dans le tableau. "+String(e&&e.message||e).slice(0,90)}; }
-  const vu=()=>{ const l=DATA&&DATA.rows.find(x=>x.src.tb===r.src.tb&&x.i===res.i); return !!l&&norm(l.nom)===norm(r.nom)&&(res.fam?(res.urne?l.v[res.c]===serie():l.done&&l.appel):res.of?l.done:l.etape===res.nv); };
+  const vu=()=>{ const l=DATA&&DATA.rows.find(x=>x.src.tb===r.src.tb&&x.i===res.i); return !!l&&norm(l.nom)===norm(r.nom)&&(res.fam?(res.urne?l.v[res.c]===serie():l.done):res.of?l.done:l.etape===res.nv); };
   for(const att of [0,1200,2500]){ if(att) await new Promise(ok=>setTimeout(ok,att)); try{ await charger(false); }catch(e){} if(!res.ok||vu()) break; }
   if(res.ok&&!vu()) res={ok:false,msg:"À vérifier dans le tableau : "+r.nom+" n'a pas l'air d'avoir changé."};
   OPT.delete(r.k); OCC=false; dessiner();
@@ -397,7 +363,7 @@ function faire(r,mode){ FILE=FILE.then(async()=>{ OCC=true; let res;
 // ===================== Clics =====================
 $("list").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b){ e.stopPropagation(); return demander(b.dataset.go,"go"); }
   const bk=e.target.closest("[data-back]"); if(bk){ e.stopPropagation(); return demander(bk.dataset.back,"back"); }
-  const fm=e.target.closest("[data-fam]"); if(fm){ e.stopPropagation(); return demander(fm.dataset.fam,"fam"); } if(e.target.closest(".lk2")) return;
+  const fm=e.target.closest("[data-fam]"); if(fm){ e.stopPropagation(); return demander(fm.dataset.fam,"fam",fm); } if(e.target.closest(".lk2")) return;
   if(e.target.closest("a")) return; const r=e.target.closest(".row"); if(r){ OUV=OUV===r.dataset.k?null:r.dataset.k; dessiner(); } });
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ TAB=b.dataset.tab; OUV=null; dessiner(); } });
 $("types").addEventListener("click",e=>{ const a=e.target.closest("[data-t]"); if(!a) return; e.preventDefault(); if(PEND) valider(); TY=a.dataset.t; TAB="todo"; OUV=null;
