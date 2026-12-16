@@ -59,6 +59,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 /* la famille à appeler : une ligne crème, seulement s'il y en a une (la même que sur l'accueil) */
 .ap{display:flex;align-items:center;gap:14px;background:#fff7e6;border-radius:20px;padding:12px 20px;margin-top:16px;color:#1d1d1f;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .ap:hover{background:#fff2d6}.ap i{font-style:normal;font-size:24px;line-height:1}.ap span{min-width:0}.ap b{display:block;font-size:17px;font-weight:700}.ap small{display:block;font-size:14px;color:#6e6e73}.ap em{margin-left:auto;font-style:normal;color:#b9a77a;font-size:26px;line-height:1}
+.svL{margin:12px 4px 0;color:#6e6e73;font-size:15px}.svL a{font-weight:600;display:inline-block;padding:10px 0;min-height:44px}   /* 🕊️ besoin 4 : discret */
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 22px 20px;text-decoration:none;color:#1d1d1f;border:2px solid transparent;min-height:190px}
 .tile:hover{border-color:#0071e3}
@@ -157,6 +158,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  <p id="dS"></p>
  <p class="intro" id="dI">Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
+ <p class="svL" id="dSv" hidden></p><!-- 🕊️ prendre des nouvelles : jamais avant décès + 2 mois + 1 jour (lib/services.js) -->
  <div class="g3">
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small>Le texte pour le journal et l'avis à afficher.</small><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
   <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small>Mise en bière, cérémonie, cimetière : les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span><span class="o">Ouvrir ›</span></span></a>
@@ -178,6 +180,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script>
+<script src="lib/services.js"></script><!-- 🕊️ « Prendre des nouvelles à partir du … » (besoin 4, une ligne discrète) -->
 <script src="lib/inscrire-dossier.js"></script><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
 <script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
@@ -400,6 +403,9 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
     app:null,suiv:null,
     sais:[{nom:"Marie MARTIN",t:Date.now()-40*6e4,par:"M. Burkhard",envoye:false,d:{nom:"Marie MARTIN",repos:"Forbach",mebD:jm(j(2)),mebH:"15:00",pf:"Oui",famA:"14:30",cer:"Oui",cerL:"salle de cérémonie · Forbach",cerD:jm(j(3)),cerH:"14:30",
         type:"Crémation",crema:"Saint-Avold",crD:jm(j(3)),crH:"16:00",habits:"À Forbach",fam:"M. Luc MARTIN",famTel:"06 00 00 00 02"}}]};
+  /* 🕊️ besoin 4 : les exemples de lib/services.js (mêmes défunts qu'À faire) et leurs lignes « SERVICES » du Journal */
+  if(window.PFSERVICES){ PFSERVICES.exemples().forEach(x=>{ const y=COMMUN.dos.find(z=>z.fields.Defunt===x.fields.Defunt); if(y) y.createdDateTime=x.createdDateTime; else COMMUN.dos.push(x); });
+    PLUS.jou=PLUS.jou.concat(PFSERVICES.demoJournal().map(f=>({Origine:"Appli",...f}))); }
   /* le même jeu d'exemples que Suivis et À faire (lib/appels.js) : tableaux de suivi, Journal des appels, familles à appeler */
   if(window.PFAPPELS){ const X=PFAPPELS.exemples();
     PLUS.suiv=SUIVI_TB.flatMap(([ty,wb,tb])=>suiviLignes(ty,tb,(wb===WB_GMU?X.gmu:X.kes)[tb]));
@@ -426,7 +432,7 @@ function fusion(){
     if(x.d&&!d.loc) d.loc=x.d;
     if(x.id&&!d.id) d.id=x.id; ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=x[c]; }); });
   COMMUN.dos.slice().sort((a,b)=>b.id-a.id).forEach(it=>{ const f=it.fields||{}; if(!f.Defunt||!garde(f.Defunt)) return; const c=couper(f.Defunt), d=fiche(c.p,c.n); if(!d) return;
-    if(!d.id) d.id=+it.id||0; d.dd=ymd(f.DateDeces)||d.dd; d.obs=ymd(f.DateObseques)||d.obs; d.cim=f.Cimetiere||d.cim; d.type=f.TypeObseques||d.type; });
+    if(!d.id) d.id=+it.id||0; d.cree=it.createdDateTime||d.cree; d.dd=ymd(f.DateDeces)||d.dd; d.obs=ymd(f.DateObseques)||d.obs; d.cim=f.Cimetiere||d.cim; d.type=f.TypeObseques||d.type; });
   COMMUN.reg.forEach(x=>{ if(!x||!x.nom||!garde(x.nom+" "+(x.prenom||""))) return; const d=fiche(x.prenom||"",x.nom); if(!d) return; d.reg=x;
     (x.outils||[]).forEach(o=>{ if(OUTIL[o]) d.fait[OUTIL[o]]=1; }); ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=c==="cim"?x[c]:ymd(x[c]); }); });
   const parId=new Map([...M.values()].filter(d=>d.id).map(d=>[d.id,d]));
@@ -526,6 +532,19 @@ function voirAppel(d){ const L=appelsDe(d), el=$("dAp"); if(!L.length){ el.inner
   const l=L[0], depuis=window.PFAPPELS?PFAPPELS.depuisTxt(l):"", tq=Q.get("test");
   const u=DEMO?"appels/?demo":"appels/"+(TEST?"?test="+encodeURIComponent(tq||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   el.innerHTML=`<a class="ap" id="aAp" href="${esc(u)}"><i aria-hidden="true">📞</i><span><b>Famille à appeler</b><small>${esc([l.motif,depuis].filter(Boolean).join(" · "))}${L.length>1?" · et "+(L.length-1)+" autre"+(L.length>2?"s":"")+" appel"+(L.length>2?"s":""):""}</small></span><em aria-hidden="true">›</em></a>`; }
+
+/* ---------- 🕊️ prendre des nouvelles (besoin 4, lib/services.js) : UNE ligne discrète ----------
+   Seulement si la date de décès est connue, le dossier entré dans l'appli depuis le 15/12/2026 (page blanche) et le Journal lu
+   (sans lui, on ne sait pas si la famille a dit non : rien n'est affiché). Jamais avant DATE_LIBRE (CGCT L. 2223-33). */
+function voirServices(d){ const el=$("dSv"), P=window.PFSERVICES;
+  const neuf=d.cree?Date.parse(d.cree)>=P.COUPE:DEMO;
+  if(!P||!d.dd||!neuf||!PLUS.jou){ el.hidden=true; el.innerHTML=""; return; }
+  const e=P.etat(d.dd,P.duDossier(PLUS.jou,{id:d.id,nom:nomDe(d)})), af="afaire/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"");
+  const h=e.etat==="carte"?`🕊️ Prendre des nouvelles : <a href="${esc(af)}">c'est dans À faire ›</a>`
+    :e.etat==="attendre"?(e.f1?"🕊️ Nouvelles prises le "+P.jm(e.f1)+" · une dernière fois à partir du "+P.jm(e.six):"🕊️ Prendre des nouvelles à partir du "+P.jm(e.libre)+" · rien à proposer avant, sauf si la famille le demande")
+    :e.etat==="non"?"🕊️ Ne plus proposer : la famille a dit non"+(e.quand?" (noté le "+P.jm(e.quand)+")":"")
+    :e.etat==="fini"?"🕊️ Nouvelles prises deux fois : plus rien à proposer":"";
+  el.innerHTML=h; el.hidden=!h; }
 
 /* ---------- ce qu'on sait : les jours, les lieux, les habits, les papiers ----------
    D'abord la fiche Info de dossier envoyée ; sinon ce qui a été tapé et pas encore envoyé (autre poste, ou celui-ci) ;
@@ -628,7 +647,7 @@ function voir(){ const d=CUR; if(!d) return;
   const c=conseil(d); ["tNec","tInf","tPla"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
   $("dI").textContent=c?"En bleu : la suite conseillée. Rien n'est obligatoire.":"Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.";
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
-  voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
+  voirAppel(d); voirServices(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */

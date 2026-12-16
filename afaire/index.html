@@ -25,6 +25,9 @@
                                  18 h 24 quand la ligne a une date ; sans date, la ligne reste. 16/12 (besoins 5-6) : « ✉️ Préparer
                                  la relance » (lib/relance.js) → aperçu → « Envoyer depuis contact@ » (envoi direct, comme mairie.html) + ligne REL au Journal :
                                  la carte devient grise et se tait 7 jours (relu au Journal). « Ouvrir le suivi » reste à côté.
+       🕊️ Prendre des nouvelles = lib/services.js (16/12, besoin 4) : jamais avant décès + 2 mois + 1 jour (CGCT L. 2223-33),
+                                 2e et dernière carte à 6 mois ; « C'est fait ✓ » / « Ne plus proposer » → Journal (SERVICES).
+                                 L'appli prépare le texte, l'humain appelle ou écrit : rien ne part vers la famille.
        📌 Pense-bêtes          = « Noter un pense-bête » (sur ce poste pour l'instant, et l'écran le dit).
      Rien d'autre : pas de « Monument refermé » (la facture Keskastel crée déjà la ligne famille), pas de « Dossiers à
      finir » ni d'« appel J+7 » (règles pas tranchées).
@@ -104,6 +107,20 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 #undo button{flex:none;min-height:44px;white-space:nowrap;border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
 #msg:empty{display:none}
 .login{background:#fff;border-radius:24px;padding:30px;text-align:center}.login p{color:var(--mute)}
+/* 🕊️ Prendre des nouvelles (besoin 4) */
+.svQ{font-size:15px!important;font-weight:700;color:var(--mute)!important;margin:6px 0 8px!important}
+.svC{display:flex;gap:8px;flex-wrap:wrap}
+.svC button{border:2px solid #d2d2d7;background:#fff;border-radius:12px;padding:9px 16px;font-weight:600;font-size:16px;min-height:44px}
+.svC button.on{border-color:var(--blue);background:#eaf3ff;color:#0b4a8f}
+.svN{font-size:15px!important;color:var(--mute)!important;margin:8px 0 10px!important}
+.svT{background:#f5f5f7;border-radius:16px;padding:14px 18px;margin:4px 0 6px}
+.svT b{font-size:15px;color:var(--mute)}.svT p{font-size:17px!important;margin:6px 0 4px!important;color:var(--ink)!important}
+.svCp{border:0;background:#fff;border-radius:11px;padding:9px 14px;font-weight:600;font-size:15.5px;min-height:44px;color:var(--blue);margin-top:6px}
+.svR{margin-top:10px;font-size:15px;color:#3a3a3c}.svR summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center}
+.svR ul{margin:4px 0 6px;padding-left:20px}.svR li{margin:3px 0}
+.non{border:0;background:none;color:var(--mute);font-weight:600;font-size:16px;padding:12px 6px;min-height:44px;text-decoration:underline}
+@media(max-width:600px){.acts .non{flex:1 1 100%;order:9;text-align:center}}
+.svNon{background:var(--amb);border-radius:16px;padding:14px 18px;margin-top:16px;color:var(--am);font-size:17px}.svNon .acts{margin-top:12px}
 @media(max-width:600px){body{padding:12px 12px 90px}h1{font-size:34px}.card{padding:22px 20px;border-radius:24px}.card h2{font-size:27px}.card p{font-size:17px}
  .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.done h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -138,6 +155,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <script src="../lib/qui.js"></script>
 <script src="../lib/appels.js"></script>
 <script src="../lib/relance.js"></script><!-- « Préparer la relance » (besoins 5-6) -->
+<script src="../lib/services.js"></script><!-- 🕊️ « Prendre des nouvelles » après les obsèques (besoin 4) -->
 <script>
 {
 // ===================== Réglages =====================
@@ -170,7 +188,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
 async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
 // ===================== Les lignes =====================
 /* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, age(jours), go:"fait"|"ouvrir", url, src} */
-const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"]];
+const CATS=[["fam","📞","Familles à rappeler"],["sv","🕊️","Prendre des nouvelles"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"]];
 const ROOT="../";
 const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
 const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
@@ -178,6 +196,15 @@ function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"f
   titre:"Appeler la famille de "+PN(l.defunt||l.nom),
   texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
   tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
+/* 16/12/2026 (besoin n° 4) : « 🕊️ Prendre des nouvelles » (lib/services.js). Jamais avant DATE_LIBRE (décès + 2 mois + 1 jour,
+   CGCT L. 2223-33), 2e et dernière carte à 6 mois. La carte PRÉPARE (texte d'appel, courrier à copier) : rien ne part vers la famille.
+   « C'est fait ✓ » → Journal (SERVICES, Fait, canal) ; « Ne plus proposer » → Journal (SERVICES, Annulé) : plus jamais de carte. */
+function deServices(C){ const a=new Date(); a.setHours(0,0,0,0);
+  return C.map(c=>({k:c.k,cat:"sv",ico:"🕊️",src:"services",s:c,nom:PN(c.nom),
+    titre:"Prendre des nouvelles de la famille de "+PN(c.nom),
+    texte:(c.n===2?"6 mois depuis le décès ("+PFSERVICES.jma(c.deces)+"). C'est la 2e et dernière fois : ensuite, plus rien.":"Décès le "+PFSERVICES.jma(c.deces)+" : on peut reprendre contact depuis le "+PFSERVICES.jma(c.libre)+" (2 mois + 1 jour).")+" Juste des nouvelles, sans rien citer d'autre.",
+    tags:[["b","🕊️ Prendre des nouvelles"],["",c.n===2?"2e fois · 6 mois":"1re fois · 2 mois"]],age:Math.max(0,Math.round((a-(c.n===2?c.six:c.libre))/864e5)),go:"fait",url:dossierUrl(PN(c.nom))})); }
+const CANAL={};   /* le canal choisi sur chaque carte (courrier par défaut) */
 /* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
 const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
 const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
@@ -237,17 +264,17 @@ const TARD=new Set();
    grises, jamais vertes, jamais comptées comme faites. CONF = la carte qu'on vient de relancer, montrée grise jusqu'à « Carte suivante ». */
 let RELS=[], CONF=null;   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
 const PB="pfb_pensebetes";
-function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
+function trier(a){ const rang={fam:0,sv:1,tra:2,pb:3}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
 /* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour */
 function ordre(a){ const out=[], par={}; a.forEach(l=>(par[l.cat]=par[l.cat]||[]).push(l));
-  const tours=["fam","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+  const tours=["fam","sv","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
 const vus=a=>{ const v={}; return a.filter(l=>v[l.k]?false:(v[l.k]=1)); };
 const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];   /* les « Plus tard » passent en fin de liste */
 
 async function charger(){
   const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
-  if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
-    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...pbs])))); }
+  if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes); const sv=await PFSERVICES.lire({demo:true});
+    return ordre(trier(vus(await taire([...deAppels(r.lignes),...deServices(sv.cartes),...exemples(),...pbs])))); }
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
   try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
@@ -255,6 +282,8 @@ async function charger(){
     if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés"); if(eg) ERR.push("gravures et médaillons à appeler");
     SEMA=eu||el?null:semaineDe(r.lignes); }               // compte partiel = pas de compte
   catch(e){ ERR.push("familles"); SEMA=null; }
+  /* Journal illisible = on ne sait pas qui a dit non : AUCUNE carte « Prendre des nouvelles », et on le dit */
+  try{ const sv=await PFSERVICES.lire({test:Q.has("test"),jeton:sc=>token(sc,false)}); out.push(...deServices(sv.cartes)); }catch(e){ ERR.push("prendre des nouvelles"); }
   const SRC=[["g",WB_GMU,"DossiersGravures","EtapesGravure"],["m",WB_GMU,"DossiersMedaillons","EtapesMedaillon"],
              ["k",WB_KES,"Monuments","ChoixEtapeMonument"],["k",WB_KES,"MonumentsAutres","ChoixEtapeMonument"],["k",WB_KES,"OF",""]];
   const NOMS={g:"gravures",m:"médaillons",k:"marbrerie"}, listes={};
@@ -281,7 +310,21 @@ function carteGrise(l){ return `<div class="card gris" aria-live="polite">
   <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom)}</span></div>
   <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
   <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button></div></div>`; }
-function carte(l){ return `<div class="card" aria-live="polite">
+/* la carte « Prendre des nouvelles » : le canal, le texte à dire ou à copier, les règles, puis C'est fait / Plus tard / Ne plus proposer */
+function carteServices(l){ const c=l.s, T=c.textes, cn=CANAL[l.k]||"courrier";
+  return `<div class="card" aria-live="polite">
+  <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
+  <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
+  <p class="svQ">Comment ?</p>
+  <div class="svC" role="radiogroup" aria-label="Comment">${Object.keys(PFSERVICES.CANAUX).map(k=>`<button type="button" role="radio" aria-checked="${k===cn}" class="${k===cn?"on":""}" data-canal="${esc(l.k)}" data-v="${k}">${{courrier:"✉️ Courrier",appel:"📞 Appel",mail:"📧 Mail"}[k]}</button>`).join("")}</div>
+  <p class="svN">${cn==="courrier"?"Le courrier est toujours permis.":cn==="appel"?"Seulement si la famille a dit oui pour être appelée.":"Seulement si la famille a dit oui pour recevoir des mails."}</p>
+  ${cn==="appel"?`<div class="svT"><b>À dire</b><p>${esc(T.appel)}</p></div>`:`<div class="svT"><b>${cn==="mail"?"Le mail":"Le courrier"}, à recopier</b><p>${esc(T.courrier).replace(/\n/g,"<br>")}</p><button type="button" class="svCp" data-copie="${esc(l.k)}">📋 Copier le texte</button></div>`}
+  <details class="svR"><summary>Les règles (${esc("2 mois + 1 jour, puis 6 mois, puis plus rien")})</summary><ul>${PFSERVICES.RAPPEL.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="loc">${esc(PFSERVICES.SOURCE)}</p></details>
+  ${NON===l.k?`<div class="svNon"><b>La famille a dit non ?</b> Plus jamais de carte pour ce dossier.<div class="acts"><button class="go" data-nonok="${esc(l.k)}">Oui, ne plus proposer</button><button class="later" data-nonx="1">Retour</button></div></div>`
+   :`<div class="acts"><button class="go" data-fait="${esc(l.k)}">C'est fait ✓</button><button class="later" data-tard="${esc(l.k)}">Plus tard</button>
+   <button class="non" data-non="${esc(l.k)}">Ne plus proposer</button>${l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>`}</div>`; }
+let NON=null;   /* la carte où « Ne plus proposer » attend sa confirmation */
+function carte(l){ if(l.src==="services") return carteServices(l); return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
@@ -292,7 +335,7 @@ function carte(l){ return `<div class="card" aria-live="polite">
   ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
 function rangeeRel(l){ return `<div class="row rel"><span class="ic">✉️</span><span class="t">${esc(l.titre)}</span><span class="chip">relancé le ${esc(String(l.rel.quand.getDate()).padStart(2,"0")+"/"+String(l.rel.quand.getMonth()+1).padStart(2,"0"))}</span></div>`; }
-function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
+function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.cat==="sv"?`<span class="chip">nouvelles</span>`:`<span class="chip">famille</span>`; }
 const fs=n=>n+" "+(n>1?"faites":"faite");
 function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"")+(rl?" · "+rl+(rl>1?" relances en attente":" relance en attente"):"");
   let ok="", h, p;
@@ -321,13 +364,13 @@ function connexion(){ $("tl").hidden=true; $("main").innerHTML=`<div class="logi
 // ===================== Gestes =====================
 function avant(k){ const i=L.findIndex(l=>l.k===k); if(i<0) return; TARD.delete(k); const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }
 function plusTard(k){ TARD.add(k); dessiner(); }   /* rien n'est gardé : la carte revient au prochain chargement */
-const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":"noté");
+const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":l.src==="services"?(l.non?"ne plus proposer, noté":"nouvelles notées"):"noté");
 async function fait(k,btn){ let l=L.find(x=>x.k===k); if(!l) return;
   if($("msg").dataset.k===k) $("msg").textContent="";   /* on refait le geste qui avait échoué */
   /* réel : le jeton d'écriture est demandé ICI, dans le clic (la fenêtre Microsoft n'est pas bloquée), avant les 5 s */
-  if(l.src==="appel"&&!DEMO){ if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
-    try{ await token(PFAPPELS.SC.ecrire,true); }
-    catch(e){ if(btn){ btn.disabled=false; btn.textContent="Appelé ✓"; }
+  if((l.src==="appel"||l.src==="services")&&!DEMO){ const lb=btn?btn.textContent:""; if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
+    try{ await token(l.src==="services"?PFSERVICES.SC.ecrire:PFAPPELS.SC.ecrire,true); }
+    catch(e){ if(btn){ btn.disabled=false; btn.textContent=lb; }
       $("msg").textContent=(l.nom?l.nom+" : ":"")+"pas noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande."; $("msg").dataset.k=k; return; }
     l=L.find(x=>x.k===k); if(!l) return; }
   if(PEND){ const p=PEND; clearInterval(p.t); PEND=null; ecrire(p.l,true); }   /* un 2e geste pendant les 5 s : le 1er s'enregistre d'abord, jamais ignoré */
@@ -349,6 +392,8 @@ async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT
           +` <a href="${esc(ROOT+"suivi/"+(suite?suite+"&":"?")+"t=g#defunt="+encodeURIComponent(l.nom))}">Ouvrir le suivi des gravures ›</a>`:"")
           +(fil?" "+esc("Le fil du dossier (Journal) n'a pas pu être écrit."):""); $("msg").dataset.k=""; }
       if(r.ok&&SEMA!==null) SEMA++; }
+    else if(l.src==="services"){ const r=await PFSERVICES.noter(l.s,{demo:DEMO,qui:qui(),canal:CANAL[l.k]||"courrier",non:!!l.non,jeton:sc=>token(sc,true)});
+      ok=r.ok||r.deja; msg=r.ok?quoi(l)+(DEMO?" (exemple, rien n'est écrit)":""):r.msg; }
     else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
   }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
   ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
@@ -357,7 +402,12 @@ async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT
   if(!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok&&!/⚠️|pas noté/.test(msg)?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
 document.addEventListener("click",e=>{
   const u=e.target.closest("[data-vu]"); if(u){ VUS.add(u.dataset.vu); try{ sessionStorage.setItem("pfb_afaire_vus",JSON.stringify([...VUS])); }catch(x){} return; }
-  const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
+  const f=e.target.closest("[data-fait]"); if(f){ const x=L.find(y=>y.k===f.dataset.fait); if(x) x.non=false; return fait(f.dataset.fait,f); }
+  const cn=e.target.closest("[data-canal]"); if(cn){ CANAL[cn.dataset.canal]=cn.dataset.v; dessiner(); return; }
+  const cp=e.target.closest("[data-copie]"); if(cp){ const x=L.find(y=>y.k===cp.dataset.copie); if(x) copier(x.s.textes.courrier,cp); return; }
+  const nn=e.target.closest("[data-non]"); if(nn){ NON=nn.dataset.non; dessiner(); return; }
+  if(e.target.closest("[data-nonx]")){ NON=null; dessiner(); return; }
+  const no=e.target.closest("[data-nonok]"); if(no){ const x=L.find(y=>y.k===no.dataset.nonok); NON=null; if(x){ x.non=true; return fait(no.dataset.nonok,no); } return; }
   const rb=e.target.closest("[data-rel]"); if(rb) return relancer(rb.dataset.rel);
   if(e.target.closest("[data-suite]")){ CONF=null; window.scrollTo({top:0,behavior:"smooth"}); dessiner(); return; }
   const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
@@ -372,6 +422,9 @@ function relancer(k){ const l=L.find(x=>x.k===k); if(!l||!l.f) return; if($("msg
     if(r.rel){ l.rel=r.rel; l.msgRel=r.demo||r.deja?r.msg:""; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
     else{ TARD.add(k); $("msg").textContent=l.nom+" : "+r.msg; $("msg").dataset.k=k; }
     window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }); }
+
+/* « Copier le texte » : dans le presse-papiers seulement (rien ne part) */
+async function copier(txt,b){ try{ await navigator.clipboard.writeText(txt); b.textContent="✓ Copié"; }catch(e){ b.textContent="Sélectionnez le texte pour le copier"; } setTimeout(()=>{ b.textContent="📋 Copier le texte"; },2500); }
 
 // ===================== Pense-bêtes =====================
 let POUR=plusJ(1);
