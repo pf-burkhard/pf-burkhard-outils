@@ -68,8 +68,8 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 <small class="pfEye">Pompes Funèbres BURKHARD</small>
 
 <section id="vL">
- <h1>Retours de mise en bière et d’urne</h1>
- <p class="s">Le retour est le bas de la fiche (mise en bière, crémation, urne)&nbsp;: scellés, ce qui a été posé, où est l’urne. Les porteurs le cochent, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
+ <h1>Retours de mise en bière</h1>
+ <p class="s">Le retour est le bas de la fiche de mise en bière&nbsp;: scellés posés, avis de vitrine, photo, fleurs, bijoux, tenture, registre. Les porteurs le cochent, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
  <div class="alerte" id="zErr" hidden></div>
  <div id="zA"></div>
  <h2>À venir · le retour sort avec la fiche de mission</h2>
@@ -120,8 +120,8 @@ function ligne(m,o){ o=o||{};
 function dessiner(){
   const a=M.filter(m=>!m.retour&&m.jour<=auj&&(DEMO||m.jour>=R.DEBUT)), v=M.filter(m=>m.jour>auj), d=M.filter(m=>m.retour).reverse();
   $("zA").innerHTML=`<h2>${a.length?"⏳ À reporter · fiche rendue ?":"✓ Rien à reporter"}</h2>`+(a.length?`<div class="orange">${a.map(m=>ligne(m)).join("")}</div>`
-    :`<div class="card vide">Toutes les mises en bière et urnes passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
-  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mise en bière ni urne prévue au Planning pour les 7 prochains jours.</div>`;
+    :`<div class="card vide">Toutes les mises en bière passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
+  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mise en bière prévue au Planning pour les 7 prochains jours.</div>`;
   $("nD").textContent=d.length?"("+d.length+")":""; $("zD").innerHTML=d.length?d.map(m=>ligne(m,{vue:1})).join(""):`<div class="vide">Aucun retour reporté pour l'instant.</div>`;
 }
 async function charger(interactive){
