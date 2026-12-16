@@ -14,7 +14,11 @@
      la grande carte avec UN bouton bleu ; « Ensuite » (2 lignes au plus) ; une ligne repliée « Toute la liste (N) › » ;
      une ligne discrète « 📌 Noter un pense-bête » qui déplie le champ. Personne ne saisit de tâche : les lignes naissent
      des données qui existent déjà.
-       📞 Familles à rappeler = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service.
+       📞 Familles à rappeler = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service ;
+                                 depuis le 16/12 (besoin n° 2) aussi les gravures « Faite, famille à prévenir » et les
+                                 médaillons « Posé, famille à appeler » : « Appelé ✓ » y note l'appel ET ferme l'étape
+                                 (même écriture que « 📞 Famille prévenue ✓ » de suivi/). Sans numéro connu : « Numéro à
+                                 chercher dans AVA » (la page du défunt n'a pas de numéro).
                                  Les urnes ne viennent QUE d'ici (pas de double dans « Ça traîne »).
        ⏳ Ça traîne un peu     = gravures, médaillons, marbrerie (Monuments, MonumentsAutres, OF) : exactement la règle
                                  « en retard » de suivi/ (fonction table()), et page blanche : rien d'avant le 15/12/2026
@@ -201,7 +205,8 @@ function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), co
     if(of) done=typeof v[iF]==="number"||/termin/i.test(statut);
     else{ let c=dots.indexOf(etape); if(c<0) c=dots.findIndex(x=>nrm(lab(x))===nrm(lab(etape)));
       done=/termin/i.test(statut)||c===dots.length-1&&c>=0||/^✖/.test(etape); }
-    const late=!done&&/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action);
+    /* l'étape « famille » (gravure, médaillon) est dans « Familles à rappeler » (lib/appels.js) : jamais en double ici */
+    const late=!done&&!/famille à (appeler|prévenir)/i.test(lab(etape))&&/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action);
     if(!late) return;
     const d=iDt.map(c=>v[c]).filter(x=>typeof x==="number"&&x>0);
     if(d.length&&Math.max(...d)<S_COUPE) return;            // page blanche : d'avant le 15/12/2026
@@ -231,8 +236,8 @@ async function charger(){
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
   try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
-    const eu=r.err&&r.err.urnes, el=r.err&&r.err.liste;
-    if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés");
+    const eu=r.err&&r.err.urnes, el=r.err&&r.err.liste, eg=r.err&&r.err.gm;
+    if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés"); if(eg) ERR.push("gravures et médaillons à appeler");
     SEMA=eu||el?null:semaineDe(r.lignes); }               // compte partiel = pas de compte
   catch(e){ ERR.push("familles"); SEMA=null; }
   const SRC=[["g",WB_GMU,"DossiersGravures","EtapesGravure"],["m",WB_GMU,"DossiersMedaillons","EtapesMedaillon"],
@@ -257,7 +262,7 @@ function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
-  ${l.src==="appel"&&!l.tel?(l.url?`<a class="open" href="${esc(l.url)}">Le numéro est dans le dossier ›</a>`:`<div class="who">Le numéro est dans le dossier.</div>`):""}
+  ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
   <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
    ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>

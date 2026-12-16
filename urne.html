@@ -258,14 +258,14 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 </aside>
 </div></div>
 <div class="mini" id="pMed" hidden>
-<p class="intro" style="padding-left:0">Dès que la famille a donné la photo : on remplit, puis <b>1 clic</b>. La ligne arrive dans le suivi Excel, à l'étape « Photo à envoyer à DT ».</p>
+<p class="intro" style="padding-left:0">Dès que la famille a donné la photo : on remplit, puis <b>1 clic</b>. La ligne arrive dans le suivi Excel, à l'étape « Ébauche à valider ».</p>
 <fieldset><legend><b>🖼️</b>Nouveau médaillon · DT Céramique</legend><div class="g">
 <div class="full" hidden><label>Qui remplit ?</label><input type="hidden" id="mPar"><div class="picks" id="mParPicks"><button type="button" class="pk" data-mp="Denis">😎 Denis</button><button type="button" class="pk" data-mp="M. Burkhard">🎩 M. Burkhard</button><button type="button" class="pk" data-mp="Nathan">🙂 Nathan</button><button type="button" class="pk" data-mp="Fabienne">💐 Fabienne</button></div></div>
 <div><label for="mPrenom">Prénom du défunt</label><input id="mPrenom"></div>
 <div><label for="mNom">NOM du défunt</label><input id="mNom" style="text-transform:uppercase"></div>
 <div class="full"><label for="mCim">Cimetière de <small>(tapez 3 lettres)</small></label><input id="mCim" list="cimList" placeholder="ex. Forbach — Pax"></div>
 <div class="full"><label for="mObs">Observation <small>(facultatif)</small></label><input id="mObs" placeholder="ex. photo reçue par mail, format ovale…"></div>
-</div><div class="full" style="margin-top:6px"><label>Les étapes de ce médaillon</label><div class="pfSteps"><div class="s now"><i>1</i><b>Photo reçue</b><span>· on l'enregistre ici ← maintenant</span></div><div class="s"><i>2</i><b>Commandé sur le site DT Céramic</b><span>· avec la photo</span></div><div class="s"><i>3</i><b>Reçu à l'agence</b></div><div class="s"><i>4</i><b>Posé</b><span>· puis famille prévenue, part aux archives</span></div></div></div><div class="mact"><button type="button" class="main" id="mGo" disabled>✓ Enregistrer dans le suivi</button>
+</div><div class="full" style="margin-top:6px"><label>Les étapes de ce médaillon</label><div class="pfSteps"><div class="s now"><i>1</i><b>Ébauche à valider</b><span>· on l'enregistre ici ← maintenant</span></div><div class="s"><i>2</i><b>Commandé chez DT</b><span>· sur le site DT Céramic, avec la photo</span></div><div class="s"><i>3</i><b>Reçu, à poser</b></div><div class="s"><i>4</i><b>Posé, famille à appeler</b><span>· l'appel noté ferme le suivi</span></div></div></div><div class="mact"><button type="button" class="main" id="mGo" disabled>✓ Enregistrer dans le suivi</button>
 <p class="note">Ensuite, la commande se passe sur le site de DT Céramic (pas de mail).</p><a class="btn" id="mDT" href="https://dtceramic.fr/commande.asp" target="_blank" rel="noopener" hidden style="margin-top:8px">🖼️ Ouvrir le site DT Céramic ↗</a><div class="msg" id="mMsg" role="status"></div>
 <button type="button" class="lnk" id="mNew">🆕 Nouveau médaillon</button></div></fieldset></div>
 <div class="mini" id="pUrne" hidden>
@@ -538,7 +538,7 @@ function pfbXl(btn,tb,obj,msg,neuf){let busy=false,fait=false;const dit=(t,err)=
   if(fait){dit("✅ Déjà ajouté au suivi. Pour un autre dossier : cliquez 🆕 Nouveau.");return}if(busy)return;busy=true;dit("⏳ Écriture dans le suivi Excel…");
   (async()=>{const o=obj(),nom=o["Défunt"];
    if(await PFBG.xlHas(tb,nom)&&!confirm(nom+" est déjà dans le suivi (dossier en cours).\n\nAjouter quand même une 2e ligne ?")){dit("Rien n'a été ajouté : "+nom+" est déjà dans le suivi.");busy=false;return}
-   await PFBG.xlAdd(tb,o);fait=true;busy=false;dit("✅ C'est dans le suivi Excel.")})()
+   await PFBG.xlAdd(tb,o);fait=true;busy=false;dit("✅ C'est dans le suivi Excel.");document.dispatchEvent(new CustomEvent("pfb-suivi-ok",{detail:tb}))})()
   .catch(x=>{console.warn("xl",x);busy=false;dit("⚠️ Écriture directe impossible : recliquez, le formulaire s'ouvrira.",true);PFBG.off=true})},true)}
 if($("mMsg")&&$("mDT"))new MutationObserver(()=>{$("mDT").hidden=!/C'est dans le suivi|déjà dans le suivi/.test($("mMsg").textContent)}).observe($("mMsg"),{childList:true,characterData:true,subtree:true});
 if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●○○○○  Ébauche à valider","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
@@ -572,7 +572,8 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
   const nl=[o,...list.filter(x=>x!==o)].slice(0,5000);const H={Authorization:"Bearer "+await tok(),"Content-Type":"application/json"};if(cur.e)H["If-Match"]=cur.e;
   let w;try{w=await fetch(U,{method:"PUT",headers:H,body:JSON.stringify(nl)})}catch(e){console.warn("dossiers",e);return}
   if(w.ok){list=PFDOS.mix(nl);return}if(w.status!==412&&w.status!==409){console.warn("dossiers : écriture "+w.status);return}}}
- BTN.forEach(b=>{const x=el(b);if(x)x.addEventListener("click",()=>setTimeout(save,300),true)});
+ /* 16/12/2026 : le « ✅ Fait » de la page du défunt (registre des outils) seulement APRÈS l'écriture réussie dans le suivi, plus au simple clic */
+ document.addEventListener("pfb-suivi-ok",e=>{if(e.detail==="DossiersUrnes")save()});
  let n=0;const iv=setInterval(()=>{n++;if(PFBG.ready&&PFBG.acc()){clearInterval(iv);load()}else if(n>6&&PFBG.ready&&!PFBG.acc()){clearInterval(iv);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">🔑 Se connecter à contact@ pour retrouver les dossiers</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()})}else if(n>20){clearInterval(iv);el("dosN").textContent="Liste des dossiers indisponible ici"}},500);
 })();
 </script>

@@ -81,7 +81,18 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  .rn{grid-column:1;grid-row:1}.row em{grid-column:2;grid-row:1}.rp{grid-column:1/-1;grid-row:2;max-width:none;justify-content:flex-start}
  .bons{grid-template-columns:1fr 1fr}.bon{padding:12px}.bon b{font-size:16px}
 }
-@media(max-width:420px){.bons{grid-template-columns:1fr}#suivis{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.bons{grid-template-columns:1fr}}
+/* --- le suivi de ce défunt (16/12/2026) : une ligne par suivi qui existe, l'étape en clair --- */
+.sv{display:flex;align-items:center;gap:12px;padding:14px 18px;text-decoration:none;color:#1d1d1f;border-top:1px solid #f0f0f2;min-height:60px;flex-wrap:wrap}
+.sv:first-child{border-top:0}.sv:hover{background:#f5f9ff}
+.sv .e{font-size:26px;line-height:1;width:32px;text-align:center}
+.sv b{font-size:18px;font-weight:700;min-width:96px}
+.sv .pe{font-size:16px;font-weight:600;border-radius:12px;padding:6px 12px;line-height:1.3;background:#eaf3ff;color:#0b4a8f;flex:0 1 auto}
+.sv .pe.ok{background:#e9f7ed;color:#187a33}.sv .pe.inf{background:#f0f0f2;color:#3a3a3c}
+.sv .pe small{font-size:15px;font-weight:600;color:#3a3a3c;margin-left:4px}
+.sv .o{margin-left:auto;font-size:16px;font-weight:700;color:#0071e3;white-space:nowrap;padding:8px 0}
+#suiviK{margin-top:12px}
+@media(max-width:600px){.sv .pe{order:9;flex-basis:100%}.sv .o{padding:4px 0}}
 </style></head>
 <body>
 <main>
@@ -116,14 +127,16 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  <h2>Les bons</h2>
  <div class="bons" id="bons"></div>
  <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) -->
- <h2>Le suivi : où ça en est</h2>
- <div class="bons" id="suivis"></div>
+ <div id="suiviB" hidden><h2>Le suivi : où ça en est</h2>
+ <div class="card list" id="suivis"></div></div>
+ <div class="bons" id="suiviK"></div><!-- 🪨 Marbrerie : le lien vers le suivi, comme avant -->
  <p class="libre">Rien n'est imposé : ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
  <p class="note" id="noteB"></p>
 </section>
 </main>
 
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
+<script src="lib/appels.js"></script><!-- le suivi de ce défunt : urne, gravure, médaillon (lecture seule) -->
 <script>
 "use strict";
 /* ===================== Réglages ===================== */
@@ -294,8 +307,18 @@ $("who").addEventListener("submit",e=>{ e.preventDefault(); const nom=$("nm").va
 /* ===================== Vue 2 : le dossier ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
   ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"],["🏛️","Mairie","mairie.html",""]];   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
-/* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
-const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie","k"]];
+/* 16/12/2026 : « Le suivi : où ça en est » = une ligne par suivi qui existe pour ce défunt (urne, gravure, médaillon),
+   l'étape en clair (lib/appels.js, PFAPPELS.suivis, lecture seule), « Ouvrir › » vers suivi/ sur ses lignes.
+   Rien si ce défunt n'a aucun suivi. Jamais de rouge ; vert seulement si c'est fini ET l'appel noté. La marbrerie garde son lien. */
+let SVN=0;
+function suiviLignes(d){ const n=++SVN; $("suiviB").hidden=true; $("suivis").innerHTML="";
+  $("suiviK").innerHTML=`<a class="card bon" href="${esc(vers("suivi/?t=k"))}"><span class="e">🪨</span><b>Suivi marbrerie</b></a>`;
+  if(!window.PFAPPELS||(!DEMO&&CONN!=="ok")) return;
+  PFAPPELS.suivis(nomDe(d),{demo:DEMO,test:TEST,jeton:sc=>token(sc,false)}).then(L=>{ if(n!==SVN||!L.length) return;
+    $("suivis").innerHTML=L.map(x=>{ const pe=x.fini?(x.appel?`<span class="pe ok">✓ ${esc(x.etape)}</span>`:`<span class="pe inf">${esc(x.etape)}<small>· appel non noté</small></span>`)
+        :`<span class="pe">${x.fam?"📞 ":""}${esc(x.etape)}${x.n?`<small>· étape ${x.n} sur ${x.tot}</small>`:""}</span>`;
+      return `<a class="sv" href="${esc(vers((DEMO?"suivi/?demo&t=":"suivi/?t=")+x.t))}"><span class="e">${x.ico}</span><b>${esc(x.titre)}</b>${pe}<span class="o">Ouvrir ›</span></a>`; }).join("");
+    $("suiviB").hidden=false; }).catch(e=>console.warn("suivis",e)); }
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
 function dossier(){ const d=CUR;
   $("dN").textContent=nomDe(d); $("dS").textContent=sousTitre(d); document.title=nomDe(d)+" – Dossier – PF BURKHARD";
@@ -303,7 +326,7 @@ function dossier(){ const d=CUR;
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
-  $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>`<a class="card bon" href="${esc(vers("suivi/?t="+k))}"><span class="e">${e}</span><b>${esc(t)}</b></a>`).join("");
+  suiviLignes(d);
   if(window.PFGESTES){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); const k=CUR&&CUR.k; if(k){ const n=DOS.find(x=>x.k===k); if(n){ CUR=n; $("sPla").innerHTML=etatPlan(n); $("pPla").textContent=prochainePlan(n); } } },
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"nathan@pf-burkhard.fr"):null}).catch(e=>console.warn("gestes",e)); }
 }
