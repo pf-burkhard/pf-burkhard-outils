@@ -111,6 +111,8 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 .sl{font-size:12.5px;font-weight:800;color:#6e6e73;text-transform:uppercase;letter-spacing:.03em;margin:10px 0 0 4px}
 .seg.pap{display:grid;grid-template-columns:1fr 1fr}.seg.pap button{font-size:15px}
 .fam{border:1px solid #e5e5ea;border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-size:15px;line-height:1.4}.fam b{display:block;font-size:15px}.fam small{display:block;font-size:14px;color:#6e6e73;font-weight:600}.fam small.ok{color:#187a33}.fam small.re{color:#c2410c}.fam a{display:inline-block;margin-top:6px;font-weight:600;color:#0071e3;text-decoration:none}
+.nouv a.go{display:block!important;text-align:center;background:#0071e3!important;color:#fff!important;border-radius:14px;padding:16px!important;font-size:18px!important;font-weight:700}
+.nouv .annul{display:block;width:100%;margin-top:8px;border:0;background:none!important;color:#0071e3!important;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer;min-height:44px}
 .nouv{background:#eef6ff;border:1px solid #cfe3fb;border-radius:14px;padding:12px 14px;margin:10px 0 4px}.nouv b{display:block;font-size:16px;margin-bottom:8px}.nouv .go{display:flex;justify-content:center}
 .fx{border:2px solid #f0f0f2;background:#f5f5f7;border-radius:12px;padding:11px 14px;font-size:17px;min-height:48px;color:#3a3a3c}.seg button{min-height:44px}
 #poC[hidden],#poO[hidden],.fx[hidden]{display:none}
@@ -478,7 +480,8 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(sar?"Accompagnement Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
-   ${NOUV===l.id||FICHEV===l.id?`<div class="nouv" role="status"><b>${NOUV===l.id?"✅ Ajouté au planning et au calendrier de contact@":"La fiche de mission de "+esc(l.title)}</b><a class="go" href="${esc(pageDe(l))}">Ouvrir sa page ›</a></div>`:""}
+   ${NOUV===l.id?`<div class="nouv" role="status"><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`
+     :FICHEV===l.id?`<div class="nouv" role="status"><b>La fiche de mission de ${esc(l.title)}</b><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a></div>`:""}
    ${aConf(l)?`<div class="acfB"><b>⏳ À confirmer par la mairie</b>Quand la mairie a dit oui :<br><button data-a="conf">✓ Confirmé par la mairie</button><button data-a="rdvch">Changer l'heure</button></div>`:""}
    ${famBloc(l)}
    <div class="lb">${sar?"🚐 Qui accompagne ?":"① Qui y va ?"} ${cpt}</div><div class="ch">${puces}</div>
@@ -490,7 +493,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
        <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
-   <div class="bas">${NOUV===l.id||FICHEV===l.id?"":`<a class="go" href="${esc(pageDe(l))}">Ouvrir sa page ›</a>`}
+   <div class="bas"><a class="go" href="${esc(pageDe(l))}">Ouvrir sa page ›</a>
    <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?"":`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
@@ -629,6 +632,7 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
     if(!TEST&&!DEMO) window.open(url,"_blank"); else toast((DEMO?"Exemple : ":"Test : ")+"rien n'est envoyé ("+(v.dataset.env==="wa"?"WhatsApp":"SMS")+" à "+v.dataset.n+")");
     window.__dernierEnvoi=url; marquerPrev(l,v.dataset.n).then(()=>panneau()); return; }
   if(!a) return; const k=a.dataset.a;
+  if(k==="annul"){ retirer(l).then(()=>{ NOUV=null; toast("↩︎ Annulé : "+l.title+" n'est plus au planning"); }); return; }
   if(k==="conf"){ const r=(l.rem||"").replace(ACF,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
   if(k==="rdvch"){ ouvrirRdv(l); return; }
   if(k==="x"){ SEL=null; NOUV=null; FICHEV=null; dessiner(); } else if(k==="fait") fait(l); else if(k==="sms"){ SMS=!SMS; panneau(); }
