@@ -116,6 +116,14 @@ body.qm #qTr .qT i{font-style:normal;width:26px;height:26px;border-radius:50%;di
 body.qm #qTr .qT span.ok{color:#166534}body.qm #qTr .qT span.ok i{background:#34c759;color:#fff}
 body.qm #qTr .qT span.on{color:#0071e3;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}body.qm #qTr .qT span.on i{background:#0071e3;color:#fff}
 body.qm #out{padding-top:var(--qtrh,240px)!important}body.qm #out::before,body.qm #out::after{display:none}}
+body.qm .qc{border-left:8px solid var(--mc,#0071e3);padding-left:26px;margin-left:-34px}
+body.qm #qz .qc small{color:var(--mc,#0071e3)}
+body.qm #qz .qB.on{background:var(--mcl,#e8f2fd);border-color:var(--mc,#0071e3);color:var(--mc,#0071e3)}body.qm #qz .qB:hover{border-color:var(--mc,#0071e3)}
+body.qm #qz .qI:focus{border-color:var(--mc,#0071e3);box-shadow:0 0 0 4px var(--mcl,rgba(0,113,227,.15))}
+body.qm #qTr .qT span i{background:var(--mcl);color:var(--mc)}
+body.qm #qTr .qT span.on{color:var(--mc);background:var(--mcl);box-shadow:none}body.qm #qTr .qT span.on i{background:var(--mc);color:#fff}
+body.qm #qTr .qT span.ok{color:var(--mc)}body.qm #qTr .qT span.ok i{background:var(--mc);color:#fff}
+body.qm #qTr .qT span:not([style]).on{color:#0071e3;background:#e8f2fd}body.qm #qTr .qT span:not([style]).on i{background:#0071e3}
 @media print{#qTr{display:none!important}}
 @media print{#fmF{display:none}#fmBox{display:block;padding:0}}
 .cut{height:11pt;line-height:11pt;font-size:7pt;color:#888;text-align:center;white-space:nowrap;overflow:hidden}
@@ -790,9 +798,12 @@ function precedent(){ const L=suite(), i=L.findIndex(x=>x.k===QM.k); if(QM.fin){
 const PRE={j:"Mise en bière",rdv:"RDV",j2:"Cérémonie",cer:"Cérémonie à",crD:"Crémation",crH:"Crémation à",tel:"Tél.",crema:"Crématorium"};
 function chips(cur){ const S=specs(), sc=cur&&(S.find(x=>x.k===cur)||{}).s; return S.filter(q=>q.k!==cur&&(!sc||q.s===sc)&&val(q.k)&&repond(q)).map(q=>`<button type="button" class="qC" data-go="${q.k}">✓ ${esc((PRE[q.k]?PRE[q.k]+" ":"")+montre(q))}</button>`).join("")
   +(FM==="i01"&&FD.rdv2&&(!sc||sc==="Cérémonie")?`<span class="qC qA">✓ RDV cérémonie ${esc(heure(FD.rdv2))}</span>`:"")+(FM==="i01"&&FD.dep&&(!sc||sc==="Cérémonie")?`<span class="qC qA">✓ Repos cérémonie : ${esc(FD.dep)}</span>`:""); }
+/* 16/12/2026 20 h (Nathan : « chaque mission a une couleur et ça suit tout l'écosystème ») : chaque étape garde la couleur de sa fiche */
+const SCOUL=s=>COUL[{"Mise en bière":"meb","Cérémonie":"cer","Crémation":"tra","Porteurs":FM==="i01"?"cer":"meb"}[s]||"meb"];
 function rendre(){ const z=$("qz"), W=$("qEnd"), S=specs(), q=S.find(x=>x.k===QM.k);
   const secs=[...new Set(S.map(x=>x.s))], cur=QM.fin?null:q&&q.s;
-  $("qTr").innerHTML=`<div class="qT">${secs.map(s=>{ const L=S.filter(x=>x.s===s), ok=L.every(repond); const ok2=ok&&L.some(x=>!x.opt||val(x.k)); return `<span class="${s===cur?"on":ok2?"ok":""}"><i>${s===cur?"●":ok2?"✓":"○"}</i>${esc(s)}</span>`; }).join("")}<span class="${QM.fin?"on":""}"><i>${QM.fin?"●":"○"}</i>Imprimer</span></div>`;
+  const [cf,cl]=SCOUL(cur||"Mise en bière"); z.style.setProperty("--mc","#"+cf); z.style.setProperty("--mcl","#"+cl);
+  $("qTr").innerHTML=`<div class="qT">${secs.map(s=>{ const L=S.filter(x=>x.s===s), ok=L.every(repond); const ok2=ok&&L.some(x=>!x.opt||val(x.k)); return `<span class="${s===cur?"on":ok2?"ok":""}" style="--mc:#${SCOUL(s)[0]};--mcl:#${SCOUL(s)[1]}"><i>${s===cur?"●":ok2?"✓":"○"}</i>${esc(s)}</span>`; }).join("")}<span class="${QM.fin?"on":""}"><i>${QM.fin?"●":"○"}</i>Imprimer</span></div>`;
   document.documentElement.style.setProperty("--qtrh",($("qTr").offsetHeight+16)+"px");
   if(QM.fin||!q){ W.hidden=false; const rb=retourBehren();
     z.innerHTML=`<div class="qF"><h2>Tout est prêt</h2>${rb?`<div class="qX">🔥 Ensuite : la fiche Transfert au crématorium${FD.crD?" · "+esc(jour(FD.crD)):""}</div>`:""}
