@@ -77,7 +77,7 @@ textarea.t{min-height:60px;resize:vertical}
 #recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script></head>
 <body>
 <div id="testBar"></div>
 <div class="top">
@@ -415,7 +415,9 @@ function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("d
   w.showModal(); rEtatMaj(); }
 function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("⚠️ Autorisez les fenêtres pour imprimer",5000); return; }
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(rObjet())}</title><style>@page{size:A4;margin:18mm 18mm}body{font:14pt/1.5 Arial,Helvetica,sans-serif;color:#000;background:#fff;margin:0}h1{font-size:12pt;letter-spacing:.14em;margin:0 0 4mm}h2{font-size:20pt;margin:0 0 8mm}table{max-width:none!important}@media screen{body{max-width:180mm;margin:12mm auto}}</style><h1>POMPES FUNÈBRES BURKHARD</h1><h2>Récapitulatif des obsèques</h2>${rHTML(plus,true)}<script>setTimeout(()=>print(),400)<\/script>`);
-  w.document.close(); }
+  w.document.close();
+  /* 16/12 : le récap imprimé (famille sans mail) laisse une ligne « Info » au Journal du dossier (lib/journal.js ; ?test= : « SUPPRIMER TEST ») */
+  try{ if(window.PFJOURNAL&&d.nom.trim()) PFJOURNAL.noter({nom:d.nom,dossierId:d.dosId||0,etape:"N0",libelle:"Récap imprimé pour la famille",etat:"Info"},{jeton:sc=>token(sc,false),unique:10}); }catch(x){ console.warn("journal",x); } }
 // 16/12 nuit (Nathan) : savoir si le récap est déjà parti, sur tous les postes. La trace = une ligne du Journal du dossier
 // (Libelle « Récap envoyé à la famille », Par = qui, Quand = l'heure) ; l'état s'affiche sous le bouton et dans la fenêtre.
 const R_LIB="Récap envoyé à la famille", QNOM={"Denis":"Denis LEROY","M. Burkhard":"Jean BURKHARD","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"};
