@@ -65,6 +65,12 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 .wk td{font-size:11pt;border-width:.5pt;vertical-align:top;line-height:1.08;padding:1.5pt 4pt 0}
 .wk .h{font-weight:700;font-size:9pt;text-align:center;vertical-align:middle}
 .wk .it{font-size:13pt;line-height:1.25;margin-bottom:4pt;white-space:nowrap;overflow:hidden}
+.wk.plein .it{white-space:normal;overflow:visible;font-size:12.5pt;line-height:1.3;margin-bottom:7pt;padding-bottom:5pt;border-bottom:.5pt solid #999}.wk.plein .it b{font-size:14pt}
+/* 16/12 12 h (Nathan : « la semaine, qu'elle sorte avec les couleurs ») : mêmes couleurs que le Planning, imprimées */
+.wk .it[class*=" c-"]{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:4pt;padding:3pt 4pt;border-left:4pt solid #999;border-bottom:0!important}
+.wk .it.c-me{background:#f5f3ff;border-left-color:#7c3aed}.wk .it.c-ce{background:#fef9c3;border-left-color:#ca8a04}.wk .it.c-in{background:#eef2ff;border-left-color:#4f46e5}
+.wk .it.c-sa{background:#fff7ed;border-left-color:#ea580c}.wk .it.c-ur{background:#ecfdf5;border-left-color:#059669}
+.wk .it.c-sb{background:#e0f2fe;border-left-color:#0284c7;font-weight:700}   /* 16/12 : planning seul = colonnes pleine page, texte à la ligne */
 .sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}#out .page:last-child{break-after:auto}[contenteditable]:hover,[contenteditable]:focus{background:none}}
 /* Version iPhone (16/12/2026) : écran de téléphone seulement, l'impression A4 ne change pas.
@@ -379,13 +385,14 @@ function lire(){
 const g=k=>esc(D[k]??""), box="☐", cb=on=>`<span class="cb" title="Cliquer pour cocher">${on?"☒":box}</span>`;
 function semaine(){
   const tx=v=>typeof v==="object"&&v!==null?(v.Value??v.v??""):v;          // l'appli envoie [{Value:…}]
-  const J=(D.jours||[]).map(j=>({t:j.t,it:(j.it||[]).map(tx)}));
+  const J=(D.jours||[]).map(j=>({t:j.t,it:(j.it||[]).map(v=>({s:tx(v),c:v&&typeof v==="object"&&v.c||"",i:v&&typeof v==="object"&&v.i||""}))}));   // 16/12 (Nathan) : c = couleur du Planning (me, ce, in, sa, sb, ur)
   (D.listes||[]).forEach(l=>{l.c=typeof l.c==="string"?l.c.split("|"):(l.c||["",""]);l.r=(l.r||[]).map(r=>Array.isArray(r)?r:[r.a??"",r.b??""]);});   // [{t:"LUNDI 14", it:["10 h Crémation Sarrebruck · DION Lucien · Michel", …]}]
   const L=D.listes||[];  // [{t:"FAMILLES À RAPPELER", c:["Famille","Pour"], r:[["ADAM","monument"],…]}]
   let h=`<div class="page l"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid #000;padding-bottom:4pt">
     <div style="font-size:17pt;font-weight:700">PF BURKHARD · ${g("titre")}</div><div style="font-size:9pt">Imprimé le ${g("imp")} · cocher ${box} quand c'est fait</div></div>`;
-  h+=`<table class="wk" style="width:100%;margin-top:10pt"><tr style="height:18pt">${J.map(j=>`<td class="h">${esc(j.t)}</td>`).join("")}</tr>
-      <tr style="height:175pt">${J.map(j=>`<td contenteditable="false">${(j.it||[]).map(i=>`<div class="it">${cb(false)} <span contenteditable="true">${esc(i)}</span></div>`).join("")}</td>`).join("")}</tr></table>`;
+  const seul=!L.length, hEx=i=>seul?esc(i).replace(/^(\d{1,2} h(?: \d{2})?)/,"<b>$1</b>"):esc(i);   // planning seul (bouton « Imprimer le planning ») : toute la page
+  h+=`<table class="wk${seul?" plein":""}" style="width:100%;margin-top:10pt"><tr style="height:${seul?24:18}pt">${J.map(j=>`<td class="h"${seul?' style="font-size:12pt"':""}>${esc(j.t)}</td>`).join("")}</tr>
+      <tr style="height:${seul?480:175}pt">${J.map(j=>`<td contenteditable="false">${(j.it||[]).map(i=>`<div class="it${i.c?" c-"+i.c:""}">${cb(false)} <span contenteditable="true">${i.i?esc(i.i)+" ":""}${hEx(i.s)}</span></div>`).join("")}</td>`).join("")}</tr></table>`;
   h+=`<div style="display:flex;gap:10pt">`+L.map(l=>{
       const rows=[...(l.r||[])]; while(rows.length<10) rows.push(["",""]);
       return `<div style="flex:1"><div class="sub">${esc(l.t)}</div><table class="wk" style="width:100%"><colgroup><col style="width:18pt"><col><col style="width:38%"></colgroup>
@@ -486,6 +493,7 @@ else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.disp
   const bt=k=>`<button onclick="$('bPrint').style.display='';choisir('m:${k}')">${MODELES[k].nom}</button>`;
   $("out").innerHTML=`<div class="chooser"><small class="m">Pompes Funèbres BURKHARD</small><h1 style="margin:2px 0 8px">Fiche de mission vierge</h1><p style="color:#666">Choisissez une fiche : elle s'ouvre vide, vous la remplissez à l'écran, puis « ⬇️ Word » ou « 🖨️ Imprimer ».<br>Depuis l'appli (Info de dossier, Planning), elle arrive déjà remplie et reste modifiable.</p>`+
     `<h3>Obsèques</h3>${["i01","i02","mbt","mbi","inh"].map(bt).join("")}<h3>Autres</h3>${["urne","amb","sarre","semaine"].map(bt).join("")}</div>`; }
+if(D.print&&D.m==="semaine") setTimeout(()=>window.print(),700);   // 16/12 12 h 15 (Nathan) : « Imprimer le planning » en 2 clics : la fenêtre d'impression s'ouvre seule
 </script>
 <script>/* Version iPhone : réduction de la fiche A4 à la largeur de l'écran (écran seulement) */
 (function(){function z(){var w=document.documentElement.clientWidth;var r=document.documentElement.style;r.setProperty("--ipz",Math.min(1,(w-16)/794).toFixed(3));r.setProperty("--ipzl",Math.min(1,(w-16)/1123).toFixed(3));}z();addEventListener("resize",z);})();</script></body></html>
