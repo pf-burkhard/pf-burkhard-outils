@@ -130,7 +130,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .tile.porte .fait{font-size:15px;font-weight:600;color:#187a33}
 /* l'état simple du défunt : une ligne par étape, jamais de faux vert ; puis UNE prochaine chose à faire */
 .etat{margin-top:16px;padding:6px 22px 10px;position:relative}.etat .modif{position:absolute;top:12px;right:18px;z-index:1;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:10px;background:#eef5ff;color:#0071e3}
-.g6.g4{grid-template-columns:repeat(4,1fr)}@media(max-width:820px){.g6.g4{grid-template-columns:1fr 1fr}.dInf{font-size:15px;padding:8px 12px}}@media(max-width:420px){.g6.g4{grid-template-columns:1fr}}.sr .rcf{margin-left:16px}#tInf[hidden]{display:none!important}
+.papFin{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#047857;cursor:pointer}.g6.g4{grid-template-columns:repeat(4,1fr)}@media(max-width:820px){.g6.g4{grid-template-columns:1fr 1fr}.dInf{font-size:15px;padding:8px 12px}}@media(max-width:420px){.g6.g4{grid-template-columns:1fr}}.sr .rcf{margin-left:16px}#tInf[hidden]{display:none!important}
 .ets{display:grid;grid-template-columns:30px 170px 1fr;gap:2px 10px;align-items:baseline;padding:10px 0;border-top:1px solid #f0f0f2}
 .ets:first-child{border-top:0}
 .ets i{font-style:normal;font-size:21px;line-height:1}
@@ -724,6 +724,8 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
      les papiers : où ils sont, ou remis à la famille, d'un clic */
   if(k.habits) A("👔","Habits",k.habits);
   if(S.src==="info"&&d.infId){ const PAP=["À Behren","À Forbach","Remis à la famille"], cur=PAP.find(x=>cle(x)===cle(k.pap));
+    /* 16/12 19 h 25 (Nathan) : remis à la famille = on n'en parle plus ; un clic sur le texte rouvre les choix (tout s'annule) */
+    if(cur==="Remis à la famille"&&!d.papOuvert) R.push({e:"📄",l:"Les papiers",cls:"",h:`<button type="button" class="no-pf papFin" data-papx="1" title="Changer">✓ Remis à la famille</button>`}); else
     R.push({e:"📄",l:"Les papiers",cls:"",h:(k.pap&&!cur?`${esc(k.pap)} `:"")+`<span class="papB">${PAP.map(x=>`<button type="button" class="no-pf${cur===x?" on":""}" data-pap="${esc(x)}">${x==="Remis à la famille"?"✓ ":""}${esc(x)}</button>`).join("")}</span>`}); }
   else if(k.pap) A("📄","Les papiers",k.pap);
   /* 16/12 (Nathan : « savoir quand on a déjà prévenu la famille, quelle info il leur manque ») : UN récap par famille ;
@@ -771,8 +773,9 @@ function voirSait(d){ SAIT_D=d; const S=sait(d), L=lignesSait(d,S), el=$("dSait"
   el.hidden=false;
 }
 let SAIT_D=null;
+document.addEventListener("click",e=>{ if(e.target.closest("[data-papx]")&&SAIT_D){ SAIT_D.papOuvert=true; voirSait(SAIT_D); } });
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-pap]"); if(!b||!SAIT_D||!SAIT_D.inf) return; const d=SAIT_D, v=b.dataset.pap, avant=d.inf.Papiers;
-  d.inf.Papiers=v; voirSait(d);
+  d.inf.Papiers=v; d.papOuvert=false; voirSait(d);
   if(DEMO) return;
   try{ const t=await token(["Sites.ReadWrite.All"],true);
     const r=await fetch(G+"InfoDossier/items/"+d.infId+"/fields",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({Papiers:v})});
