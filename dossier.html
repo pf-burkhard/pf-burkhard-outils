@@ -648,10 +648,10 @@ async function noterFiche(d,o){ o=o||{}; const f={Title:(TEST?"SUPPRIMER TEST ":
     if(!r.ok) throw new Error(r.status); }
   catch(e){ const el=$("fmEt"); if(el) el.innerHTML=`<small class="run">La fiche est ouverte, mais elle n'a pas pu être notée dans le dossier : rechargez la page puis touchez de nouveau le bouton.</small>`; } }
 function blocFiche(d,S){
-  if(S.src!=="info"||!d.inf) return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche mission</b></span><em>Faire la fiche ›</em></a>`;
+  if(S.src!=="info"||!d.inf) return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}"><span class="fmE">🖨️</span><span><b>Fiche mission</b></span><em>Faire la fiche ›</em></a>`;
   const fd=ficheDe(d), q=fd&&new Date(fd.Quand), par=fd&&quiNom(fd.Par);
   const et=fd?`<small class="ok">✓ ${fd.Libelle&&/Word/.test(fd.Libelle)?"Téléchargée":"Imprimée"} le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore imprimée</small>`:"";
-  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche mission</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
+  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}"><span class="fmE">🖨️</span><span><b>Fiche mission</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
 function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const par=quiNom(S.par);
@@ -670,10 +670,10 @@ const ICOF={"Sortie de corps":"🚐","Transfert":"🚐","Mise en bière":"⚰️
 function voirFiches(d,S){ const el=$("dFiches"); if(!el) return;
   const auj=new Date(); auj.setHours(0,0,0,0);
   const L=d.plan.filter(p=>!p.fait&&(!p.quand||p.quand>=auj)).sort((a,b)=>(a.quand||9e15)-(b.quand||9e15));
-  const plan=(p)=>vers("planning/",[["mission",p.id||""],["fiche","1"]]);
+  const plan=(p)=>vers("missions/",[["type",p.type],["lieu",p.lieu||""],["por",(p.por||[]).join("; ")]]);   // 16/12 16 h (Nathan : « une seule porte ») : directement la page Fiches mission, plus de détour par le Planning
   const ligne=p=>{ const sar=p.type==="Crémation"&&/sarrebr/i.test(p.lieu||""), nom=sar?"Accompagnement Sarrebruck":p.type, q=p.quand?maj1(quandCourt(p.quand,!!(p.quand.getHours()||p.quand.getMinutes()))):"date à poser";
     if(p.type==="Mise en bière"&&S.src==="info"&&d.inf){ const fd=ficheDe(d);
-      return `<a class="fl" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><i>⚰️</i><span><b>Mise en bière</b><small>${esc(q)}${fd?" · ✓ imprimée":""}</small></span><em>🖨️ ${fd?"Rouvrir":"Imprimer"}</em></a>`; }
+      return `<a class="fl" id="bFM" href="${esc(plan(p))}"><i>⚰️</i><span><b>Mise en bière</b><small>${esc(q)}${fd?" · ✓ imprimée":""}</small></span><em>🖨️ ${fd?"Rouvrir":"Imprimer"}</em></a>`; }
     return `<a class="fl" href="${esc(plan(p))}"><i>${sar?"🚐":ICOF[p.type]||"📅"}</i><span><b>${esc(nom)}</b><small>${esc(q)}</small></span><em>🖨️ Imprimer</em></a>`; };
   el.innerHTML=`<section class="card fiches" aria-label="Fiches de mission"><h2>🖨️ Fiches de mission</h2>`
     +(L.length?L.map(ligne).join(""):`<p class="rienF">Rien au Planning pour l'instant.</p>`)
