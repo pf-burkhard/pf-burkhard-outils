@@ -100,7 +100,18 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 @media print{body{padding:0}.top button,.vw,aside,.leg{display:none!important}}
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
+.agL{display:none}
+@media screen and (max-width:700px){.body .ag,.gl{display:none!important}.agL{display:block;margin-top:4px}
+.agL .j{background:#fff;border-radius:18px;padding:12px 12px 6px;margin:0 0 12px}
+.agL .j.t{box-shadow:0 0 0 2px var(--blue) inset}
+.agL h3{margin:0 0 8px;font-size:17px;display:flex;align-items:baseline;gap:8px}.agL h3 small{color:var(--blue);font-weight:700;font-size:15px}
+.agL .m{position:static!important;height:auto!important;width:auto!important;white-space:normal;margin:0 0 8px;padding:8px 10px;font-size:16px;min-height:44px}
+.agL .m b,.agL .m span{white-space:normal;overflow:visible;text-overflow:clip}
+.agL .rien{color:var(--mute);font-size:15px;margin:0 0 6px}
+.agL .aj{display:block;width:100%;min-height:44px;border:1px dashed #c7c7cc;border-radius:12px;background:none;color:var(--blue);font-weight:600;font-size:16px;margin:0 0 6px}}
+</style>
+</head>
 <body>
 <div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Planning</h1><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button>
   <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Recharger">⟳</button><button class="nb" id="print">🖨 Semaine</button></div>
@@ -112,6 +123,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 <div class="und" id="und"></div>
 <div class="gl">↔ Faites glisser pour voir les autres jours</div>
 <div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" hidden></aside></div>
+<div class="agL" id="agL"></div>
 <div class="leg"><span><i style="background:#fef9c3"></i>Cérémonie</span><span><i style="background:#e0f2fe"></i>Sarrebruck</span><span><i style="background:#fff7ed"></i>Saint-Avold</span><span><i style="background:#f5f3ff"></i>Mise en bière</span><span><i style="background:#eef2ff"></i>Inhumation</span><span><i style="background:#ecfdf5"></i>Urne</span><span><i style="background:#fff;border:2px solid #e11d48"></i>Contour rouge = il manque quelqu'un</span><span style="color:#86868b">Un clic sur un créneau = poser une urne</span></div>
 <dialog id="pose"></dialog>
 <div id="toast"></div>
@@ -355,6 +367,10 @@ function dessiner(){
   h+=J.map((d,n)=>`<div class="col${memeJ(d,auj)?" tc":""}" data-j="${n}" style="background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent ${100/NH}%)">`+
     parJ[n].map(l=>carte(l,`left:calc(${l._c/l._n*100}% + 3px);width:calc(${100/l._n}% - 6px);top:calc(${(hDe(l.start)-H0)/NH*100}% + 2px);height:calc(${duree(l)/NH*100}% - 4px)`)).join("")+`<div class="ghost"></div></div>`).join("");
   ag.innerHTML=h; ag._g={H0,NH,J};
+  // téléphone : la même semaine en cartes empilées, jour par jour (même carte, même clic)
+  $("agL").innerHTML=J.map((d,n)=>{ const ev=vus.filter(l=>memeJ(l.start,d)).sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start));
+    return `<div class="j${memeJ(d,auj)?" t":""}"><h3>${JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1)} ${d.getDate()} ${MOIS[d.getMonth()]}<small>${memeJ(d,auj)?"aujourd'hui":memeJ(d,addJ(auj,1))?"demain":""}</small></h3>`+
+      (ev.length?ev.map(l=>carte(l)).join(""):`<p class="rien">Rien de prévu.</p>`)+`<button class="aj" data-j="${n}">＋ Ajouter ce jour-là</button></div>`; }).join("");
   const bo=$("bod"), hj=ag.querySelector(".hd.t"); if(bo.scrollWidth>bo.clientWidth+4&&hj&&dessiner.w!==+W){ bo.scrollLeft=Math.max(0,hj.offsetLeft-58); } dessiner.w=+W;
   panneau(); tasser();
 }
@@ -419,6 +435,8 @@ $("und").onclick=e=>{ const b=e.target.closest("[data-id]"); if(b){ SEL=+b.datas
 $("ag").addEventListener("click",e=>{ const m=e.target.closest(".m"); if(m){ SEL=+m.dataset.id; SMS=false; dessiner(); return; }
   const c=e.target.closest(".col[data-j]"); if(!c||!PRET) return; const g=$("ag")._g, r=c.getBoundingClientRect();
   const h=Math.max(g.H0,Math.min(g.H0+g.NH-.5,Math.floor((g.H0+(e.clientY-r.top)/r.height*g.NH)*2)/2)); ouvrirPose(g.J[+c.dataset.j],h); });
+$("agL").addEventListener("click",e=>{ const m=e.target.closest(".m"); if(m){ SEL=+m.dataset.id; SMS=false; dessiner(); return; }
+  const b=e.target.closest(".aj"); if(b&&PRET){ const g=$("ag")._g; ouvrirPose(g.J[+b.dataset.j],9); } });
 $("ag").addEventListener("mousemove",e=>{ const c=e.target.closest(".col[data-j]"), g=$("ag")._g; document.querySelectorAll(".ghost").forEach(x=>x.style.display="none");
   if(!c||e.target.closest(".m")||!g) return; const r=c.getBoundingClientRect(), h=Math.max(g.H0,Math.min(g.H0+g.NH-.5,Math.floor((g.H0+(e.clientY-r.top)/r.height*g.NH)*2)/2)), x=c.querySelector(".ghost");
   x.style.display="flex"; x.style.top=`calc(${(h-g.H0)/g.NH*100}% + 2px)`; x.style.height=`calc(${1.5/g.NH*100}% - 4px)`; x.textContent="＋ "+hTxt(h); });
