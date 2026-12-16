@@ -49,7 +49,7 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 .wk .h{font-weight:700;font-size:9pt;text-align:center;vertical-align:middle}
 .wk .it{font-size:13pt;line-height:1.25;margin-bottom:4pt;white-space:nowrap;overflow:hidden}
 .sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
-@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}[contenteditable]:hover,[contenteditable]:focus{background:none}}
+@media print{body.rmSeule #out{display:none}body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}[contenteditable]:hover,[contenteditable]:focus{background:none}}
 /* Version iPhone (16/12/2026) : écran de téléphone seulement, l'impression A4 ne change pas.
    La barre passe en colonne (boutons au pouce) ; la fiche A4 est réduite à la largeur de l'écran (--ipz, calculé plus bas),
    on l'agrandit avec deux doigts pour lire un détail. */
@@ -60,15 +60,17 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 .bar span{font-size:15px}
 .page{zoom:var(--ipz,.5);margin:10px auto}
 .page.l{zoom:var(--ipzl,.35)}
+.rmP{zoom:var(--ipz,.5)}
 .pfHome:not(#ip){position:static!important;margin:8px 10px;min-height:44px;display:inline-flex!important;align-items:center;font-size:15px!important}
 .chooser{margin:12px;padding:18px}
 .chooser h3{font-size:15px}
 }
 </style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body class="fiche-a4">
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
-<div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><span id="info"></span></div>
-<div id="out"></div>
+<div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><button id="bRet" class="sec" title="La fiche que les porteurs cochent sur place et rendent au bureau">📋 Fiche retour seule</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Joindre la fiche retour</label><span id="info"></span></div>
+<div id="out"></div><div id="rmOut"></div><!-- fiche retour (lib/retours.js) : imprimée avec la fiche, jamais dans le Word -->
 <script src="lib/fiche-word.js"></script>
+<script src="lib/retours.js"></script>
 <script>
 // ---------- données
 let D={};
@@ -343,7 +345,23 @@ function choisir(v){
   $("bWord").style.display=PAGES.length?"":"none";
   $("info").textContent=s?`${LISTE.length>1?LISTE.length+" fiches":"1 fiche"} (${LISTE.map(m=>MODELES[m].code).join(" + ")}) · ${s.d} · ${AIDE}`:(PAGES.length?"":"A4 paysage · ")+AIDE;
   sel.style.display=""; sel.value=v;
+  retourJoint();
 }
+/* 16/12/2026 : la FICHE RETOUR (lib/retours.js) sort avec la fiche de mission (« 🖨️ Imprimer » = les deux), ou seule.
+   Les sections suivent les fiches affichées : I01 = mise en bière + cérémonie, I02/Sarrebruck = crémation, I03 = mise en bière + transfert,
+   I04 = mise en bière + inhumation, I05 = inhumation, urne, avant mise en bière = transfert. Jamais dans le Word. */
+const RM_SEC={i01:["meb","cer"],i02:["cre"],mbt:["meb","tra","cre"],mbi:["meb","inh"],inh:["inh"],urne:["urn"],amb:["tra"],sarre:["cre"]};
+function missionFiche(){ if(!window.PFRETOUR||!PAGES.length) return null;
+  const i=D.i||{}, secs=[...new Set(LISTE.flatMap(m=>RM_SEC[m]||[]))];
+  if(/inhum/i.test(i.obs||"")&&LISTE.includes("i01")) secs.push("inh");
+  if(!secs.length) return null;
+  const M=PFRETOUR.mission(String(i.nom||D.n||"").trim()||" ","",[]); const T=PFRETOUR.TITRE, ord=["tra","meb","cer","cre","inh","urn"];
+  M.secs=[...new Set(secs)].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)); M.titre=M.secs.map(x=>T[x]).join(" + ");
+  M.cremation=/cr[ée]m/i.test(i.obs||"")||M.secs.includes("cre");
+  M.por=String(D.porMeb||D.por||D.acc||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean); M.nom=String(i.nom||D.n||"").trim(); M.jourTxt=i.mebLe?jour(String(i.mebLe)):String(D.j||"");
+  return M; }
+function retourJoint(){ const m=$("cRet").checked?missionFiche():null; $("rmOut").innerHTML=m?PFRETOUR.papier(m,{cases:true}):"";
+  $("bRet").style.display=$("lRet").style.display=missionFiche()?"":"none"; }
 async function word(){
   const b=$("bWord"); b.disabled=true;
   try{
@@ -360,6 +378,9 @@ sel.innerHTML=(D.i?`<optgroup label="D'après l'Info de dossier">${Object.entrie
 sel.onchange=()=>choisir(sel.value);
 document.querySelector(".bar").insertBefore(sel,$("info"));
 $("bWord").onclick=word; $("bPrint").onclick=()=>window.print();
+$("cRet").onchange=retourJoint;
+$("bRet").onclick=()=>{ const m=missionFiche(); if(!m) return; document.body.classList.add("rmSeule"); $("rmOut").innerHTML=PFRETOUR.papier(m,{cases:true}); setTimeout(()=>window.print(),60); };
+window.addEventListener("afterprint",()=>{ if(document.body.classList.contains("rmSeule")){ document.body.classList.remove("rmSeule"); retourJoint(); } });
 document.addEventListener("click",e=>{const c=e.target.closest(".cb"); if(c) c.textContent=c.textContent.trim()==="☐"?"☒":"☐";});
 const NOM=/^(OBSÈQUES DE|DÉFUNT)$/;      // le nom tapé dans une fiche se recopie dans les autres (haut et bas de l'I01, I02…)
 document.addEventListener("input",e=>{
@@ -375,7 +396,7 @@ window.FICHES={docx:async()=>{ lire(); if(!BASE){ const r=await fetch("modeles/b
   codes:()=>LISTE.map(m=>MODELES[m].code).join(" + ")};
 if(D.m==="auto"&&D.i){ const k=situation(D.i); choisir("s:"+k); if(k==="?") sel.selectedIndex=-1; }
 else if(MODELES[D.m]) choisir("m:"+D.m);
-else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none";
+else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display=$("bRet").style.display=$("lRet").style.display="none";
   const bt=k=>`<button onclick="$('bPrint').style.display='';choisir('m:${k}')">${MODELES[k].nom}</button>`;
   $("out").innerHTML=`<div class="chooser"><small class="m">Pompes Funèbres BURKHARD</small><h1 style="margin:2px 0 8px">Fiche de mission vierge</h1><p style="color:#666">Choisissez une fiche : elle s'ouvre vide, vous la remplissez à l'écran, puis « ⬇️ Word » ou « 🖨️ Imprimer ».<br>Depuis l'appli (Info de dossier, Planning), elle arrive déjà remplie et reste modifiable.</p>`+
     `<h3>Obsèques</h3>${["i01","i02","mbt","mbi","inh"].map(bt).join("")}<h3>Autres</h3>${["urne","amb","sarre","semaine"].map(bt).join("")}</div>`; }
