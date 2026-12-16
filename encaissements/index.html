@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search),
 E.style();
 let L=E.lire({demo:DEMO}), CUR=null, F={type:"",mode:""}, APERCU="";
 if(DEMO) $("bandeau").innerHTML='<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet. Rien n\'est imprimé ni envoyé.</div>';
-else $("bandeau").innerHTML='<div class="demo">Page blanche : l\'enregistrement partagé des encaissements n\'est pas encore branché (il attend l\'accord de Nathan). Rien n\'est enregistré.</div>';
+else { $("bandeau").innerHTML='<div class="demo">Cette page arrive bientôt. En attendant, les encaissements se notent dans l\'Appli Suivi BURKHARD : <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">ouvrir l\'Appli Suivi ›</a></div>'; document.addEventListener("DOMContentLoaded",()=>{ document.querySelectorAll("main > :not(#bandeau):not(.top):not(header)").forEach(e=>{ if(!e.contains($("bandeau"))) e.hidden=true; }); }); }
 const lienD=x=>"#defunt="+encodeURIComponent(x.nom), moyen=m=>m==="CB"?"Carte":m;
 const chq=e=>e.mode==="Chèque"?`chèque ${e.num||"sans n°"}${e.banque?" · "+e.banque:""}`:moyen(e.mode).toLowerCase();
 
