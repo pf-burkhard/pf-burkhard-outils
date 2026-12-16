@@ -127,6 +127,7 @@ body.attente .top .nb,body.attente .vw{display:none!important}
   <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Actualiser">⟳ Actualiser</button><button class="nb" id="print">🖨 Semaine</button></div>
 <p class="pfSub" style="margin:4px 0 10px;color:#6e6e73;font-size:15px;line-height:1.4">Qui fait quoi, et quand. Touchez une carte pour la fiche de mission, les porteurs ou l'impression.</p>
 <div id="testBar"></div>
+<div id="pfAgenda"></div><!-- 📅 calendrier Outlook : la petite ligne « autoriser une fois » (lib/agenda.js) -->
 <div id="dosB"></div>
 <div id="alert"></div>
 <div class="vw" id="tabs"></div>
@@ -265,7 +266,7 @@ const noms=s=>String(s??"").split(/[;,]/).map(x=>x.trim()).filter(Boolean);
 function ligne(id,f){ const q=f.Quand?new Date(f.Quand):null;
   const ty=f.TypeInter==="Autre"&&/^Transfert/i.test(f.Remarques||"")?"Transfert":(f.TypeInter||"Autre");
   return {id,title:String(f.Title||"").trim(),type:ty,start:q&&!isNaN(q)?q:null,conf:!!f.DateAConfirmer,lieu:f.Lieu||"",empl:f.Emplacement||"",agence:f.Agence||"",
-    por:noms(f.PorteursNoms),acc:String(f.Accompagnant||"").trim(),statut:f.Statut||"Prévu",source:f.Source||"",rem:f.Remarques||"",contact:f.ContactFamille||"",prev:prevLu(f.Prevenus)}; }
+    por:noms(f.PorteursNoms),acc:String(f.Accompagnant||"").trim(),statut:f.Statut||"Prévu",source:f.Source||"",rem:f.Remarques||"",contact:f.ContactFamille||"",prev:prevLu(f.Prevenus),f}; }   // f : les champs SharePoint tels quels (calendrier Outlook, lib/agenda.js)
 // Trace « prévenu » : colonne Prevenus de la liste Planning. Début = ";cle;cle;" (lu par l'Appli Suivi), puis "|cle=quand · qui" pour la trace écrite.
 const toutPrev=l=>{ const q=estSarre(l)?(l.acc?[l.acc]:[]):l.por; return q.length>0&&q.every(n=>estPrev(l,n)); };
 const cleP=n=>norm(n).split(" ")[0];
@@ -320,7 +321,7 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
 function toast(t,err){ const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2200); }
 async function ecrire(l,champs,local){ const avant={...l}; Object.assign(l,local); dessiner();
   if(DEMO) return true;
-  try{ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"Planning/items/"+l.id+"/fields",t,champs); return true; }
+  try{ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"Planning/items/"+l.id+"/fields",t,champs); if(l.f) Object.assign(l.f,champs); agenda(l); return true; }
   catch(e){ Object.assign(l,avant); dessiner(); toast("⚠️ Pas enregistré : "+(e.message||e),true); return false; } }
 function basculer(l,nom){ const k=norm(nom), a=l.por.some(p=>norm(p)===k), por=a?l.por.filter(p=>norm(p)!==k):[...l.por,nom]; return ecrire(l,{PorteursNoms:por.join(", ")},{por}); }
 const accompagne=(l,nom)=>{ const v=norm(l.acc)===norm(nom)?"":nom; return ecrire(l,{Accompagnant:v},{acc:v}); };
@@ -329,8 +330,14 @@ async function retirer(l){ if(await ecrire(l,{Statut:"Annulé"},{statut:"Annulé
 async function poser(o){ const nom=(TEST&&!/SUPPRIMER/i.test(o.nom)?"SUPPRIMER TEST "+o.nom:o.nom).trim();
   const champs={Title:nom,TypeInter:o.type,Quand:o.quand.toISOString(),DateAConfirmer:false,Lieu:o.lieu,Agence:o.agence,Statut:"Prévu",SaisiPar:QUI||"Page Planning",Source:"Planning"};
   let id=Math.max(0,...LINES.map(l=>l.id))+1;
-  if(!DEMO){ const t=await token(SC_WRITE,true); id=+(await gsend("POST",G+"Planning/items",t,{fields:champs})).id; }
-  const l=ligne(id,champs); LINES.push(l); SEL=l.id; W=lundi(l.start); dessiner(); toast("✅ Posé au planning : "+nom); }
+  let rep=null; if(!DEMO){ const t=await token(SC_WRITE,true); rep=await gsend("POST",G+"Planning/items",t,{fields:champs}); id=+rep.id; }
+  const l=ligne(id,{...champs,...(rep&&rep.fields||{})}); LINES.push(l); agenda(l); SEL=l.id; W=lundi(l.start); dessiner(); toast("✅ Posé au planning : "+nom); }
+
+// ===================== Calendrier Outlook de contact@ (lib/agenda.js, 16/12/2026) =====================
+// Après chaque écriture réussie : la ligne part aussi dans le calendrier (rappel la veille). Jamais bloquant : sans le droit, petite ligne « autoriser une fois ».
+const dureeAg=it=>{ const l=LINES.find(x=>String(x.id)===String(it.id)); return l&&l.start?duree(l):null; };
+function agenda(l){ if(DEMO||!window.PFAGENDA||!l.f) return; PFAGENDA.synchroniser({id:l.id,fields:l.f},token,{demo:DEMO,duree:dureeAg}); }
+function agendaRattraper(){ if(DEMO||!window.PFAGENDA) return; PFAGENDA.rattraper(LINES.filter(l=>l.f).map(l=>({id:l.id,fields:l.f})),token,{demo:DEMO,duree:dureeAg,complet:true}); }
 
 // ===================== Affichage =====================
 function semaineJours(){ const n=LINES.some(l=>l.statut!=="Annulé"&&l.start&&memeJ(l.start,addJ(W,6)))?7:6; return Array.from({length:n},(_,i)=>addJ(W,i)); }
@@ -492,12 +499,13 @@ function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa proch
   const c=D.find(l=>l.start>=auj)||D[D.length-1]||L[0];
   if(c){ if(c.start) W=lundi(c.start); SEL=c.id; $("dosB").innerHTML=""; }
   else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/#defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
-async function recharger(interactive){ try{ await charger(interactive); versDossier(); document.body.classList.remove("attente"); $("ag").style.display="grid"; dessiner(); }
+async function recharger(interactive){ try{ await charger(interactive); versDossier(); document.body.classList.remove("attente"); $("ag").style.display="grid"; dessiner(); agendaRattraper(); }
   catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
 document.body.classList.add("attente"); $("agL").innerHTML=`<p class="rien" style="padding:20px 4px">Chargement du planning…</p>`;
 recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
 <script src="../lib/dossier-barre.js"></script>
+<script src="../lib/agenda.js"></script><!-- 📅 chaque ligne du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>
