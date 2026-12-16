@@ -124,6 +124,8 @@ const TYPES={
 const Q=new URLSearchParams(location.search), HQ=new URLSearchParams(location.hash.slice(1));
 const TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(HQ.get("defunt")||Q.get("defunt")||"").trim();
 const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
+/* « Par » au Journal (contrôle D7) : le prénom choisi sur ce poste (lib/qui.js), sinon « l'équipe » (plus jamais « Page Suivis ») */
+const par=()=>{ try{ return (window.PFQUI&&PFQUI.get())||QUI||"l'équipe"; }catch(e){ return QUI||"l'équipe"; } };
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const S=v=>String(v===null||v===undefined?"":v).trim();
 const norm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -337,7 +339,7 @@ const COURT={urne:"urne disponible",gravure:"gravure terminée",medaillon:"méda
 async function famille(r){ const f=r.src.fam;
   const l={src:f.src,i:r.i,brut:r.nom,nom:r.nom,etape:r.etape,court:f.src==="urne"&&r.appel?"urne, rappel":COURT[f.src],dossierId:0};
   /* jamais de fenêtre ni de redirection ici : le droit d'écrire au Journal a été demandé DANS le clic (demander) ; s'il manque, fil:false et on le dit */
-  const x=await PFAPPELS.appele(l,{api:API,demo:DEMO,qui:QUI||"Page Suivis",jeton:sc=>token(false,false,sc,true)});
+  const x=await PFAPPELS.appele(l,{api:API,demo:DEMO,qui:par(),jeton:sc=>token(false,false,sc,true)});
   return x.ok?{ok:true,msg:r.nom+" : appel noté"+(x.nv?" · "+lab(x.nv):"")+(x.fil===false?" (le fil du dossier n'a pas pu être écrit)":""),i:x.i,nv:x.nv,c:x.c,urne:x.urne,fam:true}:{ok:false,msg:x.msg}; }
 /* Un clic = l'écran change TOUT DE SUITE ; « Annuler » reste 3 s ; l'écriture dans le tableau se fait derrière,
    une à la fois (file), et on prévient seulement si elle échoue (la ligne revient alors comme avant).
@@ -373,8 +375,8 @@ function faire(r,mode){ FILE=FILE.then(async()=>{ OCC=true; let res;
 $("list").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b){ e.stopPropagation(); return demander(b.dataset.go,"go"); }
   const bk=e.target.closest("[data-back]"); if(bk){ e.stopPropagation(); return demander(bk.dataset.back,"back"); }
   const rb=e.target.closest("[data-rel]"); if(rb){ e.stopPropagation(); const r=DATA&&DATA.rows.find(x=>x.k===rb.dataset.rel), l=r&&relDe(r); if(!l) return;
-    PFRELANCE.ouvrir(l,{demo:DEMO,qui:QUI||"Page Suivis",jeton:(sc,i)=>token(!!i,false,sc,true)},res=>{
-      toast((res.rel?"✉️ "+r.nom+" : ":"⚠️ "+r.nom+" : ")+res.msg,!res.rel); recharger(false); }); return; }
+    PFRELANCE.ouvrir(l,{demo:DEMO,qui:par(),jeton:(sc,i)=>token(!!i,false,sc,true)},res=>{
+      toast((res.rel||res.test?"✉️ "+r.nom+" : ":"⚠️ "+r.nom+" : ")+res.msg,!(res.rel||res.test)); recharger(false); }); return; }
   const fm=e.target.closest("[data-fam]"); if(fm){ e.stopPropagation(); return demander(fm.dataset.fam,"fam",fm); } if(e.target.closest(".lk2")) return;
   if(e.target.closest("a")) return; const r=e.target.closest(".row"); if(r){ OUV=OUV===r.dataset.k?null:r.dataset.k; dessiner(); } });
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ TAB=b.dataset.tab; OUV=null; dessiner(); } });

@@ -23,7 +23,7 @@
        ⏳ Ça traîne un peu     = gravures, médaillons, marbrerie (Monuments, MonumentsAutres, OF) : exactement la règle
                                  « en retard » de suivi/ (fonction table()), et page blanche : rien d'avant le 15/12/2026
                                  18 h 24 quand la ligne a une date ; sans date, la ligne reste. 16/12 (besoins 5-6) : « ✉️ Préparer
-                                 la relance » (lib/relance.js) → aperçu → brouillon dans contact@ + ligne REL au Journal :
+                                 la relance » (lib/relance.js) → aperçu → « Envoyer depuis contact@ » (envoi direct, comme mairie.html) + ligne REL au Journal :
                                  la carte devient grise et se tait 7 jours (relu au Journal). « Ouvrir le suivi » reste à côté.
        📌 Pense-bêtes          = « Noter un pense-bête » (sur ce poste pour l'instant, et l'écran le dit).
      Rien d'autre : pas de « Monument refermé » (la facture Keskastel crée déjà la ligne famille), pas de « Dossiers à
@@ -186,7 +186,7 @@ const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","l
 function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.PFRELANCE?PFRELANCE.fournisseur(t,{of:i.of,etape:i.etape,action}):null, fn=f?PFRELANCE.F[f].nom:"";
   return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",nom,t,f,of:!!i.of,cimetiere:i.cimetiere||"",depuis:i.depuis||"",prestation:i.prestation||"",objectif:i.objectif||"",
     titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
-    texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part en brouillon dans contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
+    texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part de contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
     tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:f?"relance":"ouvrir",
     url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
@@ -280,7 +280,7 @@ function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
 function carteGrise(l){ return `<div class="card gris" aria-live="polite">
   <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom)}</span></div>
   <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
-  <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button>${l.lien?`<a class="open" href="${esc(l.lien)}" target="_blank" rel="noopener">Ouvrir le brouillon ↗</a>`:""}</div></div>`; }
+  <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button></div></div>`; }
 function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
@@ -298,7 +298,7 @@ function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.
   let ok="", h, p;
   if(ATT){ ok=`<div class="ok" style="color:#a1a1a6">⏳</div>`; h="Enregistrement en cours…"; p="Encore un instant."; }
   else if(ERR.length){ h="Une partie n'a pas pu être lue"; p=`(${ERR.join(", ")}) : la liste peut être incomplète. ${bilan}. Rechargez la page dans un instant ; si cela revient, vérifiez que ce poste est connecté avec contact@.`; }
-  else if(m||v||rl){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":rl?"Relance notée : la carte revient dans 7 jours si rien ne bouge.":"Ce qui traîne revient chaque jour tant que l'étape n'a pas avancé : « Préparer la relance » la fait taire 7 jours."; }
+  else if(m||v||rl){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":rl?"Relance envoyée : la carte revient dans 7 jours si rien ne bouge.":"Ce qui traîne revient chaque jour tant que l'étape n'a pas avancé : « Préparer la relance » la fait taire 7 jours."; }
   else{ ok=`<div class="ok">✓</div>`; h="Tout est à jour"; p=FAITS?bilan+". Plus rien n'attend pour aujourd'hui.":"Plus rien n'attend pour aujourd'hui."; }
   return `<div class="card done">${ok}<h2>${esc(h)}</h2><p>${esc(p)}</p>
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
@@ -365,11 +365,11 @@ document.addEventListener("click",e=>{
   const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
   const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
 
-/* « ✉️ Préparer la relance » → l'aperçu (lib/relance.js) → « Créer le brouillon » : la carte devient grise « relancé le … » et se tait 7 jours.
+/* « ✉️ Préparer la relance » → l'aperçu (lib/relance.js) → « Envoyer depuis contact@ » : la carte devient grise « Relance envoyée le … » et se tait 7 jours.
    Jamais comptée comme faite (FAITS ne bouge pas), jamais verte. Si le Journal refuse, la carte ne se tait pas (elle passe en fin de liste) et on le dit. */
 function relancer(k){ const l=L.find(x=>x.k===k); if(!l||!l.f) return; if($("msg").dataset.k===k) $("msg").textContent="";
   PFRELANCE.ouvrir(l,{demo:DEMO,qui:qui(),jeton:(sc,i)=>token(sc,i)},r=>{
-    if(r.rel){ l.rel=r.rel; l.lien=r.lien||""; l.msgRel=r.msg; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
+    if(r.rel){ l.rel=r.rel; l.msgRel=r.demo||r.deja?r.msg:""; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
     else{ TARD.add(k); $("msg").textContent=l.nom+" : "+r.msg; $("msg").dataset.k=k; }
     window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }); }
 
