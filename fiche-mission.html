@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
+<html lang="fr"><head><script>if(window.parent!==window)document.documentElement.classList.add("dansPage")</script>
 <script src="lib/reprise.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/^(nathanpetermann|pf-burkhard)\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +49,7 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 #fmF textarea{min-height:110px;resize:vertical}#fmF input:focus,#fmF textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
 #fmF .fch{display:flex;flex-wrap:wrap;gap:8px}#fmF .fch button{font:600 16px Arial;padding:12px 16px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;cursor:pointer}
 #fmF .fch button[aria-pressed=true]{background:#0071e3;border-color:#0071e3;color:#fff}
-#fmF label .dj{font-size:13px;color:#166534;font-weight:700;margin-left:6px}body.dansPage .bar{display:none}@media screen{body.dansPage #out{zoom:.7}body.dansPage #fmBox{grid-template-columns:430px minmax(0,1fr);padding:0 0 40px}body.dansPage>div[title^="Version d'essai"],body.dansPage #pfdNav,body.dansPage #pfRetour,body.dansPage a.pfHome,body.dansPage a.home{display:none!important}}#fmF[data-obs=crémation] .fq[data-si=inh],#fmF[data-obs=inhumation] .fq[data-si=cre]{display:none}
+#fmF label .dj{font-size:13px;color:#166534;font-weight:700;margin-left:6px}body.dansPage .bar{display:none}@media screen{html.dansPage,html.dansPage body{height:100%;overflow:hidden;margin:0}body.dansPage #fmBox{grid-template-columns:minmax(380px,520px) minmax(0,1fr);gap:0;padding:0;height:100vh}body.dansPage #fmF{position:static;top:auto;max-height:none;height:100vh;overflow:auto;border-radius:0;box-shadow:none;border-right:1px solid #e5e5ea;padding:18px 24px 40px}body.dansPage #out{height:100vh;overflow:auto;padding:24px 0}body.dansPage #out .page{zoom:.85}body.dansPage #fWord,body.dansPage #testBar{display:none!important}}html.dansPage a.pfHome:not(#a):not(#b),html.dansPage #pfRetour:not(#a),html.dansPage #pfdNav:not(#a),html.dansPage body>div[title^="Version d'essai"]{display:none!important}#fmF[data-obs=crémation] .fq[data-si=inh],#fmF[data-obs=inhumation] .fq[data-si=cre]{display:none}
 #fmF [hidden]{display:none!important}#fmF .f1+input{margin-top:8px}#fmF .f2{margin-top:6px}#fmF .f2 button{font-size:14px;padding:8px 12px}
 #fmF .fmI{flex:1 1 100%;color:#6e6e73;font-size:15px;margin:4px 0}
 #fmF .fmAct{flex:1 1 100%;display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -553,8 +553,8 @@ function formulaire(){
   document.body.classList.add("avecForm");
   const v=k=>esc(FD[k]??"");
   const CH2=c=>`<input id="f_${c.k}" data-k="${c.k}" value="${v(c.k)}" placeholder="${esc(c.p||"")}"><div class="fch f2">${c.ch2.map(x=>`<button type="button" data-k2="${c.k}" data-v="${esc(x)}">${esc(x.replace(/^Chambre funéraire (de |d')/,""))}</button>`).join("")}</div>`;
-  $("fmF").innerHTML=`<p class="fmI">Remplissez les cases : la fiche à côté se met en forme toute seule. Laissez vide ce qui ne sert pas.</p>`+(FORMS[FM]||CHAMPS).map(c=>Array.isArray(c)?`<h3>${esc(c[0])}</h3>`:
-    `<div class="fq${c.demi?" demi":c.tiers?" tiers":""}"${c.si?` data-si="${c.si}"`:""}><label for="f_${c.k}">${c.e?c.e+" ":""}${esc(c.l)}${String(FD[c.k]??"").trim()&&!c.ch?' <span class="dj">✓ déjà rempli</span>':""}</label>`+
+  $("fmF").innerHTML=(D.form?"":`<p class="fmI">Remplissez les cases : la fiche à côté se met en forme toute seule. Laissez vide ce qui ne sert pas.</p>`)+(FORMS[FM]||CHAMPS).map(c=>Array.isArray(c)?`<h3>${esc(c[0])}</h3>`:
+    `<div class="fq${c.demi?" demi":c.tiers?" tiers":""}"${c.si?` data-si="${c.si}"`:""}><label for="f_${c.k}">${c.e?c.e+" ":""}${esc(c.l)}</label>`+
     (c.ch1?`<div class="fch f1" data-k1="${c.k}">${c.ch1.map(x=>`<button type="button" data-o="${x}" aria-pressed="${x==="Non"?estNon(FD[c.k]):!!String(FD[c.k]??"").trim()&&!estNon(FD[c.k])}">${x}</button>`).join("")}</div>`
        +`<input id="f_${c.k}" data-k1t="${c.k}" value="${esc(estNon(FD[c.k])?"":sansOui(FD[c.k]))}" placeholder="${esc(c.p||"")}"${String(FD[c.k]??"").trim()&&!estNon(FD[c.k])?"":" hidden"}>`
      :c.ch2?CH2(c)
@@ -562,7 +562,7 @@ function formulaire(){
      :c.one?`<div class="fch one" data-k="${c.k}">${c.one.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${low(FD[c.k])===low(x)}">${esc(x)}</button>`).join("")}</div>`
      :c.txt?`<textarea id="f_${c.k}" data-k="${c.k}" placeholder="${esc(c.p||"")}">${v(c.k)}</textarea>`
      :`<input id="f_${c.k}" data-k="${c.k}" value="${v(c.k)}" placeholder="${esc(c.p||"")}">`)+`</div>`).join("")
-    +`<div class="fmAct"><button type="button" class="p" id="fPrint">🖨️ Imprimer</button><button type="button" id="fPdf">📄 PDF</button><button type="button" id="fWord">⬇️ Word</button></div><p class="fmI" id="fMsg">Ce que vous tapez est gardé sur ce poste : vous pouvez fermer et revenir.</p>`;
+    +`<div class="fmAct"><button type="button" class="p" id="fPrint">🖨️ Imprimer</button><button type="button" id="fPdf">📄 PDF</button><button type="button" id="fWord">⬇️ Word</button></div><p class="fmI" id="fMsg">${D.form?"":"Ce que vous tapez est gardé sur ce poste : vous pouvez fermer et revenir."}</p>`;
   const oui1=(k,txt)=>{ FD[k]=String(txt??"").trim()||"Oui"; };
   $("fmF").addEventListener("input",e=>{ const k1=e.target.dataset.k1t; if(k1){ oui1(k1,e.target.value); garder(); dessinerF(); return; } const k=e.target.dataset.k; if(!k) return; FD[k]=e.target.value; garder(); dessinerF(); });
   $("fmF").addEventListener("click",e=>{ const o=e.target.closest(".f1 button");
@@ -577,9 +577,9 @@ function formulaire(){
     garder(); dessinerF(); });
   const fin=quoi=>{ try{ new BroadcastChannel("pfb_fiche").postMessage({t:"imprimee",nom:FD.n||"",quoi,m:FM,fiche:MODELES[FM].nom,resume:[FD.j,FD.rdv&&"à "+FD.rdv,FD.repos,FD.porMeb&&"porteurs : "+FD.porMeb].filter(Boolean).join(" · ")}); }catch(x){}
     try{ if(window.parent!==window) window.parent.postMessage({t:"pfb_fiche_imprimee",m:FM,fiche:MODELES[FM].nom,quoi,d:FD},location.origin); }catch(x){}   // page Fiches mission : Planning + dossier
-    $("fMsg").textContent=quoi==="Word"?"✓ Word téléchargé.":D.form?"✓ Imprimé : c'est noté au Planning et dans le dossier (voir en haut de la page).":"✓ Imprimé. Si la page du défunt est ouverte, c'est noté dans le dossier."; };
+    $("fMsg").textContent=quoi==="Word"?"✓ Word téléchargé.":D.form?"✓ Imprimé":"✓ Imprimé. Si la page du défunt est ouverte, c'est noté dans le dossier."; };
   $("fPrint").onclick=()=>{ window.print(); fin("papier"); };
-  $("fPdf").onclick=()=>{ $("fMsg").textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF »."; setTimeout(()=>{ window.print(); fin("PDF"); },300); };
+  $("fPdf").onclick=()=>{ $("fMsg").textContent=D.form?"":"Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF »."; setTimeout(()=>{ window.print(); fin("PDF"); },300); };
   $("fWord").onclick=async()=>{ await word(); fin("Word"); };
   $("fmF").dataset.obs=low(FD.obs); dessinerF(); }
 function garder(){ try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }

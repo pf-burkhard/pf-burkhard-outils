@@ -22,29 +22,32 @@ body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px -apple-system,BlinkMacS
 .sug button.neuf{background:#0071e3;color:#fff;border-color:#0071e3}
 .ok{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:12px 14px;font-weight:700;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .ok button{margin-left:auto;background:#fff;border:1px solid #bbf7d0;color:#0071e3;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
-.row{display:flex;gap:18px;margin-top:18px;align-items:flex-start}
-.menu{width:260px;flex:none;position:sticky;top:10px}.menu .c{font-size:13px;font-weight:700;color:#6e6e73;letter-spacing:.04em;margin:8px 16px 8px;text-transform:uppercase}
-.menu .it{width:100%!important;text-align:left;font:inherit;background:#fff!important;border:0!important;color:#1d1d1f!important;min-height:0!important;box-shadow:none!important;border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;border-left:6px solid var(--c)!important;cursor:pointer}
-.it i{font-style:normal;font-size:22px;flex:none}.it b{display:block;font-size:16px}.it small{color:#6e6e73;font-size:13px}.menu .it.on{background:var(--b)!important;outline:2px solid var(--c)}.menu .it b{color:#1d1d1f}
-.it .cs{display:inline-block;margin-top:3px;background:#fff4e5;color:#8a4b00;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.row{margin-top:18px}.zone{display:none}
+.top{display:none}body.plein .hd,body.plein .wrap>.def,body.plein #menu,body.plein #testBar,body.plein a.pfHome:not(#a):not(#b),body.plein a.home:not(#a):not(#b),body.plein a.pfdHome:not(#a):not(#b),body.plein #pfdNav,body.plein #pfRetour{display:none!important}body.plein .wrap{padding:0}body.plein .row{margin:0}body.plein .zone{display:block}
+body.plein .top{display:flex;align-items:center;gap:14px;height:60px;padding:0 20px;background:#fff;border-bottom:1px solid #e5e5ea;position:sticky;top:0;z-index:5}.top button{font:600 17px -apple-system,system-ui,sans-serif;color:#0071e3;background:none;border:0;cursor:pointer;padding:8px 4px}.top b{font-size:17px}.top span{color:#86868b}.top #etat{margin-left:auto}.top .fait,.top .att{margin:0;padding:6px 12px;font-size:14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.menu .it{width:100%!important;text-align:left;font:inherit;background:#fff!important;border:1px solid #e5e5ea!important;color:#1d1d1f!important;min-height:0!important;box-shadow:none!important;border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer}.menu .it:hover{border-color:#0071e3!important}
+.it i{font-style:normal;font-size:26px;flex:none}.it b{display:block;font-size:17px}.it small{color:#86868b;font-size:13px}
+.it .cs{color:#0071e3;font-size:13px;font-weight:700}
 .it[disabled]{opacity:.45;cursor:not-allowed}
 .zone{flex:1;min-width:0}.vide{background:#e9e9ee;border-radius:20px;padding:80px 20px;text-align:center;color:#6e6e73;font-size:18px}
-iframe{width:100%;border:0;border-radius:20px;background:#f5f5f7;min-height:900px;display:block}
+iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:block}
 .fait{margin:0 0 12px;background:#dcfce7;color:#166534;border-radius:14px;padding:12px 16px;font-weight:700}.fait a{color:#0071e3}
 .att{margin:0 0 12px;background:#fff4e5;color:#8a4b00;border-radius:14px;padding:12px 16px;font-weight:700}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;border-radius:14px;padding:12px 18px;font-weight:700;display:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.12)}#toast.err{color:#b91c1c}
-@media(max-width:900px){.wrap,.hd{padding-left:14px;padding-right:14px}.row{flex-direction:column}.menu{width:100%;position:static}}
+@media(max-width:900px){.wrap,.hd{padding-left:14px;padding-right:14px}}
 </style>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script>
 </head>
 <body>
-<div class="hd"><small>Pompes Funèbres BURKHARD</small><h1>Fiches mission</h1><p>Choisissez le défunt puis la fiche : tout ce qui est connu se remplit tout seul.</p></div>
+<div class="hd"><small>Pompes Funèbres BURKHARD</small><h1>Fiches mission</h1></div>
 <div class="wrap">
  <div id="testBar"></div>
- <div class="def"><h3>🔎 Le défunt <span>*</span></h3>Tapez son nom : s'il est déjà dans l'appli (nécro, avis, Info de dossier, Planning), tout se remplit.
-  <input id="q" autocomplete="off" placeholder="Prénom NOM, dans n'importe quel ordre" autocapitalize="words" spellcheck="false"><div class="sug" id="sug"></div><div id="choisi"></div></div>
- <div class="row"><nav class="menu" id="menu"></nav><div class="zone" id="zone"><div class="vide">👆 Choisissez d'abord le défunt, puis la fiche à gauche.</div></div></div>
+ <div class="def"><h3>🔎 Le défunt</h3>
+  <input id="q" autocomplete="off" placeholder="Prénom NOM" autocapitalize="words" spellcheck="false"><div class="sug" id="sug"></div><div id="choisi"></div></div>
+ <div class="row"><nav class="menu" id="menu"></nav></div>
 </div>
+<div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
@@ -117,8 +120,8 @@ function choisirDefunt(nom,neuf){
   const fr=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1]:v||""; };
   const bits=[neuf?"🆕 nouveau dossier créé dans l'appli":info?"Info de dossier":dos?"dossier de l'appli":"",dos&&dos.DateDeces&&"décédé(e) le "+fr(dos.DateDeces),info&&info.Obseques,info&&info.CeremonieLe&&"cérémonie le "+info.CeremonieLe].filter(Boolean);
   $("choisi").innerHTML=`<div class="ok">✓ ${esc(nom)}<span style="font-weight:500">${esc(bits.join(" · "))}</span><button type="button" id="chg">Changer</button></div>`;
-  $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); $("zone").innerHTML=`<div class="vide">👆 Choisissez d'abord le défunt, puis la fiche à gauche.</div>`; };
-  menu(); const c=conseil(); if(c) ouvrir(c); else $("zone").innerHTML=`<div class="vide">👈 Choisissez la fiche à gauche.</div>`; }
+  $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); };
+  menu(); }
 
 // ===================== Le menu des fiches (dans l'ordre du dossier, couleurs des fiches) =====================
 const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
@@ -131,13 +134,15 @@ function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.
   if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?"mbi":"inh"; return null; }
 let CUR=null;
 function menu(){ const c=conseil();
-  $("menu").innerHTML=GROUPES.map(([t,l])=>`<div class="c">${t}</div>`+l.map(k=>{ const [e,n,s,C,B]=FI[k]; return `<button type="button" class="it${CUR===k&&DEF?" on":""}" data-m="${k}" style="--c:#${C};--b:#${B}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b><small>${esc(s)}</small>${c===k?'<br><span class="cs">⭐ Conseillée pour ce dossier</span>':""}</div></button>`; }).join("")).join(""); }
+  const L=GROUPES.flatMap(g=>g[1]); if(c) L.sort((a,b)=>(b===c)-(a===c));
+  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${c===k?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
   const d={m,form:1,...(i?{i}:{n:DEF.nom})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
-  $("zone").innerHTML=`<div id="etat"></div><iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
-  const fr=$("fr"); fr.addEventListener("load",()=>{ const h=()=>{ try{ fr.style.height=Math.max(900,fr.contentDocument.documentElement.scrollHeight+20)+"px"; }catch(x){} }; h(); setTimeout(h,500); try{ new ResizeObserver(h).observe(fr.contentDocument.body); }catch(x){} }); }
+  $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
+  $("tN").textContent=DEF.nom; $("tF").textContent=FI[m][0]+" "+FI[m][1]; $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
+$("ret").onclick=()=>{ document.body.classList.remove("plein"); $("zone").innerHTML=""; CUR=null; };
 
 // ===================== À l'impression : Planning + dossier =====================
 const MOIS={janv:1,"févr":2,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,"août":8,aout:8,sept:9,oct:10,nov:11,"déc":12,dec:12};
@@ -182,9 +187,9 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
   try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{});
-    E.innerHTML=`<div class="fait">✓ Fiche « ${esc(e.data.fiche)} » imprimée · ✓ dans le dossier de ${esc(DEF.nom)}${r.faits.length?" · ✓ au Planning ("+esc(r.faits.join(", "))+")":""} · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir au Planning ›</a></div>`
-      +(r.sans.length?`<div class="att">✎ Pas de date lisible pour : ${esc(r.sans.map(x=>x.type).join(", "))}. Mettez le jour (ex. 17/12) dans la fiche, puis réimprimez.</div>`:"")
-      +(DEMO?`<div class="att">Exemples inventés : rien n'a été enregistré.</div>`:""); }
+    E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a></div>`
+      +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
+; }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }
   ENCOURS=false; });
 
