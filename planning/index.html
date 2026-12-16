@@ -95,6 +95,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 #pose .qu button.on{background:var(--blue)!important;border-color:var(--blue);color:#fff!important}.qu2{margin-top:8px;padding:8px;background:#f5f5f7;border-radius:14px}.qu2 button{font-size:15px}
 .sl{font-size:12.5px;font-weight:800;color:#6e6e73;text-transform:uppercase;letter-spacing:.03em;margin:10px 0 0 4px}
 .seg.pap{display:grid;grid-template-columns:1fr 1fr}.seg.pap button{font-size:15px}
+.fam{border:1px solid #e5e5ea;border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-size:15px;line-height:1.4}.fam b{display:block;font-size:15px}.fam small{display:block;font-size:14px;color:#6e6e73;font-weight:600}.fam small.ok{color:#187a33}.fam small.re{color:#c2410c}.fam a{display:inline-block;margin-top:6px;font-weight:600;color:#0071e3;text-decoration:none}
 .nouv{background:#eef6ff;border:1px solid #cfe3fb;border-radius:14px;padding:12px 14px;margin:10px 0 4px}.nouv b{display:block;font-size:16px;margin-bottom:8px}.nouv .go{display:flex;justify-content:center}
 .fx{border:2px solid #f0f0f2;background:#f5f5f7;border-radius:12px;padding:11px 14px;font-size:17px;min-height:48px;color:#3a3a3c}.seg button{min-height:44px}
 #poC[hidden],#poO[hidden],.fx[hidden]{display:none}
@@ -203,7 +204,7 @@ const sansHeure=l=>l.start&&l.start.getHours()===0&&l.start.getMinutes()===0;
 const court=t=>{ const w=String(t||"").trim().split(/\s+/); const maj=w.filter(x=>x.length>1&&x===x.toUpperCase()); return (maj[0]||w[w.length-1]||"").slice(0,14); };
 
 // ===================== État =====================
-let W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], F="", SEL=null, SMS=false, PRET=false;
+let JOU=null, W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], F="", SEL=null, SMS=false, PRET=false;
 
 // ===================== Règles =====================
 const estSarre=l=>l.type==="Crémation"&&/sarre|saar/i.test(l.lieu||"");
@@ -337,6 +338,8 @@ async function charger(interactive){
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).catch(()=>[]),
     tout(G+"Dossiers/items?$expand=fields($select=Defunt)&$top=999",t).catch(()=>[])]);
+  /* 16/12 : le Journal (lignes « Récap envoyé à la famille ») pour dire sur chaque mission si la famille a son récap ; sans lui on ne dit rien */
+  tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Libelle,Par,Quand,Motif)&$top=999",t).then(j=>{ JOU=j.map(it=>it.fields||{}); if(SEL) panneau(); }).catch(()=>{ JOU=null; });
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   LINES=pl.map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&garde(l.title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title) INFO[norm(f.Title)]=f; });
@@ -358,6 +361,10 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
   inf("Louis MODÈLE",{Civilite:"Monsieur",CeremonieLieu:"Église Saint-Blaise, Behren",CeremonieLe:"18/12/2026",CeremonieA:"14h",Cimetiere:"Behren",InhumLe:"18/12/2026",InhumA:"15h"});
   inf("Paul MODÈLE",{Civilite:"Monsieur",Ceremonie:"Non",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"17/12/2026",CremaA:"11h30",MEBDate:"16/12/2026",MEBHeure:"9h"});
   PORTEURS=["Alex","Sam","Camille","Luc","Denis","Nathan"].map((n,i)=>({n,t:"06 00 00 00 0"+i}));   // prénoms inventés en exemple
+  /* récap famille (16/12) : Hélène MODÈLE l'a eu ; Paul MODÈLE l'a eu AVANT que l'heure de crémation change → « à renvoyer » */
+  const hier=new Date(Date.now()-864e5).toISOString();
+  JOU=[{Title:"Hélène MODÈLE",Libelle:"Récap envoyé à la famille",Quand:hier,Par:"Denis",Motif:window.PFRECAP?"sig:"+PFRECAP.sig({type:"Inhumation",cer:"Oui",cerL:"Église Saint-Rémi, Forbach",cerD:"18/12/2026",cerH:"9h30",cim:"Forbach",inD:"18/12/2026",inH:"10h30",mebD:"17/12/2026",mebH:"8h"}):""},
+    {Title:"Paul MODÈLE",Libelle:"Récap envoyé à la famille",Quand:hier,Par:"Nathan",Motif:"sig:ancienne"}];
   /* Rose DÉMO : même histoire que sa page (dossier.html) : tout est fait, 3 jours ouvrés plus tôt (jamais un dimanche) */
   const R=(h)=>{ const x=new Date(); x.setDate(x.getDate()-3); if(!x.getDay()) x.setDate(x.getDate()-1); x.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return x; };
   LINES.push({...mk("Rose DÉMO","Mise en bière",0,10,"Behren",["Alex","Sam"]),start:R(10),statut:"Fait"},{...mk("Rose DÉMO","Cérémonie",0,14.5,"Salle de cérémonie, Behren-lès-Forbach",["Alex","Sam"]),start:R(14.5),statut:"Fait"},{...mk("Rose DÉMO","Crémation",0,16.5,"Sarrebruck"),start:R(16.5),statut:"Fait",acc:"Alex"});
@@ -459,6 +466,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(sar?"Accompagnement Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
    ${NOUV===l.id||FICHEV===l.id?`<div class="nouv" role="status"><b>${NOUV===l.id?"✅ Ajouté au planning et au calendrier de contact@":"La fiche de mission de "+esc(l.title)}</b><a class="go" id="goFiche" data-n="${esc(l.title)}" data-f="${esc(fi.nom)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Faire la fiche de mission</a></div>`:""}
+   ${famBloc(l)}
    <div class="lb">${sar?"🚐 Qui accompagne ?":"① Qui y va ?"} ${cpt}</div><div class="ch">${puces}</div>
    <div class="lb">La fiche du dossier</div>
    <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b></div></div>
@@ -471,6 +479,17 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    <div class="bas">${NOUV===l.id||FICHEV===l.id?"":`<a class="go" id="goFiche" data-n="${esc(l.title)}" data-f="${esc(fi.nom)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>`}
    <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
+
+/* 16/12/2026 (Nathan : « pas 20 mails différents ; savoir si on a déjà prévenu la famille, quelle info il leur manque ») :
+   sur chaque mission, l'état du SEUL récap famille (Info de dossier › 💌) : ✓ envoyé · 🟠 à renvoyer (une date a changé) · pas encore ; + ce qui manque. */
+function famBloc(l){ if(!window.PFRECAP||URN.includes(l.type)) return "";
+  const nom=l.title.replace(/^SUPPRIMER TEST\s+/i,""), f=infoDe(l.title), lien=(r)=>`../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#defunt=${encodeURIComponent(nom)}${r?"&recap=1":""}`;
+  if(!f) return `<div class="fam"><b>💌 Famille</b><small class="re">Pas encore d'Info de dossier : le récap famille se fait depuis elle</small><a href="${esc(lien(false))}" target="_blank" rel="noopener">✏️ Saisir l'Info de dossier ›</a></div>`;
+  const k={fam:f.Famille,type:f.Obseques,cer:f.Ceremonie,cerL:f.CeremonieLieu,cerD:f.CeremonieLe,cerH:f.CeremonieA,crema:f.Crema,crD:f.CremaLe,crH:f.CremaA,cim:f.Cimetiere,inD:f.InhumLe,inH:f.InhumA,mebD:f.MEBDate,mebH:f.MEBHeure};
+  const e=JOU?PFRECAP.etat(JOU,k,x=>norm(x.Title)===norm(l.title)):null, mq=PFRECAP.manque(k);
+  const arr=k.type==="Crémation"&&PFRECAP.arrivee(k.crH)?`<small>Famille au crématorium à ${esc(PFRECAP.arrivee(k.crH))} (40 min avant)</small>`:"";
+  return `<div class="fam"><b>💌 Famille${f.Famille?" · "+esc(String(f.Famille).split(",")[0]):""}</b>${e?`<small class="${e.t==="envoye"?"ok":"re"}">${e.t==="envoye"?"✓ ":"🟠 "}${esc(PFRECAP.texte(e))}</small>`:""}${mq.length?`<small class="re">Il manque : ${esc(mq.join(", "))}</small>`:""}${arr}
+   <a href="${esc(lien(true))}" target="_blank" rel="noopener">${e&&e.t!=="pas"?"💌 Revoir le récap famille ›":"💌 Faire le récap famille ›"}</a></div>`; }
 
 // ===================== Ajouter sur un créneau (hors dossier) =====================
 /* 16/12/2026 (retour de Nathan) : la fenêtre suit le filtre actif. « Urnes » → seulement les types d'urne ;
@@ -585,6 +604,7 @@ recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
 <script src="../lib/dossier-barre.js"></script>
+<script src="../lib/recap-famille.js"></script><!-- 💌 16/12 : récap famille envoyé / à renvoyer / ce qui manque -->
 <script src="../lib/agenda.js"></script><!-- 📅 chaque ligne du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>

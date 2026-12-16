@@ -81,7 +81,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .sr .l{font-size:15px;color:#6e6e73;font-weight:600}
 .sr .v{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .sr .v small{display:block;font-size:14px;font-weight:400;color:#6e6e73;margin-top:1px}
-.sr .v small.ok{color:#187a33;font-weight:600}
+.sr .v small.ok{color:#187a33;font-weight:600}.sr .v small.re{color:#c2410c;font-weight:600}.sr .v a.rcf{display:inline-block;margin-top:4px;font-weight:600;color:#0071e3;text-decoration:none}
 .sr .todo{font-size:14px;font-weight:600;color:#a55b00;background:#fff3e0;border-radius:980px;padding:2px 10px;white-space:nowrap}
 .sr .non{color:#6e6e73;font-weight:500}
 .fiches{padding:16px 20px;margin:14px 0}.fiches h2{margin:0 0 6px;font-size:19px}.fiches .rienF{color:#6e6e73;margin:6px 0}
@@ -223,7 +223,7 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script>
-<script src="lib/inscrire-dossier.js"></script><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
+<script src="lib/inscrire-dossier.js"></script><script src="lib/recap-famille.js"></script><!-- 💌 16/12 : un seul récap par famille, envoyé / à renvoyer / ce qui manque --><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
 <script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
 "use strict";
@@ -614,9 +614,16 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
   d.plan.filter(p=>URNES.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0)).forEach(p=>A("⚱️",p.type,p.quand?maj1(quandDate(p.quand)):"Jour à poser",[p.lieu&&p.type!=="Dispersion"&&window.PFCIM?PFCIM.nom(p.lieu):p.lieu,p.fait?"fait":""].filter(Boolean).join(" · ")));
   if(k.habits) A("👔","Habits",k.habits); else if(S.src) aFaire("👔","Habits");
   if(k.pap) A("📄","Les papiers",k.pap); else if(S.src) aFaire("📄","Les papiers");
-  if(k.fam||k.famTel){ const tel=k.famTel.replace(/[^\d+]/g,""), rc=recapDe(d), q=rc&&new Date(rc.Quand);
-    R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}`
-      +(rc?`<small class="ok">✓ Récap envoyé le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${quiNom(rc.Par)?" par "+esc(quiNom(rc.Par)):""}</small>`:rc===false&&S.src==="info"?`<small>Récap pas encore envoyé à la famille</small>`:"")}); }
+  /* 16/12 (Nathan : « savoir quand on a déjà prévenu la famille, quelle info il leur manque ») : UN récap par famille ;
+     ✓ envoyé · 🟠 à renvoyer (une date a changé depuis l'envoi) · pas encore ; + ce qui manque pour qu'il soit complet (lib/recap-famille.js) */
+  if(k.fam||k.famTel||S.src==="info"){ const tel=k.famTel.replace(/[^\d+]/g,""), rc=recapDe(d), q=rc&&new Date(rc.Quand);
+    const e=rc===null?null:window.PFRECAP?PFRECAP.etat(rc?[rc]:[],k,()=>true):(rc?{t:"envoye",rc}:{t:"pas"}), mq=window.PFRECAP&&S.src==="info"?PFRECAP.manque(k):[];
+    R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}${!k.fam&&!k.famTel?`<span class="todo">✎ à compléter</span>`:""}`
+      +(e&&e.t==="envoye"?`<small class="ok">✓ Récap envoyé le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${quiNom(rc.Par)?" par "+esc(quiNom(rc.Par)):""}</small>`
+        :e&&e.t==="renvoyer"?`<small class="re">🟠 Récap à renvoyer : une date a changé depuis l'envoi du ${pad(q.getDate())}/${pad(q.getMonth()+1)}</small>`
+        :e&&S.src==="info"?`<small>Récap pas encore envoyé à la famille</small>`:"")
+      +(mq.length?`<small class="re">Il manque : ${esc(mq.join(", "))}</small>`:"")
+      +(S.src==="info"?`<a class="rcf" href="${esc(vers("info-dossier/",[["id",d.id||""],["recap","1"]]))}">💌 ${e&&e.t!=="pas"?"Revoir le récap famille":"Faire le récap famille"} ›</a>`:"")}); }
   return R; }
 /* ---------- la fiche de mission (16/12/2026, Nathan : « chaque dossier passe par l'application ») ----------
    Elle sort toute remplie de l'Info de dossier envoyée : fiche-mission.html choisit seule I01, I02, I03… selon la situation.
