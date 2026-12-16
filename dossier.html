@@ -164,11 +164,11 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  </div>
  <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
  <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
- <h2>Envoyer un bon</h2>
+ <h2>Bons et envois</h2>
  <div class="bons" id="bons"></div>
- <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) -->
  <h2>Le suivi : où ça en est</h2>
  <div class="card list" id="suivis"></div><!-- urne, gravure, médaillon, marbrerie : où ça en est pour ce défunt (tableaux de l'équipe, lecture seule) -->
+ <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) ; rangé sous le suivi des urnes (16/12) -->
  <div id="dFil" hidden></div><!-- ce qui a été fait : qui, quoi, quand (liste « Journal dossiers ») -->
  <p class="libre" id="dLibre" hidden></p>
  <p class="note" id="noteB"></p>
@@ -493,7 +493,7 @@ $("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); i
 
 /* ===================== Vue 2 : la page du défunt ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
-  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"],["🏛️","Mairie","mairie.html",""]];   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
+  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"],["🏛️","Écrire à la mairie","mairie.html",""]];   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
 /* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
 const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie","k"]];
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
