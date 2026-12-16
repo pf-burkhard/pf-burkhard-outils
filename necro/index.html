@@ -1033,7 +1033,7 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
  async function tok(){ const t=await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()}); return t.accessToken; }
  async function load(interactive){ try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); list=r.ok?await r.json():[]; }catch(e){ list=[]; }
    try{ await PFDOS.get(msalApp,gAccount(),interactive); }catch(e){ console.warn("dossiers appli",e); } list=PFDOS.mix(list);
-   el("dosL").innerHTML=list.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join(""); el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"");
+   el("dosL").innerHTML=list.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'" data-k="'+String(x.nee||"").replace(/"/g,"&quot;")+'">').join(""); el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"");
    PFDOS.link(el("dosN"),msalApp,gAccount(),load); }
  el("dosQ").addEventListener("change",()=>{ const x=list.find(x=>lab(x)===el("dosQ").value); if(!x) return;
    for(const k in MAP){ if(x[k]) d[MAP[k]]=x[k]; } if(x.cim&&!d.suite) d.suite="inh"; save(); renderStep(); if(el("dosN")) el("dosN").textContent="✅ "+(x.prenom||"")+" "+(x.nom||"").toUpperCase()+" : rempli"; });

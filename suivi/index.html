@@ -106,18 +106,18 @@ const WB_KES="01JXB5GZ4FSKASSNDHHFHYI33B3HAZW4NM";   // Suivi PF BURKHARD - Kesk
    [n°, début du nom de colonne, valeur ("" = la date du jour), true = remplace une valeur déjà notée]. Identique au script de l'appli. */
 const MONU=[[2,"dernier contact","",true],[3,"dernier contact","",true],[5,"posé le","",false]];
 const TYPES={
-  u:{ico:"⚱️",nom:"Urnes",wb:WB_GMU,nv:["＋ Nouvelle urne","../urne.html"],
+  u:{ico:"⚱️",nom:"Urnes",h:"Suivre les urnes",wb:WB_GMU,nv:["＋ Nouvelle urne","../urne.html"],
      src:[{tb:"DossiersUrnes",liste:"EtapesUrne",poses:[[2,"urne reçue","",false],[2,"où est l'urne","🏠 Agence",true],[0,"clôturé le","",false]],
           fam:{src:"urne",col:"dernier appel"}}],   // 16/12 : l'appel noté (lib/appels.js) remplace « ✓ Famille à appeler » et « 📞 Appel fait »
      arch:[{tb:"DossiersArchives",type:/urne/}]},
-  g:{ico:"🪦",nom:"Gravures",wb:WB_GMU,nv:["＋ Nouvelle gravure","../gravure.html"],
+  g:{ico:"🪦",nom:"Gravures",h:"Suivre les gravures",wb:WB_GMU,nv:["＋ Commander une gravure","../gravure.html"],
      src:[{tb:"DossiersGravures",liste:"EtapesGravure",poses:[[2,"commandée le","",false],[0,"clôturé le","",false]],fam:{src:"gravure",col:"clôturé le"}}],
      arch:[{tb:"DossiersArchives",type:/gravure/}]},
-  m:{ico:"🖼️",nom:"Médaillons",wb:WB_GMU,nv:["＋ Nouveau médaillon","../medaillon.html"],
+  m:{ico:"🖼️",nom:"Médaillons",h:"Suivre les médaillons",wb:WB_GMU,nv:["＋ Commander un médaillon","../medaillon.html"],
      src:[{tb:"DossiersMedaillons",liste:"EtapesMedaillon",poses:[[2,"envoyé","",true],[0,"clôturé le","",false]],fam:{src:"medaillon",col:"clôturé le"},
           quatre:true}],   // registre : 4 étapes ; « Terminé » (5e ligne de la liste du tableau) = l'état final après l'appel, jamais montré comme une étape
      arch:[{tb:"DossiersArchives",type:/medaillon/}]},
-  k:{ico:"🪨",nom:"Marbrerie",wb:WB_KES,nv:["＋ Nouveau bon Keskastel","../keskastel.html"],
+  k:{ico:"🪨",nom:"Marbrerie de Keskastel",h:"Suivre la Marbrerie de Keskastel",wb:WB_KES,nv:["＋ Bon pour la Marbrerie de Keskastel","../keskastel.html"],
      src:[{tb:"OF",of:true},{tb:"Monuments",liste:"ChoixEtapeMonument",poses:MONU,pre:"Monument"},{tb:"MonumentsAutres",liste:"ChoixEtapeMonument",poses:MONU,pre:"Monument"}],
      arch:[{tb:"Archives"},{tb:"MonumentsArchives"}]}
 };
@@ -244,7 +244,7 @@ const ico=g=>(ICO.find(x=>x[0].test(g))||["",""])[1];
 const visible=r=>TEST?/SUPPRIMER/i.test(r.nom):!/SUPPRIMER/i.test(r.nom);
 const cherche=r=>{ const f=norm(FIL); if(!f) return true; const n=norm(r.nom); if(n.includes(f)) return true; const m=f.split(" ").filter(x=>x.length>1); return m.length>0&&m.every(x=>n.includes(x)); };
 function entete(){ const T=TYPES[TY], par=QUI?"?qui="+encodeURIComponent(QUI):"";
-  document.title=T.nom+" – PF BURKHARD"; $("h1").textContent=T.nom; $("who").textContent=QUI?"👤 "+QUI:"";
+  document.title=T.nom+" – PF BURKHARD"; $("h1").textContent=T.h||T.nom;   /* 16/12 : « Suivre les gravures » (ici on SUIT ; on commande avec le bouton « ＋ ») */ $("who").textContent=QUI?"👤 "+QUI:"";
   $("nv").textContent=T.nv[0]; $("nv").href=T.nv[1]+par;
   const x=$("xl"); if(DATA&&DATA.url){ x.href=DATA.url; x.hidden=false; } else x.hidden=true;
   $("types").innerHTML=Object.keys(TYPES).filter(k=>k!==TY).map(k=>`<a href="?t=${k}" data-t="${k}">${TYPES[k].ico} ${TYPES[k].nom}</a>`).join("");

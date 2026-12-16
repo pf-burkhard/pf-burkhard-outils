@@ -478,9 +478,10 @@ async function loadDos(interactive){ try{ const t=await token(SC_READ,interactiv
     DOS=out.sort((a,b)=>b.id-a.id); DOSN.textContent=DOS.length+" dossiers de l'appli"; return true; }
   catch(e){ DOSN.innerHTML=`<button type="button" class="cx" id="dosLog">🔑 Se connecter à contact@ pour retrouver les dossiers</button>`; DOSN.querySelector("#dosLog").onclick=()=>loadDos(true).catch(x=>toast("Connexion refusée : "+String(x.errorCode||x.message||x).slice(0,80),6000)); return false; } }
 (function(){ const i=DOSQ; let box=null, L=[], idx=0; const close=()=>{ if(box){ box.remove(); box=null; } };
-  i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; L=DOS.filter(x=>norm(x.f.Defunt+" "+(x.f.NomNaissance||"")).includes(q)).slice(0,6);
+  i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; const tr=t=>window.PFNOM?PFNOM.ok(i.value,t):norm(t).includes(q);   /* 16/12 : n'importe quel ordre, sans accents, nom de naissance (lib/nom-cherche.js) */
+    L=DOS.filter(x=>tr(x.f.Defunt+" "+(x.f.NomNaissance||""))).slice(0,6);
     const enAppli=new Set(DOS.map(x=>norm(x.f.Defunt)));   // déjà dans l'appli : une seule ligne (la nécro complète le dossier au choix)
-    L=L.concat(OUT.filter(o=>norm(nomOutil(o)+" "+(o.nee||"")).includes(q)&&!enAppli.has(norm(nomOutil(o)))).slice(0,4).map(o=>({o}))).slice(0,8);
+    L=L.concat(OUT.filter(o=>tr(nomOutil(o)+" "+(o.nee||""))&&!enAppli.has(norm(nomOutil(o)))).slice(0,4).map(o=>({o}))).slice(0,8);
     // saisie commencée sur un autre poste et pas encore envoyée : elle apparaît aussi (« ⏳ commencé par… »)
     const deja=new Set(L.map(x=>norm(x.o?nomOutil(x.o):x.f.Defunt)));
     L=PART.filter(p=>norm(p.nom).includes(q)&&!deja.has(norm(p.nom))).slice(0,3).map(p=>({p})).concat(L).slice(0,9);

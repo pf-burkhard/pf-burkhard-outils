@@ -219,7 +219,7 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
  if(PRE.nom||PRE.prenom)$("dosQ").value=[PRE.prenom,(PRE.nom||"").toUpperCase()].filter(Boolean).join(" ");
  let L=[];const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.dd?" · † "+x.dd.split("-").reverse().join("/"):"");
  async function reg(){try{const t=(await PFBG.tok(["Files.ReadWrite"],PFBG.acc())).accessToken;const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+"1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json".split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"});if(!r.ok)return [];const l=await r.json();return Array.isArray(l)?l:[]}catch(e){console.warn("registre",e);return []}}
- async function load(i){let A=[];try{A=await PFDOS.get(PFBG.app(),PFBG.acc(),i)||[]}catch(e){A=[]}L=PFDOS.mix(await reg(),A);$("dosL").innerHTML=L.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'">').join("");
+ async function load(i){let A=[];try{A=await PFDOS.get(PFBG.app(),PFBG.acc(),i)||[]}catch(e){A=[]}L=PFDOS.mix(await reg(),A);$("dosL").innerHTML=L.map(x=>'<option value="'+lab(x).replace(/"/g,"&quot;")+'" data-k="'+String(x.nee||"").replace(/"/g,"&quot;")+'">').join("");
   $("dosN").textContent=L.length?L.length+" défunts":"";if(!PFDOS.cache())PFDOS.link($("dosN"),PFBG.app(),PFBG.acc(),load)}
  $("dosQ").addEventListener("change",()=>{const v=$("dosQ").value.trim();const x=L.find(x=>lab(x)===v);
   if(x){PRE.nom=x.nom;PRE.prenom=x.prenom;$("dosQ").value=[x.prenom,x.nom].filter(Boolean).join(" ");$("dosN").textContent="✅ repris du dossier"}
