@@ -107,6 +107,19 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
 .porte label{display:flex!important;align-items:center;gap:12px}.porte .pqI{display:inline-flex!important;width:40px;height:40px;border-radius:12px;background:rgba(88,86,214,.13);box-shadow:none;font-size:22px}
 .grid a.t.t-info{grid-column:1/-1;display:flex;align-items:center;gap:18px;min-height:0;padding:18px 24px}.grid a.t.t-info b{margin-top:0}.grid a.t.t-info i{background:rgba(0,199,190,.15)}
 @media(max-width:700px){.grid a.t i{width:48px;height:48px;border-radius:13px;font-size:26px}.t.pt i{flex:none}}
+/* 16/12/2026 18 h 17 : accueil regroupé (haut = défunt + 6 tuiles ; bas = obsèques en cours + Plus) */
+.haut,.bas{display:grid;grid-template-columns:1fr;gap:16px}.bas{margin-top:6px}
+.haut .grid{margin-top:0;grid-template-columns:repeat(2,1fr)}
+.grid a.t i{background:rgba(0,113,227,.12)}
+.grid a.t:nth-child(1){background:#fffaf0;box-shadow:0 0 0 2px #f5d9a8 inset}.grid a.t:nth-child(1) i{background:rgba(255,159,10,.17)}
+.grid a.t:nth-child(2) i{background:rgba(0,113,227,.12)}.grid a.t:nth-child(3) i{background:rgba(88,86,214,.13)}.grid a.t:nth-child(4) i{background:rgba(50,173,230,.15)}.grid a.t:nth-child(5) i{background:rgba(255,159,10,.17)}.grid a.t:nth-child(6) i{background:rgba(162,132,94,.17)}
+.grid a.t span:empty{display:none}
+.pl a:nth-child(1) i{background:rgba(52,199,89,.15)}.pl a:nth-child(2) i{background:rgba(0,113,227,.12)}.pl a:nth-child(3) i{background:rgba(142,142,147,.16)}.pl a:nth-child(4) i{background:rgba(255,159,10,.17)}
+.bas h2.hc{margin-top:22px}
+.bas details.apres{margin-top:16px}.bas details.apres summary{pointer-events:none;padding:0;min-height:0;margin:6px 0 8px 6px}.bas details.apres summary em{display:none}
+.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:30px}.mini a{color:#0071e3;font-weight:600;font-size:16px;padding:8px 4px}.mini a span{color:#86868b;font-weight:500;font-size:14px}.mini a span:empty{display:none}
+@media(min-width:1180px){main{display:block}.haut{grid-template-columns:minmax(0,1.1fr) minmax(0,1.9fr);gap:22px;align-items:start}.haut .grid{grid-template-columns:repeat(3,1fr)}
+ .bas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}}
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
@@ -115,32 +128,41 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
 <div class="hd"><small class="m">Pompes Funèbres BURKHARD</small><span data-qui-chip></span></div>
 <h1>Bonjour</h1><p class="jour" id="jour"></p>
 <div id="demoBar"></div>
+<!-- 16/12/2026 18 h 17 (Nathan, maquette « accueil regroupé » validée sur carte) : en haut tout le quotidien d'un coup d'œil
+     (le défunt + 6 tuiles), en bas la liste des obsèques en cours et « Plus » (Encaissements y rejoint Statistiques, Scans, Annuaire). -->
+<div class="haut">
 <div class="colA">
 <form class="porte" autocomplete="off" role="search"><label for="pq"><i class="pqI" aria-hidden="true">🕊️</i>Créer ou rechercher un défunt</label>
 <input id="pq" type="search" placeholder="Nom du défunt" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><div id="pqR" hidden></div></form>
 <div class="fb" id="fb"></div>
-<div class="fb" id="ap"><a href="afaire/"><i>👉</i><div><b>À faire aujourd'hui</b></div><em>›</em></a></div><!-- 👉 « À faire » : la seule porte des familles à rappeler ; toujours là, même poste non connecté -->
-<h2 class="hc">Obsèques en cours</h2>
-<div class="card" id="pqC"></div>
-<details class="apres" hidden><summary><b>Après obsèques</b><span id="pqAn"></span><em></em></summary><div class="card" id="pqA"></div></details>
-</div><div class="colB">
-<h2 class="hc">Pour toute l'agence</h2>
+</div>
 <div class="grid">
+<a class="t t-af" id="ap" href="afaire/"><i>👉</i><b>À faire aujourd'hui</b><span id="apS"></span></a><!-- 👉 « À faire » : la seule porte des familles à rappeler ; toujours là, même poste non connecté -->
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b></a>
 <a class="t" href="suivi/" data-qui><i>📋</i><b>Suivis</b></a>
 <a class="t" href="necro/"><i>📰</i><b>Nécro &amp; avis</b></a>
 <a class="t" href="porteurs.html" data-qui><i>🦺</i><b>Déclarer les porteurs</b></a>
-<a class="t" id="lienEnc" href="encaissements/" data-qui><i>💶</i><b>Encaissements</b></a>
+<a class="t" id="lienTous" href="dossier.html"><i>📂</i><b>Tous les dossiers</b><span>Obsèques en cours, anciens</span></a>
 <!-- 16/12 17 h 51 (Nathan, carte « une seule entrée par geste ») : Fiches mission, Bons et commandes, Info de dossier
      ne sont plus sur l'accueil : on tape le nom du défunt, sa page s'ouvre, on choisit. Seule exception : la Nécro. -->
 </div>
-<div class="plus">
-<nav class="pl">
-<a href="stats/" data-qui><i>📊</i><b>Statistiques</b><em>›</em></a>
-<a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan"></span><em>›</em></a>
-<a href="annuaire/" data-qui><i>📒</i><b>Annuaire</b><em>›</em></a>
-</nav></div>
 </div>
+<div class="bas">
+<div class="colA">
+<h2 class="hc">Obsèques en cours</h2>
+<div class="card" id="pqC"></div>
+</div><div class="colB">
+<!-- 16/12 18 h 18 (Nathan) : en bas, les obsèques en cours ET les après-obsèques, côte à côte, ouvertes -->
+<details class="apres" open hidden><summary tabindex="-1"><b>Après obsèques</b><span id="pqAn"></span><em></em></summary><div class="card" id="pqA"></div></details>
+</div>
+</div>
+<!-- ce qui sert rarement : une ligne discrète tout en bas (rien n'est supprimé) -->
+<nav class="mini">
+<a id="lienEnc" href="encaissements/" data-qui>💶 Encaissements</a>
+<a href="stats/" data-qui>📊 Statistiques</a>
+<a href="scans.html" data-qui>📎 Scans à ranger <span id="nScan"></span></a>
+<a href="annuaire/" data-qui>📒 Annuaire</a>
+</nav>
 </main>
 <script>
 /* On s'identifie une seule fois, ici (lib/qui.js) : le prénom est mémorisé sur l'appareil et toutes les pages le lisent.
@@ -193,7 +215,7 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
   var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
   function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
-    box.innerHTML='<a href="afaire/'+suite+'"><i>👉</i><div><b>À faire aujourd\'hui</b><span>'+(c?c+(c>1?" familles":" famille")+' à appeler · '+esc(quoi.slice(0,2).join(" · ")):"")+'</span></div><em>›</em></a>'; }
+    box.href="afaire/"+suite; var sp=document.getElementById("apS"); if(sp) sp.textContent=c?c+(c>1?" familles":" famille")+" à appeler · "+quoi.slice(0,2).join(" · "):""; }
   if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;

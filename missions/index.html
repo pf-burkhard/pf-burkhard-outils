@@ -97,6 +97,22 @@ async function charger(interactive){
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; });
   PLAN=pl.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title));
   PRET=true; }
+/* 16/12/2026 18 h 15 (essai réel avec Nathan) : l'Info de dossier pas encore envoyée compte aussi. On lit son brouillon partagé
+   (OneDrive contact@ « 1 - OBSÈQUES › Saisies en cours – ne pas modifier › NOM.json ») : plus récent que la fiche envoyée → c'est lui qui remplit les fiches. */
+const PDIR="1 - OBSÈQUES/Saisies en cours – ne pas modifier", PPRE=TEST?"⚠️ SUPPRIMER - TEST – ":"";
+function versChamps(d,nom){ const cr=d.type==="Crémation", inh=d.type==="Inhumation", c=d.cer==="Oui";
+  const trf=cr&&d.crema==="Saint-Avold"&&d.trD?"Transfert Saint-Avold : "+d.trD+(d.trH?" "+d.trH:""):"";
+  return {Title:nom,Civilite:d.civ,NeeNom:d.civ==="Madame"?d.nee:"",Naissance:d.naiss,Deces:d.deces,Famille:d.fam,FamilleTel:d.famTel,Repos:d.repos==="Autre"?(d.reposTxt||""):d.repos,
+    MEBDate:d.mebD,MEBHeure:d.mebH,PresenceFamille:d.pf,FamilleArrive:d.pf==="Oui"?d.famA:"",Cercueil:d.cerc,Capiton:d.cap,Embleme:d.emb,Soins:d.soins,Habillage:d.habil,Habits:d.habits,
+    Options:Array.isArray(d.options)&&d.options.length?";"+d.options.join(";")+";":"",TransportApresMEB:d.tr,Ceremonie:d.cer,CeremonieLieu:c?d.cerL:"",CeremonieLe:c?d.cerD:"",CeremonieA:c?d.cerH:"",BoiteDons:c?d.dons:"",
+    Obseques:d.type,Cimetiere:inh?d.cim:"",Concession:inh?d.conc:"",CroixRemarque:inh?d.croix:"",InhumLe:inh?d.inD:"",InhumA:inh?d.inH:"",Crema:cr?d.crema:"",CremaLe:cr?d.crD:"",CremaA:cr?d.crH:"",
+    UrneModele:cr?d.urne:"",UrneCendrier:cr&&d.crema==="Sarrebruck"?d.urneC:"",Papiers:d.pap,Emplacement:inh?d.emp:"",Marbrier:inh?d.mar:"",Notes:[trf,d.notes].filter(Boolean).join("\n"),_brouillon:1}; }
+async function brouillon(nom){ if(DEMO||!nom) return null;
+  try{ const t=await token(["Files.ReadWrite"],false), f=PPRE+String(nom).normalize("NFC").replace(/[\\/:*?"<>|#%{}~&]/g," ").replace(/\s+/g," ").trim().toUpperCase()+".json";
+    const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+[...PDIR.split("/"),f].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"});
+    if(!r.ok) return null; const p=await r.json(); if(!p||!p.d||cle(p.d.nom||"")!==cle(nom)||p.envoye) return null;
+    const sp=INFO[cle(nom)]; if(sp&&sp.Modified&&new Date(sp.Modified).getTime()>=(+p.t||0)) return null;   // la fiche envoyée est plus récente
+    return versChamps(p.d,nom); }catch(e){ return null; } }
 function demo(){   // exemples inventés : rien n'est lu ni écrit
   DOS=[{id:1,Defunt:"Jeanne EXEMPLE",DateDeces:"2026-12-14",TypeObseques:"Crémation"},{id:2,Defunt:"Louis MODÈLE",DateDeces:"2026-12-13",TypeObseques:"Inhumation"},{id:3,Defunt:"Marc ESSAI",DateDeces:"2026-12-10"}];
   INFO={}; INFO[cle("Jeanne EXEMPLE")]={Title:"Jeanne EXEMPLE",Civilite:"Madame",Repos:"Behren",MEBDate:"17/12/2026",MEBHeure:"9h",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Martin, Behren",CeremonieLe:"17/12/2026",CeremonieA:"10h",Obseques:"Crémation",Crema:"Saint-Avold",CremaLe:"17/12/2026",CremaA:"14h",Cercueil:"TALLYS",Options:"fleurs;registre",Famille:"Paul EXEMPLE (fils)",FamilleTel:"06 00 00 00 00"};
@@ -124,7 +140,10 @@ function choisirDefunt(nom,neuf){
   const bits=[neuf?"🆕 nouveau dossier créé dans l'appli":info?"Info de dossier":dos?"dossier de l'appli":"",dos&&dos.DateDeces&&"décédé(e) le "+fr(dos.DateDeces),info&&info.Obseques,info&&info.CeremonieLe&&"cérémonie le "+info.CeremonieLe].filter(Boolean);
   $("choisi").innerHTML=`<div class="ok">✓ ${esc(nom)}<span style="font-weight:500">${esc(bits.join(" · "))}</span><button type="button" id="chg">Changer</button></div>`;
   $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); };
-  menu(); }
+  menu();
+  if(!neuf&&!DEMO) brouillon(nom).then(f=>{ if(!f||!DEF||cle(DEF.nom)!==cle(nom)) return; INFO[cle(nom)]=f; DEF.info=f;
+    const o=$("choisi").querySelector(".ok span"); if(o&&!/Info de dossier/.test(o.textContent)) o.textContent=["Info de dossier (pas encore envoyée)",o.textContent].filter(Boolean).join(" · ");
+    if(!CUR) menu(); }); }
 
 // ===================== Le menu des fiches (dans l'ordre du dossier, couleurs des fiches) =====================
 const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
@@ -219,7 +238,8 @@ menu();
 (async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); POR=(H.get("por")||"").trim(); try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
-  if(n){ choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
+  if(n){ const b=await brouillon(n); if(b) INFO[cle(n)]=b;
+    choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
     const k=FI[H.get("fiche")]?H.get("fiche"):H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
     /* 16/12/2026 18 h 09 (Nathan : « les fiches mission se font toutes seules quand on remplit l'Info de dossier ») :
        Info de dossier envoyée → la fiche conseillée s'ouvre déjà remplie ; « ‹ » ramène au choix des fiches */
