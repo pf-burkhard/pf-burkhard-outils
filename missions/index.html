@@ -91,8 +91,8 @@ async function charger(interactive){
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Quand)&$top=999",t).catch(()=>[])]);
+  const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);   // 16/12 : défini AVANT d'être utilisé (sinon « Cannot access 'garde' before initialization » et faux « Se connecter »)
   JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
-  const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; });
   PLAN=pl.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title));
