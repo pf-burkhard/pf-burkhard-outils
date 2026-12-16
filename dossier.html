@@ -571,7 +571,7 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   el.hidden=false; }
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
-const ETAPE={N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée"};
+const ETAPE={N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
 let FILTOUT=false;
 function filDe(d){ if(!PLUS.jou) return null;
   return PLUS.jou.filter(f=>garde(f.Title)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })

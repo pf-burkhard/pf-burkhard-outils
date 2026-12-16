@@ -22,8 +22,9 @@
                                  Les urnes ne viennent QUE d'ici (pas de double dans « Ça traîne »).
        ⏳ Ça traîne un peu     = gravures, médaillons, marbrerie (Monuments, MonumentsAutres, OF) : exactement la règle
                                  « en retard » de suivi/ (fonction table()), et page blanche : rien d'avant le 15/12/2026
-                                 18 h 24 quand la ligne a une date ; sans date, la ligne reste. « Ouvrir le suivi » : c'est
-                                 là qu'on fait la relance et qu'on passe l'étape.
+                                 18 h 24 quand la ligne a une date ; sans date, la ligne reste. 16/12 (besoins 5-6) : « ✉️ Préparer
+                                 la relance » (lib/relance.js) → aperçu → brouillon dans contact@ + ligne REL au Journal :
+                                 la carte devient grise et se tait 7 jours (relu au Journal). « Ouvrir le suivi » reste à côté.
        📌 Pense-bêtes          = « Noter un pense-bête » (sur ce poste pour l'instant, et l'écran le dit).
      Rien d'autre : pas de « Monument refermé » (la facture Keskastel crée déjà la ligne famille), pas de « Dossiers à
      finir » ni d'« appel J+7 » (règles pas tranchées).
@@ -92,6 +93,8 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 .cat{display:flex;align-items:center;gap:10px;border:0;background:none;width:100%;padding:13px 2px;border-top:1px solid var(--line);font-size:17px;text-align:left;min-height:48px}
 .cat:first-of-type{border-top:0}.cat span{flex:1}.cat em{font-style:normal;font-weight:700;color:var(--mute)}
 .cat.on{color:var(--blue)}
+.card.gris{background:#fafafc;box-shadow:0 4px 16px rgba(0,0,0,.04)}.card.gris h2{color:#6e6e73}   /* relancé : gris, jamais vert */
+.row.rel{color:#6e6e73;cursor:default}.row.rel:hover{background:#fff}
 .done{text-align:center;padding:46px 30px}
 .done .ok{font-size:64px;line-height:1;color:var(--green)}.done h2{font-size:34px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
 .five{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -134,6 +137,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <script src="../lib/qui.js"></script>
 <script src="../lib/appels.js"></script>
+<script src="../lib/relance.js"></script><!-- « Préparer la relance » (besoins 5-6) -->
 <script>
 {
 // ===================== Réglages =====================
@@ -177,10 +181,13 @@ function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"f
 /* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
 const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
 const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
-function retard(t,nom,action,age){ const s=SUIVIS[t];
-  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
-    texte:"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
-    tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:"ouvrir",
+/* 16/12/2026 (besoins 5-6, ⭐ A) : info = ce que le mail de relance reprend du tableau (cimetière, date, prestation…) ; f = le fournisseur
+   à relancer (lib/relance.js : JS Gravure, Keskastel, DT Céramic, ou personne) → le bouton bleu devient « ✉️ Préparer la relance » */
+function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.PFRELANCE?PFRELANCE.fournisseur(t,{of:i.of,etape:i.etape,action}):null, fn=f?PFRELANCE.F[f].nom:"";
+  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",nom,t,f,of:!!i.of,cimetiere:i.cimetiere||"",depuis:i.depuis||"",prestation:i.prestation||"",objectif:i.objectif||"",
+    titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
+    texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part en brouillon dans contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
+    tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:f?"relance":"ouvrir",
     url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
   return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",
@@ -211,17 +218,24 @@ function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), co
     if(!late) return;
     const d=iDt.map(c=>v[c]).filter(x=>typeof x==="number"&&x>0);
     if(d.length&&Math.max(...d)<S_COUPE) return;            // page blanche : d'avant le 15/12/2026
-    const m=/(\d+)\s*j/.exec(action); out.push(retard(ty,nom,action,m?+m[1]:1)); });
+    const m=/(\d+)\s*j/.exec(action), tc=p=>{ const c=h.findIndex(x=>x.indexOf(p)===0); return c>=0?S(tx[c]):""; };
+    out.push(retard(ty,nom,action,m?+m[1]:1,{of,etape,cimetiere:tc("cimetière"),depuis:of?tc("ouverture"):tc("commandée le")||tc("envoyé")||tc("dernier contact"),
+      prestation:of?tc("prestation"):"",objectif:of?tc("objectif"):""})); });
   return out; }
 
 // exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
 // ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
-const exemples=()=>[retard("g","Henri EXEMPLE","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Anne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8)];   // le jeu d'exemples commun (lib/appels.js)
+const jjA=n=>{ const d=new Date(); d.setDate(d.getDate()-n); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); };
+const exemples=()=>[retard("g","Henri EXEMPLE","📞 Relancer JS Gravure (commandée il y a 40 j)",40,{cimetiere:"Saint-Avold",depuis:jjA(40),etape:"●●○○  Chez JS Gravure"}),
+  retard("k","Anne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8,{of:true,cimetiere:"Morsbach",depuis:jjA(50),prestation:"Ouverture-fermeture tombe",objectif:jjA(8)})];   // le jeu d'exemples commun (lib/appels.js)
 
 // ===================== État =====================
 const VUS=new Set(JSON.parse(sessionStorage.getItem("pfb_afaire_vus")||"[]"));   /* « Ça traîne » ouverts dans le suivi pendant cette visite : la ligne est relue au retour */
 let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false, RESTE=0;   /* RESTE = appels notés dont la gravure n'a pas pu être fermée (orange, jamais vert) */   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
-const TARD=new Set();   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
+const TARD=new Set();
+/* relances (besoins 5-6) : RELS = cartes « Ça traîne » relancées depuis moins de 7 jours (lues au Journal, ligne REL) : elles se taisent,
+   grises, jamais vertes, jamais comptées comme faites. CONF = la carte qu'on vient de relancer, montrée grise jusqu'à « Carte suivante ». */
+let RELS=[], CONF=null;   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
 const PB="pfb_pensebetes";
 function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
 /* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour */
@@ -233,7 +247,7 @@ const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];  
 async function charger(){
   const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
   if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
-    return ordre(trier(vus([...deAppels(r.lignes),...exemples(),...pbs]))); }
+    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...pbs])))); }
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
   try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
@@ -249,8 +263,12 @@ async function charger(){
     const [r,pas]=await Promise.all([gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t),ln?liste(wb,ln):null]);
     out.push(...traine(ty,!ln,r,pas));
   }catch(e){ if(ERR.indexOf(NOMS[ty])<0) ERR.push(NOMS[ty]); } }));
-  return ordre(trier(vus(out)));
+  return ordre(trier(vus(await taire(out))));
 }
+/* les cartes déjà relancées (Journal, ligne REL, moins de 7 jours) sortent de la liste du jour et vont dans RELS ; Journal illisible : on le dit, rien ne se tait */
+async function taire(a){ RELS=[]; if(!window.PFRELANCE||!a.some(l=>l.f)) return a;
+  let R; try{ R=await PFRELANCE.lire({demo:DEMO,jeton:sc=>token(sc,false)}); }catch(e){ ERR.push("relances notées"); return a; }
+  return a.filter(l=>{ const r=l.f&&PFRELANCE.recente(R,l); if(!r) return true; l.rel=r; RELS.push(l); return false; }); }
 
 // ===================== Dessin =====================
 /* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = remis à plus tard · cerclé bleu = la carte du moment */
@@ -259,23 +277,28 @@ function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT-RESTE; if(!n) r
   return `<div class="dots"><b>Aujourd'hui : ${FAITS} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`+semaine(); }
 function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
   return `<p class="wk">Cette semaine : ${SEMA?SEMA+(SEMA>1?" familles appelées":" famille appelée"):"aucune famille appelée pour l'instant"}</p>`; }
+function carteGrise(l){ return `<div class="card gris" aria-live="polite">
+  <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom)}</span></div>
+  <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
+  <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button>${l.lien?`<a class="open" href="${esc(l.lien)}" target="_blank" rel="noopener">Ouvrir le brouillon ↗</a>`:""}</div></div>`; }
 function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
   ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
-  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
+  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
-   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>
+   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
   ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
+function rangeeRel(l){ return `<div class="row rel"><span class="ic">✉️</span><span class="t">${esc(l.titre)}</span><span class="chip">relancé le ${esc(String(l.rel.quand.getDate()).padStart(2,"0")+"/"+String(l.rel.quand.getMonth()+1).padStart(2,"0"))}</span></div>`; }
 function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
 const fs=n=>n+" "+(n>1?"faites":"faite");
-function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"");
+function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"")+(rl?" · "+rl+(rl>1?" relances en attente":" relance en attente"):"");
   let ok="", h, p;
   if(ATT){ ok=`<div class="ok" style="color:#a1a1a6">⏳</div>`; h="Enregistrement en cours…"; p="Encore un instant."; }
   else if(ERR.length){ h="Une partie n'a pas pu être lue"; p=`(${ERR.join(", ")}) : la liste peut être incomplète. ${bilan}. Rechargez la page dans un instant ; si cela revient, vérifiez que ce poste est connecté avec contact@.`; }
-  else if(m||v){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":"Ce qui traîne se ferme dans le suivi : si la relance y est notée, la carte ne revient pas."; }
+  else if(m||v||rl){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":rl?"Relance notée : la carte revient dans 7 jours si rien ne bouge.":"Ce qui traîne revient chaque jour tant que l'étape n'a pas avancé : « Préparer la relance » la fait taire 7 jours."; }
   else{ ok=`<div class="ok">✓</div>`; h="Tout est à jour"; p=FAITS?bilan+". Plus rien n'attend pour aujourd'hui.":"Plus rien n'attend pour aujourd'hui."; }
   return `<div class="card done">${ok}<h2>${esc(h)}</h2><p>${esc(p)}</p>
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
@@ -283,12 +306,13 @@ function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, bilan=fs
 function dessiner(){
   $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue : ${esc(ERR.join(", "))}. La liste peut être incomplète.</div>`:"";
   const R=rang(), vis=R.filter(l=>!TARD.has(l.k)), cur=vis[0];
-  $("main").innerHTML=points()+(cur?carte(cur)+(vis.length>1?`<div class="ens">Ensuite</div>`+vis.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
-  $("tl").hidden=!L.length; $("tlN").textContent="Toute la liste ("+L.length+")";
+  const cf=CONF&&RELS.find(l=>l.k===CONF);
+  $("main").innerHTML=points()+(cf?carteGrise(cf):cur?carte(cur)+(vis.length>1?`<div class="ens">Ensuite</div>`+vis.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
+  $("tl").hidden=!L.length&&!RELS.length; $("tlN").textContent="Toute la liste ("+(L.length+RELS.length)+")";
   $("tlB").setAttribute("aria-expanded",OUV?"true":"false"); $("tlP").hidden=!OUV;
-  const n=c=>L.filter(l=>l.cat===c).length;
+  const n=c=>L.filter(l=>l.cat===c).length+(c==="tra"?RELS.length:0);
   $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
-  $("catL").innerHTML=CAT?(R.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")||`<p class="note">Rien ici.</p>`):""; }
+  $("catL").innerHTML=CAT?(R.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")+(CAT==="tra"?RELS.map(rangeeRel).join(""):"")||`<p class="note">Rien ici.</p>`):""; }
 function connexion(){ $("tl").hidden=true; $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
   $("co").onclick=async()=>{ $("coE").textContent=""; $("co").disabled=true;
     try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }
@@ -334,10 +358,20 @@ async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT
 document.addEventListener("click",e=>{
   const u=e.target.closest("[data-vu]"); if(u){ VUS.add(u.dataset.vu); try{ sessionStorage.setItem("pfb_afaire_vus",JSON.stringify([...VUS])); }catch(x){} return; }
   const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
+  const rb=e.target.closest("[data-rel]"); if(rb) return relancer(rb.dataset.rel);
+  if(e.target.closest("[data-suite]")){ CONF=null; window.scrollTo({top:0,behavior:"smooth"}); dessiner(); return; }
   const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
   if(e.target.closest("#tlB")){ OUV=!OUV; dessiner(); return; }
   const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
   const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
+
+/* « ✉️ Préparer la relance » → l'aperçu (lib/relance.js) → « Créer le brouillon » : la carte devient grise « relancé le … » et se tait 7 jours.
+   Jamais comptée comme faite (FAITS ne bouge pas), jamais verte. Si le Journal refuse, la carte ne se tait pas (elle passe en fin de liste) et on le dit. */
+function relancer(k){ const l=L.find(x=>x.k===k); if(!l||!l.f) return; if($("msg").dataset.k===k) $("msg").textContent="";
+  PFRELANCE.ouvrir(l,{demo:DEMO,qui:qui(),jeton:(sc,i)=>token(sc,i)},r=>{
+    if(r.rel){ l.rel=r.rel; l.lien=r.lien||""; l.msgRel=r.msg; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
+    else{ TARD.add(k); $("msg").textContent=l.nom+" : "+r.msg; $("msg").dataset.k=k; }
+    window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }); }
 
 // ===================== Pense-bêtes =====================
 let POUR=plusJ(1);
@@ -356,7 +390,7 @@ $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=me
   POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
 
 // ===================== Départ =====================
-async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; TARD.clear(); dessiner(); }
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; CONF=null; TARD.clear(); dessiner(); }
 go();
 }
 </script>

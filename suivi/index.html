@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .st .na i{background:#e8e8ed;border-color:#a1a1a6;color:#3a3a3c}.st .na small{display:block;font-size:13.5px;color:#3a3a3c;font-weight:600}   /* étape famille passée sans appel noté : jamais verte */
 .ac{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .lk2{border:0;background:none;color:var(--blue);font-weight:600;font-size:13.5px;padding:3px 4px;line-height:1.2}.lk2:hover{text-decoration:underline}.lk2:disabled{opacity:.45;cursor:default;text-decoration:none}
-.lk2.ok{color:#166534}.lk2.ok:hover{text-decoration:none}
+.lk2.ok{color:#166534}.lk2.ok:hover{text-decoration:none}.lk2[data-rel],.lk2.rl{min-height:44px;font-size:15px}.lk2.rl{color:#6e6e73;cursor:default;display:inline-flex;align-items:center}.lk2.rl:hover{text-decoration:none}   /* relancé : gris, jamais vert */
 .act{border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;font-size:15px;line-height:1.2;max-width:100%;min-height:44px}
 .act.fam{background:var(--blue);color:#fff}.act.fam:hover{background:#0a7cf0}   /* l'appel ferme l'étape famille : le seul bouton */
 .act:hover{background:#f0f7ff}.act:disabled{opacity:.45;cursor:default;background:#fff}
@@ -94,6 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 <div id="undo"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <div id="toast"></div>
 <script src="../lib/appels.js"></script><!-- « 📞 Famille prévenue ✓ » = la même écriture que « Appelé ✓ » -->
+<script src="../lib/relance.js"></script><!-- 16/12 (besoins 5-6) : « ✉️ Préparer la relance » sur une ligne en retard -->
 <script>
 // ===================== Réglages =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -227,7 +228,9 @@ async function charger(inter,changer){ const ty=TY, T=TYPES[ty], t=await token(i
      Journal illisible = null : on ne dit ni « noté » ni « non noté ». Jamais de fenêtre Microsoft pour cette lecture. */
   const pv=T.src.some(s=>s.fam&&s.fam.src!=="urne")?PFAPPELS.preuves({demo:DEMO,jeton:sc=>token(false,false,sc,true)}).catch(()=>null):Promise.resolve(null);
   const srcs=await Promise.all(T.src.map(async s=>{ const [r,pas,P]=await Promise.all([API.plage(T.wb,s.tb,t),s.liste?liste(s.liste):null,pv]); return table(s,r,pas,P); }));
-  DATA={ty,rows:srcs.flat(),arch:null,url:DATA&&DATA.ty===ty?DATA.url:""};
+  /* relances notées au Journal (ligne REL) : une ligne en retard relancée depuis moins de 7 jours le dit (« ✉️ relancé le … ») ; illisible = on ne dit rien */
+  let RL=null; try{ RL=await PFRELANCE.lire({demo:DEMO,jeton:sc=>token(false,false,sc,true)}); }catch(e){ RL=null; }
+  DATA={ty,rows:srcs.flat(),arch:null,url:DATA&&DATA.ty===ty?DATA.url:"",rel:RL};
   if(!DATA.url) API.lien(T.wb,t).then(u=>{ if(DATA&&DATA.ty===ty){ DATA.url=u||""; entete(); } }).catch(()=>{}); }
 async function chargerArch(){ const ty=TY, T=TYPES[ty], t=await token(false);
   const l=(await Promise.all(T.arch.map(async a=>{ try{ return archive(a,await API.plage(T.wb,a.tb,t)); }catch(e){ return []; } }))).flat();
@@ -257,8 +260,14 @@ function ligne(r){ const op=OUV===r.k;
       :r.fam?`<button class="act fam" data-fam="${esc(r.k)}">📞 Famille prévenue ✓</button>`:`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)}</button>`)
       +(r.appelBtn?`<button class="lk2" data-fam="${esc(r.k)}">📞 Famille prévenue ✓ (noter l'appel)</button>`:"")
       +(r.appelAuj&&TY==="u"?`<span class="lk2 ok">📞 appel noté aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
-  const o=OPT.get(r.k); const act2=o?`<span class="chip ok">${o.d<0?"↩":"✓"} ${esc(o.t)}</span>`:act;
+  const o=OPT.get(r.k); const act2=o?`<span class="chip ok">${o.d<0?"↩":"✓"} ${esc(o.t)}</span>`:act+relBouton(r);
   return `<div class="row${op?" op":""}${o?" opt":""}" data-k="${esc(r.k)}"><div class="n"><a class="nom" href="${esc(dosLien(r.nom))}" title="Ouvrir le dossier de ${esc(r.nom)}">${esc(r.nom)}</a><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act2}</div><div class="chev">›</div></div>`+(op?detail(r):""); }
+/* ce que le mail de relance reprend de la ligne (rien à retaper) */
+function relDe(r){ if(r.arch||r.done||!r.late) return null; const f=PFRELANCE.fournisseur(TY,{of:!!r.src.of,etape:r.etape,action:r.action}); if(!f) return null;
+  const tc=p=>{ const c=r.h.findIndex(x=>x.toLowerCase().indexOf(p)===0); return c>=0?S(r.tx[c]):""; }, of=!!r.src.of;
+  return {t:TY,nom:r.nom,f,of,etape:r.etape,cimetiere:tc("cimetière"),depuis:of?tc("ouverture"):tc("commandée le")||tc("envoyé")||tc("dernier contact"),prestation:of?tc("prestation"):"",objectif:of?tc("objectif"):""}; }
+function relBouton(r){ const l=relDe(r); if(!l) return ""; const x=DATA.rel&&PFRELANCE.recente(DATA.rel,l);
+  return x?`<span class="lk2 rl" title="${esc(PFRELANCE.texteRel(x))}">✉️ relancé le ${pad(x.quand.getDate())}/${pad(x.quand.getMonth()+1)}</span>`:`<button class="lk2" data-rel="${esc(r.k)}">✉️ Préparer la relance</button>`; }
 function dosLien(n){ return "../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(n); }
 function dateFin(r){ const i=r.h.findIndex(x=>/^(clôturé le|fermeture)$/i.test(x.trim())); return i>=0&&typeof r.v[i]==="number"?S(r.tx[i]):""; }
 const CACHE=/^(défunt|étape|prochaine action|où en est-on \?|statut|suivi|priorité|n|k|rang|rang conc\.|année|année conc\.|mois|vendu|type)$/i;
@@ -363,6 +372,9 @@ function faire(r,mode){ FILE=FILE.then(async()=>{ OCC=true; let res;
 // ===================== Clics =====================
 $("list").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b){ e.stopPropagation(); return demander(b.dataset.go,"go"); }
   const bk=e.target.closest("[data-back]"); if(bk){ e.stopPropagation(); return demander(bk.dataset.back,"back"); }
+  const rb=e.target.closest("[data-rel]"); if(rb){ e.stopPropagation(); const r=DATA&&DATA.rows.find(x=>x.k===rb.dataset.rel), l=r&&relDe(r); if(!l) return;
+    PFRELANCE.ouvrir(l,{demo:DEMO,qui:QUI||"Page Suivis",jeton:(sc,i)=>token(!!i,false,sc,true)},res=>{
+      toast((res.rel?"✉️ "+r.nom+" : ":"⚠️ "+r.nom+" : ")+res.msg,!res.rel); recharger(false); }); return; }
   const fm=e.target.closest("[data-fam]"); if(fm){ e.stopPropagation(); return demander(fm.dataset.fam,"fam",fm); } if(e.target.closest(".lk2")) return;
   if(e.target.closest("a")) return; const r=e.target.closest(".row"); if(r){ OUV=OUV===r.dataset.k?null:r.dataset.k; dessiner(); } });
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ TAB=b.dataset.tab; OUV=null; dessiner(); } });
