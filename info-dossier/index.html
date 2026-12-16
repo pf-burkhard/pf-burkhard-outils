@@ -639,7 +639,7 @@ if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches s
 const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
 if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ garder(); d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
 // exemple inventé (version d'essai) : Rose DÉMO a déjà son Info de dossier envoyée, avec les mêmes dates que sa page (dossier.html : jamais un dimanche)
-if(ARR&&/^rose d[eé]mo$/i.test(norm(ARR.n))&&(Q.has("demo")||(()=>{ try{ return sessionStorage.getItem("pfb_demo")==="1"; }catch(x){ return false; } })())&&!d.mebD){
+if(ARR&&norm(ARR.n)==="rosedemo"&&(Q.has("demo")||(()=>{ try{ return sessionStorage.getItem("pfb_demo")==="1"; }catch(x){ return false; } })())&&!d.mebD){
   const j=(n,h,m)=>{ const x=new Date(); x.setDate(x.getDate()+n); if(n&&!x.getDay()) x.setDate(x.getDate()+(n<0?-1:1)); if(h!=null) x.setHours(h,m||0,0,0); return x; }, jm=x=>pad(x.getDate())+"/"+pad(x.getMonth()+1)+"/"+x.getFullYear();
   Object.assign(d,{dosId:ARR.id||4,civ:"Madame",nom:"Rose DÉMO",naiss:"02/04/1941",deces:jm(j(-6)),fam:"M. Luc DÉMO",famTel:"06 00 00 00 04",repos:"Behren",mebD:jm(j(-3)),mebH:"10h00",pf:"Non",
     cer:"Oui",cerL:"salle de cérémonie · Behren-lès-Forbach",cerD:jm(j(-3)),cerH:"14h30",type:"Crémation",crema:"Sarrebruck",crD:jm(j(-3)),crH:"16h30",habits:"Au lieu de repos",pap:"À Behren",_infoId:2,_sent:j(-5,11,5).getTime(),_modif:0}); save(); }
