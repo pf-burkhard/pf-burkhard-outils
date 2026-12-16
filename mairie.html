@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -115,12 +116,12 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   .card{padding:16px 14px 18px}#ap .ac{grid-template-columns:1fr}.b.go{width:100%}.top .conn{margin-left:0}}
 @media print{#pfdBan,#drop,.top .conn,#fin{display:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <div id="pfdBan" class="pfdSeul" style="display:none"><span>🕊️</span><span class="pfdN"></span><button type="button" id="bChg">Changer<span> de défunt</span></button></div>
 <div class="wrap">
 <header class="top">
-  <div><small>PF BURKHARD</small><h1>🏛️ Écrire à la mairie</h1><p>Le défunt, la mairie, la demande : le mail est prêt. Rien ne part sans votre clic.</p></div>
+  <div><small>Pompes Funèbres BURKHARD</small><h1>Écrire à la mairie</h1><p>Le défunt, la mairie, la demande : le mail est prêt. Rien ne part sans votre clic.</p></div>
   <div class="conn"><span id="who"></span><button class="b" id="bLogin" hidden>🔑 Se connecter à contact@</button></div>
 </header>
 <div id="essai" hidden></div>
@@ -208,8 +209,8 @@ const auCim=c=>{ c=String(c||"").trim().replace(/\.+$/,""); if(!c) return ""; if
   return " au cimetière "+(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(c)?"d'":"de ")+c; };
 const prevu=(v,quoi)=>{ const j=jourLong(v.jour), h=heureFr(v.heure); if(!j) return ""; return "\n"+quoi+" est prévue le "+j+(h?" à "+h:"")+auCim(v.cim)+"."; };
 const DEMANDES=[
- {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès)",
-  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès"]}],
+ {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès, pouvoir)",
+  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès","pouvoir"]}],
   corps:v=>"Bonjour,\n\nCi-joint les documents pour le décès de "+qui()+((v.docs||[]).length?" : "+v.docs.join(", "):"")+".\n\nPourriez-vous nous renvoyer l'acte de décès dès qu'il est prêt ?"+FIN},
  {id:"fi",e:"🔒",nom:"Fermeture et inhumation",sous:"La demande d'autorisation signée, en pièce jointe",pj:"il faut joindre la demande d'autorisation signée",
   champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"}],
@@ -226,10 +227,17 @@ const DEMANDES=[
  {id:"sc",e:"🔒",nom:"Scellés",sous:"Fermeture du cercueil et pose des scellés (crémation)",
   champs:[{k:"jour",t:"date",lab:"Jour",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"ou",t:"text",lab:"Où",c:5,ph:"la chambre funéraire de Behren",def:"la chambre funéraire de Behren"}],
   corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure), o=String(v.ou||"").trim(); return "Bonjour,\n\nPour la crémation de "+qui()+", nous souhaitons procéder à la fermeture du cercueil et à la pose des scellés le "+j+(h?" à "+h:"")+(o?", à "+o:"")+".\nEst-ce que cela vous convient ?\n\nMerci beaucoup pour votre aide."; }},
+ {id:"se",e:"🛋️",nom:"Séjour au salon",sous:"Prévenir le funérarium : salon, mise en bière, départ (essai)",essai:1,
+  champs:[{k:"du",t:"date",lab:"Au salon du",c:4,oblig:"le premier jour au salon"},{k:"au",t:"date",lab:"Jusqu'au",c:4,oblig:"le dernier jour au salon"},
+   {k:"mebJ",t:"date",lab:"Mise en bière le",c:4,oblig:"le jour de la mise en bière"},{k:"mebH",t:"time",lab:"à",c:2},{k:"cerJ",t:"date",lab:"Départ pour la cérémonie le",c:4},{k:"cerH",t:"time",lab:"à",c:2}],
+  corps:v=>{ const jd=jourLong(v.du).replace(/ \d{4}$/,""), ja=jourLong(v.au), mj=jourLong(v.mebJ), mh=heureFr(v.mebH), cj=jourLong(v.cerJ), ch=heureFr(v.cerH);
+   return "Bonjour,\n\n"+qui()+" reposera au salon du "+jd+" au "+ja+".\nLa mise en bière est prévue le "+mj+(mh?" à "+mh:"")+(cj?", et le départ pour la cérémonie le "+cj+(ch?" à "+ch:""):"")+".\nEst-ce que cela vous convient ?\n\nMerci beaucoup pour votre aide."; }},
  {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, emplacement… : vous écrivez le texte",libre:1,
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup pour votre aide ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
 ];
+/* Nathan 16/12 : le pouvoir est TOUJOURS joint, quelle que soit la demande (conseillé, jamais bloquant). */
+DEMANDES.forEach(d=>{ if(!d.pj) d.pj="il faut joindre le pouvoir"; else if(!/pouvoir/.test(d.pj)) d.pj+=" et le pouvoir"; });
 const typeObjet=()=>R?(R.libre?String(V.quoi||"").replace(/\s*[–—]\s*/g," - ").trim()||"Demande":R.nom):"";
 const sansTiret=t=>String(t||"").replace(/\s*[–—]\s*/g," - ").trim();   // le tiret long sépare les 4 morceaux de l'objet : jamais dedans
 const objet=()=>sansTiret(M?M.titre:"Mairie")+" – "+auj()+" – "+typeObjet()+" – "+sansTiret(nomObjet());
@@ -315,7 +323,7 @@ function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden
 $("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) choisirMairie(MAIRIES.find(m=>m.commune===b.dataset.c)); });
 
 // ===================== 3. La demande =====================
-$("dem").innerHTML=DEMANDES.map(d=>'<button type="button" data-d="'+d.id+'"><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b><span>'+esc(d.sous)+'</span></div></button>').join("");
+$("dem").innerHTML=DEMANDES.filter(d=>!d.essai||TQ||DEMO).map(d=>'<button type="button" data-d="'+d.id+'"><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b><span>'+esc(d.sous)+'</span></div></button>').join("");
 $("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d);
   R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
   if(M&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
@@ -505,7 +513,7 @@ if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : 
   /* Venu d'un geste préparé (page du dossier, lib/gestes.js) : la demande, le jour, l'heure et le cimetière sont déjà mis */
   const dm=DEMANDES.find(x=>x.id===arg("demande"));
   if(dm){ R=dm; R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
-    ["jour","heure","cim","lieu"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
+    ["jour","heure","cim","lieu","du","au","mebJ","mebH","cerJ","cerH"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
     const b=document.querySelector('#dem [data-d="'+dm.id+'"]'); if(b) b.classList.add("on"); dessinerChamps(); }
   if(n&&arg("geste")) GESTE={nom:n,id:arg("geste")}; })();
 maj(); charger(false);

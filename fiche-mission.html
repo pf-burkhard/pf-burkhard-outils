@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<html lang="fr"><head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiche de mission · PF BURKHARD</title>
 <!-- Fiches de mission PF BURKHARD (copie des Word I01 / I02, unités Word : twips et demi-points).
      Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
@@ -48,7 +50,21 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 .wk .it{font-size:13pt;line-height:1.25;margin-bottom:4pt;white-space:nowrap;overflow:hidden}
 .sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}[contenteditable]:hover,[contenteditable]:focus{background:none}}
-</style></head><body>
+/* Version iPhone (16/12/2026) : écran de téléphone seulement, l'impression A4 ne change pas.
+   La barre passe en colonne (boutons au pouce) ; la fiche A4 est réduite à la largeur de l'écran (--ipz, calculé plus bas),
+   on l'agrandit avec deux doigts pour lire un détail. */
+@media screen and (max-width:600px){
+.bar{padding:8px 10px;gap:8px}
+.bar button,.bar select{min-height:44px;font-size:16px;flex:1 1 auto}
+.bar select{max-width:100%;width:100%;border:1px solid #d2d2d7}
+.bar span{font-size:15px}
+.page{zoom:var(--ipz,.5);margin:10px auto}
+.page.l{zoom:var(--ipzl,.35)}
+.pfHome:not(#ip){position:static!important;margin:8px 10px;min-height:44px;display:inline-flex!important;align-items:center;font-size:15px!important}
+.chooser{margin:12px;padding:18px}
+.chooser h3{font-size:15px}
+}
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body class="fiche-a4">
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><span id="info"></span></div>
 <div id="out"></div>
@@ -361,7 +377,8 @@ if(D.m==="auto"&&D.i){ const k=situation(D.i); choisir("s:"+k); if(k==="?") sel.
 else if(MODELES[D.m]) choisir("m:"+D.m);
 else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none";
   const bt=k=>`<button onclick="$('bPrint').style.display='';choisir('m:${k}')">${MODELES[k].nom}</button>`;
-  $("out").innerHTML=`<div class="chooser"><b style="font-size:20px">📄 Fiche de mission vierge</b><p style="color:#666">Choisissez une fiche : elle s'ouvre vide, vous la remplissez à l'écran, puis « ⬇️ Word » ou « 🖨️ Imprimer ».<br>Depuis l'appli (Info de dossier, Planning), elle arrive déjà remplie et reste modifiable.</p>`+
+  $("out").innerHTML=`<div class="chooser"><small class="m">Pompes Funèbres BURKHARD</small><h1 style="margin:2px 0 8px">Fiche de mission vierge</h1><p style="color:#666">Choisissez une fiche : elle s'ouvre vide, vous la remplissez à l'écran, puis « ⬇️ Word » ou « 🖨️ Imprimer ».<br>Depuis l'appli (Info de dossier, Planning), elle arrive déjà remplie et reste modifiable.</p>`+
     `<h3>Obsèques</h3>${["i01","i02","mbt","mbi","inh"].map(bt).join("")}<h3>Autres</h3>${["urne","amb","sarre","semaine"].map(bt).join("")}</div>`; }
 </script>
-</body></html>
+<script>/* Version iPhone : réduction de la fiche A4 à la largeur de l'écran (écran seulement) */
+(function(){function z(){var w=document.documentElement.clientWidth;var r=document.documentElement.style;r.setProperty("--ipz",Math.min(1,(w-16)/794).toFixed(3));r.setProperty("--ipzl",Math.min(1,(w-16)/1123).toFixed(3));}z();addEventListener("resize",z);})();</script></body></html>

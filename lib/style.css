@@ -1,0 +1,58 @@
+/* Style commun de toutes les pages (16/12/2026) : UNE seule charte, celle de la page Nécro (style Apple).
+   Chargé par les 19 pages, juste avant lib/iphone.css (qui reste le dernier mot au téléphone).
+   Tout est sous « @media screen » : l'impression A4 (fiche de mission, Planning, bons, avis, page du défunt) ne bouge pas.
+   lib/style.js range chaque bouton dans une famille (data-pf) : principal (bleu plein), secondaire, navigation.
+   « :not(#pf):not(#pf_) » donne à ces règles la priorité sur les styles propres à chaque page, sans « !important » partout. */
+:root{
+  --pf-fond:#f5f5f7; --pf-carte:#fff; --pf-encre:#1d1d1f; --pf-gris:#86868b; --pf-trait:#d2d2d7;
+  --pf-bleu:#0071e3; --pf-bleu-clair:#eef5ff; --pf-alerte:#8a4b00; --pf-alerte-fond:#fff4e5;
+  --pf-police:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
+  --pf-titre:34px; --pf-sous-titre:20px; --pf-marque:13px;
+  --pf-rayon-bouton:12px; --pf-rayon-carte:20px; --pf-bouton-h:44px; --pf-bouton-texte:16px;
+  --pf-ombre:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+@media screen and (max-width:600px){ :root{--pf-marque:15px} }   /* téléphone : 15 px minimum (version iPhone) */
+@media screen{
+  /* Fond, texte, police */
+  html:not(#pf):not(#pf_),body:not(#pf):not(#pf_){background:var(--pf-fond)}
+  body:not(#pf):not(#pf_){color:var(--pf-encre);font-family:var(--pf-police)}
+  /* En-tête : « Pompes Funèbres BURKHARD » (repéré par lib/style.js), puis le titre, puis le sous-titre */
+  [data-pf-marque]:not(#pf):not(#pf_){display:block;font-size:var(--pf-marque)!important;font-weight:600!important;color:var(--pf-gris)!important;letter-spacing:.02em;text-transform:none!important;font-family:var(--pf-police)}
+  h1:not(#pf):not(#pf_):not(.page h1){font-size:var(--pf-titre)!important;font-weight:700!important;letter-spacing:-.02em;line-height:1.1!important;color:var(--pf-encre)}
+  h2:not(#pf):not(#pf_):not(.page h2){font-size:var(--pf-sous-titre)!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.2!important;text-transform:none!important}
+  /* Boutons : un principal (bleu plein), les autres secondaires (blanc, texte bleu), même forme partout */
+  [data-pf=p]:not(#pf):not(#pf_),[data-pf=s]:not(#pf):not(#pf_){border-radius:var(--pf-rayon-bouton)!important;font-family:var(--pf-police)!important;font-size:var(--pf-bouton-texte)!important;
+    font-weight:600!important;min-height:var(--pf-bouton-h)!important;box-sizing:border-box;line-height:1.2!important;cursor:pointer}
+  [data-pf=p]:not(#pf):not(#pf_){background:var(--pf-bleu)!important;color:#fff!important;border:1px solid var(--pf-bleu)!important;box-shadow:none!important}
+  [data-pf=p]:not(#pf):not(#pf_):hover{background:#0077ed!important}
+  [data-pf=s]:not(#pf):not(#pf_){background:#fff!important;color:var(--pf-bleu)!important;border:1px solid var(--pf-trait)!important;box-shadow:none!important}
+  [data-pf=s]:not(#pf):not(#pf_):hover{background:var(--pf-bleu-clair)!important}
+  [data-pf=p][data-pf-rond]:not(#pf):not(#pf_),[data-pf=s][data-pf-rond]:not(#pf):not(#pf_){border-radius:980px!important}   /* pastilles de choix : restent rondes */
+  [data-pf=p]:disabled:not(#pf):not(#pf_),[data-pf=s]:disabled:not(#pf):not(#pf_){opacity:.45;cursor:default}
+  /* Choix en segments (« Nécro + avis | Nécro seule », « À faire | En retard | Terminées »…) : comme la page Nécro */
+  :has(> [data-pf^=seg]):not(#pf):not(#pf_){background:#e9e9ee!important;border-radius:12px!important;border:0!important}
+  [data-pf^=seg]:not(#pf):not(#pf_){background:transparent!important;color:var(--pf-encre)!important;border:0!important;border-radius:9px!important;
+    font-family:var(--pf-police)!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important}
+  [data-pf=seg-on]:not(#pf):not(#pf_){background:var(--pf-bleu)!important;color:#fff!important}
+  /* Barre du haut : « ‹ Dossier » et « 🏠 Accueil », même place, même taille, même libellé */
+  [data-pf=nav]:not(#pf):not(#pf_){display:inline-flex!important;align-items:center;gap:6px;min-height:var(--pf-bouton-h)!important;box-sizing:border-box;padding:0 14px!important;
+    border-radius:var(--pf-rayon-bouton)!important;background:#fff!important;color:var(--pf-bleu)!important;border:1px solid var(--pf-trait)!important;
+    font:600 15px/1.2 var(--pf-police)!important;text-decoration:none!important;white-space:nowrap;box-shadow:none!important}
+  [data-pf=nav]:not(#pf):not(#pf_):hover{background:var(--pf-bleu-clair)!important}
+  /* Cartes blanches : même rayon, même ombre légère */
+  [data-pf-carte]:not(#pf):not(#pf_){border-radius:var(--pf-rayon-carte)!important}
+  /* Alerte : jamais de rouge, brun sur fond crème */
+  :root:not(#pf):not(#pf_){--red:var(--pf-alerte);--err:var(--pf-alerte)}
+  .leg i[style*="e11d48"]{border-color:var(--pf-alerte)!important}
+}
+/* Fiche de mission : la fiche A4 garde à l'écran la police du Word (Arial, noir) ; seule la barre autour prend la charte */
+@media screen{ body.fiche-a4 .page:not(#pf):not(#pf_){font-family:Arial,Helvetica,sans-serif;color:#000} }
+/* « 🏠 Accueil » de la fiche de mission : même place que sur les autres pages (à l'ordinateur) */
+@media screen and (min-width:601px){ a.pfHome:not(#pf):not(#pf_){top:10px!important;left:var(--pf-x,28px)!important} }
+/* Alertes et messages d'erreur : jamais de rouge (brun #8a4b00 sur crème #fff4e5), toutes pages */
+@media screen{
+  #msg.err:not(#pf),#toast.err:not(#pf),.al:not(.ok):not(#pf_){background:var(--pf-alerte-fond)!important;color:var(--pf-alerte)!important;border-color:#f5c07a!important}
+  .vw em:not(#pf),.m .no:not(#pf){background:var(--pf-alerte-fond)!important;color:var(--pf-alerte)!important}
+  [style*="9f1239"]:not(#pf){color:var(--pf-alerte)!important}
+}
+@keyframes fl{50%{box-shadow:0 0 0 4px rgba(0,113,227,.45)}}

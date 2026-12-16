@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Info de dossier – PF BURKHARD</title>
@@ -73,7 +74,7 @@ textarea.t{min-height:60px;resize:vertical}
 #recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-</head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body>
 <div id="testBar"></div>
 <div class="top">
@@ -612,7 +613,7 @@ async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return
     lst(d.soins==="Oui"&&"soins",d.habil==="Oui"&&"habillage",...d.options.map(esc)),d.tr&&"Puis : "+esc(d.tr)]);
   if(d.cer==="Oui") add(d.cerD,d.cerH,"⛪","Cérémonie · "+(d.cerL||""),"#0071e3",[d.dons==="Oui"&&"Boîte à dons"]);
   if(d.type==="Crémation"&&d.crema==="Saint-Avold") add(d.trD,d.trH,"🚐","Transfert vers Saint-Avold","#ff9f0a",["Départ : "+esc(reposTxt())+" → crématorium de Saint-Avold"]);
-  if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff3b30",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
+  if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff9500",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
   if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
   ev.sort((a,b)=>a.k-b.k);
   const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:""), n=new Date(), cejour=`${JOURS[n.getDay()]} ${pad(n.getDate())}/${pad(n.getMonth()+1)} à ${n.getHours()} h ${pad(n.getMinutes())}`;
@@ -637,6 +638,11 @@ if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : les fiches s
 // ouverture depuis la porte du dossier ou l'appli : le nom « Prénom NOM » et le n° du dossier arrivent après le # (#defunt=…&id=12 : rien ne quitte le navigateur) ou, à défaut, dans l'adresse (?defunt=…&id=12)
 const ARR=(()=>{ if(NEC) return null; const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||Q.get("defunt")||"").trim(), id=+(H.get("id")||Q.get("id"))||0; return n||id?{n,id}:null; })();
 if(ARR&&!((ARR.id&&d.dosId===ARR.id)||(ARR.n&&norm(d.nom)===norm(ARR.n)))){ garder(); d=blank(); d.nom=ARR.n; d.dosId=ARR.id; save(); }
+// exemple inventé (version d'essai) : Rose DÉMO a déjà son Info de dossier envoyée, avec les mêmes dates que sa page (dossier.html : jamais un dimanche)
+if(ARR&&norm(ARR.n)==="rosedemo"&&(Q.has("demo")||(()=>{ try{ return sessionStorage.getItem("pfb_demo")==="1"; }catch(x){ return false; } })())&&!d.mebD){
+  const j=(n,h,m)=>{ const x=new Date(); x.setDate(x.getDate()+n); if(n&&!x.getDay()) x.setDate(x.getDate()+(n<0?-1:1)); if(h!=null) x.setHours(h,m||0,0,0); return x; }, jm=x=>pad(x.getDate())+"/"+pad(x.getMonth()+1)+"/"+x.getFullYear();
+  Object.assign(d,{dosId:ARR.id||4,civ:"Madame",nom:"Rose DÉMO",naiss:"02/04/1941",deces:jm(j(-6)),fam:"M. Luc DÉMO",famTel:"06 00 00 00 04",repos:"Behren",mebD:jm(j(-3)),mebH:"10h00",pf:"Non",
+    cer:"Oui",cerL:"salle de cérémonie · Behren-lès-Forbach",cerD:jm(j(-3)),cerH:"14h30",type:"Crémation",crema:"Sarrebruck",crD:jm(j(-3)),crH:"16h30",habits:"Au lieu de repos",pap:"À Behren",_infoId:2,_sent:j(-5,11,5).getTime(),_modif:0}); save(); }
 window.PFDEF={name:()=>[d.civ,d.nom].filter(Boolean).join(" ").trim()&&d.nom.trim()?[d.civ,d.nom].filter(Boolean).join(" "):"",sub:()=>{ const F=d.civ==="Madame"; return [d.naiss?(F?"née":"né")+" le "+d.naiss:"",d.deces?(F?"décédée":"décédé")+" le "+d.deces:""].filter(Boolean).join(" · "); },place:()=>cur===0?$("main").querySelector("section.card.now"):null,go:()=>{ cur=0; render(); }};
 render();
 if(NEC){ DOSQ.value=d.nom; toast("📰 Repris de la Nécro : il reste la mise en bière et la suite",5000); }

@@ -1,0 +1,22 @@
+/* Version iPhone (16/12/2026) : règles communes à toutes les pages, écran de téléphone seulement.
+   « screen » : l'impression (A4) n'est jamais touchée. */
+@media screen and (max-width:600px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* « :not(#ip) » donne à ces règles la priorité sur les styles propres à chaque page */
+  /* Champs : 16 px minimum, sinon l'iPhone zoome dès qu'on touche la case */
+  input:not(#ip):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select:not(#ip),textarea:not(#ip){font-size:16px!important}
+  /* Cibles au pouce : 44 px de haut au moins */
+  :is(button,select,input[type=button],input[type=submit],input[type=text],input[type=search],input[type=date],input[type=time],
+  input[type=tel],input[type=email],input[type=number],input:not([type]),[role=button]):not(#ip){min-height:44px!important}
+  a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+  label:is(:has(> input[type=checkbox]),:has(> input[type=radio])):not(#ip){min-height:44px!important}
+  label:is(:has(> input[type=checkbox]),:has(> input[type=radio])):not(.chip){display:inline-flex;align-items:center}
+  input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
+  /* Texte du contenu : 15 px minimum (posé par lib/iphone.js) */
+  [data-ip15]:not(#ip){font-size:15px!important}
+  img,video,canvas{max-width:100%;height:auto}
+  /* Liens qui servent de boutons, page par page */
+  .ty a:not(#ip),a.new:not(#ip){display:inline-flex;align-items:center;min-height:44px}   /* suivi/ : autres suivis, « ＋ Nouvelle… » */
+  a.nom:not(#ip){padding:11px 0}                                                           /* suivi/ : nom du défunt */
+  #scR .t a:not(#ip){display:inline-flex;align-items:center;min-height:44px}               /* mairie : « Tous les scans › » */
+}

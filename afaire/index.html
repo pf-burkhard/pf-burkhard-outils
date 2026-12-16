@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À faire – Pompes Funèbres BURKHARD</title>
+<!-- 16/12/2026 (branche essai, 2e passe) : « À faire », besoin n° 1 de la carte des besoins (suivi des familles).
+     C'est LA porte des familles à rappeler : l'accueil y mène toujours (ligne « 👉 À faire aujourd'hui ») ; la page appels/
+     reste (onglet « Appelées », impression), elle n'est plus une porte de l'accueil.
+     UNE colonne, de haut en bas : les points « X sur N » (les choses du jour, sans nom) et une petite ligne
+     « Cette semaine : N familles appelées » (PFAPPELS.faits : appels réellement notés, 7 derniers jours) ;
+     la grande carte avec UN bouton bleu ; « Ensuite » (2 lignes au plus) ; une ligne repliée « Toute la liste (N) › » ;
+     une ligne discrète « 📌 Noter un pense-bête » qui déplie le champ. Personne ne saisit de tâche : les lignes naissent
+     des données qui existent déjà.
+       📞 Familles à rappeler = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service ;
+                                 depuis le 16/12 (besoin n° 2) aussi les gravures « Faite, famille à prévenir » et les
+                                 médaillons « Posé, famille à appeler » : « Appelé ✓ » y note l'appel ET ferme l'étape
+                                 (même écriture que « 📞 Famille prévenue ✓ » de suivi/). Sans numéro connu : « Numéro à
+                                 chercher dans AVA » (la page du défunt n'a pas de numéro).
+                                 Les urnes ne viennent QUE d'ici (pas de double dans « Ça traîne »).
+       ⏳ Ça traîne un peu     = gravures, médaillons, marbrerie (Monuments, MonumentsAutres, OF) : exactement la règle
+                                 « en retard » de suivi/ (fonction table()), et page blanche : rien d'avant le 15/12/2026
+                                 18 h 24 quand la ligne a une date ; sans date, la ligne reste. 16/12 (besoins 5-6) : « ✉️ Préparer
+                                 la relance » (lib/relance.js) → aperçu → « Envoyer depuis contact@ » (envoi direct, comme mairie.html) + ligne REL au Journal :
+                                 la carte devient grise et se tait 7 jours (relu au Journal). « Ouvrir le suivi » reste à côté.
+       📌 Pense-bêtes          = « Noter un pense-bête » (sur ce poste pour l'instant, et l'écran le dit).
+     Rien d'autre : pas de « Monument refermé » (la facture Keskastel crée déjà la ligne famille), pas de « Dossiers à
+     finir » ni d'« appel J+7 » (règles pas tranchées).
+     « Appelé ✓ » (réel) : le jeton Microsoft est demandé DANS le clic (fenêtre permise), puis 5 s pour annuler, puis
+     l'écriture (Excel / liste + Journal, lib/appels.js). Vert = fait ET enregistré.
+     « Plus tard » : la carte passe en fin de liste pour cette ouverture de la page, rien n'est gardé ; elle revient
+     au prochain chargement. Fin : « Tout est à jour ✓ » seulement si tout est fait et qu'aucune source n'a manqué ;
+     sinon « N faites · M remises à plus tard » sans ✓, ou « Une partie n'a pas pu être lue (…) ».
+     Jamais de rouge, aucun nom de personne dans le compteur, aucun classement, aucun pourcentage. Aucun fond sombre.
+     ?demo = exemples inventés, rien n'est lu ni écrit. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#ececf0;--blue:#0071e3;--green:#16a34a;--am:#8a5a00;--amb:#fff4e0}
+html,body{margin:0;background:#f5f5f7;color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+body{padding:18px 22px 90px;max-width:860px;margin:0 auto}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+.eye{color:#86868b;font-weight:600;font-size:14px;margin:6px 0 2px}
+h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.sub{margin:6px 0 14px;color:var(--mute);font-size:18px}
+.demo{background:#fff8e1;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;margin-bottom:14px;font-size:15px}
+.dots{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:4px 0 2px}
+.dots b{font-size:20px}.dots .d{display:flex;gap:7px;flex-wrap:wrap}
+.dots i{width:20px;height:20px;border-radius:50%;background:#e3e3e8;display:inline-block}
+.dots i.f{background:var(--green)}.dots i.c{background:#fff;border:3px solid var(--blue)}
+.dots i.a{background:#fff;border:3px solid var(--green)}   /* geste en cours d'enregistrement : pas encore vert */
+.dots i.r{background:#a1a1a6}   /* remis à plus tard : gris, jamais vert */
+.dots i.w{background:#fff4e5;border:3px solid #c77700}   /* appel noté, mais il reste quelque chose à faire (gravure à fermer) : jamais vert */
+.wk{margin:0 0 14px;color:var(--mute);font-size:16px}
+.loc{margin:14px 0 0;color:var(--mute);font-size:15px}
+.card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06);margin-top:12px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;background:#f2f2f7;color:#3a3a3c}
+.tag.b{background:#eaf3ff;color:#0b4a8f}.tag.o{background:var(--amb);color:var(--am)}
+.card h2{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;font-size:19px;color:#3a3a3c;line-height:1.45}
+.tel{font-size:22px;font-weight:700;text-decoration:none;white-space:nowrap}
+.who{font-size:19px;color:#3a3a3c}
+.acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.go{border:0;background:var(--blue);color:#fff;border-radius:16px;padding:16px 30px;font-weight:700;font-size:20px;min-height:56px}
+.go:hover{background:#0a7cf0}.go:disabled{opacity:.5;cursor:default}
+.later{border:0;background:#f2f2f7;border-radius:16px;padding:16px 24px;font-weight:700;font-size:19px;min-height:56px}
+.later:hover{background:#e8e8ed}
+.open{margin-left:auto;font-weight:700;font-size:18px;text-decoration:none;background:none;border:0;color:var(--blue);padding:12px 4px}
+.open:hover{text-decoration:underline}
+.ens{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin:26px 4px 10px}
+.row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:16px 20px;margin-bottom:10px;border:0;width:100%;text-align:left;font-size:18px}
+.row:hover{background:#fafafc}.row .ic{font-size:22px;width:28px;text-align:center}.row .t{flex:1}
+.chip{border-radius:9px;padding:4px 10px;font-weight:600;font-size:14px;background:#f2f2f7;color:#3a3a3c;white-space:nowrap}
+.chip.o{background:var(--amb);color:var(--am)}
+.ligne{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:16px;padding:14px 20px;margin-top:14px;font-size:18px;font-weight:600;color:var(--blue);text-align:left;min-height:52px;list-style:none;cursor:pointer}
+.ligne::-webkit-details-marker{display:none}.ligne span{flex:1}.ligne em{font-style:normal;color:#c7c7cc;font-size:24px;transition:transform .2s}
+.ligne[aria-expanded=true] em,details[open]>.ligne em{transform:rotate(90deg)}
+#tlP{background:#fff;border-radius:16px;padding:6px 20px 10px;margin-top:6px}
+.pb>.ligne{color:var(--mute);font-weight:600;background:transparent;padding-left:4px}
+.pbIn{background:#fff;border-radius:16px;padding:18px 20px;margin-top:4px}
+#pbT{width:100%;border:2px solid #d2d2d7;border-radius:14px;padding:13px 14px;font-size:17px;background:#fff}
+#pbT:focus{border-color:var(--blue);outline:0}
+.pbW{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pbW button{border:0;border-radius:11px;padding:10px 14px;font-weight:600;font-size:15.5px;background:#f2f2f7;min-height:44px}
+.pbW button.on{background:#eaf3ff;color:#0b4a8f}
+.pbW input[type=date]{border:2px solid #d2d2d7;border-radius:11px;padding:8px 10px;font-size:16px;min-height:44px;background:#fff}
+.pbOk{margin-top:10px;width:100%;border:0;background:var(--blue);color:#fff;border-radius:13px;padding:12px;font-weight:700;font-size:17px;min-height:48px}
+.pbOk:disabled{opacity:.4;cursor:default}
+.note{color:var(--mute);font-size:15px;margin:0}
+.cat{display:flex;align-items:center;gap:10px;border:0;background:none;width:100%;padding:13px 2px;border-top:1px solid var(--line);font-size:17px;text-align:left;min-height:48px}
+.cat:first-of-type{border-top:0}.cat span{flex:1}.cat em{font-style:normal;font-weight:700;color:var(--mute)}
+.cat.on{color:var(--blue)}
+.card.gris{background:#fafafc;box-shadow:0 4px 16px rgba(0,0,0,.04)}.card.gris h2{color:#6e6e73}   /* relancé : gris, jamais vert */
+.row.rel{color:#6e6e73;cursor:default}.row.rel:hover{background:#fff}
+.done{text-align:center;padding:46px 30px}
+.done .ok{font-size:64px;line-height:1;color:var(--green)}.done h2{font-size:34px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
+.five{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.five a{background:#f2f2f7;border-radius:14px;padding:12px 18px;font-weight:600;text-decoration:none;color:var(--ink)}
+#undo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;font-weight:600}
+#undoT{flex:1 1 auto}
+#undo button{flex:none;min-height:44px;white-space:nowrap;border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
+#msg:empty{display:none}
+.login{background:#fff;border-radius:24px;padding:30px;text-align:center}.login p{color:var(--mute)}
+@media(max-width:600px){body{padding:12px 12px 90px}h1{font-size:34px}.card{padding:22px 20px;border-radius:24px}.card h2{font-size:27px}.card p{font-size:17px}
+ .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.done h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body>
+<div class="eye">Pompes Funèbres BURKHARD</div>
+<h1>À faire</h1>
+<p class="sub">Une chose à la fois. Quand c'est fait, la suivante arrive.</p>
+<div id="demoBar"></div>
+<div id="msg" class="demo" role="alert"></div>
+<main id="main"><div class="card"><p>Chargement…</p></div></main>
+<section id="tl" hidden>
+ <button class="ligne" id="tlB" aria-expanded="false" aria-controls="tlP"><span id="tlN">Toute la liste</span><em aria-hidden="true">›</em></button>
+ <div id="tlP" hidden><div id="cats"></div><div id="catL"></div></div>
+</section>
+<details class="pb" id="pbBox">
+ <summary class="ligne"><span>📌 Noter un pense-bête</span><em aria-hidden="true">›</em></summary>
+ <div class="pbIn">
+  <input id="pbT" type="text" maxlength="140" placeholder="ex. rapporter les clés de la chapelle" autocomplete="off" enterkeyhint="done" aria-label="Ne pas oublier de…">
+  <div class="pbW" id="pbW">
+   <button type="button" data-q="1" class="on">Demain</button>
+   <button type="button" data-q="7">Dans 1 semaine</button>
+   <button type="button" id="pbC">Choisir…</button>
+   <input id="pbD" type="date" aria-label="Choisir le jour" hidden>
+  </div>
+  <button class="pbOk" id="pbOk" disabled>Noter</button>
+  <p class="note" id="pbN" style="margin-top:8px">Noté sur ce poste : il reviendra ici le jour venu (l'autre agence ne le voit pas encore).</p>
+ </div>
+</details>
+<div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
+<script src="../lib/qui.js"></script>
+<script src="../lib/appels.js"></script>
+<script src="../lib/relance.js"></script><!-- « Préparer la relance » (besoins 5-6) -->
+<script>
+{
+// ===================== Réglages =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const WB_GMU="01JXB5GZ63GBHOM3ZYNJGI26FKQ2CFPJ6H", WB_KES="01JXB5GZ4FSKASSNDHHFHYI33B3HAZW4NM";
+const DRIVE="https://graph.microsoft.com/v1.0/me/drive/items/";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo");
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S=v=>String(v===null||v===undefined?"":v).trim();
+const qui=()=>{ try{ return (window.PFQUI&&PFQUI.get())||""; }catch(e){ return ""; } };
+const suite=DEMO?"?demo":"";
+const jour=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plusJ=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return jour(d); };
+const mem={ get(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+/* 2e passe : « Plus tard » et « C'est fait » ne sont plus gardés sur le poste ; on efface ce que la 1re version avait laissé */
+try{ localStorage.removeItem("pfb_afaire_plustard"); localStorage.removeItem("pfb_afaire_fait"); }catch(e){}
+
+// ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+let app=null, pret=null;
+const acc=()=>app&&(app.getActiveAccount()||app.getAllAccounts()[0])||null;
+function msalInit(){ return pret||(pret=(async()=>{
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>{ sc.remove(); ko(new Error("microsoft injoignable")); }; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; })().catch(e=>{ pret=null; throw e; })); }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const r=await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX}); if(r.account) app.setActiveAccount(r.account); return r.accessToken; }
+async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
+// ===================== Les lignes =====================
+/* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, age(jours), go:"fait"|"ouvrir", url, src} */
+const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"]];
+const ROOT="../";
+const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
+const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
+function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"fam",ico:l.ico||"📞",src:"appel",l,nom:PN(l.defunt||l.nom),
+  titre:"Appeler la famille de "+PN(l.defunt||l.nom),
+  texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
+  tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
+/* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
+const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
+const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
+/* 16/12/2026 (besoins 5-6, ⭐ A) : info = ce que le mail de relance reprend du tableau (cimetière, date, prestation…) ; f = le fournisseur
+   à relancer (lib/relance.js : JS Gravure, Keskastel, DT Céramic, ou personne) → le bouton bleu devient « ✉️ Préparer la relance » */
+function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.PFRELANCE?PFRELANCE.fournisseur(t,{of:i.of,etape:i.etape,action}):null, fn=f?PFRELANCE.F[f].nom:"";
+  return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",nom,t,f,of:!!i.of,cimetiere:i.cimetiere||"",depuis:i.depuis||"",prestation:i.prestation||"",objectif:i.objectif||"",
+    titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
+    texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part de contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
+    tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:f?"relance":"ouvrir",
+    url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
+function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
+  return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",
+    tags:[["","📌 Pense-bête"]],age:n,go:"fait",url:p.defunt?dossierUrl(p.defunt):""}; }
+
+/* ---------- « Ça traîne » : la règle « en retard » de suivi/, recopiée telle quelle (suivi/index.html, fonction table()) ----------
+   OF : fini = fermeture datée ou statut « terminé ». Autres : fini = statut « terminé », dernière étape de la liste nommée, ou étape « ✖ ».
+   En retard = pas fini ET « Prochaine action » (OF : « Où en est-on ? ») dit relancer / rappeler / délai / en retard,
+   statut sans « attente », action qui ne commence pas par 🟠.
+   Page blanche (comme lib/appels.js) : si la ligne a une date (commandée, envoyé, dernier contact, ouverture, concession),
+   la plus récente doit être du 15/12/2026 ou après ; sans aucune date, la ligne reste. */
+const nrm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const lab=s=>S(s).replace(/^[●○\s]+/,"").trim();
+const S_COUPE=PFAPPELS.serie(new Date(2026,11,15));
+const DATES=["commandée le","envoyé","dernier contact","ouverture","concession le"];
+function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), col=n=>h.indexOf(n);
+  const iD=col("défunt"), iE=col("étape"), iA=of?col("où en est-on ?"):col("prochaine action"), iS=col("statut")>=0?col("statut"):col("suivi"), iF=col("fermeture");
+  const iDt=h.map((x,i)=>DATES.some(p=>x.indexOf(p)===0)?i:-1).filter(i=>i>=0);
+  const dots=(pas||[]).filter(x=>x.indexOf("●")===0), out=[];
+  r.values.slice(1).forEach((v,i)=>{ const tx=(r.text||[])[i+1]||[], nom=S(v[iD]); if(!nom||/SUPPRIMER/i.test(nom)) return;
+    const etape=iE>=0?S(v[iE]):"", action=iA>=0?S(tx[iA]):"", statut=iS>=0?S(tx[iS]):"";
+    let done;
+    if(of) done=typeof v[iF]==="number"||/termin/i.test(statut);
+    else{ let c=dots.indexOf(etape); if(c<0) c=dots.findIndex(x=>nrm(lab(x))===nrm(lab(etape)));
+      done=/termin/i.test(statut)||c===dots.length-1&&c>=0||/^✖/.test(etape); }
+    /* l'étape « famille » (gravure, médaillon) est dans « Familles à rappeler » (lib/appels.js) : jamais en double ici */
+    const late=!done&&!/famille à (appeler|prévenir)/i.test(lab(etape))&&/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action);
+    if(!late) return;
+    const d=iDt.map(c=>v[c]).filter(x=>typeof x==="number"&&x>0);
+    if(d.length&&Math.max(...d)<S_COUPE) return;            // page blanche : d'avant le 15/12/2026
+    const m=/(\d+)\s*j/.exec(action), tc=p=>{ const c=h.findIndex(x=>x.indexOf(p)===0); return c>=0?S(tx[c]):""; };
+    out.push(retard(ty,nom,action,m?+m[1]:1,{of,etape,cimetiere:tc("cimetière"),depuis:of?tc("ouverture"):tc("commandée le")||tc("envoyé")||tc("dernier contact"),
+      prestation:of?tc("prestation"):"",objectif:of?tc("objectif"):""})); });
+  return out; }
+
+// exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
+// ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
+const jjA=n=>{ const d=new Date(); d.setDate(d.getDate()-n); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); };
+const exemples=()=>[retard("g","Henri EXEMPLE","📞 Relancer JS Gravure (commandée il y a 40 j)",40,{cimetiere:"Saint-Avold",depuis:jjA(40),etape:"●●○○  Chez JS Gravure"}),
+  retard("k","Anne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8,{of:true,cimetiere:"Morsbach",depuis:jjA(50),prestation:"Ouverture-fermeture tombe",objectif:jjA(8)})];   // le jeu d'exemples commun (lib/appels.js)
+
+// ===================== État =====================
+const VUS=new Set(JSON.parse(sessionStorage.getItem("pfb_afaire_vus")||"[]"));   /* « Ça traîne » ouverts dans le suivi pendant cette visite : la ligne est relue au retour */
+let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false, RESTE=0;   /* RESTE = appels notés dont la gravure n'a pas pu être fermée (orange, jamais vert) */   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
+const TARD=new Set();
+/* relances (besoins 5-6) : RELS = cartes « Ça traîne » relancées depuis moins de 7 jours (lues au Journal, ligne REL) : elles se taisent,
+   grises, jamais vertes, jamais comptées comme faites. CONF = la carte qu'on vient de relancer, montrée grise jusqu'à « Carte suivante ». */
+let RELS=[], CONF=null;   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
+const PB="pfb_pensebetes";
+function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
+/* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour */
+function ordre(a){ const out=[], par={}; a.forEach(l=>(par[l.cat]=par[l.cat]||[]).push(l));
+  const tours=["fam","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+const vus=a=>{ const v={}; return a.filter(l=>v[l.k]?false:(v[l.k]=1)); };
+const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];   /* les « Plus tard » passent en fin de liste */
+
+async function charger(){
+  const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
+  if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
+    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...pbs])))); }
+  let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
+  const out=[...pbs];
+  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
+    const eu=r.err&&r.err.urnes, el=r.err&&r.err.liste, eg=r.err&&r.err.gm;
+    if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés"); if(eg) ERR.push("gravures et médaillons à appeler");
+    SEMA=eu||el?null:semaineDe(r.lignes); }               // compte partiel = pas de compte
+  catch(e){ ERR.push("familles"); SEMA=null; }
+  const SRC=[["g",WB_GMU,"DossiersGravures","EtapesGravure"],["m",WB_GMU,"DossiersMedaillons","EtapesMedaillon"],
+             ["k",WB_KES,"Monuments","ChoixEtapeMonument"],["k",WB_KES,"MonumentsAutres","ChoixEtapeMonument"],["k",WB_KES,"OF",""]];
+  const NOMS={g:"gravures",m:"médaillons",k:"marbrerie"}, listes={};
+  const liste=(wb,n)=>listes[wb+n]||(listes[wb+n]=gx(DRIVE+wb+"/workbook/names/"+n+"/range?$select=values",t).then(j=>(j.values||[]).map(x=>S(x[0])).filter(Boolean)));
+  await Promise.all(SRC.map(async([ty,wb,tb,ln])=>{ try{
+    const [r,pas]=await Promise.all([gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t),ln?liste(wb,ln):null]);
+    out.push(...traine(ty,!ln,r,pas));
+  }catch(e){ if(ERR.indexOf(NOMS[ty])<0) ERR.push(NOMS[ty]); } }));
+  return ordre(trier(vus(await taire(out))));
+}
+/* les cartes déjà relancées (Journal, ligne REL, moins de 7 jours) sortent de la liste du jour et vont dans RELS ; Journal illisible : on le dit, rien ne se tait */
+async function taire(a){ RELS=[]; if(!window.PFRELANCE||!a.some(l=>l.f)) return a;
+  let R; try{ R=await PFRELANCE.lire({demo:DEMO,jeton:sc=>token(sc,false)}); }catch(e){ ERR.push("relances notées"); return a; }
+  return a.filter(l=>{ const r=l.f&&PFRELANCE.recente(R,l); if(!r) return true; l.rel=r; RELS.push(l); return false; }); }
+
+// ===================== Dessin =====================
+/* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = remis à plus tard · cerclé bleu = la carte du moment */
+function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT-RESTE; if(!n) return semaine();
+  const d=[]; for(let i=0;i<Math.min(n,14);i++){ const l=R[i-FAITS]; d.push(`<i class="${i<v?"f":i<v+RESTE?"w":i<FAITS?"a":TARD.has(l.k)?"r":i===FAITS?"c":""}"></i>`); }
+  return `<div class="dots"><b>Aujourd'hui : ${FAITS} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`+semaine(); }
+function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
+  return `<p class="wk">Cette semaine : ${SEMA?SEMA+(SEMA>1?" familles appelées":" famille appelée"):"aucune famille appelée pour l'instant"}</p>`; }
+function carteGrise(l){ return `<div class="card gris" aria-live="polite">
+  <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom)}</span></div>
+  <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
+  <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button></div></div>`; }
+function carte(l){ return `<div class="card" aria-live="polite">
+  <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
+  <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
+  ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
+  ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
+  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
+   <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
+   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
+  ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
+function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
+function rangeeRel(l){ return `<div class="row rel"><span class="ic">✉️</span><span class="t">${esc(l.titre)}</span><span class="chip">relancé le ${esc(String(l.rel.quand.getDate()).padStart(2,"0")+"/"+String(l.rel.quand.getMonth()+1).padStart(2,"0"))}</span></div>`; }
+function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
+const fs=n=>n+" "+(n>1?"faites":"faite");
+function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"")+(rl?" · "+rl+(rl>1?" relances en attente":" relance en attente"):"");
+  let ok="", h, p;
+  if(ATT){ ok=`<div class="ok" style="color:#a1a1a6">⏳</div>`; h="Enregistrement en cours…"; p="Encore un instant."; }
+  else if(ERR.length){ h="Une partie n'a pas pu être lue"; p=`(${ERR.join(", ")}) : la liste peut être incomplète. ${bilan}. Rechargez la page dans un instant ; si cela revient, vérifiez que ce poste est connecté avec contact@.`; }
+  else if(m||v||rl){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":rl?"Relance envoyée : la carte revient dans 7 jours si rien ne bouge.":"Ce qui traîne revient chaque jour tant que l'étape n'a pas avancé : « Préparer la relance » la fait taire 7 jours."; }
+  else{ ok=`<div class="ok">✓</div>`; h="Tout est à jour"; p=FAITS?bilan+". Plus rien n'attend pour aujourd'hui.":"Plus rien n'attend pour aujourd'hui."; }
+  return `<div class="card done">${ok}<h2>${esc(h)}</h2><p>${esc(p)}</p>
+  <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
+  <div class="five"><a href="${ROOT}scans.html${suite}">📎 Ranger un scan</a><a href="${ROOT}suivi/${suite}">📋 Regarder les suivis</a><a href="${ROOT}appels/${suite}">📞 Les appels de la semaine</a></div></div>`; }
+function dessiner(){
+  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue : ${esc(ERR.join(", "))}. La liste peut être incomplète.</div>`:"";
+  const R=rang(), vis=R.filter(l=>!TARD.has(l.k)), cur=vis[0];
+  const cf=CONF&&RELS.find(l=>l.k===CONF);
+  $("main").innerHTML=points()+(cf?carteGrise(cf):cur?carte(cur)+(vis.length>1?`<div class="ens">Ensuite</div>`+vis.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
+  $("tl").hidden=!L.length&&!RELS.length; $("tlN").textContent="Toute la liste ("+(L.length+RELS.length)+")";
+  $("tlB").setAttribute("aria-expanded",OUV?"true":"false"); $("tlP").hidden=!OUV;
+  const n=c=>L.filter(l=>l.cat===c).length+(c==="tra"?RELS.length:0);
+  $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
+  $("catL").innerHTML=CAT?(R.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")+(CAT==="tra"?RELS.map(rangeeRel).join(""):"")||`<p class="note">Rien ici.</p>`):""; }
+function connexion(){ $("tl").hidden=true; $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
+  $("co").onclick=async()=>{ $("coE").textContent=""; $("co").disabled=true;
+    try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }
+    catch(e){ $("co").disabled=false; $("coE").textContent=/user_cancelled|popup_window|block/i.test(String(e&&(e.errorCode||e.message)))?"La fenêtre Microsoft s'est fermée ou a été bloquée. Réessayez, et autorisez la fenêtre si on vous le demande.":"Microsoft ne répond pas. Réessayez dans un instant."; } }; }
+
+// ===================== Gestes =====================
+function avant(k){ const i=L.findIndex(l=>l.k===k); if(i<0) return; TARD.delete(k); const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }
+function plusTard(k){ TARD.add(k); dessiner(); }   /* rien n'est gardé : la carte revient au prochain chargement */
+const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":"noté");
+async function fait(k,btn){ let l=L.find(x=>x.k===k); if(!l) return;
+  if($("msg").dataset.k===k) $("msg").textContent="";   /* on refait le geste qui avait échoué */
+  /* réel : le jeton d'écriture est demandé ICI, dans le clic (la fenêtre Microsoft n'est pas bloquée), avant les 5 s */
+  if(l.src==="appel"&&!DEMO){ if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
+    try{ await token(PFAPPELS.SC.ecrire,true); }
+    catch(e){ if(btn){ btn.disabled=false; btn.textContent="Appelé ✓"; }
+      $("msg").textContent=(l.nom?l.nom+" : ":"")+"pas noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande."; $("msg").dataset.k=k; return; }
+    l=L.find(x=>x.k===k); if(!l) return; }
+  if(PEND){ const p=PEND; clearInterval(p.t); PEND=null; ecrire(p.l,true); }   /* un 2e geste pendant les 5 s : le 1er s'enregistre d'abord, jamais ignoré */
+  L=L.filter(x=>x.k!==k); FAITS++; ATT++; dessiner();
+  let s=5; const t=()=>"✓ "+quoi(l)+" · "+s+" s pour annuler";
+  $("undo").style.display="flex"; $("undoB").hidden=false; $("undoT").textContent=t();
+  PEND={l,t:setInterval(()=>{ s--; if(s>0){ $("undoT").textContent=t(); return; } clearInterval(PEND.t); const x=PEND.l; PEND=null; ecrire(x); },1000)}; }
+$("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND.l); FAITS--; ATT--; PEND=null; $("undo").style.display="none"; dessiner(); };
+/* discret : un autre geste a déjà son message « Annuler » à l'écran ; on ne parle que si l'enregistrement échoue */
+async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…"; }
+  let ok=true, msg="Enregistré.";
+  try{
+    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja;
+      /* 2e passe (R2, D2, D3) : on affiche TOUJOURS ce que l'écriture a répondu : gravure à fermer ou non retrouvée, Journal refusé */
+      const reste=r.ok&&r.gravureOuverte, fil=r.ok&&r.fil===false;
+      msg=(r.ok?quoi(l)+(reste?" · ⚠️ la gravure n'a pas pu être fermée dans le suivi":"")+(fil?" · pas noté dans le fil du dossier":""):r.msg)+(DEMO?" (exemple, rien n'est écrit)":"");
+      if(reste) RESTE++;
+      if(reste||fil){ $("msg").innerHTML=esc(l.nom+" : appel noté.")+(reste?" "+esc(/non retrouvée/.test(r.msg)?"⚠️ La gravure n'a pas été retrouvée dans le suivi : vérifiez-la.":"⚠️ La gravure n'a pas pu être fermée : fermez-la dans le suivi.")
+          +` <a href="${esc(ROOT+"suivi/"+(suite?suite+"&":"?")+"t=g#defunt="+encodeURIComponent(l.nom))}">Ouvrir le suivi des gravures ›</a>`:"")
+          +(fil?" "+esc("Le fil du dossier (Journal) n'a pas pu être écrit."):""); $("msg").dataset.k=""; }
+      if(r.ok&&SEMA!==null) SEMA++; }
+    else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
+  }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
+  ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
+  dessiner();
+  if(discret&&ok&&!/⚠️|pas noté/.test(msg)) return;
+  if(!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok&&!/⚠️|pas noté/.test(msg)?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
+document.addEventListener("click",e=>{
+  const u=e.target.closest("[data-vu]"); if(u){ VUS.add(u.dataset.vu); try{ sessionStorage.setItem("pfb_afaire_vus",JSON.stringify([...VUS])); }catch(x){} return; }
+  const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
+  const rb=e.target.closest("[data-rel]"); if(rb) return relancer(rb.dataset.rel);
+  if(e.target.closest("[data-suite]")){ CONF=null; window.scrollTo({top:0,behavior:"smooth"}); dessiner(); return; }
+  const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
+  if(e.target.closest("#tlB")){ OUV=!OUV; dessiner(); return; }
+  const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
+  const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
+
+/* « ✉️ Préparer la relance » → l'aperçu (lib/relance.js) → « Envoyer depuis contact@ » : la carte devient grise « Relance envoyée le … » et se tait 7 jours.
+   Jamais comptée comme faite (FAITS ne bouge pas), jamais verte. Si le Journal refuse, la carte ne se tait pas (elle passe en fin de liste) et on le dit. */
+function relancer(k){ const l=L.find(x=>x.k===k); if(!l||!l.f) return; if($("msg").dataset.k===k) $("msg").textContent="";
+  PFRELANCE.ouvrir(l,{demo:DEMO,qui:qui(),jeton:(sc,i)=>token(sc,i)},r=>{
+    if(r.rel){ l.rel=r.rel; l.msgRel=r.demo||r.deja?r.msg:""; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
+    else{ TARD.add(k); $("msg").textContent=l.nom+" : "+r.msg; $("msg").dataset.k=k; }
+    window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }); }
+
+// ===================== Pense-bêtes =====================
+let POUR=plusJ(1);
+const marque=b=>[...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x===b));
+$("pbW").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="pbC"){ $("pbD").hidden=false; marque(b); try{ $("pbD").focus(); $("pbD").showPicker&&$("pbD").showPicker(); }catch(x){} return; }
+  POUR=plusJ(+b.dataset.q); $("pbD").value=""; $("pbD").hidden=true; marque(b); });
+$("pbD").addEventListener("change",()=>{ if($("pbD").value) POUR=$("pbD").value; });
+$("pbT").addEventListener("input",()=>{ $("pbOk").disabled=!S($("pbT").value); });
+$("pbT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&S($("pbT").value)) $("pbOk").click(); });
+$("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=mem.get(PB,[]);
+  P.push({id:Date.now().toString(36),txt,pour:POUR,de:qui(),le:jour()}); mem.set(PB,P); $("pbT").value=""; $("pbOk").disabled=true;
+  const j=POUR.split("-").reverse().slice(0,2).join("/");
+  $("pbN").textContent=POUR<=jour()?"✓ Noté sur ce poste. Il est dans la liste d'aujourd'hui.":"✓ Noté sur ce poste. Il reviendra ici le "+j+".";
+  if(POUR<=jour()){ L.push(pense(P[P.length-1])); dessiner(); }
+  POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
+
+// ===================== Départ =====================
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; CONF=null; TARD.clear(); dessiner(); }
+go();
+}
+</script>
+<script src="../lib/dossier-barre.js">window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });   /* retour du suivi : on relit les lignes */
+</script>
+</body>
+</html>
