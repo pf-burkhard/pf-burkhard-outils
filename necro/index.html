@@ -72,7 +72,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .issue{border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:600;margin-top:6px}
 .issue.err{background:var(--errbg);color:var(--err)}
 .issue.warn{background:var(--warnbg);color:#92400e}
-.var{margin-top:18px;padding-top:14px;border-top:1px dashed #e5e7eb}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.vopt{text-align:left}.vopt b{display:block;margin-bottom:4px}.vopt small{font-family:Georgia,serif;font-size:14px;color:#374151;line-height:1.45}
+.var.vHide{display:none}.var{margin-top:18px;padding-top:14px;border-top:1px dashed #e5e7eb}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.vopt{text-align:left}.vopt b{display:block;margin-bottom:4px}.vopt small{font-family:Georgia,serif;font-size:14px;color:#374151;line-height:1.45}
 .dwrap{position:relative;max-width:280px}.dwrap input[data-dk]{font-size:20px;letter-spacing:1px;padding-right:58px}.cal{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:none;border-radius:8px;font-size:22px;padding:6px 9px;cursor:pointer;line-height:1}.cal:hover{background:var(--gold2)}.hd{position:absolute;right:0;bottom:0;width:44px;height:100%;opacity:0;pointer-events:none;border:0;padding:0}.hd.show{opacity:1;pointer-events:auto;position:static;width:100%;margin-top:6px;border:2px solid #e5e7eb}.dhint{font-size:13.5px;color:var(--soft);margin-top:5px;font-weight:600}.dhint.ok{color:var(--ok)}.dhint.bad{color:var(--err)}
 .toggle{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px;cursor:pointer}
 .toggle input{width:22px;height:22px}
@@ -405,7 +405,8 @@ const inp=(key,lab,ph="",type="text",extra="")=>AC_KEYS.includes(key)?`<label>${
 const sugg=(key,list,mode="set")=>`<div class="sugg">${list.map(s=>`<button type="button" data-sk="${key}" data-sv="${esc(s.v??s)}" data-sm="${mode}">${esc(s.t??s)}</button>`).join("")}</div>`;
 const tags=(key,lab,ph)=>{ const a=prenoms(d[key]); return `<label>${lab}<span class="count">${a.length?a.length:""}</span></label><div class="tags" data-tags="${key}">${a.map((p,i)=>`<span>${esc(p)} <b data-del="${key}|${i}">✕</b></span>`).join("")}<input placeholder="${esc(ph)}" data-tagin="${key}"></div>`; };
 
-const variants=(key,title,opts,show)=>{ if(show===false) return ""; return `<div class="var"><label>✍️ ${title}</label><div class="vgrid">${opts.map(o=>{ const t=strip(o.txt({...d,[key]:o.v})); return `<div class="pick vopt${d[key]===o.v?" on":""}" data-k="${key}" data-v="${o.v}"><b>${o.lab}</b><small>${esc(t||"…")}</small></div>`; }).join("")}</div></div>`; };
+/* 16/12 soir (Nathan) : le choix de phrase reste toujours à sa place, juste sous son champ (une case vide l'attend tant qu'il n'y a rien à choisir). */
+const variants=(key,title,opts,show)=>{ if(show===false) return `<div class="var vHide" data-vk="${key}"></div>`; return `<div class="var" data-vk="${key}"><label>✍️ ${title}</label><div class="vgrid">${opts.map(o=>{ const t=strip(o.txt({...d,[key]:o.v})); return `<div class="pick vopt${d[key]===o.v?" on":""}" data-k="${key}" data-v="${o.v}"><b>${o.lab}</b><small>${esc(t||"…")}</small></div>`; }).join("")}</div></div>`; };
 const P0=x=>build(x).paras[0];
 const pFind=(x,re)=>build(x).paras.find(p=>re.test(strip(p)))||"";
 const toFr=s=>{ if(!s) return ""; const [y,m,dd]=s.split("-"); return `${dd}/${m}/${y}`; };
@@ -439,8 +440,8 @@ const SUB=[
    <label class="toggle"><input type="checkbox" data-k="rectif" ${d.rectif==="1"?"checked":""}> 🔁 C'est une rectification (remplace une nécro déjà envoyée)</label>`; }},
  {id:"sexe",t:"Monsieur ou Madame ?",ico:"🕊️",keys:["sexe"],ok:()=>!!d.sexe,
   html:()=>`${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
- {id:"nom",t:"Son nom",ico:"✍️",keys:["prenom","nom","nomNaiss","surnom"],ok:()=>!!(d.prenom&&d.nom),
-  html:()=>`<div class="row"><div>${inp("prenom","Prénom","Marie")}</div><div>${inp("nom","NOM","DUPONT")}</div></div>
+ {id:"nom",t:"Son nom",ico:"✍️",keys:["nom","prenom","nomNaiss","surnom"],ok:()=>!!(d.prenom&&d.nom),
+  html:()=>`<div class="row"><div>${inp("nom","NOM","DUPONT")}</div><div>${inp("prenom","Prénom","Marie")}</div></div>
    ${F()?inp("nomNaiss","Nom de naissance (« née … »)","MARTIN"):(d.nomNaiss||showNaiss?inp("nomNaiss","Nom de naissance (« né … »)",""):`<button class="link" type="button" id="addNaiss">+ Ajouter un nom de naissance (rare chez Monsieur)</button>`)}
    ${d.surnom||showSur?inp("surnom","Surnom (« dit … »)","Jojo"):`<button class="link" type="button" id="addSur">+ Ajouter un surnom (« dit Jojo »)</button>`}`},
  {id:"naiss",t:"Sa naissance",ico:"🎂",keys:["dob","pob","ageMan"],ok:()=>!!(d.dob||d.ageMan),
@@ -698,7 +699,8 @@ function goStep(i){ seen.add(cur); cur=Math.max(0,Math.min(STEPS.length-1,i)); r
 function next(){ if(STEPS[cur].ok()&&cur<STEPS.length-1){ const c=CHEERS[Math.floor(Math.random()*CHEERS.length)]; goStep(cur+1); const ch=$("cheer"); if(ch) ch.textContent=c; } else goStep(cur+1); }
 function set(k,v,rerender){ d[k]=v; if(rerender) renderStep(k); else { renderSide(); const nb=$("next"); if(nb) nb.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; refreshVars(); } }
 function refreshVars(){ const B=$("stepBox"); const tmp=document.createElement("div"); tmp.innerHTML=STEPS[cur].html(); const nv=[...tmp.querySelectorAll(".var")], ov=[...B.querySelectorAll(".var")];
-  if(nv.length===ov.length){ ov.forEach((o,i)=>o.replaceWith(nv[i])); } else { const body=B.querySelector(".body"); ov.forEach(o=>o.remove()); nv.forEach(n=>body.appendChild(n)); }
+  const pos=new Map(ov.map(o=>[o.dataset.vk,o]));
+  if(nv.every(n=>pos.has(n.dataset.vk))) nv.forEach(n=>pos.get(n.dataset.vk).replaceWith(n)); else { renderStep(); return; }   /* jamais en bas de l'étape : à sa place, sinon on redessine */
   B.querySelectorAll(".var .pick").forEach(p=>p.onclick=()=>{ d[p.dataset.k]=p.dataset.v; renderStep(); }); }
 function bind(){
   const B=$("stepBox");
@@ -1085,7 +1087,8 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
  window.PFDEF={name:()=>!(clean(d.prenom)||clean(d.nom))?"":clean([d.sexe==="F"?"Madame":d.sexe==="M"?"Monsieur":"",clean(d.prenom),up(d.nom)].join(" ")),
    sub:()=>{ const f=x=>String(x).split("-").reverse().join("/"),F=d.sexe==="F"; return [d.dob?(F?"née":"né")+" le "+f(d.dob):"",d.dod?(F?"décédée":"décédé")+" le "+f(d.dod):""].filter(Boolean).join(" · "); },
    place:()=>{ const s=STEPS[cur]; if(!(s&&s.id==="g_defunt")) return null; const b=document.querySelector("#stepBox .body"); return b&&b.firstElementChild||null; },
-   go:()=>{ const i=STEPS.findIndex(s=>s.id==="g_defunt"); if(i>=0) goStep(i); } };
+   go:()=>{ const i=STEPS.findIndex(s=>s.id==="g_defunt"); if(i>=0) goStep(i); },
+   nomField:()=>document.querySelector('#stepBox input[data-k="nom"]') };
  setTimeout(()=>{ document.querySelectorAll(".nlCap,.nlHint").forEach(x=>{ if(/^Défunt$|Choisi dans la liste/.test(x.textContent.trim())) x.classList.add("pfdHide"); }); },1500);
  let loaded=false, n=0; const iv=setInterval(()=>{ n++; if(!msalApp){ if(n>20){ clearInterval(iv); el("dosN").textContent="Liste des dossiers indisponible ici"; } return; }
    if(gAccount()){ if(!loaded){ loaded=true; load(); } return; }
