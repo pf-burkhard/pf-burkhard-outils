@@ -358,9 +358,9 @@ function depuisInfo(m,i,premiere){
       pf:oui("pf")?"Oui"+(t("famA")?", à "+heure(t("famA")):""):low(i.pf)==="non"?"Non":"",sc:/cr[ée]m/i.test(t("obs"))?"À poser (crémation)":"",tr:t("tr"),note:L(t("fam")&&"Famille : "+t("fam"),habits,notes)};
     case "i02": return {...base,jour:jour(t("crLe")),hd:"",opt:cases(t("urne")&&"urne"),note:L(premiere&&transfert,urne,notes)};
     case "mbt": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
-      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,urne,autreJour("crLe","mebLe","Crémation le "),transfert,t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
+      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,urne,autreJour("crLe","mebLe","Crémation le "),transfert,t("tr")&&!/^non$/i.test(t("tr"))&&"Transport après mise en bière : "+t("tr"),notes)};
     case "mbi": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille"),
-      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,autreJour("inLe","mebLe","Inhumation le "),tombe,t("tr")&&"Transport après mise en bière : "+t("tr"),notes)};
+      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,autreJour("inLe","mebLe","Inhumation le "),tombe,t("tr")&&!/^non$/i.test(t("tr"))&&"Transport après mise en bière : "+t("tr"),notes)};
     case "inh": return {...base,rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille"),note:L(t("fam")&&"Famille : "+t("fam"),cercueil,tombe,notes)};
     case "urne": return {...base,rdv:DEPOT,j:String(D.j??"")||jour(t("inLe")),cim:String(D.cim??"").trim()||t("cim"),h:String(D.h??"")||heure(t("inA")),empl:emp||"",   // D.j / D.h / D.cim = le créneau posé au Planning
       opt:cases("urne",oui("pf")&&"famille"),note:L(urne,cr&&t("crema")&&"Urne venant du crématorium de "+t("crema"),t("fam")&&"Famille : "+t("fam"),mar&&"Marbrier : "+mar,String(D.note??"").trim(),notes)};
