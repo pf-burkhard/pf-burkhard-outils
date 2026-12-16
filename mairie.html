@@ -437,7 +437,7 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
    11 - APPLI BURKHARD/Scans/AAAA/MM - mois/AAAA-MM-JJ – Demande – NOM Prénom.pdf, et le mail reçoit l'étiquette « 📎 Scan rangé ».
    Rien n'est déplacé ni supprimé. En essai (?test=) : rangé dans « Scans/⚠ SUPPRIMER - essais », mail pas touché. */
 const CAT_OK="📎 Scan rangé", CAT_NON="📎 Pas à garder";
-let SCR=[], pdfjs=null;
+let SCR=[], SCR_ERR=false, pdfjs=null;
 const propreF=t=>String(t||"").replace(/[\\/:*?"<>|#%]/g," ").replace(/\s+/g," ").trim();
 const nomDef=()=>(String(D.nom||"").toUpperCase()+" "+cap(D.prenom||"")).trim();
 function quandScan(iso){ const d=new Date(iso), a=new Date(); const ec=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
@@ -446,20 +446,20 @@ function cheminScan(iso,type){ const x=new Date(iso), y=x.getFullYear(), m=p2(x.
   return (TQ?"11 - APPLI BURKHARD/Scans/⚠ SUPPRIMER - essais":"11 - APPLI BURKHARD/Scans")+"/"+y+"/"+m+" - "+MOIS[x.getMonth()]+"/"+y+"-"+m+"-"+p2(x.getDate())+" – "+propreF(type)+" – "+propreF(nomDef()||"Sans nom")+".pdf"; }
 async function lireScansRecus(){
   if(DEMO){ const h=Date.now(); SCR=[{id:"d1",att:"a",recu:new Date(h-15*60000).toISOString(),demo:"DÉCLARATION DE DÉCÈS"},{id:"d2",att:"a",recu:new Date(h-50*60000).toISOString(),demo:"CERTIFICAT DE DÉCÈS"}]; return dessinerScR(); }
-  let od=[]; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false)); }catch(e){ console.warn("scans OneDrive",e); }
+  let od=[]; SCR_ERR=false; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false)); }catch(e){ console.warn("scans OneDrive",e); SCR_ERR=true; }
   const t=await token(["Mail.ReadWrite"],false); let f=null;
   for(const u of [GR+"me/mailFolders",GR+"me/mailFolders/inbox/childFolders"]){ const j=await gx("GET",u+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",t); if(j&&j.value&&j.value[0]){ f=j.value[0].id; break; } }
   if(!f){ SCR=od; return dessinerScR(); }
-  const depuis=new Date(Date.now()-7*864e5).toISOString(), avant=PFSCANS.FLUX_DEPUIS?" and receivedDateTime lt "+PFSCANS.FLUX_DEPUIS:"";
-  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+avant+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=12",t);
-  const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)), out=[];
+  const depuis=new Date(Date.now()-7*864e5).toISOString();
+  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories,isRead&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=12",t);
+  const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)&&PFSCANS.mailAMontrer(m)), out=[];
   for(const m of L){ const a={value:m.attachments||[]};
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,recu:m.receivedDateTime,cats:m.categories||[]})); }
   SCR=od.slice(0,20).concat(out); dessinerScR(); }
 function dessinerScR(){ const box=$("scR"); box.hidden=false;
   box.innerHTML='<div class="t">📎 SCANS REÇUS : cliquez pour joindre (ils seront rangés au nom du défunt)<a href="scans.html'+(D&&D.nom?'#defunt='+encodeURIComponent((cap(D.prenom||"")+" "+String(D.nom).toUpperCase()).trim()):"")+'">Tous les scans ›</a></div>'
    +(SCR.length?'<div class="l">'+SCR.map((x,i)=>'<button type="button" class="s'+(PJ.some(f=>f._scan===x)?" on":"")+'" data-sc="'+i+'"><div class="v">'+(x.demo?'<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i></div>':'<span>…</span>')+'<span class="zm" data-zm="'+i+'" role="button" title="Voir en grand">⤢</span></div><b>'+(PJ.some(f=>f._scan===x)?"✓ Joint":"＋ Joindre")+'</b><span>'+quandScan(x.recu)+'</span></button>').join("")+'</div>'
-     :'<div class="vide">Aucun scan à ranger pour l\'instant.</div>');
+     :'<div class="vide">'+(SCR_ERR?'⚠️ Les scans du OneDrive n\'ont pas pu être lus : rechargez la page.':'Aucun scan à ranger pour l\'instant.')+'</div>');
   vignettes(); }
 async function octetsScan(x){ if(x.bytes) return x.bytes;
   if(x.src==="od"){ x.bytes=await PFSCANS.octets(x,await token(["Files.ReadWrite"],false)); return x.bytes; }
@@ -483,7 +483,7 @@ $("scR").addEventListener("click",async e=>{ const zm=e.target.closest("[data-zm
 async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan); if(!L.length||DEMO) return L.length;
   let ok=0; const t=await token(["Files.ReadWrite"],true);
   for(const f of L){ const x=f._scan; try{ const ch=cheminScan(x.recu,typeDem);
-      if(x.src==="od"){ await PFSCANS.deplacer(x,ch,t); ok++; SCR=SCR.filter(y=>y!==x); continue; }
+      if(x.src==="od"&&!TQ){ await PFSCANS.deplacer(x,ch,t); ok++; SCR=SCR.filter(y=>y!==x); continue; }
       await gx("PUT",GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",t,f,true);
       if(!TQ){ try{ const tm=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(x.id),tm,{categories:Array.from(new Set((x.cats||[]).concat(CAT_OK)))}); }catch(e){ console.warn("étiquette",e); } }
       ok++; SCR=SCR.filter(y=>y!==x); }

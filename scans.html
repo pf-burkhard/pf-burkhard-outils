@@ -170,7 +170,7 @@ async function rendre(bytes,page,largeur){ const L=await libs(); const doc=await
   await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise; const n=doc.numPages; return {c,n,doc}; }
 
 // ===================== Données =====================
-let SCANS=[], DEFUNTS=[], RECENTS=[], JOURS=7;
+let SCANS=[], DEFUNTS=[], RECENTS=[], JOURS=7, OD_ERR=null;
 try{ RECENTS=JSON.parse(localStorage.getItem("burkhard-scans-defunts")||"[]").filter(x=>x&&x.nom).slice(0,5); }catch(e){}
 // Ouverte depuis la page d'un défunt (#defunt=Prénom NOM) : ce défunt est proposé en premier.
 try{ const hd=new URLSearchParams(location.hash.slice(1)).get("defunt"); if(hd){ const d=decoupe(hd); if(d.nom) RECENTS=[d].concat(RECENTS.filter(x=>cle(x.nom)+"|"+cle(x.prenom)!==cle(d.nom)+"|"+cle(d.prenom))).slice(0,5); } }catch(e){}
@@ -185,14 +185,13 @@ async function lireScans(){
     SCANS=[{id:"d1",att:"a",nom:"doc01714320261215094729.pdf",recu:il(12),pages:1,demo:["ACTE DE DÉCÈS","Jeanne EXEMPLE"]},
            {id:"d2",att:"a",nom:"doc01714420261215101102.pdf",recu:il(55),pages:2,demo:["POUVOIR","Louis ESSAI"]},
            {id:"d3",att:"a",nom:"doc01714520261214163015.pdf",recu:il(60*20),pages:1,demo:["DÉCLARATION DE DÉCÈS","Marie MODÈLE"]}]; return; }
-  let od=[]; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false)); }catch(e){ console.warn("scans OneDrive",e); }
+  let od=[]; OD_ERR=null; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false)); }catch(e){ console.warn("scans OneDrive",e); OD_ERR=e; }
   const t=await token(["Mail.ReadWrite"],false);
   const f=await dossierScan(t); const depuis=new Date(Date.now()-JOURS*864e5).toISOString();
-  const avant=PFSCANS.FLUX_DEPUIS?" and receivedDateTime lt "+PFSCANS.FLUX_DEPUIS:"";
   const base=f?GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages":GR+"me/mailFolders/inbox/messages";
-  let u=base+"?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+avant+" and hasAttachments eq true")+"&$select=id,subject,receivedDateTime,categories&$expand=attachments($select=id,name,contentType,size,isInline)&$orderby=receivedDateTime desc&$top=50", L=[];
+  let u=base+"?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,subject,receivedDateTime,categories,isRead&$expand=attachments($select=id,name,contentType,size,isInline)&$orderby=receivedDateTime desc&$top=50", L=[];
   while(u&&L.length<200){ const j=await gx("GET",u,t); (j.value||[]).forEach(m=>{ if(!f&&!/^\s*SCAN\s*$/i.test(m.subject||"")) return;
-      if((m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)) return; L.push(m); }); u=j["@odata.nextLink"]; }
+      if((m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)||!PFSCANS.mailAMontrer(m)) return; L.push(m); }); u=j["@odata.nextLink"]; }
   const out=[];
   for(const m of L){ const a={value:m.attachments||[]};
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,nom:x.name,taille:x.size,recu:m.receivedDateTime,cats:m.categories||[]})); }
@@ -211,14 +210,14 @@ async function lireDefunts(){
 // ===================== Dessin =====================
 const E={}, CHK=new Set(); let LOT={q:""};   // état par scan : {d:{prenom,nom}, type, autre, fait}
 function resume(){ const reste=SCANS.filter(s=>!(E[k(s)]||{}).fait).length, r=$("resume"); r.hidden=false;
-  r.innerHTML="<b>"+(reste?(reste+" scan"+(reste>1?"s":"")+" à ranger"):"✅ Tout est rangé")+"</b><span>Scans des "+JOURS+" derniers jours</span>"
+  r.innerHTML="<b>"+(OD_ERR?"⚠️ Liste incomplète : le OneDrive n'a pas pu être lu":reste?(reste+" scan"+(reste>1?"s":"")+" à ranger"):"✅ Tout est rangé")+"</b><span>"+(SCANS.some(s=>s.src==="od")?"Tous les scans en attente":"Scans des "+JOURS+" derniers jours")+"</span>"
    +(JOURS<60?'<button class="lien" id="plus">Voir aussi les plus anciens ›</button>':"");
   const p=$("plus"); if(p) p.onclick=()=>{ JOURS=JOURS<30?30:60; charger(false); }; }
 const k=s=>s.id+"|"+s.att;
 function papier(s){ return '<div class="papier"><b>'+esc(s.demo[0])+'</b><i></i><i style="width:80%"></i><em>'+esc(s.demo[1])+'</em><i></i><i style="width:60%"></i><i></i><i style="width:70%"></i></div>'; }
 function dessiner(){
   resume(); const box=$("liste");
-  if(!SCANS.length){ box.innerHTML='<div class="vide"><b>Rien à ranger 🎉</b>Les prochains scans arriveront ici tout seuls.</div>'; return; }
+  if(!SCANS.length){ box.innerHTML=OD_ERR?'<div class="vide"><b>⚠️ Les scans déposés dans le OneDrive n\'ont pas pu être lus</b>Rechargez la page. Si le message revient, les scans sont toujours dans Outlook, dossier SCAN.</div>':'<div class="vide"><b>Rien à ranger 🎉</b>Les prochains scans arriveront ici tout seuls.</div>'; return; }
   box.innerHTML=SCANS.map((s,i)=>{ const e=E[k(s)]||(E[k(s)]={});
     if(e.fait) return '<section class="scan ok" data-i="'+i+'"><div class="pv" data-z="'+i+'">'+(s.demo?papier(s):'<span>PDF</span>')+'</div><div class="okl">'
       +(e.fait==="non"?'<b>Mis de côté : pas à garder</b><span>'+(s.src==="od"?"Gardé dans le OneDrive, dossier « Scans › Pas à garder ».":"Le mail reste dans Outlook (dossier SCAN).")+'</span>'
@@ -309,9 +308,9 @@ async function marquer(s,quoi,b){ const e=E[k(s)];
 async function ranger(s,b,silence){ const e=E[k(s)], type=(e.type||e.autre||"").trim(); if(!e.d||!type) return;
   const ch=chemin(s.recu,type,e.d); b.disabled=true; b.textContent="Rangement…";
   if(DEMO){ e.fait="ok"; e.chemin=ch; e.url=""; if(silence) return; dessiner(); dire("Exemple : rien n'a été rangé (mode démonstration)."); return; }
-  if(s.src==="od"){ try{ const it=await PFSCANS.deplacer(s,ch,await token(["Files.ReadWrite"],true));
+  if(s.src==="od"&&!TEST){ try{ const it=await PFSCANS.deplacer(s,ch,await token(["Files.ReadWrite"],true));
       e.fait="ok"; e.chemin=it&&it.name?ch.replace(/[^/]+$/,it.name):ch; e.url=it&&it.webUrl||""; if(silence) return; dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ».":"✅ Rangé au nom du défunt.")); }
-    catch(x){ if(silence){ console.warn(x); return; } b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } return; }
+    catch(x){ if(silence){ console.warn(x); return; } if(x&&x.dejaRange){ b.textContent="Déjà rangé"; dire("ℹ️ Ce scan vient d'être rangé depuis un autre poste : il n'a pas été rangé une deuxième fois."); return; } b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } return; }
   try{ const by=await octets(s); const t=await token(["Files.ReadWrite"],true); const u=GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/");
     let it;
     if(by.length<3.5*1024*1024) it=await gx("PUT",u+":/content?@microsoft.graph.conflictBehavior=rename",t,new Blob([by],{type:"application/pdf"}),true);
@@ -321,7 +320,7 @@ async function ranger(s,b,silence){ const e=E[k(s)], type=(e.type||e.autre||"").
     e.fait="ok"; e.chemin=it&&it.name?ch.replace(/[^/]+$/,it.name):ch; e.url=it&&it.webUrl||"";
     if(!TEST){ try{ const tm=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(s.id),tm,{categories:Array.from(new Set((s.cats||[]).concat(CAT_OK)))}); }
       catch(x){ console.warn("étiquette",x); } }
-    if(silence) return; dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ». ":"✅ Rangé. ")+"Le mail reste dans Outlook."); }
+    if(silence) return; dessiner(); dire((TEST?"🧪 Essai : une copie est rangée dans « ⚠ SUPPRIMER - essais ». ":"✅ Rangé. ")+(s.src==="od"?"Le scan reste dans la liste.":"Le mail reste dans Outlook.")); }
   catch(x){ if(silence){ console.warn(x); return; } b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } }
 async function zoom(s){ if(!s.demo) return PFSCANS.zoom(()=>octets(s),"Scanné "+quand(s.recu)); $("zoom").hidden=false; $("zT").textContent="Scanné "+quand(s.recu); const P=$("zP"); P.innerHTML="";
   if(s.demo){ P.innerHTML='<div style="height:70vh">'+papier(s)+'</div>'; return; }
