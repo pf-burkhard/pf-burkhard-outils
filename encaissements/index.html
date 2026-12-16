@@ -213,7 +213,7 @@ $("eNo").onclick=()=>{ $("fE").hidden=true; };
 $("eOk").onclick=()=>une(async()=>{ const mt=+$("eM").value, ty=F.type; $("eOk").disabled=true; $("eOk").textContent="Enregistrement…";
   const r=await E.ajouterEnc(CUR,{type:ty,montant:mt,mode:F.mode,date:$("eD").value,num:$("eN").value,banque:$("eB").value,facture:$("eF").value,agence:F.agence});
   $("eOk").textContent="Enregistrer";
-  if(!r.ok){ $("eA").textContent=r.msg; $("eA").hidden=false; verifier(); return; }
+  if(!r.ok){ verifier(); $("eA").textContent=r.msg; $("eA").hidden=false; return; }   // verifier() d'abord, sinon il efface le message (audit 16/12)
   $("fE").hidden=true; dossier(); dire(`${ty} de ${eur(mt)} noté.${r.msg||""}`); });
 
 /* ＋ Débours : on touche le libellé, on tape le montant, on ajoute */
