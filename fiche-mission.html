@@ -109,6 +109,14 @@ body:has(.chooser){background:#f5f5f7}
 .wk .it.c-sa{background:#fff7ed;border-left-color:#ea580c}.wk .it.c-ur{background:#ecfdf5;border-left-color:#059669}
 .wk .it.c-sb{background:#e0f2fe;border-left-color:#0284c7;font-weight:700}   /* 16/12 : planning seul = colonnes pleine page, texte à la ligne */
 .sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
+/* 16/12/2026 19 h 45 (Nathan, photo de la fiche FALVO imprimée : « les contours de couleurs, ça fonctionne pas ») :
+   l'imprimante de l'agence sort les couleurs en gris pâle et sans les fonds. À l'impression, les fiches sont en NOIR ET BLANC net :
+   titres en noir sur blanc, tous les textes en noir, traits plus épais. La semaine (.wk) garde ses couleurs. */
+@media print{.page table:not(.wk) td{border:1.5pt solid #000!important}
+.page table:not(.wk) td.T,.page table:not(.wk) td.P,.page table:not(.wk) td[style*="background"]{background:#fff!important}
+.page table:not(.wk) td.T{color:#000!important;border-width:2.5pt!important}
+.page table:not(.wk) td.P,.page table:not(.wk) .lab,.page table:not(.wk) .val,.page table:not(.wk) .cb,.page table:not(.wk) .ed,.page table:not(.wk) .note,.page table:not(.wk) span{color:#000!important}
+.page table:not(.wk) .lab{font-weight:700}}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}#out .page:last-child{break-after:auto}[contenteditable]:hover,[contenteditable]:focus{background:none}}
 /* Version iPhone (16/12/2026) : écran de téléphone seulement, l'impression A4 ne change pas.
    La barre passe en colonne (boutons au pouce) ; la fiche A4 est réduite à la largeur de l'écran (--ipz, calculé plus bas),
