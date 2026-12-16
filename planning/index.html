@@ -637,7 +637,7 @@ function conseilles(K){ const f=K.f, c=[]; if(!f) return F==="sar"?["sar"]:F==="
   if(K.cr&&K.cre) c.push(K.cre); if(K.inh&&!K.cr) c.push("inh"); return c; }
 const dejaPose=(K,k)=>K.L.find(l=>k==="sta"?l.type==="Crémation"&&!estSarre(l):k==="sar"?estSarre(l):k==="inh"?l.type==="Inhumation":k==="urn"?URN.includes(l.type):false);
 function fichesDe(C){ const o=[]; if(C.has("amb")) o.push("amb"); if(C.has("cer")) o.push("i01"); else if(C.has("meb")) o.push("meb");
-  if(!C.has("cer")){ if(C.has("sta")) o.push("i02"); if(C.has("inh")) o.push("inh"); } if(C.has("sar")) o.push("sarre"); if(C.has("urn")) o.push("urne"); return o; }
+  if(C.has("sta")) o.push("i02"); if(!C.has("cer")&&C.has("inh")) o.push("inh"); /* 16/12 19 h 45 (Nathan) : cérémonie + Saint-Avold = la fiche Transfert aussi */ if(C.has("sar")) o.push("sarre"); if(C.has("urn")) o.push("urne"); return o; }
 /* 19 h 21 (Nathan) : un clic dans le calendrier ouvre la MÊME fenêtre, jour et heure déjà mis ; jamais d'inhumation au Planning (la case reste pour la fiche) */
 function ouvrirMission(pre,jour,heure){ if(!PRET){ toast("Le planning n'est pas encore chargé",true); return; }
   MI={nom:"",C:new Set(),ur:"Inhumation d'urne",v:{},at:jour?{j:pad(jour.getDate())+"/"+pad(jour.getMonth()+1),h:heure==null?"":pad(Math.floor(heure))+":"+pad(Math.round((heure%1)*60))}:null}; const dlg=$("rdv");
