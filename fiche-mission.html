@@ -112,7 +112,7 @@ body:has(.chooser){background:#f5f5f7}
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
-<script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -606,20 +606,9 @@ function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").repla
   const champ=k=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.k===k) return c; return null; };
   F.querySelectorAll("input[placeholder^='ex.'],textarea[placeholder^='ex.']").forEach(i=>i.placeholder="");
   const pose=(i,v)=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
-  // dates
-  const futur=(J,M)=>{ const a=new Date(), y=a.getFullYear(); let d=new Date(y,M-1,J); if(d<new Date(y,a.getMonth(),a.getDate()-60)) d=new Date(y+1,M-1,J); return d; };
-  const court=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getFullYear()).slice(2);
-  F.querySelectorAll("input[data-k]").forEach(i=>{ const c=champ(i.dataset.k); if(!c) return;
-    if(c.e==="📅"){ i.inputMode="numeric";
-      i.addEventListener("input",e=>{ if(!/^insert/.test(e.inputType||"")) return; let v=i.value;
-        if(/^\d{2}$/.test(v)&&+v>=1&&+v<=31){ const a=new Date(); let d=new Date(a.getFullYear(),a.getMonth(),+v); if(d<new Date(a.getFullYear(),a.getMonth(),a.getDate()-7)) d=new Date(a.getFullYear(),a.getMonth()+1,+v);
-          i.value=court(d); i.setSelectionRange(3,8); i.dispatchEvent(new Event("input",{bubbles:true})); return; }
-        let m=v.match(/^(\d{1,2})\/(\d{2})$/); if(m&&+m[2]>=1&&+m[2]<=12){ i.value=court(futur(+m[1],+m[2])); i.setSelectionRange(6,8); i.dispatchEvent(new Event("input",{bubbles:true})); return; }
-        m=v.match(/^(\d{2})(\d{2})$/); if(m){ i.value=m[1]+"/"+m[2]; i.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText"})); } });
-      const fini=()=>{ const v=i.value.trim(); let m=v.match(/^(\d{1,2})$/); if(m&&+m[1]>=1&&+m[1]<=31){ const a=new Date(); pose(i,court(new Date(a.getFullYear(),a.getMonth(),+m[1]))); } };
-      i.addEventListener("blur",fini); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fini(); i.setSelectionRange(i.value.length,i.value.length); } }); }
-    if(c.e==="⏰"){ const fini=()=>{ const h=heure(i.value); if(h&&h!==i.value) pose(i,h); };
-      i.addEventListener("blur",fini); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fini(); } }); } });
+  // dates et heures : lib/saisie-rapide.js (21 10 → 21/10, 10 30 → 10:30 → « 10 h 30 »)
+  F.querySelectorAll("input[data-k]").forEach(i=>{ const c=champ(i.dataset.k); if(!c||!window.PFMASK) return;
+    if(c.e==="📅") PFMASK.date(i,jour); if(c.e==="⏰") PFMASK.heure(i,heure); });
   // listes qui proposent dès qu'on tape
   const liste=(i,L,fin)=>{ const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
     const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,8);
@@ -635,7 +624,7 @@ function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").repla
   F.querySelectorAll('input[data-k="cre"]').forEach(i=>{ const d=document.createElement("div"); d.className="fch f2";
     d.innerHTML=["Saint-Avold","Sarrebruck"].map(x=>`<button type="button" data-k2="cre" data-v="${x}">${x}</button>`).join(""); i.after(d); i.placeholder=""; }); 
   // porteurs : « phi » → Philippe (prénoms seulement), plusieurs séparés par une virgule
-  const PN=(Array.isArray(D.pn)&&D.pn.length?D.pn:["Philippe","Pierre","Michel","Freddy","Denis","Nathan"]).map(String);
+  const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:["Philippe","Pierre","Michel","Freddy","Denis","Nathan"]).map(x=>/^(alfred|adrien)$/i.test(String(x))?"Freddy":String(x)))];   // Freddy = Alfred ADRIEN : on écrit toujours « Freddy »
   ["por","porMeb","acc"].forEach(k=>{ const i=F.querySelector(`input[data-k="${k}"]`); if(!i) return; i.placeholder="";
     const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
     const morceaux=()=>i.value.split(",").map(x=>x.trim());
