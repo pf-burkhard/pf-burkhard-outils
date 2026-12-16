@@ -304,8 +304,8 @@ function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
   <div class="five"><a href="${ROOT}scans.html${suite}">📎 Ranger un scan</a><a href="${ROOT}suivi/${suite}">📋 Regarder les suivis</a><a href="${ROOT}appels/${suite}">📞 Les appels de la semaine</a></div></div>`; }
 function dessiner(){
-  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue : ${esc(ERR.join(", "))}. La liste peut être incomplète.</div>`:"";
   const R=rang(), vis=R.filter(l=>!TARD.has(l.k)), cur=vis[0];
+  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length&&cur?`<div class="demo">Une partie n'a pas pu être lue : ${esc(ERR.join(", "))}. La liste peut être incomplète.</div>`:"";
   const cf=CONF&&RELS.find(l=>l.k===CONF);
   $("main").innerHTML=points()+(cf?carteGrise(cf):cur?carte(cur)+(vis.length>1?`<div class="ens">Ensuite</div>`+vis.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
   $("tl").hidden=!L.length&&!RELS.length; $("tlN").textContent="Toute la liste ("+(L.length+RELS.length)+")";
