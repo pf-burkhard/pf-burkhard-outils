@@ -177,6 +177,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/appels.js"></script>
+<script src="lib/inscrire-dossier.js"></script><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
 <script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
 "use strict";
@@ -300,8 +301,14 @@ async function charger(interactive){
     COMMUN={dos,info,plan,reg,lu}; CONN="ok";
   }catch(e){ CONN="non"; if(interactive) dire("Connexion pas terminée : recliquez et choisissez "+BOX+", sans fermer la fenêtre Microsoft."); }
   fusion(); route();
-  if(CONN==="ok") plus();
+  if(CONN==="ok"){ await inscrireAttente(); plus(); }
 }
+/* 16/12/2026 : un défunt créé (« ＋ Nouveau défunt ») est inscrit dans la liste « Dossiers » + une ligne « Dossier créé » au Journal,
+   dès que ce poste est connecté (lib/inscrire-dossier.js : sans doublon, sans fenêtre Microsoft). Il apparaît alors dans
+   « Dossiers en cours » sur tous les postes. Pas connecté : le nom attend sur ce poste, rien ne se perd. */
+function inscrireAttente(){ if(DEMO||!window.PFINSCRIT||!PFINSCRIT.attente({test:TEST}).length) return Promise.resolve();
+  return new Promise(fin=>PFINSCRIT.apresQui(()=>PFINSCRIT.inscrire({token,dos:COMMUN.dos,test:TEST}).then(R=>{
+      if(R.dos.length){ COMMUN.dos=COMMUN.dos.concat(R.dos); fusion(); recaler(); if(CUR){ const n=DOS.find(d=>d.k===CUR.k); if(n) CUR=n; voir(); } else liste(); } },e=>console.warn("inscription",e)).then(fin))); }
 /* La suite, pendant que la page est déjà lisible. Chaque lecture qui arrive complète l'écran ; une lecture qui échoue
    laisse simplement sa zone absente (jamais une fausse information). */
 let TOUR=0;
@@ -471,7 +478,7 @@ function liste(){
   else if(!mots.length&&L.length>max) h+=`<button type="button" class="plus" id="plus">Voir les ${L.length} dossiers</button>`;
   $("liste").innerHTML=h; $("liste").hidden=!h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
   let n="";
-  if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom))}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
+  if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom)+"&nouveau=1")}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
   else if(mots.length&&!vus.length) n=`<p class="note">Pour un nouveau défunt : son prénom puis son nom, par exemple Jean Dupont.</p>`;
   $("neuf").innerHTML=n; const b=$("inv"); if(b) b.onclick=()=>{ INV=!INV; liste(); $("nq").focus(); };
 }
@@ -625,7 +632,9 @@ function voir(){ const d=CUR; if(!d) return;
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */
   const neuf=!d.id&&!Object.keys(d.fait).length&&!Object.keys(d.cours).length&&!d.plan.length&&!d.sais, lu=CONN==="ok"&&F&&!F.length&&(DEMO||PLUS.fini);
-  $("dLibre").textContent=!lu?"":neuf?"Nouveau défunt : rien n'est encore enregistré. Il apparaîtra dans les dossiers en cours dès la Nécro, l'Info de dossier ou un bon envoyé."
+  const attend=neuf&&!DEMO&&window.PFINSCRIT&&PFINSCRIT.attente({test:TEST}).some(x=>PFINSCRIT.cle(x.nom)===d.k);
+  $("dLibre").textContent=!lu?"":attend?"Nouveau défunt : il sera inscrit dans les dossiers en cours de tous les postes à la prochaine ouverture connectée."
+    :neuf?"Nouveau défunt : rien n'est encore enregistré. Il apparaîtra dans les dossiers en cours dès la Nécro, l'Info de dossier ou un bon envoyé."
     :"Ce qui sera envoyé ou noté pour ce défunt s'affichera ici : quoi, quand, par qui.";
   $("dLibre").hidden=!lu; }
 function dossier(){ const d=CUR; FILTOUT=false;
@@ -639,6 +648,9 @@ function dossier(){ const d=CUR; FILTOUT=false;
 /* ===================== Aiguillage : le dièse dit quel dossier est ouvert ===================== */
 function lire(){ let H; try{ H=new URLSearchParams(location.hash.slice(1)); }catch(e){ return null; } const n=sansNee(H.get("defunt")||""); return n?{nom:n,id:+H.get("id")||0}:null; }
 function route(){ const h=lire();
+  if(h&&/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : noté sur ce poste pour être inscrit dans « Dossiers » (jamais en ?demo)
+    if(!DEMO&&window.PFINSCRIT){ PFINSCRIT.noter(beau(h.nom),{test:TEST}); if(CONN==="ok") setTimeout(inscrireAttente,0); }   // déjà connecté (page Dossiers) : tout de suite
+    history.replaceState(history.state,"",location.pathname+location.search+location.hash.replace(/&nouveau=1(?=&|$)/,"")); }
   if(h){ const k=cle(h.nom), c=couper(h.nom);
     CUR=(h.id&&DOS.find(d=>d.id===h.id&&d.k===k))||DOS.find(d=>d.k===k)||vide(k,c.p,c.n,h.id);
     dossier(); $("vA").hidden=true; $("vB").hidden=false; }
