@@ -144,7 +144,23 @@ body.attente .top .nb,body.attente .vw{display:none!important}
 <div class="gl">↔ Faites glisser pour voir les autres jours</div>
 <div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" hidden></aside></div>
 <div class="agL" id="agL"></div>
+<div id="fmV" hidden></div><!-- 16/12 : onglet « 📄 Fiches mission » (Nathan) : créer une mission en 3 clics + suivre Prévue › Transmise › Faite -->
 <div class="leg"><span><i style="background:#fef9c3"></i>Cérémonie</span><span><i style="background:#e0f2fe"></i>Accompagnement Sarrebruck</span><span><i style="background:#fff7ed"></i>Saint-Avold</span><span><i style="background:#f5f3ff"></i>Mise en bière</span><span><i style="background:#eef2ff"></i>Inhumation</span><span><i style="background:#ecfdf5"></i>Urne</span><span><i style="background:#fff;border:2px solid #e11d48"></i>Contour foncé = il manque quelqu'un</span><span class="ordi" style="color:#86868b" id="legC">Un clic sur un créneau = ajouter au planning</span></div>
+<style>/* 📄 Fiches mission (16/12/2026) : mêmes couleurs que les fiches imprimées (COUL de fiche-mission.html) */
+.vw button.fmT{background:#f1edfb!important;color:#4c1d95!important;border-color:#e2daf6!important}.vw button.fmT.on{background:#6D28D9!important;color:#fff!important}
+body.fmOn #und,body.fmOn .gl,body.fmOn #bod,body.fmOn #agL,body.fmOn .leg{display:none!important}
+#fmV h2{font-size:22px;margin:18px 2px 10px}#fmV .tu{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#fmV .tu button{border:0!important;border-radius:20px;padding:18px 14px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:104px;border-left:8px solid var(--c)!important;background:var(--b)!important}
+#fmV .tu button i{font-style:normal;font-size:28px}#fmV .tu button b{font-size:16px;color:var(--c)}#fmV .tu button small{color:#6e6e73;font-size:13px}
+#fmV .tu button:hover{filter:brightness(.97)}#fmV .jr{font-weight:700;color:#6e6e73;margin:16px 4px 6px;text-transform:capitalize}
+#fmV .li{background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;border-left:8px solid var(--c);flex-wrap:wrap}
+#fmV .li .q{flex:1 1 220px;min-width:0}#fmV .li .q b{display:block;font-size:16px}#fmV .li .q span{color:#6e6e73;font-size:14px}
+#fmV .et{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#fmV .et span{border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;background:#f2f2f7;color:#86868b}
+#fmV .et span.ok{background:#dcfce7;color:#166534}#fmV .et span.now{background:#fff4e5;color:#8a4b00}#fmV .et em{color:#c7c7cc;font-style:normal}
+#fmV .bt{display:flex;gap:6px}#fmV .bt a,#fmV .bt button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.poS button.neuf{background:#f1edfb!important;color:#4c1d95!important;font-weight:700}.poS .okN{color:#166534;font-weight:700;padding:6px 2px}
+#fmV .bt a{background:#0071e3!important;color:#fff!important;border:0!important}#fmV .bt button{background:#f2f2f7!important;color:#1d1d1f!important;border:0!important}#fmV .vide{color:#86868b;padding:8px 4px}
+</style>
 <dialog id="pose"></dialog>
 <div id="toast"></div>
 <script>
@@ -154,6 +170,7 @@ const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
 const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(new URLSearchParams(location.hash.slice(1)).get("defunt")||Q.get("defunt")||"").trim();   // le nom arrive après le dièse (il reste dans le navigateur) ; ancien format ?defunt= encore lu
 let DEFVU=false;
+const VUE0=new URLSearchParams(location.hash.slice(1)).get("vue");   // #vue=fiches : arrivée directe sur « 📄 Fiches mission » (tuile de l'accueil)
 const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
 // Durées (Nathan, 15/12) : cérémonie 3 h · mise en bière 2 h (4 h s'il y a un transfert derrière) · urne 1 h 30 · Sarrebruck 1 h 30. Le reste : 1 h par défaut.
 const URN=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -203,7 +220,7 @@ const sansHeure=l=>l.start&&l.start.getHours()===0&&l.start.getMinutes()===0;
 const court=t=>{ const w=String(t||"").trim().split(/\s+/); const maj=w.filter(x=>x.length>1&&x===x.toUpperCase()); return (maj[0]||w[w.length-1]||"").slice(0,14); };
 
 // ===================== État =====================
-let W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], F="", SEL=null, SMS=false, PRET=false;
+let W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], DOSIT=[], JOU=[], F=VUE0==="fiches"?"fiches":"", SEL=null, SMS=false, PRET=false;
 
 // ===================== Règles =====================
 const estSarre=l=>l.type==="Crémation"&&/sarre|saar/i.test(l.lieu||"");
@@ -279,7 +296,9 @@ function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Inf
 
 /* 16/12/2026 : « Imprimer la fiche » laisse une ligne « Fiche de mission sortie » au Journal (Etape FM), comme la page du défunt :
    « À faire » ne réclame plus la fiche de cette mise en bière. Une ligne au plus toutes les 6 heures par défunt et par poste. */
-document.addEventListener("click",e=>{ const a=e.target.closest("#goFiche"); if(!a||DEMO) return; const n=String(a.dataset.n||"").trim(), fn=String(a.dataset.f||"").trim(); if(!n) return;
+document.addEventListener("click",e=>{ const a=e.target.closest("#goFiche,.goF"); if(!a) return; const n=String(a.dataset.n||"").trim(), fn=String(a.dataset.f||"").trim(); if(!n) return;
+  JOU.push({Title:n,Etape:"FM",Motif:fn,Quand:new Date().toISOString()}); if(F==="fiches") setTimeout(fichesVue,300);   // l'étape « Transmise » s'allume tout de suite
+  if(DEMO) return;
   const k="pfb_fm_"+n.toLowerCase()+(fn?"|"+fn.toLowerCase():""); try{ if(Date.now()-(+localStorage.getItem(k)||0)<6*3600e3) return; localStorage.setItem(k,String(Date.now())); }catch(x){}
   token(SC_WRITE,true).then(t=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:(TEST&&!/SUPPRIMER/i.test(n)?"SUPPRIMER TEST ":"")+n,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fn,Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Appli"}}))
     .catch(()=>{ try{ localStorage.removeItem(k); }catch(x){} }); });
@@ -333,16 +352,19 @@ const numero=t=>{ let n=String(t||"").replace(/[^\d+]/g,""); if(/^0\d{9}$/.test(
 async function charger(interactive){
   if(DEMO){ if(!PRET){ demo(); PRET=true; } return true; }
   const t=await token(SC_READ,interactive);
-  const [pl,inf,ca,dos]=await Promise.all([tout(G+"Planning/items?$expand=fields&$top=999",t),
+  const [pl,inf,ca,dos,jou]=await Promise.all([tout(G+"Planning/items?$expand=fields&$top=999",t),
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).catch(()=>[]),
-    tout(G+"Dossiers/items?$expand=fields($select=Defunt)&$top=999",t).catch(()=>[])]);
+    tout(G+"Dossiers/items?$expand=fields($select=Defunt)&$top=999",t).catch(()=>[]),
+    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Motif,Quand)&$top=999",t).catch(()=>[])]);   // 📄 Fiches mission : « Transmise » = fiche sortie (Etape FM)
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   LINES=pl.map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&garde(l.title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title) INFO[norm(f.Title)]=f; });
   const c=ca.find(it=>norm((it.fields||{}).Title)==="contacts");
   if(c){ try{ const k=Object.keys(c.fields).find(x=>/^json$/i.test(x)), L=JSON.parse(c.fields[k]||"[]").filter(x=>x&&x.g==="Porteurs"&&x.n).map(x=>({n:String(x.n).trim(),t:String(x.t||"").trim()})); if(L.length) PORTEURS=L; }catch(x){} }
+  DOSIT=dos;
   DOSNOMS=[...new Set([...dos.map(it=>(it.fields||{}).Defunt),...Object.values(INFO).map(f=>f.Title)].filter(n=>n&&garde(n)))].sort();
+  JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM");
   PRET=true; return true;
 }
 // exemples inventés (?demo=1) : la semaine affichée, rien n'est lu ni écrit
@@ -361,7 +383,8 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
   /* Rose DÉMO : même histoire que sa page (dossier.html) : tout est fait, 3 jours ouvrés plus tôt (jamais un dimanche) */
   const R=(h)=>{ const x=new Date(); x.setDate(x.getDate()-3); if(!x.getDay()) x.setDate(x.getDate()-1); x.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return x; };
   LINES.push({...mk("Rose DÉMO","Mise en bière",0,10,"Behren",["Alex","Sam"]),start:R(10),statut:"Fait"},{...mk("Rose DÉMO","Cérémonie",0,14.5,"Salle de cérémonie, Behren-lès-Forbach",["Alex","Sam"]),start:R(14.5),statut:"Fait"},{...mk("Rose DÉMO","Crémation",0,16.5,"Sarrebruck"),start:R(16.5),statut:"Fait",acc:"Alex"});
-  DOSNOMS=["Hélène MODÈLE","Louis MODÈLE","Paul MODÈLE","Jeanne EXEMPLE","Marc ESSAI"]; }
+  DOSNOMS=["Hélène MODÈLE","Louis MODÈLE","Paul MODÈLE","Jeanne EXEMPLE","Marc ESSAI"];
+  JOU=[{Title:"Hélène MODÈLE",Etape:"FM",Motif:"I01 · Mise en bière + Cérémonie",Quand:new Date().toISOString()}]; }
 
 // ===================== Écriture (liste Planning) =====================
 function toast(t,err){ const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2200); }
@@ -414,7 +437,8 @@ function dessiner(){
       :"✅ "+quand+" : tout le monde est prévenu ("+LD.length+" mission"+(LD.length>1?"s":"")+")"):quand+" : rien de prévu";
   // onglets
   const nSar=sem.filter(l=>estSarre(l)&&etat(l).ko).length;
-  $("tabs").innerHTML=[["","Tout"],["cer","⛪ Cérémonies"],["sar","🚐 Accompagnement Sarrebruck"+(nSar?` <em>${nSar}</em>`:"")],["urn","⚱️ Urnes"],["meb","⚰️ Mises en bière"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("");
+  $("tabs").innerHTML=[["","Tout"],["cer","⛪ Cérémonies"],["sar","🚐 Accompagnement Sarrebruck"+(nSar?` <em>${nSar}</em>`:"")],["urn","⚱️ Urnes"],["meb","⚰️ Mises en bière"],["fiches","📄 Fiches mission"]].map(([k,t])=>`<button data-f="${k}" class="${k==="fiches"?"fmT ":""}${F===k?"on":""}">${t}</button>`).join("");
+  document.body.classList.toggle("fmOn",F==="fiches"); $("fmV").hidden=F!=="fiches"; if(F==="fiches") fichesVue();
   $("legC").textContent="Un clic sur un créneau = "+(F==="urn"?"poser une urne":"ajouter au planning");
   // sans date
   const SD=V.filter(l=>!l.start&&l.statut==="Prévu"&&dansFiltre(l));
@@ -476,15 +500,46 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
 /* 16/12/2026 (retour de Nathan) : la fenêtre suit le filtre actif. « Urnes » → seulement les types d'urne ;
    « Tout » → d'abord QUOI (cérémonie, mise en bière, crémation, accompagnement Sarrebruck, inhumation, urne, autre…) ;
    « Cérémonies » / « Sarrebruck » / « Mises en bière » → le bon type déjà choisi. Plus de liste « Libres de… » (place perdue). */
+/* nom du défunt : « jean dupont » → Jean DUPONT (même règle que l'accueil, lib/porte-accueil.js) ; connu = déjà un dossier ou une ligne du Planning */
+function beauNom(s){ const w=String(s||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean); let N=w.filter(x=>x.length>1&&x===x.toUpperCase()&&/\p{Lu}/u.test(x)), P=w.filter(x=>!N.includes(x));
+  if(!N.length&&w.length>1){ N=[w[w.length-1]]; P=w.slice(0,-1); } const cap=x=>x.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return ((P.length?cap(P.join(" "))+" ":"")+N.join(" ").toUpperCase()).trim(); }
+const nomConnu=s=>{ const k=norm(s).split(" ").filter(Boolean).sort().join(" "); return !!k&&[...DOSNOMS,...LINES.map(l=>l.title)].some(n=>norm(n).split(" ").filter(Boolean).sort().join(" ")===k); };
+
+/* ===================== 📄 Fiches mission (16/12/2026, Nathan) =====================
+   En haut : une tuile par mission, DANS L'ORDRE du dossier, mêmes couleurs que les fiches imprimées → la fenêtre d'ajout, type déjà choisi.
+   Dessous : les missions à suivre, en 3 étapes : Prévue › Transmise (fiche sortie = Journal FM, ou tout le monde prévenu) › Faite (« C'est fait »). */
+const FMT=[["sdc","Avant mise en bière","Sortie de corps, levée","4B5563","E5E7EB"],["meb","Mise en bière","Avec le retour à plier","6D28D9","EDE9FE"],["cer","Cérémonie","Église, salle, crématorium","A16207","FEF3C7"],
+  ["inh","Inhumation","Cimetière, caveau","3730A3","E0E7FF"],["cre","Transfert crématorium","Saint-Avold","C2410C","FFEDD5"],["sar","Accompagnement crémation","Sarrebruck, la famille","0369A1","E0F2FE"],["uin","Urne","Inhumation, columbarium","047857","D1FAE5"]];
+const COULL=l=>{ const c=CLS(l); return ({me:"6D28D9",ce:"A16207",in:"3730A3",sa:"C2410C",sb:"0369A1",ur:"047857"})[c]||"4B5563"; };
+function transmise(l,fi){ if(toutPrev(l)) return true; const k=norm(l.title), avant=l.start?l.start.getTime()-15*864e5:0;
+  return JOU.some(j=>norm(j.Title).replace(/^supprimer test /,"")===k.replace(/^supprimer test /,"")&&(!j.Quand||new Date(j.Quand).getTime()>=avant)&&(norm(j.Motif)===norm(fi.nom)||(/mise en biere/.test(norm(j.Motif))&&l.type==="Mise en bière"))); }
+function fichesVue(){ if(!PRET) return; const auj=jour0(new Date()), dem=addJ(auj,auj.getDay()===6?2:1);
+  const L=visibles().filter(l=>l.start&&l.start>=addJ(auj,-2)&&l.start<addJ(auj,15)).sort((a,b)=>a.start-b.start);
+  let h=`<h2>＋ Nouvelle fiche mission</h2><div class="tu">${FMT.map(([k,t,s,c,b])=>`<button type="button" data-fm="${k}" style="--c:#${c};--b:#${b}"><i>${TY[k].ico}</i><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</div>
+   <h2>📋 Missions à suivre</h2>`;
+  if(!L.length) h+=`<p class="vide">Rien de prévu dans les 15 prochains jours.</p>`;
+  let jr=""; L.forEach(l=>{ const d=JOURS[l.start.getDay()]+" "+l.start.getDate()+" "+MOIS[l.start.getMonth()];
+    if(d!==jr){ jr=d; h+=`<div class="jr">${memeJ(l.start,auj)?"Aujourd'hui · ":memeJ(l.start,dem)?(auj.getDay()===6?"Lundi · ":"Demain · "):""}${esc(d)}</div>`; }
+    const fi=fiche(l), f=l.statut==="Fait", tr=f||transmise(l,fi), c=COULL(l);
+    const et=`<span class="ok">✓ Prévue</span><em>›</em><span class="${tr?"ok":"now"}">${tr?"✓ Transmise":"Transmise ?"}</span><em>›</em><span class="${f?"ok":tr?"now":""}">${f?"✓ Faite":"Faite ?"}</span>`;
+    h+=`<div class="li" style="--c:#${c}"><div class="q"><b>${ICO(l)} ${esc(l.title)}</b><span>${sansHeure(l)?"":hTxt(hDe(l.start))+" · "}${esc(lieuTxt(l))}${l.por.length?" · 👷 "+esc(l.por.join(", ")):l.acc?" · "+esc(l.acc):""}</span></div>
+     <div class="et">${et}</div><div class="bt"><a class="goF" data-n="${esc(l.title)}" data-f="${esc(fi.nom)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨 Fiche</a><button type="button" data-ouv="${l.id}">Ouvrir ›</button></div></div>`; });
+  $("fmV").innerHTML=h; }
+$("fmV").addEventListener("click",e=>{ const t=e.target.closest("[data-fm]"), o=e.target.closest("[data-ouv]"); if(!PRET) return;
+  if(t){ const a=jour0(new Date()); ouvrirPose(addJ(a,a.getDay()===6?2:1),t.dataset.fm==="sar"?11.5:9,t.dataset.fm); return; }
+  if(o){ const l=LINES.find(x=>x.id===+o.dataset.ouv); if(!l) return; F=""; SEL=l.id; FICHEV=l.id; if(l.start) W=lundi(l.start); dessiner(); window.scrollTo(0,0); } });
+
 let POSE=null, NOUV=null, FICHEV=null;   // FICHEV : arrivée pour imprimer la fiche de cette mission : le bouton en grand, en haut   // NOUV : la mission qu'on vient d'ajouter (16/12, Nathan : « être au courant et faire une fiche de mission »)
 const PAPIERS=["Denis LEROY","Jean BURKHARD","Nathan PETERMANN","Fabienne RUBY"];   // les mêmes que « Qui êtes-vous ? » (lib/qui.js)
-function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
-  const P=POSES[F]||POSES[""], seul=P.l.length===1;
-  POSE={jour,h,agence:ag,P,k:F?P.l[0]:null,g:null,pap:""}; const dlg=$("pose");
-  dlg.innerHTML=`<h2 id="poT">${esc(P.t)}</h2><p class="s">${JOURS[jour.getDay()][0].toUpperCase()+JOURS[jour.getDay()].slice(1)} ${jour.getDate()} ${MOIS[jour.getMonth()]}</p>
+function ouvrirPose(jour,h,force){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
+  const P=force?{t:TY[force].ico+" "+((FMT.find(x=>x[0]===force)||[])[1]||TY[force].lab),l:[force]}:(POSES[F]||POSES[""]), seul=P.l.length===1;   // force : tuile de l'onglet « 📄 Fiches mission »
+  POSE={jour,h,agence:ag,P,k:force||(F&&F!=="fiches"?P.l[0]:null),g:null,pap:"",neuf:"",force:!!force}; const dlg=$("pose");
+  const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  dlg.innerHTML=`<h2 id="poT">${esc(P.t)}</h2>${force?`<label>Quand ?</label><input type="date" id="poJ" value="${iso(jour)}" min="${iso(addJ(new Date(),-7))}">`:`<p class="s">${JOURS[jour.getDay()][0].toUpperCase()+JOURS[jour.getDay()].slice(1)} ${jour.getDate()} ${MOIS[jour.getMonth()]}</p>`}
    ${seul?"":`<label>Quoi ?</label><div class="qu no-pf" id="poQ"></div><div id="poQ2" class="no-pf"></div>`}
    <div id="poC">
-   <label>Défunt</label><input id="poN" autocomplete="off" placeholder="Tapez quelques lettres du nom"><div class="poS" id="poS"></div>
+   <label>Défunt <span style="color:#e11d48">*</span></label><input id="poN" autocomplete="off" placeholder="Tapez quelques lettres du nom"><div class="poS" id="poS"></div>
    <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h).replace(" h","h").replace(" ",""))}" placeholder="14h30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><datalist id="poCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="fx" id="poOf"></div></div></div>
    <div id="poPw"><label>Qui s'occupe des papiers ?</label><div class="seg pap" id="poP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
    <div class="dispo" id="poD"></div></div>
@@ -492,8 +547,12 @@ function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_
   // 16/12 (Nathan : « je ne retrouve pas les défunts déjà dedans ») : comme « Créer ou rechercher un défunt » : mots dans n'importe quel ordre, grandes lignes
   $("poN").addEventListener("input",()=>{ const m=norm($("poN").value).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...LINES.map(l=>l.title)])];
     const r=m.length?tous.filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,6):[];
-    $("poS").innerHTML=r.filter(n=>norm(n)!==norm($("poN").value)).map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}</button>`).join(""); });
-  $("poS").addEventListener("click",e=>{ const b=e.target.closest("button[data-nom]"); if(!b) return; $("poN").value=b.dataset.nom; $("poS").innerHTML=""; $("poH").focus(); });
+    POSE.neuf=""; const v=beauNom($("poN").value), connu=nomConnu($("poN").value);
+    $("poS").innerHTML=r.filter(n=>norm(n)!==norm($("poN").value)).map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}</button>`).join("")
+      +(!connu&&v.split(" ").length>1?`<button type="button" class="neuf" data-neuf="${esc(v)}">＋ Nouveau défunt : ${esc(v)}</button>`:""); });
+  $("poS").addEventListener("click",e=>{ const nf=e.target.closest("button[data-neuf]"); if(nf){ POSE.neuf=nf.dataset.neuf; $("poN").value=POSE.neuf; $("poS").innerHTML=`<div class="okN">🆕 Son dossier sera créé dans l'appli</div>`; $("poH").focus(); return; }
+    const b=e.target.closest("button[data-nom]"); if(!b) return; $("poN").value=b.dataset.nom; $("poS").innerHTML=""; $("poH").focus(); });
+  if(force) $("poJ").addEventListener("change",()=>{ const v=$("poJ").value; if(v){ const [y,m,d]=v.split("-").map(Number); POSE.jour=new Date(y,m-1,d); majDispo(); } });
   dlg.showModal(); majPose(); setTimeout(()=>{ const x=POSE.k?$("poN"):dlg.querySelector("#poQ button"); x&&x.focus(); },30); }
 const puce=(k,on)=>{ const o=TY[k]||GROUPES[k]; return `<button type="button" data-k="${k}" class="${on?"on":""}${o.lab.length>18?" lg":""}"><i>${o.ico}</i><span>${esc(o.lab)}</span></button>`; };
 function majPose(){ const P=POSE.P, T=POSE.k?TY[POSE.k]:null;
@@ -550,13 +609,19 @@ $("pose").addEventListener("click",async e=>{ const ag=e.target.closest("[data-a
     else { POSE.k=k; if(POSE.P.l.includes(k)) POSE.g=null; } majPose(); if(POSE.k&&!$("poN").value) $("poN").focus(); return; }
   if(!a) return; if(a.dataset.a==="non"){ $("pose").close(); return; }
   const T=POSE.k&&TY[POSE.k]; if(!T){ toast("Choisissez d'abord quoi ajouter",true); return; }
-  const nom=$("poN").value.trim(), h=heureLue($("poH").value); if(!nom){ $("poN").focus(); toast("Il manque le nom du défunt",true); return; } if(h==null){ $("poH").focus(); return; }
+  const nom=$("poN").value.trim(), h=heureLue($("poH").value); if(!nom){ $("poN").focus(); toast("Il manque le nom du défunt",true); return; }
+  /* 16/12 (Nathan) : le défunt est OBLIGATOIRE et vient d'un dossier de l'appli : choisi dans la liste, ou « ＋ Nouveau défunt » (son dossier est créé) */
+  if(!nomConnu(nom)&&norm(POSE.neuf)!==norm(nom)){ $("poN").focus(); $("poN").dispatchEvent(new Event("input")); toast("Choisissez le défunt dans la liste, ou touchez « ＋ Nouveau défunt »",true); return; }
+  if(h==null){ $("poH").focus(); return; }
   const cim=T.lieu==="Cimetière"&&!T.fixe, lieu=T.fixe||(cim&&window.PFCIM?PFCIM.commune($("poO").value):$("poO").value.trim());
   if(cim&&!lieu){ $("poO").focus(); toast("Il manque le cimetière",true); return; }
   if(cim&&!POSE.pap){ toast("Qui s'occupe des papiers ?",true); return; }
   const quand=new Date(POSE.jour); quand.setHours(Math.floor(h),Math.round((h%1)*60),0,0); a.disabled=true;
   const rem=[T.rem||"",cim?"Papiers : "+POSE.pap:""].filter(Boolean).join(" · ");
-  try{ await poser({nom,type:T.type,rem,quand,lieu,agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
+  try{ if(POSE.neuf&&window.PFINSCRIT&&!DEMO){ PFINSCRIT.noter(nom,{test:!!TEST}); PFINSCRIT.inscrire({token,dos:DOSIT,test:!!TEST}).catch(()=>{}); }
+    if(POSE.neuf&&!DOSNOMS.some(n=>norm(n)===norm(nom))) DOSNOMS.push(nom);
+    if(POSE.force) F="";   // depuis « 📄 Fiches mission » : on montre la mission posée dans sa semaine, avec « 🖨️ Faire la fiche de mission »
+    await poser({nom,type:T.type,rem,quand,lieu,agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
 $("pose").addEventListener("input",e=>{ if(e.target.id==="poH") majDispo(); });
 $("print").onclick=()=>{ const J=semaineJours(), V=visibles();
   const jours=J.map(d=>({t:(JOURS[d.getDay()]+" "+d.getDate()).toUpperCase(),it:V.filter(l=>l.start&&memeJ(l.start,d)&&l.statut==="Prévu").sort((a,b)=>a.start-b.start).map(l=>({c:CLS(l),i:ICO(l),v:((sansHeure(l)?"":hTxt(hDe(l.start))+" ")+lieuTxt(l)+" · "+l.title+(l.por.length?" · "+l.por.join(", "):"")+(l.acc?" · "+l.acc:"")).trim()}))}));
@@ -585,6 +650,7 @@ recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
 <script src="../lib/dossier-barre.js"></script>
+<script src="../lib/inscrire-dossier.js"></script><!-- « ＋ Nouveau défunt » posé d'ici = inscrit dans « Dossiers » (règle Nathan 16/12 : tout dossier passe par l'appli) -->
 <script src="../lib/agenda.js"></script><!-- 📅 chaque ligne du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>
