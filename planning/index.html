@@ -326,8 +326,11 @@ function dessiner(){
   /* le bandeau compte les personnes PRÉVENUES (colonne Prevenus), pas seulement les personnes désignées : vert seulement si tout le monde l'est */
   const QU=LD.map(l=>({l,q:estSarre(l)?(l.acc?[l.acc]:[]):l.por})), PT=QU.reduce((a,x)=>a+x.q.length,0), PP=QU.reduce((a,x)=>a+x.q.filter(n=>estPrev(x.l,n)).length,0);
   const PA=[...new Set(QU.flatMap(x=>x.q.filter(n=>!estPrev(x.l,n))))];
-  $("alert").className="al"+(KO.length?"":LD.length&&!PA.length?" ok":" no");
+  /* D1 (contrôle 16/12) : une mission « 👷 1 sur 2 » (porteurs incomplets) n'est jamais un vert */
+  const MQ=LD.filter(l=>etat(l).c==="mid");
+  $("alert").className="al"+(KO.length?"":LD.length&&!PA.length&&!MQ.length?" ok":" no");
   $("alert").textContent=KO.length?"🔴 "+quand+" : il manque "+KO.slice(0,3).map(l=>(estSarre(l)?"l'accompagnant":"les porteurs")+" pour "+l.title+" ("+(l.type==="Crémation"?"Sarrebruck":l.type.toLowerCase())+(sansHeure(l)?"":", "+hTxt(hDe(l.start)))+")").join(" · ")+(KO.length>3?" · et "+(KO.length-3)+" autre"+(KO.length>4?"s":""):"")
+    :MQ.length?"👷 "+quand+" : il manque encore des porteurs pour "+MQ.slice(0,3).map(l=>l.title+" ("+etat(l).t.replace(/^\S+\s/,"")+")").join(" · ")
     :LD.length?(PA.length?quand+" : "+PP+" personne"+(PP>1?"s":"")+" prévenue"+(PP>1?"s":"")+" sur "+PT+" · à prévenir : "+PA.slice(0,4).join(", ")+(PA.length>4?"…":"")
       :"✅ "+quand+" : tout le monde est prévenu ("+LD.length+" mission"+(LD.length>1?"s":"")+")"):quand+" : rien de prévu";
   // onglets
