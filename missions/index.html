@@ -91,6 +91,10 @@ async function charger(interactive){
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Quand)&$top=999",t).catch(()=>[])]);
+  /* 16/12 18 h 41 (Nathan) : les prénoms des porteurs (Annuaire de l'appli, « Cache appli » › contacts, groupe Porteurs) pour les proposer dès qu'on tape */
+  tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ const c=ca.find(it=>norm((it.fields||{}).Title)==="contacts"); if(!c) return;
+    const k=Object.keys(c.fields).find(x=>/^json$/i.test(x)), L=JSON.parse(c.fields[k]||"[]").filter(x=>x&&x.g==="Porteurs"&&x.n).map(x=>String(x.n).trim().split(/\s+/)[0]);
+    if(L.length) PRENOMS=[...new Set(L)]; }).catch(()=>{});
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);   // 16/12 : défini AVANT d'être utilisé (sinon « Cannot access 'garde' before initialization » et faux « Se connecter »)
   JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
   DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
@@ -146,40 +150,48 @@ function choisirDefunt(nom,neuf){
     if(!CUR) menu(); }); }
 
 // ===================== Le menu des fiches (dans l'ordre du dossier, couleurs des fiches) =====================
-const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
+const FI={i01:["⛪","Mise en bière + cérémonie","2 feuilles","A16207","FEF3C7"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
   amb:["🚑","Avant mise en bière","Sortie de corps","4B5563","E5E7EB"],meb:["⚰️","Mise en bière","Avec le retour à plier","6D28D9","EDE9FE"],inh:["🪦","Inhumation","Corps déjà en bière","3730A3","E0E7FF"],
   i02:["🔥","Transfert crématorium","Saint-Avold","C2410C","FFEDD5"],sarre:["🚐","Accompagnement crémation","Sarrebruck, la famille","0369A1","E0F2FE"],urne:["⚱️","Urne","Cimetière, columbarium","047857","D1FAE5"]};
-const GROUPES=[["Le plus souvent",["i01","mbt","mbi"]],["Une mission",["amb","meb","inh","i02","sarre","urne"]]];
+const GROUPES=[["Le plus souvent",["i01","meb","inh","i02"]],["Une mission",["amb","sarre","urne"]]];
 // la fiche conseillée d'après l'Info de dossier (mêmes règles que fiche-mission.html : situation)
 function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.Ceremonie)==="oui", vide=k=>!String(f[k]??"").trim(), meb=!(vide("MEBDate")&&vide("MEBHeure")&&vide("Cercueil"));
-  if(/cr[ée]m/i.test(f.Obseques||"")) return cer?"i01":meb?"mbt":"i02";
-  if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?"mbi":"inh"; return null; }
-let CUR=null, JOU=[], POR="", PLUSX=null;   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+  /* 16/12/2026 18 h 37 (Nathan) : crémation sans cérémonie = mise en bière et transfert ne sont pas le même jour → 2 fiches (meb puis i02), plus de « MEB + transfert » */
+  if(/cr[ée]m/i.test(f.Obseques||"")) return cer?"i01":meb?(faite("meb")&&!faite("i02")?"i02":"meb"):"i02";
+  /* 16/12 18 h 42 (Nathan : « toutes les mises en bière ont la même base ») : inhumation sans cérémonie = fiche Mise en bière + fiche Inhumation */
+  if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?(faite("meb")&&!faite("inh")?"inh":"meb"):"inh"; return null; }
+// toutes les fiches à faire pour ce défunt (⭐ sur chacune)
+function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
+  const ap=/cr[ée]m/i.test(f&&f.Obseques||"")?"i02":"inh";
+  if(f&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c===ap&&faite("meb")))) return ["meb",ap]; return [c]; }
+let CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (Nathan : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
 function typeFiche(t,lieu){ const c=conseil();
   if(URNES.includes(t)) return "urne";
-  if(t==="Crémation") return /sarre|saar/i.test(lieu)?"sarre":c==="mbt"?"mbt":"i02";
+  if(t==="Crémation") return /sarre|saar/i.test(lieu)?"sarre":"i02";
   if(t==="Sortie de corps"||t==="Transfert") return "amb";
-  if(t==="Mise en bière") return ["i01","mbt","mbi"].includes(c)?c:"meb";
+  if(t==="Mise en bière") return c==="i01"?c:"meb";
   if(t==="Cérémonie") return "i01";
-  if(t==="Inhumation") return ["i01","mbi"].includes(c)?c:"inh";
+  if(t==="Inhumation") return c==="i01"?c:"inh";
   return null; }
 // les fiches déjà sorties pour ce défunt (Journal « Fiche de mission sortie », Motif = nom de la fiche)
 const NOMF={amb:"Avant mise en bière",meb:"Mise en bière",i01:"Mise en bière + cérémonie",mbt:"Mise en bière + transfert crématorium",mbi:"Mise en bière + inhumation",inh:"Inhumation",i02:"Transfert crématorium",sarre:"Accompagnement crémation",urne:"Inhumation d'urne"};
 function faite(k){ if(!DEF) return null; const n=norm(NOMF[k]);
   const l=JOU.filter(f=>cle(f.Title)===cle(DEF.nom)&&(norm(f.Motif)===n||(k==="meb"&&/^fiche de mise en biere/.test(norm(f.Libelle))))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand))[0];
   if(!l) return null; const d=new Date(l.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1); }
-function menu(){ const c=conseil();
-  const L=GROUPES.flatMap(g=>g[1]); if(c) L.sort((a,b)=>(b===c)-(a===c));
-  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:c===k?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
+function menu(){ const C=conseils();
+  const L=GROUPES.flatMap(g=>g[1]); L.sort((a,b)=>(C.includes(a)?C.indexOf(a):99)-(C.includes(b)?C.indexOf(b):99));
+  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"} style="border-left:6px solid #${FI[k][3]}!important"><i style="background:#${FI[k][4]};border-radius:12px;width:46px;height:46px;display:grid;place-items:center">${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:C.includes(k)?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
-  const d={m,form:1,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Denis","Nathan"]:PRENOMS,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
-  $("tN").textContent=DEF.nom; $("tF").textContent=FI[m][0]+" "+FI[m][1]; $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
+  $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (Nathan) : la bonne fiche par défaut, mais on peut la changer ici */
+  $("tF").innerHTML=`<select id="chF" class="no-pf" aria-label="Changer de fiche" style="font:600 16px -apple-system,Arial;padding:8px 12px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f">${GROUPES.flatMap(g=>g[1]).map(k=>`<option value="${k}"${k===m?" selected":""}>${FI[k][0]} ${esc(FI[k][1])}</option>`).join("")}</select>`;
+  $("chF").onchange=e=>ouvrir(e.target.value); $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
 $("ret").onclick=()=>{ document.body.classList.remove("plein"); $("zone").innerHTML=""; CUR=null; };
 
 // ===================== À l'impression : Planning + dossier =====================

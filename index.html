@@ -158,7 +158,6 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
 </div>
 <!-- ce qui sert rarement : une ligne discrète tout en bas (rien n'est supprimé) -->
 <nav class="mini">
-<a id="lienEnc" href="encaissements/" data-qui>💶 Encaissements</a>
 <a href="stats/" data-qui>📊 Statistiques</a>
 <a href="scans.html" data-qui>📎 Scans à ranger <span id="nScan"></span></a>
 <a href="annuaire/" data-qui>📒 Annuaire</a>
@@ -219,6 +218,14 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
   if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
+  // les missions posées au Planning par quelqu'un d'autre que ce poste
+  async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
+    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques)&$top=999", P=[];
+    while(u){ var j=await (await fetch(u,{headers:{Authorization:"Bearer "+t}})).json(); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
+    return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
+        return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
+      .sort(function(x,y){ return Date.parse(y.createdDateTime)-Date.parse(x.createdDateTime); })
+      .map(function(it){ return {k:"plan",id:"p-"+it.id,mod:it.createdDateTime,f:it.fields}; }); }catch(e){ return []; } }
   function go(){ (async function(){ try{
     var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
     if(app.initialize) await app.initialize(); var a=app.getAllAccounts()[0]; if(!a) return;
@@ -239,8 +246,17 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
   var VU="pfb_forbach_vu", vus={}; try{ vus=JSON.parse(localStorage.getItem(VU)||"{}"); }catch(e){}
   var CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];
   function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  /* 16/12/2026 18 h 31 (Nathan : « M. Burkhard prend un rendez-vous : aucune notification ») : une mission posée au Planning par
+     quelqu'un d'autre (3 derniers jours) s'affiche ici aussi, avec « Faire la fiche » et « ✓ Vu ». */
+  var MOISC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."], JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  function suiteQ(){ return Q.has("demo")?"?demo=1":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):""; }
+  function plan(it){ var f=it.f, d=new Date(f.Quand), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||""), ty=sar?"accompagnement Sarrebruck":String(f.TypeInter||"mission").toLowerCase();
+    var h=isNaN(d)?"":JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):"");
+    var nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""), q="defunt="+encodeURIComponent(nom)+"&type="+encodeURIComponent(f.TypeInter||"")+(f.Lieu?"&lieu="+encodeURIComponent(f.Lieu):"");
+    return '<div data-id="'+esc(it.id)+'"><i>📅</i><div><b>'+esc(({"M. Burkhard":"Jean BURKHARD","Denis":"Denis LEROY","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"})[f.SaisiPar]||f.SaisiPar||"Quelqu'un")+' a posé : '+esc(nom)+'</b><span>'+esc([ty,h,sar?"":f.Lieu].filter(Boolean).join(" · "))+(/À confirmer/.test(f.Remarques||"")?" · ⏳ à confirmer par la mairie":"")+'</span></div>'
+      +'<div class="ac"><a class="pr" href="missions/'+suiteQ()+'#'+q+'">🖨️ Faire la fiche</a><button data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">✓ Vu</button></div></div>'; }
   function montrer(L){ L=L.filter(function(it){ return vus[it.id]!==it.mod; });
-    box.innerHTML=L.slice(0,3).map(function(it){ var f=it.f, i={}; CLES.forEach(function(k){ i[k[0]]=f[k[1]]==null?"":f[k[1]]; });
+    box.innerHTML=L.slice(0,4).map(function(it){ if(it.k==="plan") return plan(it); var f=it.f, i={}; CLES.forEach(function(k){ i[k[0]]=f[k[1]]==null?"":f[k[1]]; });
       var d=new Date(it.mod), quand=(new Date().toDateString()===d.toDateString()?"aujourd'hui":"le "+d.getDate()+"/"+(d.getMonth()+1))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
       var obs=[f.Obseques,f.CeremonieLe&&("cérémonie "+f.CeremonieLe+(f.CeremonieA?" "+f.CeremonieA:"")),f.MEBDate&&("mise en bière "+f.MEBDate+(f.MEBHeure?" "+f.MEBHeure:""))].filter(Boolean).join(" · ");
       return '<div data-id="'+esc(it.id)+'"><i>📥</i><div><b>Nouveau de Forbach : '+esc(f.Title)+'</b><span>'+esc(obs||"Info de dossier")+' · envoyé '+quand+'</span></div>'
@@ -249,7 +265,8 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
     try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){} b.closest("[data-id]").remove(); });
   var Q=new URLSearchParams(location.search);
   if(Q.has("demo")){ var m=new Date(Date.now()-36e5);   /* exemple : envoyé il y a une heure (jamais dans le futur) */
-    montrer([{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"14h",Repos:"Forbach",Ceremonie:"Non",EnvoyePar:"M. Burkhard"}}]); return; }
+    var dm=new Date(); dm.setDate(dm.getDate()+1); dm.setHours(9,30,0,0);
+    montrer([{k:"plan",id:"p-demo2",mod:m.toISOString(),f:{Title:"Paul MODÈLE",TypeInter:"Crémation",Lieu:"Sarrebruck",Quand:dm.toISOString(),SaisiPar:"Jean BURKHARD"}},{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"14h",Repos:"Forbach",Ceremonie:"Non",EnvoyePar:"M. Burkhard"}}]); return; }
   var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   function go(){ (async function(){ try{
@@ -260,7 +277,8 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
     while(u){ var j=await (await fetch(u,{headers:{Authorization:"Bearer "+t}})).json(); (j.value||[]).forEach(function(it){ L.push(it); }); u=j["@odata.nextLink"]; }
     montrer(L.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""); return Date.parse(it.lastModifiedDateTime)>depuis && /burkhard|forbach/i.test(f.EnvoyePar||"") && (test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
       .sort(function(x,y){ return Date.parse(y.lastModifiedDateTime)-Date.parse(x.lastModifiedDateTime); })
-      .map(function(it){ return {id:String(it.id),mod:it.lastModifiedDateTime,f:it.fields}; }));
+      .map(function(it){ return {id:String(it.id),mod:it.lastModifiedDateTime,f:it.fields}; })
+      .concat(await posees(t,depuis,test)));
   }catch(e){} })(); }
   if(window.msal) go(); else { var s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; s.onload=go; document.head.appendChild(s); }
   setInterval(function(){ if(!Q.has("demo")&&document.visibilityState==="visible"&&window.msal) go(); },180000);

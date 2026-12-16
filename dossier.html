@@ -80,6 +80,7 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .sh small{font-size:14px;color:#6e6e73}.sh small.ok{color:#187a33;font-weight:600}.sh small.run{color:#0058b0;font-weight:600}
 .sr{display:grid;grid-template-columns:200px 1fr;gap:2px 16px;padding:11px 0;border-top:1px solid #f0f0f2;align-items:baseline}
 .sr .l{font-size:15px;color:#6e6e73;font-weight:600}
+.papB{display:inline-flex;flex-wrap:wrap;gap:6px}.papB button{font:600 14px -apple-system,Arial;padding:7px 12px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;cursor:pointer}.papB button.on{background:#0071e3;border-color:#0071e3;color:#fff}
 .sr .v{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .sr .v small{display:block;font-size:14px;font-weight:400;color:#6e6e73;margin-top:1px}
 .sr .v small.ok{color:#187a33;font-weight:600}.sr .v small.re{color:#c2410c;font-weight:600}.sr .v a.rcf{display:inline-block;margin-top:4px;font-weight:600;color:#0071e3;text-decoration:none}
@@ -458,7 +459,9 @@ async function saisies(){ const t=await token(SC_FILES,false);
   const lim=Date.now()-14*864e5, F=((await r.json()).value||[]).filter(f=>f.file&&/\.json$/.test(f.name)&&(TEST?f.name.startsWith(PRE_TEST):!/^⚠️/.test(f.name))&&Date.parse(f.lastModifiedDateTime)>lim).slice(0,80);
   const L=await Promise.all(F.map(f=>fetch(f["@microsoft.graph.downloadUrl"]||("https://graph.microsoft.com/v1.0/me/drive/items/"+f.id+"/content"),f["@microsoft.graph.downloadUrl"]?{}:{headers:{Authorization:"Bearer "+t}}).then(x=>x.ok?x.json():null).catch(()=>null)));
   /* 16/12 : les autres fiches (Nécro, bons, fiches mission : lib/saisie-partagee.js) portent un titre ; sans titre = Info de dossier */
-  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p.id||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
+  /* 16/12 18 h 47 (Nathan : « je supprime, mais ça supprime pas ») : le numéro du FICHIER (F[i].id), pas celui du contenu (vide) */
+  L.forEach((p,i)=>{ if(p&&F[i]) p._fid=F[i].id; });
+  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p._fid||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
   return L.filter(p=>p&&!p.titre&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
 
 /* Le suivi après les obsèques : les tableaux Excel de l'équipe (ceux de la page Suivis), en lecture seule, lus une seule fois
@@ -503,7 +506,7 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"11",fields:{Defunt:"Marc EXEMPLE",DateDeces:iso(j(-94)),DateObseques:iso(j(-90,14,30)),TypeObseques:"Crémation"}},
       {id:"12",fields:{Defunt:"Émile EXEMPLE",DateDeces:iso(j(-84)),DateObseques:iso(j(-80,10,0)),Cimetiere:"Forbach",TypeObseques:"Inhumation"}}],
     info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
-        Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",Habits:"Au lieu de repos",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Burkhard",PrisLe:iso(j(-1,16,40))}},
+        Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",TransportApresMEB:"Église Saint-Rémi, Forbach",Habits:"Au lieu de repos",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Burkhard",PrisLe:iso(j(-1,16,40))}},
       {id:"2",fields:{Title:"Rose DÉMO",DossierID:4,Repos:"Behren",MEBDate:jm(j(-3)),MEBHeure:"10:00",PresenceFamille:"Non",Ceremonie:"Oui",CeremonieLieu:"salle de cérémonie · Behren-lès-Forbach",CeremonieLe:jm(j(-3)),CeremonieA:"14:30",
         Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(-3)),CremaA:"16:30",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Luc DÉMO",FamilleTel:"06 00 00 00 04",EnvoyePar:"Denis",PrisLe:iso(j(-5,11,5))}}],
     plan:[{id:"0",fields:{Title:"Jean DUPONT",TypeInter:"Sortie de corps",Quand:iso(j(-1,8,30)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Fait"}},
@@ -561,7 +564,7 @@ function fusion(){
     (x.outils||[]).forEach(o=>{ if(OUTIL[o]) d.fait[OUTIL[o]]=1; }); ["dd","obs","cim"].forEach(c=>{ if(x[c]&&!d[c]) d[c]=c==="cim"?x[c]:ymd(x[c]); }); });
   const parId=new Map([...M.values()].filter(d=>d.id).map(d=>[d.id,d]));
   /* la fiche Info de dossier envoyée (la plus récente du dossier) : c'est elle qui dit les jours, les lieux, les habits, les papiers */
-  COMMUN.info.slice().sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(!garde(f.Title)) return; let d=parId.get(+f.DossierID); if(!d&&f.Title){ const c=couper(f.Title); d=fiche(c.p,c.n); } if(d){ d.fait.info=1; d.inf=f; if(f.Obseques) d.type=f.Obseques; } });
+  COMMUN.info.slice().sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(!garde(f.Title)) return; let d=parId.get(+f.DossierID); if(!d&&f.Title){ const c=couper(f.Title); d=fiche(c.p,c.n); } if(d){ d.fait.info=1; d.inf=f; d.infId=it.id; if(f.Obseques) d.type=f.Obseques; } });
   COMMUN.plan.forEach(it=>{ const f=it.fields||{}; if(!f.Title||!garde(f.Title)||f.Statut==="Annulé") return; const c=couper(f.Title), d=fiche(c.p,c.n); if(!d) return;
     const q=f.Quand?new Date(f.Quand):null; d.plan.push({id:+it.id||0,acc:f.Accompagnant||"",type:f.TypeInter||"",quand:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",fait:f.Statut==="Fait",manque:manque(f),por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}); });
   /* commencée sur un autre poste, pas encore envoyée : le dossier existe déjà pour tout le monde */
@@ -614,7 +617,7 @@ function liste(){
   $("liste").innerHTML=h; $("liste").hidden=!h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
   let n="";
   if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom)+"&nouveau=1")}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
-  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre="+encodeURIComponent($("nq").value.trim()):""))}"><b>＋ Nouveau défunt</b><span>Prénom, NOM et ce que vous savez déjà (décès, naissance…).</span></a>`;   // 16/12 : toujours visible
+  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre="+encodeURIComponent($("nq").value.trim()):""))}"><b>＋ Nouveau défunt</b></a>`;   // 16/12 : toujours visible
   $("neuf").innerHTML=n; const b=$("inv"); if(b) b.onclick=()=>{ INV=!INV; liste(); $("nq").focus(); };
 }
 function note(){ const h=CONN==="non"?`<button type="button" class="cx" data-cx="1">🔑 Se connecter à ${esc(BOX)} pour voir les dossiers de l'agence</button>`
@@ -697,7 +700,7 @@ function voirAppel(d){ const L=appelsDe(d), el=$("dAp"); if(!L.length){ el.inner
    D'abord la fiche Info de dossier envoyée ; sinon ce qui a été tapé et pas encore envoyé (autre poste, ou celui-ci) ;
    à défaut le Planning et la Nécro. Chaque ligne dit d'où elle vient quand ce n'est pas la fiche. */
 const INFO_COL={fam:"Famille",famTel:"FamilleTel",repos:"Repos",mebD:"MEBDate",mebH:"MEBHeure",pf:"PresenceFamille",famA:"FamilleArrive",habits:"Habits",pap:"Papiers",
-  cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA"};
+  cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA",tr:"TransportApresMEB",urne:"UrneModele"};
 const REPOS_LIEU={Behren:"Chambre funéraire de Behren-lès-Forbach",Forbach:"Chambre funéraire de Forbach",Habsterdick:"Chambre funéraire d'Habsterdick"};
 const R_LIB="Récap envoyé à la famille";
 function sait(d){ const T=v=>String(v??"").trim();
@@ -713,18 +716,20 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
   const P=t=>d.plan.filter(p=>p.type===t&&p.quand).sort((a,b)=>a.quand-b.quand)[0]||null, hh=v=>pMin(v)!=null?hTxt(pMin(v)):String(v||"").trim(), lieu=v=>String(v||"").replace(" · ",", ");
   /* 16/12 (Nathan : « pourquoi on a 2 fois le récapitulatif ? ») : repos, mise en bière, cérémonie, crémation et inhumation
      sont en haut de la page (voirEtat) ; ici seulement ce qui n'y est pas. */
-  d.plan.filter(p=>URNES.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0)).forEach(p=>A("⚱️",p.type,p.quand?maj1(quandDate(p.quand)):"Jour à poser",[p.lieu&&p.type!=="Dispersion"&&window.PFCIM?PFCIM.nom(p.lieu):p.lieu,p.fait?"fait":""].filter(Boolean).join(" · ")));
-  if(k.habits) A("👔","Habits",k.habits); else if(S.src) aFaire("👔","Habits");
-  if(k.pap) A("📄","Les papiers",k.pap); else if(S.src) aFaire("📄","Les papiers");
+  /* 16/12 18 h 45 (Nathan) : pas d'annotations (« à compléter », « récap pas encore envoyé »…) ; l'urne passe dans l'état en haut ;
+     les papiers : où ils sont, ou remis à la famille, d'un clic */
+  if(k.habits) A("👔","Habits",k.habits);
+  if(S.src==="info"&&d.infId){ const PAP=["À Behren","À Forbach","Remis à la famille"], cur=PAP.find(x=>cle(x)===cle(k.pap));
+    R.push({e:"📄",l:"Les papiers",cls:"",h:(k.pap&&!cur?`${esc(k.pap)} `:"")+`<span class="papB">${PAP.map(x=>`<button type="button" class="no-pf${cur===x?" on":""}" data-pap="${esc(x)}">${x==="Remis à la famille"?"✓ ":""}${esc(x)}</button>`).join("")}</span>`}); }
+  else if(k.pap) A("📄","Les papiers",k.pap);
   /* 16/12 (Nathan : « savoir quand on a déjà prévenu la famille, quelle info il leur manque ») : UN récap par famille ;
      ✓ envoyé · 🟠 à renvoyer (une date a changé depuis l'envoi) · pas encore ; + ce qui manque pour qu'il soit complet (lib/recap-famille.js) */
   if(k.fam||k.famTel||S.src==="info"){ const tel=k.famTel.replace(/[^\d+]/g,""), rc=recapDe(d), q=rc&&new Date(rc.Quand);
     const e=rc===null?null:window.PFRECAP?PFRECAP.etat(rc?[rc]:[],k,()=>true):(rc?{t:"envoye",rc}:{t:"pas"}), mq=window.PFRECAP&&S.src==="info"?PFRECAP.manque(k):[];
-    R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}${!k.fam&&!k.famTel?`<span class="todo">✎ à compléter</span>`:""}`
+    R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}`
       +(e&&e.t==="envoye"?`<small class="ok">✓ Récap envoyé le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${quiNom(rc.Par)?" par "+esc(quiNom(rc.Par)):""}</small>`
         :e&&e.t==="renvoyer"?`<small class="re">🟠 Récap à renvoyer : une date a changé depuis l'envoi du ${pad(q.getDate())}/${pad(q.getMonth()+1)}</small>`
-        :e&&S.src==="info"?`<small class="re">🟠 Récap pas encore envoyé à la famille</small>`:"")
-      +(mq.length?`<small class="re">Il manque : ${esc(mq.join(", "))}</small>`:"")
+        :"")
       +(S.src==="info"?`<a class="rcf" href="${esc(vers("info-dossier/",[["id",d.id||""],["recap","1"]]))}">💌 ${e&&e.t!=="pas"?"Revoir le récap famille":"Faire le récap famille"} ›</a>`:"")}); }
   return R; }
 /* ---------- la fiche de mission (16/12/2026, Nathan : « chaque dossier passe par l'application ») ----------
@@ -753,7 +758,7 @@ function blocFiche(d,S){
   const fd=ficheDe(d), q=fd&&new Date(fd.Quand), par=fd&&quiNom(fd.Par);
   const et=fd?`<small class="ok">✓ ${fd.Libelle&&/Word/.test(fd.Libelle)?"Téléchargée":"Imprimée"} le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore imprimée</small>`:"";
   return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}"><span class="fmE">🖨️</span><span><b>Fiche mission</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
-function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
+function voirSait(d){ SAIT_D=d; const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const par=quiNom(S.par);
   const etat=S.src==="info"?`<small class="ok">✓ Info de dossier envoyée${par?" par "+esc(par):""}${S.quand?", "+leTxt(S.quand):""}</small>`
@@ -764,6 +769,14 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
     +`<a class="sf" href="${esc(vers("info-dossier/",[["id",d.id||""]]))}">${S.src?"Compléter ou corriger dans l'Info de dossier ›":(COMMUN.lu||{}).info===false?"Ouvrir l'Info de dossier ›":"Tout rentrer une fois dans l'Info de dossier ›"}</a></section>`;
   el.hidden=false;
 }
+let SAIT_D=null;
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-pap]"); if(!b||!SAIT_D||!SAIT_D.inf) return; const d=SAIT_D, v=b.dataset.pap, avant=d.inf.Papiers;
+  d.inf.Papiers=v; voirSait(d);
+  if(DEMO) return;
+  try{ const t=await token(["Sites.ReadWrite.All"],true);
+    const r=await fetch(G+"InfoDossier/items/"+d.infId+"/fields",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({Papiers:v})});
+    if(!r.ok) throw new Error("HTTP "+r.status); }
+  catch(x){ d.inf.Papiers=avant; voirSait(d); alert("Papiers pas enregistrés : "+(x.message||x)); } });
 /* ---------- 🖨️ les fiches de mission (16/12, Nathan : « là je rentre sur un défunt, je dois faire une fiche pour le crématorium :
    comment je fais les fiches ? ») : une ligne par mission du Planning, avec son bouton. La mise en bière sort tout de suite
    (formulaire déjà rempli) ; les autres ouvrent le Planning sur la mission, sa fiche en grand. ---------- */
@@ -790,7 +803,8 @@ try{ new BroadcastChannel("pfb_fiche").onmessage=e=>{ const m=e.data||{}, d=CUR;
    « faite » SEULEMENT si une source le dit (ligne du Planning au statut « Fait », ou ligne « Fait » / retour de mission au
    Journal dossiers). Une date passée sans preuve = « à confirmer ». Les dates viennent du Planning (avec l'heure), sinon de
    l'Info de dossier. Puis UNE annotation : la prochaine chose à faire (la plus proche dans le temps). */
-const ETAPES=[{id:"sor",e:"🚐",l:"Sortie de corps",plan:["Sortie de corps","Transfert"],jou:/sortie de corps|transfert/i},
+const ETAPES=[{id:"sor",e:"🚑",l:"Avant mise en bière",plan:["Sortie de corps"],jou:/sortie de corps/i},
+  {id:"tra",e:"🚐",l:"Transfert crématorium",plan:["Transfert"],jou:/transfert/i},
   {id:"meb",e:"⚰️",l:"Mise en bière",plan:["Mise en bière"],jou:/mise en bi[eè]re/i,d:"mebD",h:"mebH"},
   {id:"cer",e:"⛪",l:"Cérémonie",plan:["Cérémonie","Convoi"],jou:/c[ée]r[ée]monie/i,d:"cerD",h:"cerH"},
   {id:"cre",e:"🔥",l:"Crémation",plan:["Crémation"],jou:/cr[ée]mation/i,d:"crD",h:"crH"},
@@ -830,11 +844,21 @@ function etapes(d,S,ty){ const k=S.k, now=new Date(), auj=new Date(); auj.setHou
     R.push(r); });
   if(!ty) R.push({id:"typ",e:"🕯️",l:"Crémation ou inhumation",st:"rien",txt:"pas encore choisi",sous:"À dire dans l'Info de dossier"});
   return R; }
+const ETC={sor:"4B5563",tra:"C2410C",repos:"A8865A",meb:"6D28D9",rein:"C2410C",cer:"A16207",cre:"C2410C",inh:"3730A3",urne:"047857"};   // code couleur des fiches de mission
 function voirEtat(d,S,ty,c){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.find(r=>(r.id==="cre"||r.id==="inh")&&r.st==="ok");
   if(!S.src&&!d.plan.length){ el.hidden=true; el.innerHTML=""; voirPro(d,c,"",""); return; }               // rien de connu : l'Info de dossier (en bleu) dit par où commencer
-  const L=[];
-  if(!fin) L.push({e:"🛏️",l:"Repose",st:k.repos?"":"rien",txt:k.repos?(REPOS_LIEU[k.repos]||k.repos):"lieu pas encore noté"});
-  R.forEach(r=>L.push(r));
+  /* 16/12 18 h 45 (Nathan) : toujours dans l'ordre du dossier, avec le code couleur des fiches :
+     sortie de corps (seulement s'il y en a une) › repose › mise en bière › réintégration › cérémonie › crémation ou inhumation › l'urne */
+  const L=[], Rid=id=>R.find(r=>r.id===id), tr=String(k.tr||"").trim();
+  if(Rid("sor")&&Rid("sor").st!=="rien") L.push(Rid("sor"));
+  if(!fin) L.push({id:"repos",e:"🛏️",l:"Repose",st:k.repos?"":"rien",txt:k.repos?(REPOS_LIEU[k.repos]||k.repos):"pas encore noté"});
+  if(Rid("meb")) L.push(Rid("meb"));
+  if(tr&&!/^non$/i.test(tr)) L.push({id:"rein",e:"🚐",l:"Réintégration",st:"",txt:maj1(tr.replace(/^oui\s*[·,:\-]?\s*/i,""))||"oui"});
+  if(Rid("tra")&&Rid("tra").st!=="rien") L.push(Rid("tra"));
+  ["cer","cre","inh"].forEach(id=>{ if(Rid(id)) L.push(Rid(id)); });
+  if(ty==="Crémation"){ const u=d.plan.filter(p=>URNES.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0))[0];
+    L.push(u?{id:"urne",e:"⚱️",l:"L'urne",st:u.fait?"ok":"prev",txt:(u.fait?"✓ ":"")+u.type+(u.quand?" "+quandCourt(u.quand,!!(u.quand.getHours()||u.quand.getMinutes())):""),lieu:u.lieu&&u.type!=="Dispersion"&&window.PFCIM?PFCIM.nom(u.lieu):u.lieu||""}
+      :{id:"urne",e:"⚱️",l:"L'urne",st:"rien",txt:"destination pas encore choisie"}); }
   /* la prochaine chose à faire : d'abord ce qui est à confirmer (c'est passé), sinon l'étape prévue la plus proche */
   const conf=R.filter(r=>r.st==="conf").sort((a,b)=>a.quand-b.quand)[0], prev=R.filter(r=>r.st==="prev").sort((a,b)=>a.quand-b.quand)[0];
   let pro="", sous="";
@@ -845,7 +869,7 @@ function voirEtat(d,S,ty,c){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R
   else if(fin) pro=ty==="Inhumation"?"Les obsèques sont passées : suivre la marbrerie (fermeture du caveau, gravure, monument si prévu)":"Les obsèques sont passées : suivre l'urne";
   else if(R.some(r=>r.st==="rien"&&r.id!=="sor")) pro="Poser les dates qui manquent dans l'Info de dossier";
   el.innerHTML=`<section class="card etat" aria-label="Où en est le défunt">`
-    +L.map(r=>`<div class="ets"><i aria-hidden="true">${r.e}</i><span class="l">${esc(r.l)}</span><span class="v ${r.st||""}">${r.st==="conf"?`<b>${esc(r.txt)}</b>`:esc(r.txt)}${r.sous?`<small>${esc(r.sous)}</small>`:r.lieu&&r.st!=="non"?`<small>${esc(maj1(r.lieu))}</small>`:""}</span></div>`).join("")
+    +L.map(r=>`<div class="ets" style="border-left:5px solid #${ETC[r.id]||"d2d2d7"};padding-left:10px"><i aria-hidden="true">${r.e}</i><span class="l">${esc(r.l)}</span><span class="v ${r.st||""}">${r.st==="conf"?`<b>${esc(r.txt)}</b>`:esc(r.txt)}${r.sous?`<small>${esc(r.sous)}</small>`:r.lieu&&r.st!=="non"?`<small>${esc(maj1(r.lieu))}</small>`:""}</span></div>`).join("")
     +`</section>`;
   voirPro(d,c,pro,sous); el.hidden=false; }
 
