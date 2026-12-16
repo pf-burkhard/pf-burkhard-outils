@@ -156,7 +156,7 @@ function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=nu
 
 // ===================== Données =====================
 const blank=()=>({dosId:0,civ:"",nom:"",nee:"",naiss:"",deces:"",fam:"",famTel:"",repos:"",reposTxt:"",mebD:"",mebH:"",cerc:"",cap:"",emb:"",pf:"",famA:"",soins:"",habil:"",habits:"",pap:"",options:[],tr:"",notes:"",
-  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",trD:"",trH:"",_sent:0,_more:false,_modif:0});
+  cer:"",cerL:"",cerD:"",cerH:"",dons:"",type:"",crema:"",crD:"",crH:"",urne:"",urneC:"",cim:"",inD:"",inH:"",conc:"",croix:"",emp:"",mar:"",trD:"",trH:"",avm:"",avmDe:"",avmA:"",_sent:0,_more:false,_modif:0});
 let d=blank(), cur=0;
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.nom){ d={...blank(),...s};
     // saisie commencée avant le 16/12/2026 (sans le repère « modifié ») : si elle n'est pas envoyée et contient autre chose que le nom, on la traite comme modifiée
@@ -190,8 +190,10 @@ const STEPS=[
    <div class="row"><div><label class="l">Naissance</label>${dIn("naiss","12/05/1940")}</div><div><label class="l">Décès</label>${dIn("deces","13/12")}</div></div>
    <label class="l">👨‍👩‍👧 Famille (pouvoir)</label><input class="t" data-k="fam" value="${esc(d.fam)}" placeholder="Mme Marie DUPONT, épouse">`},
  {id:"repos",t:"Repos",ico:"🏛️",ok:()=>!!reposTxt(),
-  sum:()=>reposTxt(),
-  html:()=>`<label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
+  sum:()=>[d.avm==="Oui"?"🚑 "+[d.avmDe,d.avmA].filter(Boolean).join(" → "):"",reposTxt()].filter(Boolean).join(" · "),
+  html:()=>`<label class="l">🚑 Avant mise en bière ?</label>${seg("avm",["Oui","Non"])}
+   ${d.avm==="Oui"?`<div class="row"><div><label class="l">De</label><div class="ac"><input class="t" data-k="avmDe" data-list="SOR" value="${esc(d.avmDe)}" autocomplete="off"></div></div><div><label class="l">À</label><div class="ac"><input class="t" data-k="avmA" data-list="SOR" value="${esc(d.avmA)}" autocomplete="off"></div></div></div>`:""}
+   <label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
    ${d.repos==="Hôpital"?`<label class="l">🏥 Quel hôpital ? (tapez 3 lettres : Forbach, Mercy…)</label><div class="ac"><input class="t" data-k="reposTxt" data-list="HOP" value="${esc(d.reposTxt)}" placeholder="Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach"></div>`:""}
    ${d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`},
  {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH)&&!(trOui()&&!d.tr)&&!(papOui()&&!d.pap),
@@ -286,11 +288,14 @@ const trfTxt=()=>d.type==="Crémation"&&d.crema==="Saint-Avold"&&d.trD?"Transfer
 // La liste InfoDossier n'a pas de colonne pour le transfert vers Saint-Avold : il est rangé en 1re ligne de « Notes »
 // (« Transfert Saint-Avold : 18/12/2026 15h00 »), puis relu par cette page et par les fiches de mission (fiche-mission.html › depuisInfo).
 // Papiers, Emplacement et Marbrier ont leur colonne ; les anciennes fiches qui les avaient dans Notes sont relues aussi.
-const NCLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier) : (.+)$/;
-const notesPack=()=>[trfTxt(),d.notes].filter(Boolean).join("\n");
+const NCLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bière) : (.+)$/;
+/* 16/12 19 h 27 (Nathan) : « Avant mise en bière » (sortie de corps) = 1re ligne de Notes : « Avant mise en bière : Non » ou « Avant mise en bière : <De> → <À> » */
+const avmTxt=()=>d.avm==="Non"?"Avant mise en bière : Non":d.avm==="Oui"?"Avant mise en bière : "+(d.avmDe||"?")+" → "+(d.avmA||"?"):"";
+const notesPack=()=>[avmTxt(),trfTxt(),d.notes].filter(Boolean).join("\n");
 function notesUnpack(txt){ const rest=[];
-  String(txt||"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier) : )/).forEach(x=>{ x=x.trim(); const m=x.match(NCLE);
+  String(txt||"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bière) : )/).forEach(x=>{ x=x.trim(); const m=x.match(NCLE);
     if(!m){ if(x) rest.push(x); return; }
+    if(m[1]==="Avant mise en bière"){ if(/^non$/i.test(m[2])) d.avm="Non"; else { const q=m[2].split(" → "); d.avm="Oui"; d.avmDe=q[0]==="?"?"":q[0]; d.avmA=(q[1]||"")==="?"?"":(q[1]||""); } return; }
     if(m[1]==="Papiers") d.pap=m[2]; else if(m[1]==="Emplacement") d.emp=m[2]; else if(m[1]==="Marbrier") d.mar=m[2];
     else { const q=m[2].match(/^(\S+)(?:\s+(.+))?$/)||[]; d.trD=q[1]||""; d.trH=q[2]||""; } });
   d.notes=rest.join("\n"); }
@@ -303,7 +308,7 @@ function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return f
 function nomCoupe(t){ const w=String(t||"").trim().split(/\s+/).filter(Boolean); if(!w.length) return {P:"",N:""};
   let i=w.length; while(i>0&&/\p{Lu}/u.test(w[i-1])&&w[i-1]===w[i-1].toUpperCase()) i--; if(i===w.length||(i===0&&w.length>1)) i=w.length-1;
   return {P:w.slice(0,i).join(" "),N:w.slice(i).join(" ")}; }
-function setK(k,v,re){ if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (Nathan) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function setK(k,v,re){ if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (Nathan) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="avm"&&v==="Non"){ d.avmDe=d.avmA=""; } if(k==="avmA"&&!d.repos){ const r=REPOS.find(x=>new RegExp(x,"i").test(v)); if(r){ d.repos=r; document.querySelectorAll('#main button[data-k="repos"]').forEach(b=>b.classList.toggle("on",b.dataset.v===r)); } } if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
@@ -331,7 +336,7 @@ function bind(){
 // ---------- auto-complétion (cercueils, capitons, lieux de l'Annuaire, communes) ----------
 let LIEUX=[];
 function listOf(n){ if(n==="CERC") return CERC.map(x=>({t:x})); if(n==="CAP") return CAP.map(x=>({t:x})); if(n==="EMB") return EMB.map(x=>({t:x}));
-  if(n==="COMMUNES") return (window.COMMUNES_FR||[]).map(x=>({t:x})); if(n==="HOP") return HOPITAUX; return LIEUX; }
+  if(n==="COMMUNES") return (window.COMMUNES_FR||[]).map(x=>({t:x})); if(n==="HOP") return HOPITAUX; if(n==="SOR") return [{t:"Domicile",e:"🏠"},...REPOS.map(r=>({t:"Chambre funéraire de "+(r==="Behren"?"Behren-lès-Forbach":r==="Habsterdick"?"Habsterdick":r),e:"🏛️"})),...HOPITAUX,...LIEUX]; return LIEUX; }
 function acBind(i,n){ let box=null, idx=0, L=[];
   const close=()=>{ if(box){ box.remove(); box=null; } };
   const pick=o=>{ close(); i.value=o.v||o.t; setK(i.dataset.k,i.value,false); };
