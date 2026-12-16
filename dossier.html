@@ -145,6 +145,43 @@ details.autre[open]>summary{margin-bottom:10px}
 details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px}
 .libre{margin:22px 2px 0;color:#6e6e73;font-size:15px}
 .demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
+/* 16/12/2026 17 h (Nathan : « quand tu rentres sur le défunt, tu dois trouver tout de suite ») :
+   le nom en grand, UNE chose à faire maintenant, 6 grandes actions, le reste replié. */
+#dT{font-size:40px}
+.pro0{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px 20px;background:#fff;border:2px solid #0071e3;border-radius:20px;color:#1d1d1f;text-decoration:none;font-size:18px;line-height:1.35}
+.pro0 b{color:#0071e3}.pro0 small{display:block;font-size:14px;color:#6e6e73}.pro0>span{flex:1;min-width:0}.pro0>i{font-style:normal;flex:none;font-size:22px}
+.pro0 em{font-style:normal;flex:none;background:#0071e3;color:#fff;border-radius:980px;padding:9px 18px;font-weight:700;font-size:16px;white-space:nowrap}
+a.pro0:hover em{background:#0077ed}
+h2.qv{font-size:26px;margin:30px 2px 14px}
+.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g6 .tile{min-height:160px;padding:22px 22px 20px;cursor:pointer}
+.g6 .tile small:empty{display:none}
+.okT{color:#187a33;font-weight:700}.orT{color:#b25000;font-weight:700}
+.g6 .tile .st{align-self:flex-start}
+.plab{margin:34px 8px 8px;font-size:14px;font-weight:600;color:#6e6e73;text-transform:uppercase;letter-spacing:.04em}
+.plis{overflow:hidden}
+.plis details{border-top:1px solid #f0f0f2}.plis details:first-child{border-top:0}
+.plis summary{display:flex;align-items:center;gap:14px;padding:17px 22px;cursor:pointer;list-style:none;font-size:18px;min-height:56px}
+.plis summary::-webkit-details-marker{display:none}
+.plis summary::before{content:"›";color:#86868b;font-size:22px;line-height:1;transition:transform .15s}
+.plis details[open]>summary::before{transform:rotate(90deg)}
+.plis summary b{font-weight:600}.plis summary span{margin-left:auto;color:#6e6e73;font-size:15px;text-align:right}
+.plis summary:hover{background:#f5f9ff}.plis summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:-3px}
+.pin{padding:0 18px 18px}.pin .card{box-shadow:none;border:1px solid #ececf0}.pin>div>.card:first-child,.pin .etat{margin-top:0}
+.pin h2{font-size:18px}
+.pin .sait .sh h2,#dFil>h2{display:none}.pin .sait .sh:empty,.pin .sait .sh:has(h2:only-child){display:none}#dFil .fil{margin-top:0}
+dialog#pBons{border:0;border-radius:26px;padding:30px 32px;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px);box-shadow:0 20px 60px rgba(0,0,0,.18);color:#1d1d1f}
+dialog#pBons::backdrop{background:rgba(245,245,247,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog#pBons h2#pBonsT{margin:0 0 4px;font-size:28px!important;letter-spacing:-.3px}.pbs{margin:0 0 18px;color:#6e6e73}
+dialog#pBons .bons{grid-template-columns:1fr}
+dialog#pBons .bon{background:#f5f5f7;box-shadow:none;min-height:64px;font-size:18px}
+dialog#pBons .bon.c{background:#eaf3ff;border-color:#0071e3}dialog#pBons .bon.c b{color:#0058b0}
+dialog#pBons .bon::after{content:"›";margin-left:auto;color:#0071e3;font-size:24px;padding-left:8px}
+dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left:0}
+.fx{position:absolute;top:22px;right:24px;font:inherit;font-size:16px;font-weight:600;color:#0071e3;background:none;border:0;cursor:pointer;padding:8px}
+@media(max-width:820px){#dT{font-size:32px}.g6{grid-template-columns:1fr 1fr;gap:10px}.g6 .tile{min-height:0;display:flex;padding:16px}.g6 .tile .e{font-size:30px}.g6 .tile b{font-size:18px}
+ .pro0{flex-wrap:wrap}.pro0 em{margin-left:auto}.plis summary span{display:none}dialog#pBons{padding:24px 18px}}
+@media(max-width:420px){.g6{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 @media(max-width:820px){
  main{padding:12px 14px 44px}h1{font-size:30px}
@@ -210,29 +247,34 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 <section id="vB" hidden>
  <nav class="haut"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" href="#">‹ Tous les dossiers</a></nav>
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
- <h1 id="dT">Que voulez-vous faire pour <span id="dN"></span>&nbsp;?</h1>
+ <h1 id="dT"><span id="dN"></span></h1>
  <p id="dS"></p>
- <div id="dEtat" hidden></div>
- <div id="dFiches" hidden></div><!-- 16/12 (Nathan : « comment je fais les fiches ? ») : les fiches de mission de ce défunt, une ligne par mission du Planning --><!-- 16/12 (Nathan) : où en est le défunt, une ligne par étape, + la prochaine chose à faire -->
- <p class="intro" id="dI" hidden></p>
+ <div id="dPro"></div><!-- 16/12 17 h (Nathan : « on ne sait plus par où rentrer ») : UNE chose à faire maintenant, avec son bouton -->
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
- <div class="g3">
-  <a class="card tile porte" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><span class="f"><span id="sInf"></span></span><span class="o" id="oInf">Ouvrir ›</span></a>
-  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
-  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small class="pro" id="pPla" hidden></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
+ <h2 class="qv">Que voulez-vous faire&nbsp;?</h2>
+ <div class="g6">
+  <a class="card tile" id="tBon" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">✉️</span><b>Envoyer un bon</b><small id="sBon">Crématorium, chambre funéraire, gravure, urne, mairie…</small></a>
+  <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM">Une fiche par mission, toute remplie</small></a>
+  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small id="sNec"></small></a>
+  <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
+  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small id="sPla"></small></a>
+  <a class="card tile" id="tEnc"><i class="cs"></i><span class="e">💶</span><b>Encaissement</b><small>Chèque, espèces, débours</small></a>
  </div>
  <div id="dCom" hidden></div><!-- 16/12 (Nathan) : fiches commencées et pas encore envoyées, sur n'importe quel poste (lib/saisie-partagee.js) -->
- <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
- <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
- <h2>Bons et envois</h2>
- <div class="bons" id="bons"></div>
- <div id="bonsAutre"></div><!-- 16/12 : ce qui ne sert pas pour ce type d'obsèques, derrière « Autre chose… » -->
- <h2>Le suivi : où ça en est</h2>
- <div class="card list" id="suivis"></div>
- <div id="suivisAutre"></div><!-- urne, gravure, médaillon, marbrerie : où ça en est pour ce défunt (tableaux de l'équipe, lecture seule) -->
- <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) ; rangé sous le suivi des urnes (16/12) -->
- <div id="dFil" hidden></div><!-- ce qui a été fait : qui, quoi, quand (liste « Journal dossiers ») -->
  <p class="libre" id="dLibre" hidden></p>
+ <h3 class="plab">Pour en savoir plus</h3>
+ <div class="card plis">
+  <details id="pSait"><summary><b>Ce qu'on sait</b><span id="rSait">Repos, dates, famille, habits, papiers</span></summary>
+   <div class="pin"><div id="dEtat" hidden></div><div id="dSait" hidden></div><div id="dEnc" hidden></div></div></details>
+  <details id="pSuiv"><summary><b>Où ça en est</b><span id="rSuiv">Urne, gravure, médaillon, marbrerie</span></summary>
+   <div class="pin"><div class="card list" id="suivis"></div><div id="suivisAutre"></div><div id="gestes" hidden></div></div></details>
+  <details id="pFil"><summary><b>Ce qui a été fait</b><span id="rFil"></span></summary>
+   <div class="pin"><div id="dFil" hidden></div></div></details>
+ </div>
+ <div id="dFiches" data-off="1" hidden></div><p class="intro" id="dI" hidden></p>
+ <dialog id="pBons" aria-labelledby="pBonsT"><form method="dialog"><button class="fx" aria-label="Fermer">Fermer</button></form>
+  <h2 id="pBonsT">Envoyer un bon</h2><p class="pbs" id="pBonsS"></p>
+  <div class="bons" id="bons"></div><div id="bonsAutre"></div></dialog>
  <p class="note" id="noteB"></p>
 </section>
 <!-- 16/12/2026 (Nathan : « quand on rentre nom, prénom, qu'on mette plus ») : la fiche « Nouveau défunt ». Rien d'obligatoire sauf le nom. -->
@@ -602,7 +644,7 @@ function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus|
 
 /* ---------- la suite conseillée : UNE tuile en bleu, jamais une obligation ----------
    On ne conseille que ce qu'on sait : tant que l'agence n'est pas lue, seuls les brouillons de ce poste comptent. */
-function conseil(d){
+function conseil(d,ty){
   const infoOk=d.fait.info||d.fait.infoPoste, auj=new Date(); auj.setHours(0,0,0,0);
   /* 16/12/2026 (Nathan : « L'entrée, c'est Info dossier ») : tant qu'elle n'est pas envoyée, c'est ELLE la suite conseillée */
   if(!infoOk&&d.cours.info) return {t:"tInf",txt:"À finir"};
@@ -614,7 +656,26 @@ function conseil(d){
   const m=d.plan.filter(p=>p.manque&&(!p.quand||p.quand>=auj));
   if(m.length) return {t:"tPla",txt:m.every(p=>p.manque==="accompagnant")?"Ensuite : choisir l'accompagnant":"Ensuite : poser les porteurs"};
   if(!d.fait.necro&&lu.reg) return {t:"tNec",txt:"Ensuite"};
+  if(ty==="Crémation"&&cremaEnvoye(d)===false) return {t:"tBon",txt:"Ensuite",bon:"crema"};
   return null; }
+/* le bon du crématorium est-il parti ? (Journal : Etape N2 pour ce défunt) ; null = pas lu */
+function cremaEnvoye(d){ if(!PLUS.jou) return null;
+  return PLUS.jou.some(f=>f.Etape==="N2"&&garde(f.Title||"")&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&(cle(f.Title)===d.k||memeDefunt(d,f.Title))))); }
+/* la tuile Fiche de mission : la prochaine mission, et si sa fiche est sortie */
+function etatFM(d){ const auj=new Date(); auj.setHours(0,0,0,0);
+  const p=d.plan.filter(x=>!x.fait&&x.quand&&x.quand>=auj&&x.type!=="Crémation").sort((a,b)=>a.quand-b.quand)[0];
+  if(!p) return "Une fiche par mission, toute remplie";
+  const q=maj1(quandCourt(p.quand,!!(p.quand.getHours()||p.quand.getMinutes())));
+  if(p.type==="Mise en bière"){ const fd=ficheDe(d); if(fd) return esc(p.type+" "+q.toLowerCase())+` · <span class="okT">✓ imprimée</span>`; if(fd===false) return esc(p.type+" "+q.toLowerCase())+` · <span class="orT">à imprimer</span>`; }
+  return esc(p.type+" · "+q); }
+/* « À faire maintenant » : le conseil (avec son bouton), sinon la prochaine étape du défunt */
+const TXTC={tInf:{"À finir":"Finir l'Info de dossier","À reprendre":"Reprendre l'Info de dossier commencée","Pour commencer":"Remplir l'Info de dossier : tout part de là"},
+  tNec:{"À finir":"Finir la Nécro & avis","Ensuite":"Rentrer la Nécro & avis"},tBon:{"Ensuite":"Envoyer le bon du crématorium"}};
+function voirPro(d,c,pro,sous){ const el=$("dPro");
+  if(c){ const t=c.t==="tPla"?(/accompagnant/.test(c.txt)?"Choisir l'accompagnant au Planning":"Poser les porteurs au Planning"):(TXTC[c.t]||{})[c.txt]||"";
+    const h=c.bon?(BONS.find(x=>x[4]===c.bon)||[])[2]:null, href=h?vers(h):$(c.t).getAttribute("href")||"#";
+    if(t){ el.innerHTML=`<a class="pro0" id="aPro" href="${esc(href)}"><i aria-hidden="true">👉</i><span><b>À faire maintenant :</b> ${esc(t)}${pro?`<small>${esc(pro)}</small>`:""}</span><em>Le faire ›</em></a>`; return; } }
+  el.innerHTML=pro?`<div class="pro0"><i aria-hidden="true">👉</i><span><b>Prochaine étape :</b> ${esc(pro)}${sous?`<small>${esc(sous)}</small>`:""}</span></div>`:""; }
 
 /* ---------- 📞 la famille à appeler (lib/appels.js) : le même NOM, et pas un autre prénom ---------- */
 const PETITS={M:1,MME:1,MLLE:1,MR:1,MONSIEUR:1,MADAME:1,MADEMOISELLE:1,FACTURE:1,SUPPRIMER:1,TEST:1};
@@ -704,7 +765,7 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
    comment je fais les fiches ? ») : une ligne par mission du Planning, avec son bouton. La mise en bière sort tout de suite
    (formulaire déjà rempli) ; les autres ouvrent le Planning sur la mission, sa fiche en grand. ---------- */
 const ICOF={"Sortie de corps":"🚐","Transfert":"🚐","Mise en bière":"⚰️","Cérémonie":"⛪","Convoi":"🚗","Crémation":"🔥","Inhumation":"🪦","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"};
-function voirFiches(d,S){ const el=$("dFiches"); if(!el) return;
+function voirFiches(d,S){ const el=$("dFiches"); if(!el||el.dataset.off) return;   // 16/12 17 h : remplacé par la tuile « Fiche de mission » (page Fiches mission)
   const auj=new Date(); auj.setHours(0,0,0,0);
   const L=d.plan.filter(p=>!p.fait&&(!p.quand||p.quand>=auj)).sort((a,b)=>(a.quand||9e15)-(b.quand||9e15));
   const plan=(p)=>vers("missions/",[["type",p.type],["lieu",p.lieu||""],["por",(p.por||[]).join("; ")]]);   // 16/12 16 h (Nathan : « une seule porte ») : directement la page Fiches mission, plus de détour par le Planning
@@ -766,8 +827,8 @@ function etapes(d,S,ty){ const k=S.k, now=new Date(), auj=new Date(); auj.setHou
     R.push(r); });
   if(!ty) R.push({id:"typ",e:"🕯️",l:"Crémation ou inhumation",st:"rien",txt:"pas encore choisi",sous:"À dire dans l'Info de dossier"});
   return R; }
-function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.find(r=>(r.id==="cre"||r.id==="inh")&&r.st==="ok");
-  if(!S.src&&!d.plan.length){ el.hidden=true; el.innerHTML=""; return; }               // rien de connu : l'Info de dossier (en bleu) dit par où commencer
+function voirEtat(d,S,ty,c){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.find(r=>(r.id==="cre"||r.id==="inh")&&r.st==="ok");
+  if(!S.src&&!d.plan.length){ el.hidden=true; el.innerHTML=""; voirPro(d,c,"",""); return; }               // rien de connu : l'Info de dossier (en bleu) dit par où commencer
   const L=[];
   if(!fin) L.push({e:"🛏️",l:"Repose",st:k.repos?"":"rien",txt:k.repos?(REPOS_LIEU[k.repos]||k.repos):"lieu pas encore noté"});
   R.forEach(r=>L.push(r));
@@ -782,8 +843,8 @@ function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.f
   else if(R.some(r=>r.st==="rien"&&r.id!=="sor")) pro="Poser les dates qui manquent dans l'Info de dossier";
   el.innerHTML=`<section class="card etat" aria-label="Où en est le défunt">`
     +L.map(r=>`<div class="ets"><i aria-hidden="true">${r.e}</i><span class="l">${esc(r.l)}</span><span class="v ${r.st||""}">${r.st==="conf"?`<b>${esc(r.txt)}</b>`:esc(r.txt)}${r.sous?`<small>${esc(r.sous)}</small>`:r.lieu&&r.st!=="non"?`<small>${esc(maj1(r.lieu))}</small>`:""}</span></div>`).join("")
-    +`</section>`+(pro?`<p class="prochain" id="dPro">👉 Prochaine chose à faire : ${esc(pro)}${sous?`<small>${esc(sous)}</small>`:""}</p>`:"");
-  el.hidden=false; }
+    +`</section>`;
+  voirPro(d,c,pro,sous); el.hidden=false; }
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
 const ETAPE={FM:"Fiche de mise en bière",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
@@ -835,18 +896,24 @@ function voir(){ const d=CUR; if(!d) return;
   $("dS").textContent=sousTitre(d);
   $("tNec").href=vers("necro/",[["deces",d.dd],["obs",d.obs],["cim",d.cim]]); $("sNec").innerHTML=etatNecro(d);
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
-  $("oInf").textContent=d.fait.info||d.fait.infoPoste?"Modifier ›":d.cours.info||d.sais?"Reprendre ›":"Remplir ›";
-  $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
-  const c=conseil(d); ["tNec","tInf","tPla"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
+  if(!$("sInf").innerHTML) $("sInf").textContent=d.cours.info||d.sais?"Commencée, à reprendre":"À remplir une fois : tout part de là";
+  if(!$("sNec").innerHTML) $("sNec").textContent="Avis de décès et nécrologie";
+  $("tPla").href=vers("planning/"); $("sPla").innerHTML=prochainePlan(d)?esc(prochainePlan(d)):d.plan.length?esc(d.plan.length+" au planning"):"Rien de posé pour l'instant";
+  $("tFM").href=ficheURL(d); $("sFM").innerHTML=etatFM(d);
+  $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
+  const c=conseil(d,ty); ["tNec","tInf","tPla","tBon","tFM"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
   const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};
-  const bon=([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",S.k.cim||d.cim],["type",ty],["scel",sc.utile?"1":"0"]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`,
+  const bc=c&&c.bon;
+  const bon=([e,t,p,k,id])=>`<a class="card bon${id===bc?" c":""}" href="${esc(vers(p,p==="mairie.html"?[["cim",S.k.cim||d.cim],["type",ty],["scel",sc.utile?"1":"0"]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`,
     devant=x=>!U||U.bons.includes(x[4])||(x[3]&&(d.fait[x[3]]||d.cours[x[3]]));        // déjà commencé ou fait : toujours devant
-  $("bons").innerHTML=BONS.filter(devant).map(bon).join("");
+  const tri=L=>bc?L.filter(x=>x[4]===bc).concat(L.filter(x=>x[4]!==bc)):L;
+  $("bons").innerHTML=tri(BONS.filter(devant)).map(bon).join("");
+  $("pBonsS").textContent="Pour "+nomDe(d)+(ty?" · "+ty.toLowerCase()+" : le bon utile est en premier.":".");
   autre("bonsAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne ni de crématorium pour ce dossier.":ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
     BONS.filter(x=>!devant(x)).length?`<div class="bons">${BONS.filter(x=>!devant(x)).map(bon).join("")}</div>`:"");
-  voirEtat(d,S,ty); voirCom(d);
+  voirEtat(d,S,ty,c); voirCom(d);
   voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
@@ -856,7 +923,11 @@ function voir(){ const d=CUR; if(!d) return;
   $("dLibre").textContent=!lu?"":attend?"Nouveau défunt : il sera inscrit dans les dossiers en cours de tous les postes à la prochaine ouverture connectée."
     :neuf?"Nouveau défunt : rien n'est encore enregistré. Il apparaîtra dans les dossiers en cours dès la Nécro, l'Info de dossier ou un bon envoyé."
     :"Ce qui sera envoyé ou noté pour ce défunt s'affichera ici : quoi, quand, par qui.";
-  $("dLibre").hidden=!lu; }
+  $("dLibre").hidden=!lu||!neuf&&!attend;
+  $("rFil").textContent=F&&F.length?F.length+" action"+(F.length>1?"s":"")+(F[0].q?" · dernière "+leTxt(F[0].q):""):PLUS.jou?"rien encore":"";
+  if(!F||!F.length) $("dFil").hidden=true;
+  $("rSuiv").textContent=(ty==="Crémation"?"Urne":ty==="Inhumation"?"Marbrerie, gravure, médaillon":"Urne, gravure, médaillon, marbrerie");
+  $("pSuiv").hidden=!$("suivis").innerHTML.trim()&&!$("suivisAutre").innerHTML.trim(); }
 /* 16/12/2026 (Nathan) : ce qui a été tapé pour ce défunt et pas encore envoyé, sur n'importe quel poste */
 const EMO={"Nécro & avis":"📰","Bon de gravure":"🪦","Bon de médaillon":"🖼️","Bon d'urne":"⚱️","Marbrerie de Keskastel":"🏛️"};
 function voirCom(d){ const el=$("dCom"); if(!el) return; const L=(PLUS.fic||[]).filter(x=>garde(x.nom)&&memeDefunt(d,x.nom));
@@ -873,6 +944,9 @@ function dossier(){ const d=CUR; FILTOUT=false;
   else{ $("gestes").hidden=true; $("gestes").innerHTML=""; }
 }
 
+/* « Envoyer un bon » : la liste des bons s'ouvre par-dessus la page (rien ne change d'adresse) */
+$("tBon").addEventListener("click",e=>{ e.preventDefault(); const dg=$("pBons"); if(dg.showModal) dg.showModal(); else dg.setAttribute("open",""); });
+$("pBons").addEventListener("click",e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });   // un clic à côté ferme
 /* ===================== Nouveau défunt (16/12/2026) =====================
    Prénom + NOM (repris de ce qu'on a tapé), décès, naissance, crémation ou inhumation, agence : rien d'obligatoire sauf le nom.
    « Créer le dossier » → lib/inscrire-dossier.js inscrit la ligne « Dossiers » (dates comprises, sans doublon) et le registre commun
@@ -912,7 +986,7 @@ function route(){ const h=lire();
     dossier(); $("vA").hidden=true; $("vB").hidden=false; }
   else{ CUR=null; document.title="Tous les dossiers – Pompes Funèbres BURKHARD"; liste(); $("vB").hidden=true; $("vA").hidden=false; }
   note(); }
-window.addEventListener("hashchange",()=>{ route(); window.scrollTo(0,0); if(!CUR){ $("nq").value=""; INV=false; liste(); } });
+window.addEventListener("hashchange",()=>{ try{ $("pBons").close(); }catch(e){} route(); window.scrollTo(0,0); if(!CUR){ $("nq").value=""; INV=false; liste(); } });
 window.addEventListener("pageshow",e=>{ if(e.persisted){ fusion(); route(); charger(false); } });   // retour arrière : on relit ce qui a changé
 window.addEventListener("load",()=>{ if(CUR) voir(); else liste(); });                              // les noms complets de l'équipe (lib/qui.js) sont là
 

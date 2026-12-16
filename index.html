@@ -127,18 +127,17 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
 <h2 class="hc">Pour toute l'agence</h2>
 <div class="grid">
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b></a>
-<a class="t" href="missions/" data-qui><i>📄</i><b>Fiches mission</b></a>
 <a class="t" href="suivi/" data-qui><i>📋</i><b>Suivis</b></a>
-<a class="t" href="bons.html" data-qui><i>📨</i><b>Bons et commandes</b></a>
 <a class="t" href="necro/"><i>📰</i><b>Nécro &amp; avis</b></a>
 <a class="t" href="porteurs.html" data-qui><i>🦺</i><b>Déclarer les porteurs</b></a>
-<a class="t t-info" href="info-dossier/" data-qui><i>🗂️</i><b>Info de dossier</b></a><!-- 16/12 17 h (Nathan) : raccourci voulu sur l'accueil, comme la Nécro -->
+<a class="t" id="lienEnc" href="encaissements/" data-qui><i>💶</i><b>Encaissements</b></a>
+<!-- 16/12 17 h 51 (Nathan, carte « une seule entrée par geste ») : Fiches mission, Bons et commandes, Info de dossier
+     ne sont plus sur l'accueil : on tape le nom du défunt, sa page s'ouvre, on choisit. Seule exception : la Nécro. -->
 </div>
 <div class="plus">
 <nav class="pl">
 <a href="stats/" data-qui><i>📊</i><b>Statistiques</b><em>›</em></a>
 <a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan"></span><em>›</em></a>
-<a id="lienEnc" href="encaissements/" data-qui><i>💶</i><b>Encaissements</b><em>›</em></a>
 <a href="annuaire/" data-qui><i>📒</i><b>Annuaire</b><em>›</em></a>
 </nav></div>
 </div>
@@ -223,8 +222,7 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
       var d=new Date(it.mod), quand=(new Date().toDateString()===d.toDateString()?"aujourd'hui":"le "+d.getDate()+"/"+(d.getMonth()+1))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
       var obs=[f.Obseques,f.CeremonieLe&&("cérémonie "+f.CeremonieLe+(f.CeremonieA?" "+f.CeremonieA:"")),f.MEBDate&&("mise en bière "+f.MEBDate+(f.MEBHeure?" "+f.MEBHeure:""))].filter(Boolean).join(" · ");
       return '<div data-id="'+esc(it.id)+'"><i>📥</i><div><b>Nouveau de Forbach : '+esc(f.Title)+'</b><span>'+esc(obs||"Info de dossier")+' · envoyé '+quand+'</span></div>'
-        +'<div class="ac"><a class="pr" href="missions/'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">🖨️ Fiche de mission</a>'
-        +'<a class="pr" style="background:#fff;color:#0071e3" href="dossier.html'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">Ouvrir</a><button data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">✓ Vu</button></div></div>'; }).join(""); }
+        +'<div class="ac"><a class="pr" href="dossier.html'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">Ouvrir sa page</a><button data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">✓ Vu</button></div></div>'; }).join(""); }
   box.addEventListener("click",function(e){ var b=e.target.closest("[data-vu]"); if(!b) return; vus[b.dataset.vu]=b.dataset.mod;
     try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){} b.closest("[data-id]").remove(); });
   var Q=new URLSearchParams(location.search);
