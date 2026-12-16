@@ -164,7 +164,7 @@ function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.
 function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   const ap=/cr[ée]m/i.test(f&&f.Obseques||"")?"i02":"inh";
   if(f&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c===ap&&faite("meb")))) return ["meb",ap]; return [c]; }
-let CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+let SUITE=[], CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (Nathan : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -191,7 +191,8 @@ function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
   $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (Nathan) : la bonne fiche par défaut, mais on peut la changer ici */
   $("tF").innerHTML=`<select id="chF" class="no-pf" aria-label="Changer de fiche" style="font:600 16px -apple-system,Arial;padding:8px 12px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f">${GROUPES.flatMap(g=>g[1]).map(k=>`<option value="${k}"${k===m?" selected":""}>${FI[k][0]} ${esc(FI[k][1])}</option>`).join("")}</select>`;
-  $("chF").onchange=e=>ouvrir(e.target.value); $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
+  $("chF").onchange=e=>ouvrir(e.target.value); /* 16/12 19 h 12 : « Nouvelle mission » coche plusieurs missions → les fiches à la suite */
+  const nx=SUITE[SUITE.indexOf(m)+1]; if(SUITE.includes(m)&&nx) $("tF").insertAdjacentHTML("beforeend",` <button type="button" id="suiv" class="no-pf" style="font:700 16px -apple-system,Arial;padding:8px 14px;border-radius:10px;border:0;background:#0071e3;color:#fff;cursor:pointer">${FI[nx][0]} ${esc(FI[nx][1])} ›</button>`), $("suiv").onclick=()=>ouvrir(nx); $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
 $("ret").onclick=()=>{ document.body.classList.remove("plein"); $("zone").innerHTML=""; CUR=null; };
 
 // ===================== À l'impression : Planning + dossier =====================
@@ -232,11 +233,26 @@ async function versPlanning(nom,m,fiche,d){
   if(!DEMO){ const now=new Date().toISOString(), dosId=DEF&&DEF.dos?DEF.dos.id:0;
     await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
   return {faits,sans}; }
+/* 16/12/2026 19 h 12 (Nathan : « quand tu remplis la fiche, ça se remplit dans le dossier automatiquement ») :
+   à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */
+const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():""; };
+const hh=v=>{ const x=heureLue(v); return x?x[0]+"h"+(x[1]?pad(x[1]):""):""; };
+function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k]=v; };
+  if(m==="meb"||m==="i01"){ s("MEBDate",jj(d.j)); if(m==="meb") s("MEBHeure",hh(d.rdv)); s("Cercueil",d.cerc); s("Capiton",d.cap); }
+  if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl); }
+  if(m==="inh"){ s("InhumLe",jj(d.j)); s("InhumA",hh(d.inh||d.rdv)); s("Cimetiere",d.cim); }
+  if(m==="i02"){ s("CremaLe",jj(d.jour||d.j)); s("CremaA",hh(d.creh)); s("Crema",/sarre|saar/i.test(d.cre||"")?"Sarrebruck":/avold/i.test(d.cre||"")?"Saint-Avold":""); }
+  if(m==="sarre"){ s("CremaLe",jj(d.rdv)); s("CremaA",hh(d.creh)); o.Crema="Sarrebruck"; }
+  return o; }
+async function versDossier(m,d){ const f=DEF&&DEF.info; if(!f||f._brouillon||!f.id) return 0;
+  const o=versInfo(m,d), ch=Object.fromEntries(Object.entries(o).filter(([k,v])=>String(f[k]??"").trim()!==v)); if(!Object.keys(ch).length) return 0;
+  if(!DEMO){ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"InfoDossier/items/"+f.id+"/fields",t,ch); }
+  Object.assign(f,ch); return Object.keys(ch).length; }
 let ENCOURS=false;
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
-  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
+  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
     E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a></div>`
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
@@ -252,7 +268,7 @@ menu();
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); POR=(H.get("por")||"").trim(); try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ const b=await brouillon(n); if(b) INFO[cle(n)]=b;
     choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
-    const k=FI[H.get("fiche")]?H.get("fiche"):H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
+    SUITE=String(H.get("fiche")||"").split(",").filter(x=>FI[x]); const k=SUITE.length?SUITE[0]:H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
     /* 16/12/2026 18 h 09 (Nathan : « les fiches mission se font toutes seules quand on remplit l'Info de dossier ») :
        Info de dossier envoyée → la fiche conseillée s'ouvre déjà remplie ; « ‹ » ramène au choix des fiches */
     const c=k||(H.get("choix")?null:conseil()); if(c) ouvrir(c); } })();
