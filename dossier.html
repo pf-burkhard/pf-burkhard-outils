@@ -626,11 +626,12 @@ function ficheURL(d){ if(!d.inf) return "";
   const i=Object.fromEntries(FM_CLES.map(([k,c])=>[k,d.inf[c]??""]));
   const de=t=>d.plan.filter(p=>p.type===t&&p.por&&p.por.length).sort((a,b)=>(b.quand||0)-(a.quand||0))[0], meb=de("Mise en bière"), cer=de("Cérémonie")||de("Inhumation")||meb;
   return "fiche-mission.html?v=4#"+encodeURIComponent(JSON.stringify({m:"meb",i,por:cer?cer.por.join(", "):"",porMeb:meb?meb.por.join(", "):""})); }   // 16/12 : la mise en bière seulement, en formulaire
+const FMMEB=f=>/mise en bi[èe]re/i.test(String((f.Libelle||"")+" "+(f.Motif||"")).replace(/avant mise en bi[èe]re/ig,""));   // la ligne dit-elle que la fiche de MISE EN BIÈRE est sortie ? (pas la fiche d'une autre mission)
 function ficheDe(d){ if(!PLUS.jou) return null;
-  return PLUS.jou.filter(f=>f.Etape==="FM"&&f.Quand&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand))[0]||false; }
+  return PLUS.jou.filter(f=>f.Etape==="FM"&&f.Quand&&FMMEB(f)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand))[0]||false; }
 async function noterFiche(d,o){ o=o||{}; const f={Title:(TEST?"SUPPRIMER TEST ":"")+nomDe(d),DossierID:d.id||0,Etape:"FM",Libelle:"Fiche de mise en bière "+(o.quoi==="Word"?"téléchargée (Word)":"imprimée"),Motif:String(o.resume||"").slice(0,250),Etat:"Fait",
     Par:(()=>{ try{ return window.PFQUI&&PFQUI.get()||localStorage.getItem("pfb_par")||""; }catch(e){ return ""; } })(),Quand:new Date().toISOString(),Origine:"Appli"};
-  const fd=PLUS.jou&&PLUS.jou.filter(x=>x.Etape==="FM"&&x.Quand&&cle(x.Title||"")===d.k)[0]; if(fd&&Date.now()-Date.parse(fd.Quand)<3600e3) return;   // déjà notée dans l'heure : pas de 2e ligne
+  const fd=PLUS.jou&&PLUS.jou.filter(x=>x.Etape==="FM"&&x.Quand&&FMMEB(x)&&cle(x.Title||"")===d.k)[0]; if(fd&&Date.now()-Date.parse(fd.Quand)<3600e3) return;   // déjà notée dans l'heure : pas de 2e ligne
   if(PLUS.jou) PLUS.jou.unshift(f);
   if(DEMO) return;
   try{ const t=await token(["Sites.ReadWrite.All"],true);
