@@ -191,7 +191,7 @@ const STEPS=[
    ${d._more||d.soins||d.habil||d.options.length||d.notes?`<label class="l">Soins de conservation</label>${seg("soins",["Oui","Non"])}<label class="l">Habillage</label>${seg("habil",["Oui","Non"])}
      <label class="l">À prévoir</label><div class="seg">${OPTS.map(o=>`<button type="button" class="b${d.options.includes(o)?" on":""}" data-opt="${o}">${o}</button>`).join("")}</div>
      <label class="l">Notes pour l'agence</label><textarea class="t" data-k="notes" placeholder="…">${esc(d.notes)}</textarea>`
-    :`<button type="button" class="add" data-more="1">＋ Soins, habillage, bijoux, transport, notes</button>`}`},
+    :`<button type="button" class="add" data-more="1">＋ Soins, habillage, bijoux, notes</button>`}`},
  {id:"cer",t:"Cérémonie",ico:"⛪",ok:()=>d.cer==="Non"||(d.cer==="Oui"&&!!(d.cerL&&d.cerD&&d.cerH)),
   sum:()=>d.cer==="Non"?"Pas de cérémonie":[d.cerL,d.cerD&&fdc(d.cerD),d.cerH,d.dons==="Oui"?"boîte à dons":""].filter(Boolean).join(" · "),
   html:()=>`<label class="l">Cérémonie ?</label>${seg("cer",["Oui","Non"])}
