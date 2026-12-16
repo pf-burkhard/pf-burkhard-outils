@@ -84,6 +84,10 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .sr .v small.ok{color:#187a33;font-weight:600}
 .sr .todo{font-size:14px;font-weight:600;color:#a55b00;background:#fff3e0;border-radius:980px;padding:2px 10px;white-space:nowrap}
 .sr .non{color:#6e6e73;font-weight:500}
+.fiches{padding:16px 20px;margin:14px 0}.fiches h2{margin:0 0 6px;font-size:19px}.fiches .rienF{color:#6e6e73;margin:6px 0}
+.fl{display:flex;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid #f0f0f2;color:#1d1d1f;text-decoration:none}.fl:first-of-type{border-top:0}
+.fl i{font-style:normal;font-size:24px;width:30px;text-align:center}.fl>span{flex:1}.fl b{display:block;font-size:17px}.fl small{display:block;color:#6e6e73;font-size:14px}
+.fl em{font-style:normal;font-weight:700;color:#0071e3;background:#e8f1fd;border-radius:12px;padding:10px 16px;white-space:nowrap}.fl:hover em{background:#d9e9fc}
 .fm{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:16px 18px;border-radius:16px;background:#f5f5f7;color:#1d1d1f;text-decoration:none}
 .fm.on{background:#eaf3ff}.fm .fmE{font-size:28px}.fm b{display:block;font-size:18px}.fm small{display:block;font-size:14px;color:#6e6e73;margin-top:2px}
 .fm small.ok{color:#1d7a3c;font-weight:600}.fm small.run{color:#b25000;font-weight:600}.fm>span:nth-child(2){flex:1}.fm em{font-style:normal;font-weight:700;color:#0071e3;white-space:nowrap}
@@ -189,7 +193,8 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
  <h1 id="dT">Que voulez-vous faire pour <span id="dN"></span>&nbsp;?</h1>
  <p id="dS"></p>
- <div id="dEtat" hidden></div><!-- 16/12 (Nathan) : où en est le défunt, une ligne par étape, + la prochaine chose à faire -->
+ <div id="dEtat" hidden></div>
+ <div id="dFiches" hidden></div><!-- 16/12 (Nathan : « comment je fais les fiches ? ») : les fiches de mission de ce défunt, une ligne par mission du Planning --><!-- 16/12 (Nathan) : où en est le défunt, une ligne par étape, + la prochaine chose à faire -->
  <p class="intro" id="dI" hidden></p>
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
  <div class="g3">
@@ -475,7 +480,7 @@ function fusion(){
   /* la fiche Info de dossier envoyée (la plus récente du dossier) : c'est elle qui dit les jours, les lieux, les habits, les papiers */
   COMMUN.info.slice().sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(!garde(f.Title)) return; let d=parId.get(+f.DossierID); if(!d&&f.Title){ const c=couper(f.Title); d=fiche(c.p,c.n); } if(d){ d.fait.info=1; d.inf=f; if(f.Obseques) d.type=f.Obseques; } });
   COMMUN.plan.forEach(it=>{ const f=it.fields||{}; if(!f.Title||!garde(f.Title)||f.Statut==="Annulé") return; const c=couper(f.Title), d=fiche(c.p,c.n); if(!d) return;
-    const q=f.Quand?new Date(f.Quand):null; d.plan.push({type:f.TypeInter||"",quand:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",fait:f.Statut==="Fait",manque:manque(f),por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}); });
+    const q=f.Quand?new Date(f.Quand):null; d.plan.push({id:+it.id||0,acc:f.Accompagnant||"",type:f.TypeInter||"",quand:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",fait:f.Statut==="Fait",manque:manque(f),por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}); });
   /* commencée sur un autre poste, pas encore envoyée : le dossier existe déjà pour tout le monde */
   (PLUS.sais||[]).forEach(p=>{ if(p.envoye||!garde(p.nom)) return; const c=couper(p.nom), d=fiche(c.p,c.n); if(!d||d.fait.info) return; d.sais=p; if(!d.type&&p.d.type) d.type=p.d.type; });
   DOS=[...M.values()];
@@ -645,13 +650,28 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
     :S.src==="poste"?(d.fait.infoPoste?`<small class="ok">✓ Info de dossier envoyée de ce poste</small>`:`<small class="run">⏳ Saisie en cours sur ce poste, pas encore envoyée</small>`):"";
   el.innerHTML=`<section class="card sait" aria-label="Ce qu'on sait"><div class="sh"><h2>Ce qu'on sait</h2>${S.src==="info"?"":etat}</div>`
     +L.map(r=>`<div class="sr"><span class="l"><span aria-hidden="true">${r.e}</span> ${esc(r.l)}</span><span class="v${r.cls?" "+r.cls:""}">${r.h}</span></div>`).join("")
-    +blocFiche(d,S)
     +`<a class="sf" href="${esc(vers("info-dossier/",[["id",d.id||""]]))}">${S.src?"Compléter ou corriger dans l'Info de dossier ›":(COMMUN.lu||{}).info===false?"Ouvrir l'Info de dossier ›":"Tout rentrer une fois dans l'Info de dossier ›"}</a></section>`;
   el.hidden=false;
 }
+/* ---------- 🖨️ les fiches de mission (16/12, Nathan : « là je rentre sur un défunt, je dois faire une fiche pour le crématorium :
+   comment je fais les fiches ? ») : une ligne par mission du Planning, avec son bouton. La mise en bière sort tout de suite
+   (formulaire déjà rempli) ; les autres ouvrent le Planning sur la mission, sa fiche en grand. ---------- */
+const ICOF={"Sortie de corps":"🚐","Transfert":"🚐","Mise en bière":"⚰️","Cérémonie":"⛪","Convoi":"🚗","Crémation":"🔥","Inhumation":"🪦","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"};
+function voirFiches(d,S){ const el=$("dFiches"); if(!el) return;
+  const auj=new Date(); auj.setHours(0,0,0,0);
+  const L=d.plan.filter(p=>!p.fait&&(!p.quand||p.quand>=auj)).sort((a,b)=>(a.quand||9e15)-(b.quand||9e15));
+  const plan=(p)=>vers("planning/",[["mission",p.id||""],["fiche","1"]]);
+  const ligne=p=>{ const sar=p.type==="Crémation"&&/sarrebr/i.test(p.lieu||""), nom=sar?"Accompagnement Sarrebruck":p.type, q=p.quand?maj1(quandCourt(p.quand,!!(p.quand.getHours()||p.quand.getMinutes()))):"date à poser";
+    if(p.type==="Mise en bière"&&S.src==="info"&&d.inf){ const fd=ficheDe(d);
+      return `<a class="fl" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><i>⚰️</i><span><b>Mise en bière</b><small>${esc(q)}${fd?" · ✓ imprimée":""}</small></span><em>🖨️ ${fd?"Rouvrir":"Imprimer"}</em></a>`; }
+    return `<a class="fl" href="${esc(plan(p))}"><i>${sar?"🚐":ICOF[p.type]||"📅"}</i><span><b>${esc(nom)}</b><small>${esc(q)}</small></span><em>🖨️ Imprimer</em></a>`; };
+  el.innerHTML=`<section class="card fiches" aria-label="Fiches de mission"><h2>🖨️ Fiches de mission</h2>`
+    +(L.length?L.map(ligne).join(""):`<p class="rienF">Rien au Planning pour l'instant.</p>`)
+    +`<a class="sf" href="${esc(vers("planning/"))}">＋ Ajouter une mission au Planning ›</a></section>`;
+  el.hidden=false; }
 /* la fiche (autre onglet) dit quand elle est imprimée : on l'inscrit dans le dossier du défunt affiché */
 try{ new BroadcastChannel("pfb_fiche").onmessage=e=>{ const m=e.data||{}, d=CUR; if(m.t!=="imprimee"||!d) return;
-  if(m.nom&&cle(m.nom)!==d.k) return; noterFiche(d,m).then(()=>{ voirSait(d); voirFil(d); }); voirSait(d); voirFil(d); }; }catch(e){}
+  if(m.nom&&cle(m.nom)!==d.k) return; noterFiche(d,m).then(()=>{ voirFiches(d,sait(d)); voirSait(d); voirFil(d); }); voirFiches(d,sait(d)); voirSait(d); voirFil(d); }; }catch(e){}
 
 /* ---------- 16/12/2026 (Nathan : « je n'ai pas de visuel simple : le corps, il repose où ? la sortie de corps, la mise en bière,
    la cérémonie ? avec les petites annotations des prochaines choses à faire ») : l'ÉTAT SIMPLE, en haut de la page ----------
@@ -780,7 +800,7 @@ function voir(){ const d=CUR; if(!d) return;
   autre("bonsAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne ni de crématorium pour ce dossier.":ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
     BONS.filter(x=>!devant(x)).length?`<div class="bons">${BONS.filter(x=>!devant(x)).map(bon).join("")}</div>`:"");
   voirEtat(d,S,ty);
-  voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
+  voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */
