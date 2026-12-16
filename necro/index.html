@@ -413,6 +413,23 @@ function parseFr(v){ const g=v.replace(/\D/g,"").slice(0,8); let f=g; if(g.lengt
 // ---------- les étapes ----------
 const POUR={repose:"a",photo:"a",qui:"",parution:"n",sexe:"na",nom:"na",naiss:"na",deces:"na",couple:"n",famille:"n",vie:"n",obseques:"na",avis:"a",envoi:"n"};
 const badge=w=>""; const badge0=w=>w==="n"?'<span class="pb n">📰 Nécro</span>':w==="a"?'<span class="pb a">🪧 Avis</span>':w==="na"?'<span class="pb n">📰 Nécro</span><span class="pb a">🪧 Avis</span>':"";
+/* 16/12 (Nathan) : « l'avis paraît-il sur Facebook / les réseaux ? » = question obligatoire. Oui = page 2 du Pouvoir (D01,
+   « Autorisation de publication de l'avis de décès ») signée par la famille, sinon l'avis ne part pas. Le choix est écrit
+   dans l'objet et en haut du mail de l'avis (agence + marketing) et noté au Journal du dossier. */
+function reseauxOk(){ return d.reseaux==="non"||(d.reseaux==="oui"&&!!d.papierOk); }
+function reseauxBloque(){ toast(d.reseaux==="oui"?"🔒 Faites d'abord signer la page 2 du Pouvoir (D01) et cochez « Papier signé », ou choisissez Non":"🔒 Choisissez d'abord : l'avis paraît-il sur Facebook et les réseaux ? Oui ou Non",9000); try{ goStep(STEPS.length-1); }catch(x){} }
+function reseauxLib(){ return d.reseaux==="oui"?"Réseaux : Oui (papier signé)":"Réseaux : Non"; }
+async function reseauxJournal(){ if(!GRAPH_ON||!gAccount()) return;
+  try{ const acc=gAccount(); let t; try{ t=(await msalApp.acquireTokenSilent({scopes:["Sites.ReadWrite.All"],account:acc})).accessToken; }catch(e){ t=(await msalApp.acquireTokenPopup({scopes:["Sites.ReadWrite.All"],account:acc})).accessToken; }
+    const tq=new URLSearchParams(location.search).get("test"), nom=clean([cap(d.prenom),up(d.nom)].join(" "));
+    let par=""; try{ par=(window.PFQUI&&PFQUI.get())||localStorage.getItem("pfb_par")||""; }catch(x){}
+    const r=await fetch("https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/"+encodeURIComponent("Journal dossiers")+"/items",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({fields:{Title:(tq?"SUPPRIMER TEST ":"")+nom,Etape:"N0",Libelle:"📱 "+reseauxLib(),Etat:"Info",Par:par||"Page Nécro & avis",Quand:new Date().toISOString(),Origine:"Appli"}})});
+    if(!r.ok) throw new Error(r.status); }
+  catch(e){ console.warn("journal réseaux",e); toast("⚠️ Avis parti, mais le choix « réseaux » n'a pas pu s'écrire au Journal du dossier",8000); } }
+function reseauxHTML(){ return `<div class="rsxBox"><label class="rsxQ">📱 Parution sur les réseaux sociaux</label><div class="rsx">${pick("reseaux",[{v:"oui",e:"",t:"Oui"},{v:"non",e:"",t:"Non"}])}</div>
+   ${d.reseaux==="oui"?`<div class="rsxWarn">📝 Faire signer la <b>page 2 du Pouvoir (D01)</b> par la famille, case <b>OUI</b> cochée.</div><label class="rsxChk"><input type="checkbox" data-k="papierOk" ${d.papierOk?"checked":""}> Papier signé</label>`:""}
+   ${!d.reseaux?`<p class="rsxLock">🔒 Choisissez Oui ou Non pour envoyer l'avis.</p>`:d.reseaux==="oui"&&!d.papierOk?`<p class="rsxLock">🔒 L'avis part dès que « Papier signé » est coché.</p>`:""}</div>`; }
 const SUB=[
  {id:"parution",t:"La parution",ico:"📰",keys:["parCommune","parDate","photo","rectif","photoDrop"],ok:()=>!!(d.parCommune&&d.parDate&&d.photo&&(d.photo==="0"||photoURL)),
   html:()=>{ let pre=false; if(!d.parDate){ const n=new Date(); d.parDate=plus(n.getHours()*60+n.getMinutes()>=16*60+30?2:1); pre=true; } if(!clean(d.parCommune)){ const c=clean(d.domicile)||clean(d.lieuCommune)||clean(d.cerCommune); if(c){ d.parCommune=c; pre=true; } } return `${pre||d._pre?'<p class="kbd" style="margin:0 0 6px">✨ Prérempli (prochain journal + commune du domicile) : modifiable</p>':""}${inp("parCommune","Paraît sous la commune de","Forbach")}
@@ -577,7 +594,7 @@ function avisHTML(){
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>`<label>${l}</label><input data-av="${k}" spellcheck="true" lang="fr" value="${esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||""))}">`).join("")}
    ${A.edited?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>
    <div class="blk"><h3>🪧 L'avis</h3>
-   ${MODE==="both"?"":`<button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
+   ${MODE==="both"?"":reseauxHTML()+`<button class="olbig" type="button" id="avMail">📨 Envoyer l'avis à l'agence + marketing (Word joint, rangé dans 11 - APPLI BURKHARD)</button>
    <p class="olnote">Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word de l'avis déjà joint. Relisez, puis Envoyer.</p>
    `}${MODE==="avis"?`<button class="olbig" type="button" id="avPrint" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">🖨 Imprimer l'avis</button>`:""}<div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div>${MODE==="both"?'<p class="kbd" style="margin:8px 0 0">👉 L\'envoi se fait à la dernière étape : ① la nécro, puis ② l\'avis.</p>':""}${MODE==="avis"?GO_INFO+'<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>':""}</div>`;
 }
@@ -603,6 +620,7 @@ function envoiHTML(){
   const aRL=`<a class="${MODE==="both"?"btn":"olbig"}${r.ok?"":" locked"}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${r.ok?(MODE==="both"?"📰 Nécro seule → Républicain Lorrain":"📨 Envoyer la nécro au Républicain Lorrain"):"🔒 Encore : "+r.why.join(" · ")}</a>`;
   return `${n?`<div class="issue warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">⚠️ <b>${n} point${n>1?"s":""} à vérifier</b><br><span style="font-weight:400">${esc(first)}</span></span><button class="btn" type="button" id="fixFirst">Corriger</button></div>`:`<div class="issue" style="background:var(--okbg);color:var(--ok)">🟢 Aucune erreur détectée</div>`}
   ${r.ok&&sc===100?`<p style="text-align:center;font-weight:800;margin:6px 0">🥇 Nécro Zéro faute, bravo !</p>`:""}
+  ${MODE!=="necro"?reseauxHTML():""}
   <div class="blk" style="border:0;padding:0;background:none">
    ${MODE==="both"?`<a class="olbig${r.ok?"":" locked"}${d._doneNec?" done":""}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${!r.ok?"🔒 Encore : "+r.why.join(" · "):d._doneNec?"✅ ① Nécro partie au Républicain Lorrain · "+hhmm(d._doneNec)+" <small>(recliquer = renvoyer une correction)</small>":"① 📰 Envoyer la nécro au Républicain Lorrain"}</a>
    <button class="olbig${d._doneNec?"":" locked"}${d._doneAv?" done":""}" type="button" id="avMail2" style="margin-top:10px">${d._doneAv?"✅ ② Avis parti à l'agence + marketing · "+hhmm(d._doneAv)+" <small>(recliquer = renvoyer une correction)</small>":d._doneNec?"② 🪧 Envoyer l'avis de décès (agence + marketing)":"② 🪧 Avis de décès : après la nécro"}</button>`:aRL}
@@ -970,11 +988,14 @@ async function necroCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return fal
 async function outlookAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));
   if(E.length){ toast("🔒 "+E[0].m); return; }
+  if(!reseauxOk()){ reseauxBloque(); return; }
   if(!sendGuard("avis")) return;
   const w=waitWin(); const A=avis(d);
   const fileName=`${clean(A.file)}.docx`;
-  const body=`Bonjour,\n\nVoici l'avis de décès de ${A.nom} en pièce jointe.\n\nMerci beaucoup !`;
-  const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:A.objet,text:body,body:html(body),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,A.objet,body)); if(ok){ d._doneAv=Date.now(); save(); } if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
+  const RS=d.reseaux==="oui", rsTag=RS?"✅ RÉSEAUX OUI – ":"🚫 RÉSEAUX NON – ", rsLigne=RS?"✅ À PUBLIER sur Facebook / les réseaux sociaux (autorisation signée : page 2 du Pouvoir)":"🚫 NE PAS PUBLIER sur Facebook ni sur les réseaux sociaux";
+  const body0=`Bonjour,\n\nVoici l'avis de décès de ${A.nom} en pièce jointe.\n\nMerci beaucoup !`, body=rsLigne+"\n\n"+body0;
+  const rsHtml=`<div style="border:2px solid ${RS?"#34c759":"#ff3b30"};background:${RS?"#e3f6e8":"#ffe8ea"};color:${RS?"#1b7f3b":"#b0001a"};border-radius:10px;padding:12px 14px;font-weight:bold;font-size:15pt;text-align:center;margin:0 0 14px">${html(rsLigne)}</div>`;
+  const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:rsTag+A.objet,text:body,body:rsHtml+html(body0),fileName,attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}]},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,rsTag+A.objet,body)); if(ok){ d._doneAv=Date.now(); save(); reseauxJournal(); } if(ok&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
 }
 // 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page
 async function printAvis(){ const w=window.open("","_blank"); if(w&&GRAPH_ON&&gAccount()){ try{
@@ -1002,6 +1023,7 @@ document.addEventListener("click",ev=>{
   if(GRAPH_ON&&msalApp&&!gAccount()&&!a.classList.contains("locked")){ ev.preventDefault(); ev.stopImmediatePropagation();
     gLogin().then(r=>toast("✅ Connecté à Outlook ("+(r&&r.account?r.account.username:"")+"). Recliquez sur le bouton : le brouillon se crée directement.",10000)).catch(e=>{ const c=String(e&&e.errorCode||e); if(/popup/i.test(c)){ toast("Connexion Microsoft…"); msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); } else toast("Connexion annulée : "+c.slice(0,60)); }); return; }
   if(a.id==="aAll"){ ev.preventDefault(); ev.stopImmediatePropagation(); const r=ready(); if(!r.ok){ if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } return; }
+    if(!reseauxOk()){ reseauxBloque(); return; }
     const g=GRAPH_ON&&gAccount(); if(g&&!SEND_ON) window.open("https://outlook.office.com/mail/drafts","_blank");
     if((d._doneNec||d._doneAv)&&!confirm("La nécro et l'avis de ce défunt sont déjà partis. Renvoyer une correction des deux ? (les fichiers rangés seront remplacés)")) return;
     (async()=>{ window._quiet=true; try{ await outlookRL(); await new Promise(z=>setTimeout(z,1500)); d._sentAvis=Date.now(); save(); await outlookAvis(); }finally{ window._quiet=false; }
