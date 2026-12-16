@@ -82,7 +82,7 @@ textarea.t{min-height:60px;resize:vertical}
 <div id="testBar"></div>
 <div class="top">
   <small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Info de dossier</h1>
-  <p class="sub">Une étape à la fois. Ce que le dossier connaît déjà se remplit tout seul.</p>
+  
   <div class="dos dosbar" id="dosBox"><b>Défunt</b><input id="dosQ" autocomplete="off" placeholder="Tapez le nom du défunt : tout se remplit tout seul"><small id="dosN">Connexion…</small></div>
   <div class="chips" id="chips"></div>
 </div>
@@ -201,7 +201,7 @@ const STEPS=[
   html:()=>{ inSuite(); return `<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
     <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00">${hBtns("crH")}</div></div>
-    ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold (la veille)</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Heure de départ</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="14:00"></div></div><div class="hint">Se met tout seul dans le Planning et dans le bon de travail.</div></div>`:""}
+    ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold (la veille)</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Heure de départ</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="14:00"></div></div></div>`:""}
     <label class="l">⚱️ Urne</label>${seg("urne",URNE)}${d.crema==="Sarrebruck"?`<label class="l">Urne cendrier</label>${seg("urneC",["Oui","Non"])}`:""}`:""}
    ${d.type==="Inhumation"?`<label class="l">Cimetière (commune)</label><div class="ac"><input class="t" data-k="cim" data-list="COMMUNES" value="${esc(d.cim)}" placeholder="Behren-lès-Forbach"></div>
     ${d.cer==="Oui"&&d.cerD&&!d._inAutre?`<div class="suite">✓ À la suite de la cérémonie <span>(${esc(fdc(d.cerD))}${d.cerH?" après "+esc(d.cerH):""})</span> <button type="button" class="lk" data-inautre="1">Pas à la suite ?</button></div>`
@@ -247,7 +247,7 @@ function renderFiche(){
   $("fiche").innerHTML=`<h2 style="font-size:20px;margin:0 0 6px">📋 La fiche se remplit en direct</h2>
    ${R("Défunt",id)}${d.fam||d.famTel?R("Famille",[d.fam,d.famTel].filter(Boolean).join(" · ")):""}${R("Repos",reposTxt())}${R("Mise en bière",meb)}
    ${R("Cérémonie",d.cer?STEPS[3].sum():"")}${R("Ensuite",d.type?STEPS[4].sum():"")}${d.notes?R("Notes",d.notes):""}
-   ${cur<5?`<p class="hint" style="margin-top:16px">📨 L'envoi se fait à la dernière étape « Vérifier et envoyer ».</p>`:""}`;
+   ${cur<5?``:""}`;
 }
 function envoiHTML(){
   const P=problems(), M=missingSoft();
@@ -256,7 +256,7 @@ function envoiHTML(){
   return `${P.length?`<div class="miss">🔒 À corriger avant d'envoyer :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ corriger</a>`).join("<br>")}</div>`:`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Rien de bloquant</div>`}
    ${!P.length&&M.length?`<div class="miss">🟠 Pas encore complet (on peut envoyer quand même et compléter plus tard) : ${M.map(m=>`<a data-go="${m.i}">${m.t}</a>`).join(" · ")}</div>`:""}
    <button type="button" class="big${P.length?" off":""}" id="send">📨 Enregistrer et envoyer à l'agence</button>${RECAP_ON?`<div class="after"><a data-recap="1" href="#">💌 Récap pour la famille</a></div>`:""}
-   <p class="hint">Enregistré dans l'Appli Suivi BURKHARD (fiche du défunt, Planning). Le bon de travail part aux 2 agences : les fiches de mission dans le mail, et en Word pour ajouter les porteurs${TEST?` · 🧪 TEST : tout est marqué « SUPPRIMER TEST », ${TEST_MAIL?"le mail ne part qu'à "+esc(TEST_MAIL):"aucun mail ne part"}`:""}.</p>`;
+   `;
 }
 const trfTxt=()=>d.type==="Crémation"&&d.crema==="Saint-Avold"&&d.trD?"Transfert Saint-Avold : "+d.trD+(d.trH?" "+d.trH:""):"";
 // La liste InfoDossier n'a pas de colonne pour le transfert vers Saint-Avold : il est rangé en 1re ligne de « Notes »

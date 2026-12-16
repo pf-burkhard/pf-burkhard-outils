@@ -437,7 +437,7 @@ const SUB=[
    ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}
    <label class="toggle"><input type="checkbox" data-k="rectif" ${d.rectif==="1"?"checked":""}> 🔁 C'est une rectification (remplace une nécro déjà envoyée)</label>`; }},
  {id:"sexe",t:"Monsieur ou Madame ?",ico:"🕊️",keys:["sexe"],ok:()=>!!d.sexe,
-  html:()=>`<p class="sub">Tout le texte s'accordera tout seul.</p>${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
+  html:()=>`${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
  {id:"nom",t:"Son nom",ico:"✍️",keys:["prenom","nom","nomNaiss","surnom"],ok:()=>!!(d.prenom&&d.nom),
   html:()=>`<div class="row"><div>${inp("prenom","Prénom","Marie")}</div><div>${inp("nom","NOM","DUPONT")}</div></div>
    ${F()?inp("nomNaiss","Nom de naissance (« née … »)","MARTIN"):(d.nomNaiss||showNaiss?inp("nomNaiss","Nom de naissance (« né … »)",""):`<button class="link" type="button" id="addNaiss">+ Ajouter un nom de naissance (rare chez Monsieur)</button>`)}
@@ -458,7 +458,7 @@ const SUB=[
    ${d.situation==="marie"?inp("mariage","Mariés en (année, facultatif)","1962"):""}${d.situation==="veuf"?inp("conjDec","Décédé(e) en (année ou date, facultatif)","2002"):""}
    ${variants("tCouple","Quelle phrase ?",[{v:"A",lab:"📋 Classique",txt:x=>pFind(x,/(épou|veu|partageait|perdre)/)},{v:"B",lab:"🤍 Plus douce",txt:x=>pFind(x,/(épou|veu|partageait|perdre)/)},{v:"C",lab:d.situation==="veuf"?(F()?"🕊️ « Veuve de »":"🕊️ « Veuf de »"):"📅 « depuis 1962 »",txt:x=>pFind(x,/(épou|veu|Veu|partageait|perdre)/)}],["marie","veuf"].includes(d.situation)&&!!clean(d.conjoint))}`},
  {id:"famille",t:"Sa famille",ico:"👨‍👩‍👧",keys:["enfants","nbEnf","pEnfants","nbPEnf","apEnfants","nbAPEnf","freres","soeurs","proches"],ok:()=>true,
-  html:()=>`<p class="sub">En général, on met juste le nombre.</p>
+  html:()=>`
    <div class="row" style="grid-template-columns:1fr 1fr 1fr"><div>${inp("nbEnf","👶 Enfants","","number","min=0")}</div><div>${inp("nbPEnf","🧒 Petits-enfants","","number","min=0")}</div><div>${inp("nbAPEnf","👶 Arrière-petits","","number","min=0")}</div></div>
    <label class="toggle"><input type="checkbox" data-k="coeur" ${d.coeur?"checked":""}> 💞 Ce sont des enfants de cœur</label>
    <button class="link" type="button" id="addNb">+ Ajouter les prénoms (rare)</button>
@@ -474,14 +474,14 @@ const SUB=[
    ${showMerci||clean(d.merci)?inp("merci","La famille remercie tout particulièrement…","le personnel de l'Ehpad, où "+(F()?"elle":"il")+" résidait"):`<button class="link" type="button" onclick="showMerci=true;renderStep('merci')">＋ Remerciements de la famille</button>`}
    <div class="autoline">✅ Toujours à la fin : « Nos sincères condoléances à la famille et à ses proches. »</div>`},
  {id:"obseques",t:"Les obsèques",ico:"⛪",keys:["ceremType","cerDate","cerHeure","cerLieu","cerCommune","suite","cimetiere"],ok:()=>!!d.ceremType&&(["none","intim"].includes(d.ceremType)||!!(d.cerDate&&d.cerHeure&&d.cerLieu&&d.cerCommune&&(d.ceremType==="ent"||d.suite))),
-  html:()=>{ const noC=["none","intim"].includes(d.ceremType); return `<p class="sub">${MODE==="avis"?"Ce qui sera écrit sur l'avis.":"Elles vont tout en bas, hors du texte de la nécro."}</p>${pick("ceremType",[{v:"rel",e:"⛪",t:"Obsèques religieuses"},{v:"civ",e:"🕊️",t:"Cérémonie civile"},{v:"ent",e:"🪦",t:"Inhumation"},{v:"hom",e:"🌹",t:"Dernier hommage"},{v:"none",e:"➖",t:"Pas d'obsèques"},{v:"intim",e:"🤍",t:"Dans l'intimité"}])}
+  html:()=>{ const noC=["none","intim"].includes(d.ceremType); return `${pick("ceremType",[{v:"rel",e:"⛪",t:"Obsèques religieuses"},{v:"civ",e:"🕊️",t:"Cérémonie civile"},{v:"ent",e:"🪦",t:"Inhumation"},{v:"hom",e:"🌹",t:"Dernier hommage"},{v:"none",e:"➖",t:"Pas d'obsèques"},{v:"intim",e:"🤍",t:"Dans l'intimité"}])}
    ${d.ceremType&&!noC?`${dateIn("cerDate","Date de la cérémonie")}
     <label>Heure</label><input data-k="cerHeure" type="time" value="${esc(d.cerHeure)}" style="max-width:200px">${sugg("cerHeure",["09:30","10:00","10:30","14:00","14:30","15:00"].map(h=>({t:h.replace(":"," h "),v:h})))}
     <div class="row"><div>${inp("cerLieu","Lieu (tapez 3 lettres : bosco, rémi, cimetière…)","église Saint-Rémi")}</div><div>${inp("cerCommune","Commune","Forbach")}</div></div>
     ${d.ceremType==="ent"?"":`<label>Ensuite (obligatoire)</label>`+pick("suite",[{v:"inh",e:"🪦",t:"Inhumation"},{v:"crem",e:"🔥",t:"Crémation"}])}
     ${d.suite==="inh"&&d.ceremType!=="ent"?inp("cimetiere","Cimetière de","Behren-lès-Forbach"):""}`:""}`; }},
  {id:"photo",t:"La photo",ico:"📷",keys:["photo","photoDrop"],ok:()=>!!(d.photo&&(d.photo==="0"||photoURL)),
-   html:()=>`<p class="sub">Sans photo, c'est la colombe qui s'affiche.</p>${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🕊️",t:"Sans photo (colombe)"}])}
+   html:()=>`${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🕊️",t:"Sans photo (colombe)"}])}
    ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}`},
  {id:"repose",t:"Où repose le défunt ?",ico:"🏛️",keys:["repose","reposeTxt","morgueCom","tRepose"],ok:()=>!!d.repose&&(d.repose!=="morgue"||!!clean(d.morgueCom))&&(d.repose!=="autre"||!!clean(d.reposeTxt)),
   html:()=>`${MODE==="avis"?"":`<div class="only">🪧 Pour l'avis de décès seulement · n'apparaît jamais dans la nécro</div>`}<label>Où repose ${F()?"Madame":"Monsieur"} ?</label>${pick("repose",Object.entries(REPOSE).filter(([v])=>v!=="dom"||d.repose==="dom").map(([v,r])=>({v,e:{behren:"🏛️",pax:"🏛️",hab:"🏛️",morgue:"⚰️",dom:"🏠",autre:"✏️"}[v],t:r.t})))}
@@ -587,7 +587,7 @@ function avisHTML(){
   const AV=[["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Née / Dit (facultatif)",true],["Photo ou colombe",d.photo!==""&&(d.photo==="0"||!!photoURL)],["Décès : date, âge, commune",has("dod")],["Cérémonie : type, date, heure, lieu",!!d.ceremType&&(["none","intim"].includes(d.ceremType)||(has("cerDate")&&has("cerHeure")&&has("cerLieu")))],["Où repose le défunt",!!d.repose&&(d.repose!=="morgue"||has("morgueCom"))&&(d.repose!=="autre"||has("reposeTxt"))]];
   const rows=L=>L.map(([t,ok])=>`<tr><td>${ok?"✅":"❌"}</td><td>${t}</td></tr>`).join("");
   const okA=AV.every(x=>x[1]);
-  return `<p class="sub">${MODE==="avis"?"Relisez l'avis à droite, puis ouvrez-le dans Outlook.":"Tout est repris de la nécro et des obsèques : rien à retaper."}</p>
+  return `
    ${MODE==="avis"?`<div class="blk" style="margin-top:0"><h3>🪧 L'avis a besoin de</h3><table class="tri">${rows(AV)}</table></div>`:`<div class="row"><div class="blk" style="margin-top:0"><h3>📰 La nécro a besoin de</h3><table class="tri">${rows(NEC)}</table></div><div class="blk" style="margin-top:0"><h3>🪧 L'avis a besoin de</h3><table class="tri">${rows(AV)}</table></div></div>`}
    ${okA?"":`<div class="issue warn" data-goto="${stepOf(clean(d.repose)?"ceremType":"repose")}">🟠 Il manque une info pour l'avis → compléter</div>`}
    <details class="blk" ${A.edited?"open":""}><summary style="cursor:pointer;font-weight:800">✏️ Modifier le texte de l'avis${A.edited?" (modifié à la main)":""}</summary>
