@@ -221,6 +221,7 @@ dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left
 .nvM{color:#c25e00;font-weight:600;min-height:1em;margin:10px 0 0}
 @media (max-width:700px){.nvG{grid-template-columns:1fr}.nvBox{padding:22px 18px}}
 .com{padding:20px 22px;margin:16px 0}.com h2{margin:0 0 6px;font-size:20px}.com .cr{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff8ec;border:1px solid #f3d9a6;border-radius:14px;padding:12px 14px;margin-top:8px;text-decoration:none;color:#1d1d1f}
+.com .cr .crB{display:flex;align-items:center;gap:10px;flex:none}.com .crx{font:inherit;font-size:15px;font-weight:600;color:#6e6e73;background:#fff;border:1.5px solid #e5e5ea;border-radius:12px;padding:8px 14px;cursor:pointer;min-height:40px}.com .crx:hover{color:#c2410c;border-color:#f3c4a8}.com .crx.sur{color:#fff!important;background:#d93025!important;border-color:#d93025!important}
 .com .cr b{font-size:17px}.com .cr small{display:block;color:#6e6e73;font-size:14px;margin-top:2px}.com .cr em{font-style:normal;color:#0071e3;font-weight:600;white-space:nowrap;border:1.5px solid #0071e3;border-radius:12px;padding:8px 14px}
 </style><style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
@@ -457,7 +458,7 @@ async function saisies(){ const t=await token(SC_FILES,false);
   const lim=Date.now()-14*864e5, F=((await r.json()).value||[]).filter(f=>f.file&&/\.json$/.test(f.name)&&(TEST?f.name.startsWith(PRE_TEST):!/^⚠️/.test(f.name))&&Date.parse(f.lastModifiedDateTime)>lim).slice(0,80);
   const L=await Promise.all(F.map(f=>fetch(f["@microsoft.graph.downloadUrl"]||("https://graph.microsoft.com/v1.0/me/drive/items/"+f.id+"/content"),f["@microsoft.graph.downloadUrl"]?{}:{headers:{Authorization:"Bearer "+t}}).then(x=>x.ok?x.json():null).catch(()=>null)));
   /* 16/12 : les autres fiches (Nécro, bons, fiches mission : lib/saisie-partagee.js) portent un titre ; sans titre = Info de dossier */
-  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
+  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p.id||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
   return L.filter(p=>p&&!p.titre&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
 
 /* Le suivi après les obsèques : les tableaux Excel de l'équipe (ceux de la page Suivis), en lecture seule, lus une seule fois
@@ -936,8 +937,17 @@ function voirCom(d){ const el=$("dCom"); if(!el) return; const L=(PLUS.fic||[]).
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const q=t=>window.PFSAISIE?PFSAISIE.quand(t):"";
   el.innerHTML=`<section class="card com" aria-label="Commencé, pas encore envoyé"><h2>Commencé, pas encore envoyé</h2>`+L.map(x=>{ const qui=quiNom(x.par);
-    return `<a class="cr" href="${esc(vers(x.lien||"necro/"))}"><span><b>${EMO[x.titre]||(/^Fiche/.test(x.titre)?"🖨️":"📝")} ${esc(x.titre)}</b><small>commencé${qui?" par "+esc(qui):""}${x.poste?" à "+esc(x.poste):""}${x.t?" · dernière saisie "+esc(q(x.t)):""}</small></span><em>Reprendre ›</em></a>`; }).join("")+`</section>`;
+    return `<a class="cr" href="${esc(vers(x.lien||"necro/"))}"><span><b>${EMO[x.titre]||(/^Fiche/.test(x.titre)?"🖨️":"📝")} ${esc(x.titre)}</b><small>commencé${qui?" par "+esc(qui):""}${x.poste?" à "+esc(x.poste):""}${x.t?" · dernière saisie "+esc(q(x.t)):""}</small></span><span class="crB"><button type="button" class="crx" data-sup="${esc(x.id||"")}" data-nom="${esc(x.nom)}" data-titre="${esc(x.titre)}">Supprimer</button><em>Reprendre ›</em></span></a>`; }).join("")+`</section>`;
   el.hidden=false; }
+/* 16/12/2026 18 h 08 (Nathan : « il faut qu'on puisse supprimer ») : 1er clic = « Sûr ? », 2e clic = la fiche commencée disparaît
+   (fichier renommé « ⚠️ SUPPRIMÉ - … » dans le OneDrive, jamais effacé : lib/saisie-partagee.js) */
+document.addEventListener("click",async e=>{ const b=e.target.closest(".crx"); if(!b) return; e.preventDefault(); e.stopPropagation();
+  if(!b.classList.contains("sur")){ b.classList.add("sur"); b.textContent="Sûr ? Supprimer"; setTimeout(()=>{ if(b.isConnected&&!b.disabled){ b.classList.remove("sur"); b.textContent="Supprimer"; } },5000); return; }
+  b.disabled=true; b.textContent="Suppression…";
+  try{ if(window.PFSAISIE) await PFSAISIE.abandonner(b.dataset.sup);
+    PLUS.fic=(PLUS.fic||[]).filter(x=>!(x.titre===b.dataset.titre&&cle(x.nom)===cle(b.dataset.nom)));
+    if(CUR) voirCom(CUR); }
+  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée (connexion à contact@ ?) : réessayez."); } },true);
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=nomDe(d); document.title=nomDe(d)+" – Dossier – Pompes Funèbres BURKHARD";
   suivisDemande(); voir();
