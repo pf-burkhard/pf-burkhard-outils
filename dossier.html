@@ -107,6 +107,34 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 .sv .rn span.et{color:#1d1d1f;font-weight:600;font-size:15px}
 .sv .rn span.cl{color:#6e6e73;font-weight:500}
 .sv .rn span.ko{color:#8a4b00;font-weight:600;font-size:15px}   /* lecture impossible : orange foncé, jamais rouge */
+/* 16/12/2026 (retour de Nathan, 10 h) : l'Info de dossier est LA porte d'entrée (Behren comme Forbach), en premier et en large */
+.g3{grid-template-columns:repeat(2,1fr)}
+.tile.porte{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:18px;row-gap:4px;align-items:center;padding:22px 24px}
+.tile.porte .e{grid-row:1/4;font-size:42px}
+.tile.porte b,.tile.porte small,.tile.porte .f{grid-column:2}
+.tile.porte .f{margin-top:4px;padding-top:4px;justify-content:flex-start}
+.tile.porte .o{grid-column:3;grid-row:1/4;align-self:center;margin-left:0;white-space:nowrap}
+.tile.porte .cs{position:static;grid-column:2;justify-self:start;max-width:none;text-align:left;margin-bottom:2px}
+.tile.porte .fait{font-size:15px;font-weight:600;color:#187a33}
+/* l'état simple du défunt : une ligne par étape, jamais de faux vert ; puis UNE prochaine chose à faire */
+.etat{margin-top:16px;padding:6px 22px 10px}
+.ets{display:grid;grid-template-columns:30px 170px 1fr;gap:2px 10px;align-items:baseline;padding:10px 0;border-top:1px solid #f0f0f2}
+.ets:first-child{border-top:0}
+.ets i{font-style:normal;font-size:21px;line-height:1}
+.ets .l{font-size:16px;font-weight:700}
+.ets .v{font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.ets .v small{display:block;font-size:14px;font-weight:400;color:#6e6e73;margin-top:1px}
+.ets .v.ok{color:#187a33}.ets .v.prev{color:#0058b0}.ets .v.conf{color:#8a4b00}.ets .v.rien{color:#6e6e73;font-weight:500}
+.ets .v.conf b{display:inline-block;background:#fff4e5;border-radius:980px;padding:1px 10px;font-weight:700}
+.prochain{margin:4px 0 2px;padding:12px 16px;border-radius:16px;background:#f0f7ff;color:#1d1d1f;font-size:17px;font-weight:600;line-height:1.35}
+.prochain small{display:block;font-size:14px;font-weight:400;color:#6e6e73;margin-top:2px}
+/* ce qui ne sert pas pour ce dossier : derrière « Autre chose… » (rien ne disparaît) */
+details.autre{margin-top:10px}
+details.autre>summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid #e5e5ea;background:#fff;color:#0071e3;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+details.autre>summary::-webkit-details-marker{display:none}
+details.autre>summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+details.autre[open]>summary{margin-bottom:10px}
+details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px}
 .libre{margin:22px 2px 0;color:#6e6e73;font-size:15px}
 .demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
 [hidden]{display:none!important}
@@ -123,6 +151,9 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  .sait{padding:2px 16px 4px}.sr{grid-template-columns:1fr;padding:10px 0}
  .fr{flex-wrap:wrap;padding:11px 16px;gap:2px 10px}.fr b{flex:1 1 0}.fr .q{margin-left:30px;flex:1 0 100%;white-space:normal}
  .ap{padding:12px 16px}
+ .tile.porte{grid-template-columns:auto 1fr;padding:16px 18px}.tile.porte .e{grid-row:1/3;font-size:34px}.tile.porte .o{grid-column:1/-1;grid-row:auto;justify-self:start;margin-top:6px}
+ .tile.porte .f,.tile.porte small{grid-column:1/-1}.tile.porte .cs{grid-column:1/-1}
+ .etat{padding:4px 16px 8px}.ets{grid-template-columns:28px 1fr;padding:9px 0}.ets .v{grid-column:2}
 }
 @media(max-width:820px){.row.sv{grid-template-columns:auto 1fr auto}.row.sv .se{grid-column:1;grid-row:1}.row.sv .rn{grid-column:2}.row.sv em{grid-column:3}.row.sv .rp{grid-column:2/-1}}
 @media(max-width:420px){.bons{grid-template-columns:1fr}}
@@ -155,19 +186,22 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
  <h1 id="dT">Que voulez-vous faire pour <span id="dN"></span>&nbsp;?</h1>
  <p id="dS"></p>
+ <div id="dEtat" hidden></div><!-- 16/12 (Nathan) : où en est le défunt, une ligne par étape, + la prochaine chose à faire -->
  <p class="intro" id="dI">Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
  <div class="g3">
+  <a class="card tile porte" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small>À remplir en premier, à Behren comme à Forbach : repos, mise en bière, cérémonie, cimetière. Ce qui est rentré sert à tout le dossier, et les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span></span><span class="o" id="oInf">Ouvrir ›</span></a>
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small>Le texte pour le journal et l'avis à afficher.</small><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
-  <a class="card tile" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small>Mise en bière, cérémonie, cimetière : les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span><span class="o">Ouvrir ›</span></span></a>
   <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small>Qui y va, quel jour, à quelle heure.</small><small class="pro" id="pPla"></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
  </div>
  <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
  <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
  <h2>Bons et envois</h2>
  <div class="bons" id="bons"></div>
+ <div id="bonsAutre"></div><!-- 16/12 : ce qui ne sert pas pour ce type d'obsèques, derrière « Autre chose… » -->
  <h2>Le suivi : où ça en est</h2>
- <div class="card list" id="suivis"></div><!-- urne, gravure, médaillon, marbrerie : où ça en est pour ce défunt (tableaux de l'équipe, lecture seule) -->
+ <div class="card list" id="suivis"></div>
+ <div id="suivisAutre"></div><!-- urne, gravure, médaillon, marbrerie : où ça en est pour ce défunt (tableaux de l'équipe, lecture seule) -->
  <div id="gestes" hidden></div><!-- ⚱️ urne : les 3 gestes préparés (lib/gestes.js) ; rangé sous le suivi des urnes (16/12) -->
  <div id="dFil" hidden></div><!-- ce qui a été fait : qui, quoi, quand (liste « Journal dossiers ») -->
  <p class="libre" id="dLibre" hidden></p>
@@ -175,7 +209,8 @@ p.s{margin:6px 2px 20px;color:#6e6e73;font-size:17px}
 </section>
 </main>
 
-<script src="lib/nom-cherche.js"></script><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/nom-cherche.js"></script>
+<script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script>
@@ -375,11 +410,12 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"10",fields:{Defunt:"Odile EXEMPLE",DateDeces:iso(j(-44)),DateObseques:iso(j(-40,10,30)),TypeObseques:"Crémation"}},
       {id:"11",fields:{Defunt:"Marc EXEMPLE",DateDeces:iso(j(-94)),DateObseques:iso(j(-90,14,30)),TypeObseques:"Crémation"}},
       {id:"12",fields:{Defunt:"Émile EXEMPLE",DateDeces:iso(j(-84)),DateObseques:iso(j(-80,10,0)),Cimetiere:"Forbach",TypeObseques:"Inhumation"}}],
-    info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Repos:"Forbach",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
-        Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",Habits:"À Forbach",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Burkhard",PrisLe:iso(j(-1,16,40))}},
+    info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
+        Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",Habits:"Au lieu de repos",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Burkhard",PrisLe:iso(j(-1,16,40))}},
       {id:"2",fields:{Title:"Rose DÉMO",DossierID:4,Repos:"Behren",MEBDate:jm(j(-3)),MEBHeure:"10:00",PresenceFamille:"Non",Ceremonie:"Oui",CeremonieLieu:"salle de cérémonie · Behren-lès-Forbach",CeremonieLe:jm(j(-3)),CeremonieA:"14:30",
         Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(-3)),CremaA:"16:30",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Luc DÉMO",FamilleTel:"06 00 00 00 04",EnvoyePar:"Denis",PrisLe:iso(j(-5,11,5))}}],
-    plan:[{id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(j(1,14,0)),Lieu:"Forbach",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
+    plan:[{id:"0",fields:{Title:"Jean DUPONT",TypeInter:"Sortie de corps",Quand:iso(j(-1,8,30)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Fait"}},
+      {id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(j(1,14,0)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
       {id:"2",fields:{Title:"Jean DUPONT",TypeInter:"Cérémonie",Quand:iso(j(2,9,30)),Lieu:"église Saint-Rémi · Forbach",Statut:"Prévu"}},
       {id:"3",fields:{Title:"Jean DUPONT",TypeInter:"Inhumation",Quand:iso(j(2,10,30)),Lieu:"Behren-lès-Forbach",Statut:"Prévu"}},
       {id:"4",fields:{Title:"Marie MARTIN",TypeInter:"Inhumation d'urne",Quand:iso(j(10,10,0)),Lieu:"Exempleville",Emplacement:"Tombe familiale, allée B",Agence:"Behren",Statut:"Prévu"}},
@@ -447,7 +483,9 @@ function recaler(){ if(!CUR) return; const n=DOS.find(d=>d.k===CUR.k); if(n) CUR
 const pastille=(c,t)=>`<i class="st ${c}">${t}</i>`;
 function prochaine(d){ const auj=new Date(); auj.setHours(0,0,0,0); const L=d.plan.filter(p=>p.quand).sort((a,b)=>a.quand-b.quand); return L.find(p=>p.quand>=auj)||null; }
 function etatNecro(d){ return d.fait.necro?pastille("ok","✅ Déjà rentrée"):d.cours.necro?pastille("run","⏳ En cours sur ce poste"):""; }
-function etatInfo(d){ return d.fait.info?pastille("ok","✅ Envoyée"):d.fait.infoPoste?pastille("ok","✅ Envoyée de ce poste"):d.cours.info?pastille("run","⏳ En cours sur ce poste")
+function etatInfo(d){ if(d.fait.info&&d.inf){ const q=d.inf.PrisLe?new Date(d.inf.PrisLe):null, par=quiNom(d.inf.EnvoyePar);
+    return `<span class="fait">✓ Info de dossier envoyée${q&&!isNaN(q)?" le "+pad(q.getDate())+"/"+pad(q.getMonth()+1)+" à "+q.getHours()+" h "+pad(q.getMinutes()):""}${par?" par "+esc(par):""}</span>`; }
+  return d.fait.info?pastille("ok","✅ Envoyée"):d.fait.infoPoste?pastille("ok","✅ Envoyée de ce poste"):d.cours.info?pastille("run","⏳ En cours sur ce poste")
     :d.sais?pastille("run","⏳ Commencée"+(quiNom(d.sais.par)?" par "+esc(quiNom(d.sais.par)):" sur un autre poste")):""; }
 function etatPlan(d){ return d.plan.length?pastille("inf","📅 "+d.plan.length+" au planning"):""; }
 function prochainePlan(d){ const p=prochaine(d); return p?"Prochaine : "+(p.type||"mission")+", "+jcourt(p.quand)+(p.quand.getHours()||p.quand.getMinutes()?" à "+hfr(p.quand):""):""; }
@@ -497,25 +535,38 @@ $("nq").addEventListener("input",()=>{ INV=false; liste(); });
 $("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); if(r.mots.length&&r.L.length===1) location.hash=adresse(r.L[0]).slice(1); });
 
 /* ===================== Vue 2 : la page du défunt ===================== */
-const BONS=[["🔥","Crématorium","formulaires.html?g=crema",""],["🏛️","Chambre funéraire","formulaires.html?g=cf",""],["🪨","Marbrerie de Keskastel","keskastel.html","keskastel"],["🪨","LANTZ","formulaires.html?f=lan",""],
-  ["✏️","Gravure","gravure.html","gravure"],["🖼️","Médaillon","medaillon.html","medaillon"],["⚱️","Urne","urne.html","urne"],["🏛️","Écrire à la mairie","mairie.html",""]];   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
+const BONS=[["🔥","Crématorium","formulaires.html?g=crema","","crema"],["🏛️","Chambre funéraire","formulaires.html?g=cf","","cf"],["🪨","Marbrerie de Keskastel","keskastel.html","keskastel","kes"],["🪨","LANTZ","formulaires.html?f=lan","","lan"],
+  ["✏️","Gravure","gravure.html","gravure","grav"],["🖼️","Médaillon","medaillon.html","medaillon","med"],["⚱️","Urne","urne.html","urne","urne"],["🏛️","Écrire à la mairie","mairie.html","","mai"]];
+/* 16/12/2026 (Nathan : « il y a beaucoup de choses qui se mettent alors que des fois il n'y en a pas besoin ») :
+   type connu = seulement ce qui sert ; le reste derrière « Autre chose… ». Type inconnu = tout, comme avant.
+   Inhumation : pas d'urne, mais la marbrerie (ouverture / fermeture du caveau, gravure, monument si prévu). Crémation : l'urne. */
+const UTILES={Inhumation:{bons:["cf","kes","lan","grav","med","mai"],suiv:["k","g","m"]},Crémation:{bons:["crema","cf","urne","mai"],suiv:["u"]}};   // mairie.html : le mail à la mairie (elle reprend le cimetière du dossier comme point de départ)
 /* les tableaux de suivi (page suivi/), ouverts sur les lignes de ce défunt : mêmes titres que la page */
 const SUIVIS=[["⚱️","Urnes","u"],["🪦","Gravures","g"],["🖼️","Médaillons","m"],["🪨","Marbrerie de Keskastel","k"]];
+/* Crémation ou Inhumation (ou "" si personne ne l'a encore dit) : l'Info de dossier d'abord, puis Dossiers, puis le Planning */
+function typeDe(d,S){ S=S||sait(d); const T=window.PFSCEL?PFSCEL.type:(x=>x);
+  return T(S.k.type)||T(d.type)||(d.plan.some(p=>p.type==="Crémation")?"Crémation":d.plan.some(p=>p.type==="Inhumation")?"Inhumation":""); }
+/* « Autre chose… » : ouvert ou fermé, il le reste quand la page se met à jour */
+const AUTRE={};
+function autre(id,titre,aide,h){ const el=$(id); if(!h){ el.innerHTML=""; return; }
+  el.innerHTML=`<details class="autre"${AUTRE[id]?" open":""}><summary>${esc(titre)}</summary>${aide?`<small>${esc(aide)}</small>`:""}${h}</details>`;
+  el.firstChild.addEventListener("toggle",e=>{ AUTRE[id]=e.target.open; }); }
 function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
 
 /* ---------- la suite conseillée : UNE tuile en bleu, jamais une obligation ----------
    On ne conseille que ce qu'on sait : tant que l'agence n'est pas lue, seuls les brouillons de ce poste comptent. */
 function conseil(d){
   const infoOk=d.fait.info||d.fait.infoPoste, auj=new Date(); auj.setHours(0,0,0,0);
-  if(d.cours.necro&&!d.fait.necro) return {t:"tNec",txt:"À finir"};
+  /* 16/12/2026 (Nathan : « L'entrée, c'est Info dossier ») : tant qu'elle n'est pas envoyée, c'est ELLE la suite conseillée */
   if(!infoOk&&d.cours.info) return {t:"tInf",txt:"À finir"};
+  if(d.cours.necro&&!d.fait.necro) return {t:"tNec",txt:"À finir"};
   if(!(DEMO||(CONN==="ok"&&PLUS.fini))) return null;
   const lu=COMMUN.lu||{};
   if(!infoOk&&d.sais) return {t:"tInf",txt:"À reprendre"};
-  if(!Object.keys(d.fait).length&&!Object.keys(d.cours).length&&!d.plan.length) return lu.info&&lu.plan&&lu.reg?{t:"tNec",txt:"Pour commencer"}:null;
-  if(d.fait.necro&&!infoOk) return lu.info?{t:"tInf",txt:"Ensuite"}:null;
+  if(!infoOk) return lu.info?{t:"tInf",txt:"Pour commencer"}:null;
   const m=d.plan.filter(p=>p.manque&&(!p.quand||p.quand>=auj));
-  if(infoOk&&m.length) return {t:"tPla",txt:m.every(p=>p.manque==="accompagnant")?"Ensuite : choisir l'accompagnant":"Ensuite : poser les porteurs"};
+  if(m.length) return {t:"tPla",txt:m.every(p=>p.manque==="accompagnant")?"Ensuite : choisir l'accompagnant":"Ensuite : poser les porteurs"};
+  if(!d.fait.necro&&lu.reg) return {t:"tNec",txt:"Ensuite"};
   return null; }
 
 /* ---------- 📞 la famille à appeler (lib/appels.js) : le même NOM, et pas un autre prénom ---------- */
@@ -585,6 +636,66 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
     +`<a class="sf" href="${esc(vers("info-dossier/",[["id",d.id||""]]))}">${S.src?"Compléter ou corriger dans l'Info de dossier ›":(COMMUN.lu||{}).info===false?"Ouvrir l'Info de dossier ›":"Tout rentrer une fois dans l'Info de dossier ›"}</a></section>`;
   el.hidden=false; }
 
+/* ---------- 16/12/2026 (Nathan : « je n'ai pas de visuel simple : le corps, il repose où ? la sortie de corps, la mise en bière,
+   la cérémonie ? avec les petites annotations des prochaines choses à faire ») : l'ÉTAT SIMPLE, en haut de la page ----------
+   Une ligne par étape : « faite » / « prévue … » / « à confirmer » / « pas encore de date ». Jamais de faux vert :
+   « faite » SEULEMENT si une source le dit (ligne du Planning au statut « Fait », ou ligne « Fait » / retour de mission au
+   Journal dossiers). Une date passée sans preuve = « à confirmer ». Les dates viennent du Planning (avec l'heure), sinon de
+   l'Info de dossier. Puis UNE annotation : la prochaine chose à faire (la plus proche dans le temps). */
+const ETAPES=[{id:"sor",e:"🚐",l:"Sortie de corps",plan:["Sortie de corps","Transfert"],jou:/sortie de corps|transfert/i},
+  {id:"meb",e:"⚰️",l:"Mise en bière",plan:["Mise en bière"],jou:/mise en bi[eè]re/i,d:"mebD",h:"mebH"},
+  {id:"cer",e:"⛪",l:"Cérémonie",plan:["Cérémonie","Convoi"],jou:/c[ée]r[ée]monie/i,d:"cerD",h:"cerH"},
+  {id:"cre",e:"🔥",l:"Crémation",plan:["Crémation"],jou:/cr[ée]mation/i,d:"crD",h:"crH"},
+  {id:"inh",e:"🪦",l:"Inhumation",plan:["Inhumation"],jou:/inhumation(?! d.urne)/i,d:"inD",h:"inH"}];
+/* une ligne du Journal qui dit qu'une étape a été FAITE (pas une demande, pas un bon, pas un mail à la mairie) */
+const PAS_PREUVE=/demande|bon |envoy|mairie|r[ée]cap|info de dossier|appel|relance|pr[ée]vu|annul/i;
+function preuveJournal(d,E){ if(!PLUS.jou) return null; const now=Date.now();
+  const L=PLUS.jou.filter(f=>garde(f.Title)&&(f.Etat==="Fait"||f.Etape==="RETOUR")&&E.jou.test(f.Libelle||"")&&!PAS_PREUVE.test(f.Libelle||"")
+    &&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&(cle(f.Title)===d.k||memeDefunt(d,f.Title))))&&f.Quand&&Date.parse(f.Quand)<=now)
+    .sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand));
+  return L[0]?new Date(L[0].Quand):null; }
+/* « aujourd'hui à 14 h », « demain à 14 h », « jeu. 17/12 à 14 h » */
+function quandCourt(q,avecH){ const a=new Date(); a.setHours(0,0,0,0); const j=new Date(q); j.setHours(0,0,0,0); const n=Math.round((j-a)/864e5);
+  const jour=n===0?"aujourd'hui":n===1?"demain":n===-1?"hier":jcourt(q); return jour+(avecH?" à "+hfr(q):""); }
+function etapes(d,S,ty){ const k=S.k, now=new Date(), auj=new Date(); auj.setHours(0,0,0,0); const R=[];
+  ETAPES.forEach(E=>{
+    if(E.id==="cre"&&ty==="Inhumation"||E.id==="inh"&&ty==="Crémation") return;
+    if(!ty&&(E.id==="cre"||E.id==="inh")) return;                                   // type pas connu : une seule ligne plus bas
+    const P=d.plan.filter(p=>E.plan.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0)), pf=P.find(p=>p.fait), pq=P.find(p=>p.quand&&!p.fait)||P.find(p=>p.quand);
+    const pj=preuveJournal(d,E);
+    let quand=null, avecH=false;
+    if(pq&&pq.quand){ quand=pq.quand; avecH=!!(quand.getHours()||quand.getMinutes()); }
+    else if(E.d&&k[E.d]){ const j=pJour(k[E.d]), m=pMin(k[E.h]); if(j){ quand=new Date(j); if(m!=null){ quand.setHours(Math.floor(m/60),m%60,0,0); avecH=true; } } }
+    const lieu=pq&&pq.lieu||(E.id==="cer"?String(k.cerL||"").replace(" · ",", "):E.id==="cre"&&k.crema?"crématorium de "+k.crema:E.id==="inh"&&(k.cim||d.cim)?"cimetière de "+(k.cim||d.cim):"");
+    const r={id:E.id,e:E.e,l:E.l,lieu,quand,avecH,manque:pq&&pq.manque||""};
+    if(E.id==="cer"&&k.cer==="Non"&&!P.length){ r.st="non"; r.txt="pas de cérémonie"; }
+    else if(pf||pj){ const q=pf&&pf.quand||pj; r.st="ok"; r.txt="✓ faite"+(q?" "+(quandCourt(q,false)==="aujourd'hui"||quandCourt(q,false)==="hier"?quandCourt(q,false):"le "+jcourt(q)):""); r.src=pf?"Planning":"Journal"; }
+    else if(quand&&(avecH?quand>now:quand>=auj)){ r.st="prev"; r.txt="prévue "+(/^(aujourd|demain)/.test(quandCourt(quand,avecH))?"":"le ")+quandCourt(quand,avecH); }
+    else if(quand){ r.st="conf"; r.txt="à confirmer"; r.sous="était prévue "+(quandCourt(quand,false)==="hier"?"":"le ")+quandCourt(quand,avecH)+" : rien n'est noté comme fait"; }
+    else{ r.st="rien"; r.txt=E.id==="sor"?"pas encore notée":"pas encore de date"; }
+    if(E.id==="sor"&&r.st==="rien"&&!S.src&&!d.plan.length) return;               // dossier vide : on ne remplit pas l'écran de « rien »
+    R.push(r); });
+  if(!ty) R.push({id:"typ",e:"🕯️",l:"Crémation ou inhumation",st:"rien",txt:"pas encore choisi",sous:"À dire dans l'Info de dossier"});
+  return R; }
+function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.find(r=>(r.id==="cre"||r.id==="inh")&&r.st==="ok");
+  if(!S.src&&!d.plan.length){ el.hidden=true; el.innerHTML=""; return; }               // rien de connu : l'Info de dossier (en bleu) dit par où commencer
+  const L=[];
+  if(!fin) L.push({e:"🛏️",l:"Repose",st:k.repos?"":"rien",txt:k.repos?(REPOS_LIEU[k.repos]||k.repos):"lieu pas encore noté"});
+  R.forEach(r=>L.push(r));
+  /* la prochaine chose à faire : d'abord ce qui est à confirmer (c'est passé), sinon l'étape prévue la plus proche */
+  const conf=R.filter(r=>r.st==="conf").sort((a,b)=>a.quand-b.quand)[0], prev=R.filter(r=>r.st==="prev").sort((a,b)=>a.quand-b.quand)[0];
+  let pro="", sous="";
+  if(conf){ pro="Vérifier que la "+conf.l.toLowerCase()+" a bien été faite"; sous="Elle était prévue "+quandCourt(conf.quand,conf.avecH)+". Faite : la noter « Fait » au Planning."; }
+  else if(prev){ pro=maj1(prev.l.toLowerCase())+" "+quandCourt(prev.quand,prev.avecH)+(prev.lieu?", "+prev.lieu:"");
+    sous=prev.manque==="porteurs"?"Il manque encore les porteurs au Planning.":prev.manque==="accompagnant"?"Il manque encore l'accompagnant au Planning.":""; }
+  else if(!(d.fait.info||d.fait.infoPoste)) pro="Remplir l'Info de dossier : le repos, la mise en bière, la cérémonie, le cimetière";
+  else if(fin) pro=ty==="Inhumation"?"Les obsèques sont passées : suivre la marbrerie (fermeture du caveau, gravure, monument si prévu)":"Les obsèques sont passées : suivre l'urne";
+  else if(R.some(r=>r.st==="rien"&&r.id!=="sor")) pro="Poser les dates qui manquent dans l'Info de dossier";
+  el.innerHTML=`<section class="card etat" aria-label="Où en est le défunt">`
+    +L.map(r=>`<div class="ets"><i aria-hidden="true">${r.e}</i><span class="l">${esc(r.l)}</span><span class="v ${r.st||""}">${r.st==="conf"?`<b>${esc(r.txt)}</b>`:esc(r.txt)}${r.sous?`<small>${esc(r.sous)}</small>`:r.lieu&&r.st!=="non"?`<small>${esc(maj1(r.lieu))}</small>`:""}</span></div>`).join("")
+    +`</section>`+(pro?`<p class="prochain" id="dPro">👉 Prochaine chose à faire : ${esc(pro)}${sous?`<small>${esc(sous)}</small>`:""}</p>`:"");
+  el.hidden=false; }
+
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
 const ETAPE={N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
 let FILTOUT=false;
@@ -614,11 +725,18 @@ function finSuivi(d,l){ if(l.t==="k") return pastille("ok","✓ Terminé");
   if(a===null) return pastille("inf","Terminé · appel non vérifié");
   return l.t!=="u"&&l.cloture&&window.PFAPPELS&&l.cloture<PFAPPELS.S_COUPE?pastille("inf","Terminé"):pastille("inf","Terminé · appel non noté"); }
 function voirSuivis(d){ const S=PLUS.suiv?PLUS.suiv.filter(l=>garde(l.nom)&&memeDefunt(d,l.nom)):[], KO=PLUS.suivKO||new Set();
-  $("suivis").innerHTML=SUIVIS.map(([e,t,k])=>{ const L=S.filter(l=>l.t===k).sort((a,b)=>(a.fini?1:0)-(b.fini?1:0)), l=L[0], n=L.length-1;
+  const ty=typeDe(d), U=UTILES[ty], marbre=ty==="Inhumation";
+  const ligne=([e,t,k])=>{ const L=S.filter(l=>l.t===k).sort((a,b)=>(a.fini?1:0)-(b.fini?1:0)), l=L[0], n=L.length-1;
     const ko=PLUS.suivErr||KO.has(k);
     const sous=l?`<span class="et${l.clos?" cl":""}">${esc(l.lib)}</span>${l.action&&!l.fini?`<span>${esc(l.action)}</span>`:""}${n>0?`<span>et ${n} autre${n>1?"s":""} ligne${n>1?"s":""}</span>`:""}`
-      :ko?`<span class="ko">⚠️ Tableau illisible pour l'instant : rien n'est affirmé ici. Ouvrez le suivi pour voir.</span>`:"";
-    return `<a class="row sv" href="${esc(DEMO?"suivi/?demo&t="+k+"#defunt="+encodeURIComponent(nomDe(d)):vers("suivi/?t="+k))}"><span class="se" aria-hidden="true">${e}</span><span class="rn"><b>${esc(t)}</b>${sous}</span>${l&&l.fini&&!l.clos?`<span class="rp">${finSuivi(d,l)}</span>`:""}<em aria-hidden="true">›</em></a>`; }).join(""); }
+      :ko?`<span class="ko">⚠️ Tableau illisible pour l'instant : rien n'est affirmé ici. Ouvrez le suivi pour voir.</span>`
+      :k==="k"&&marbre?`<span>À suivre pour une inhumation : ouverture et fermeture du caveau, gravure, monument si prévu.</span>`:"";
+    return `<a class="row sv" href="${esc(DEMO?"suivi/?demo&t="+k+"#defunt="+encodeURIComponent(nomDe(d)):vers("suivi/?t="+k))}"><span class="se" aria-hidden="true">${e}</span><span class="rn"><b>${esc(t)}</b>${sous}</span>${l&&l.fini&&!l.clos?`<span class="rp">${finSuivi(d,l)}</span>`:""}<em aria-hidden="true">›</em></a>`; };
+  /* utile pour ce type, ou une ligne existe déjà pour ce défunt : devant ; le reste derrière « Autre chose… » */
+  const ordre=U?SUIVIS.slice().sort((a,b)=>(U.suiv.indexOf(a[2])+1||9)-(U.suiv.indexOf(b[2])+1||9)):SUIVIS,
+    devant=x=>!U||U.suiv.includes(x[2])||S.some(l=>l.t===x[2]), A=ordre.filter(devant), B=ordre.filter(x=>!devant(x));
+  $("suivis").innerHTML=A.map(ligne).join("");
+  autre("suivisAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne pour ce dossier.":"Crémation : ces suivis ne servent pas d'habitude.",B.length?`<div class="card list">${B.map(ligne).join("")}</div>`:""); }
 
 /* ---------- ⚱️ les gestes de l'urne (lib/gestes.js) : pas pour une inhumation sans urne au Planning ---------- */
 const gestesUtiles=d=>d.type!=="Inhumation"||d.plan.some(p=>URNES.includes(p.type));
@@ -628,10 +746,19 @@ function voir(){ const d=CUR; if(!d) return;
   $("dS").textContent=sousTitre(d);
   $("tNec").href=vers("necro/",[["deces",d.dd],["obs",d.obs],["cim",d.cim]]); $("sNec").innerHTML=etatNecro(d);
   $("tInf").href=vers("info-dossier/",[["id",d.id||""]]); $("sInf").innerHTML=etatInfo(d);
+  $("oInf").textContent=d.fait.info||d.fait.infoPoste?"Modifier ›":d.cours.info||d.sais?"Reprendre ›":"Remplir ›";
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
   const c=conseil(d); ["tNec","tInf","tPla"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
   $("dI").textContent=c?"En bleu : la suite conseillée. Rien n'est obligatoire.":"Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.";
-  $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
+  const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
+  /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
+  const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};
+  const bon=([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",S.k.cim||d.cim],["type",ty],["scel",sc.utile?"1":"0"]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`,
+    devant=x=>!U||U.bons.includes(x[4])||(x[3]&&(d.fait[x[3]]||d.cours[x[3]]));        // déjà commencé ou fait : toujours devant
+  $("bons").innerHTML=BONS.filter(devant).map(bon).join("");
+  autre("bonsAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne ni de crématorium pour ce dossier.":ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
+    BONS.filter(x=>!devant(x)).length?`<div class="bons">${BONS.filter(x=>!devant(x)).map(bon).join("")}</div>`:"");
+  voirEtat(d,S,ty);
   voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;

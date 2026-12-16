@@ -16,6 +16,7 @@
      ?demo : exemples inventés, rien ne part. Aucun fond sombre. La page n'écrit nulle part : elle envoie un mail, c'est tout. -->
 <script src="lib/dossiers-appli.js"></script>
 <script src="lib/gestes.js"></script>
+<script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) -->
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
@@ -71,6 +72,29 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 .dem button:hover{border-color:#0071e3}
 .dem button.on{border-color:#0071e3;box-shadow:0 0 0 2px #0071e3;background:#f5faff}
 #dChamps{margin-top:14px}
+/* 16/12 (Nathan) : seulement les demandes utiles pour ce dossier ; les autres derrière « Autre chose… » (rien ne disparaît) */
+.dem .plusD{justify-content:center;border-style:dashed;color:#0071e3;font-weight:700;font-size:16px;min-height:74px}
+#demNote{margin:10px 2px 0;color:#6e6e73;font-size:14px}#demNote:empty{display:none}
+/* 16/12 (Nathan : « dommage qu'on ne puisse pas voir les scans en grand ») : l'aperçu en grand, dans la page.
+   Le scan est lu dans la boîte contact@ (Microsoft) et dessiné ici même : il ne part chez personne d'autre. Fond clair, jamais noir. */
+#scR .s .v{cursor:zoom-in;position:relative}
+#scR .s .v:after{content:"🔍";position:absolute;right:6px;bottom:6px;font-size:15px;background:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#scR .s .j{display:block;width:100%;margin-top:6px;border:1px solid #cfe3fb;background:#fff;color:#0071e3;border-radius:10px;font-weight:700;font-size:15px;min-height:44px;padding:6px}
+#scR .s.on .j{background:#e4f8ea;border-color:#bfe8cb;color:#187a33}
+#grand{position:fixed;inset:0;z-index:1000;background:rgba(245,245,247,.97);display:flex;flex-direction:column}
+#grand .gh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e5e5ea;background:#fff}
+#grand .gh b{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grand .gh span{color:#6e6e73;font-size:14px;white-space:nowrap}
+#grand .gh .sp{flex:1}
+#grand button{font:inherit;min-height:44px;min-width:44px;border-radius:12px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;font-weight:700;padding:6px 14px;cursor:pointer}
+#grand button.x{font-size:20px;padding:6px 12px}
+#grand button.jg{border-color:#cfe3fb;color:#0071e3}
+#grand button:disabled{opacity:.35;cursor:default}
+#grand .gp{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px;touch-action:pan-y pinch-zoom}
+#grand .gp canvas,#grand .gp .papier{width:100%;max-width:900px;height:auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);border-radius:6px}
+#grand .gp .papier{aspect-ratio:1/1.414;padding:40px}#grand .gp .papier b{display:block;font-size:22px;margin:0 0 20px}#grand .gp .papier i{height:10px;margin:14px 0}
+#grand .gp .att{color:#6e6e73;font-size:16px;margin-top:40px}
+@media(max-width:640px){#grand .gh{flex-wrap:wrap}#grand .gh b{flex-basis:100%;order:-1}#grand .gp{padding:8px}}
 .aide{color:#6e6e73;font-size:14px;margin:8px 2px 0}
 #drop{border:2px dashed #b9d6f7;background:#f7fbff;border-radius:16px;padding:22px 16px;text-align:center;color:#0071e3;font-weight:600;cursor:pointer}
 #drop.sur{background:#e8f1fd;border-color:#0071e3}
@@ -82,7 +106,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #scR .s{flex:none;width:148px;border:1px solid #e5e5ea;border-radius:14px;background:#fff;padding:8px;text-align:left;color:#1d1d1f}
 #scR .s:hover{border-color:#0071e3}
 #scR .s.on{border-color:#0071e3;box-shadow:0 0 0 2px #0071e3;background:#f5faff}
-#scR .s .v{height:150px;border-radius:8px;background:#f5f5f7;overflow:hidden;display:grid;place-items:center;color:#86868b;font-size:13px}
+#scR .s .v{display:grid;width:100%;height:150px;border:0;padding:0;font:inherit;border-radius:8px;background:#f5f5f7;overflow:hidden;place-items:center;color:#86868b;font-size:13px}
 #scR .s .v canvas{width:100%;height:100%;object-fit:contain;background:#fff}
 #scR .s b{display:block;font-size:13.5px;margin-top:6px}#scR .s span{display:block;font-size:12.5px;color:#6e6e73}
 #scR .vide{color:#86868b;font-size:14px}
@@ -152,6 +176,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 <section class="card" id="cDem">
   <h2><i id="n3">3</i>La demande</h2>
   <div class="dem" id="dem"></div>
+  <p id="demNote"></p>
   <div id="dChamps"></div>
 </section>
 
@@ -276,9 +301,9 @@ function poserDefunt(x,src){ D.sexe=x.sexe==="F"||x.sexe==="M"?x.sexe:(D.sexe||"
   $("prenom").value=cap(D.prenom); $("nom").value=D.nom.toUpperCase(); $("dq").value=""; $("dSug").innerHTML="";
   // ce que le dossier sait déjà sert de point de départ (modifiable)
   if(x.cim&&!V.cim) V.cim=x.cim;
-  maj(); dessinerChamps(); mairiesVite(); }
+  maj(); dessinerChamps(); mairiesVite(); dessinerDem(); }
 function retrouver(){ if(!D.nom||!DEFUNTS.length) return; const k=cle(D.nom)+"|"+cle(D.prenom); const x=DEFUNTS.find(d=>cle(d.nom)+"|"+cle(d.prenom)===k);
-  if(x){ if(!D.sexe&&(x.sexe==="F"||x.sexe==="M")) D.sexe=x.sexe; D.dossier=x; if(x.cim&&!V.cim){ V.cim=x.cim; if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); } maj(); mairiesVite(); } }
+  if(x){ if(!D.sexe&&(x.sexe==="F"||x.sexe==="M")) D.sexe=x.sexe; D.dossier=x; if(x.cim&&!V.cim){ V.cim=x.cim; if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); } maj(); mairiesVite(); dessinerDem(); } }
 $("sexe").addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; D.sexe=b.dataset.s; maj(); });
 $("prenom").addEventListener("input",()=>{ D.prenom=$("prenom").value.trim(); maj(); });
 $("nom").addEventListener("input",()=>{ D.nom=$("nom").value.trim(); maj(); });
@@ -290,7 +315,7 @@ $("dq").addEventListener("input",()=>{ const q=cle($("dq").value); const box=$("
 $("dSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) poserDefunt(DEFUNTS[+b.dataset.i],"liste"); });
 $("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=null; D.deLaPorte=false; $("prenom").value=$("nom").value="";
   try{ history.replaceState(history.state,"",location.pathname+location.search); }catch(x){}
-  maj(); $("dq").focus(); $("cDef").scrollIntoView({block:"start",behavior:"smooth"}); });
+  maj(); dessinerDem(); $("dq").focus(); $("cDef").scrollIntoView({block:"start",behavior:"smooth"}); });
 
 // ===================== 2. La mairie =====================
 function choisirMairie(m){ M=m?{...m}:null; $("mq").value=""; $("mSug").innerHTML=""; $("mAutre").hidden=true; $("mMail").value="";
@@ -323,8 +348,30 @@ function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden
 $("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) choisirMairie(MAIRIES.find(m=>m.commune===b.dataset.c)); });
 
 // ===================== 3. La demande =====================
-$("dem").innerHTML=DEMANDES.filter(d=>!d.essai||TQ||DEMO).map(d=>'<button type="button" data-d="'+d.id+'"><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b><span>'+esc(d.sous)+'</span></div></button>').join("");
+/* 16/12/2026 (Nathan : « pas besoin de scellés de police quand c'est une inhumation ») : la page du défunt dit le type
+   d'obsèques et la règle des scellés (après le dièse : &type=Inhumation&scel=0, règle dans lib/scelles.js, CGCT L. 2213-14
+   et R. 2213-45). Inhumation : pas de scellés ni d'urne proposés ; crémation : scellés, urne, dispersion ; type inconnu : tout.
+   Le reste attend derrière « Autre chose… », pour les cas particuliers. */
+const UTILES={Inhumation:["dc","fi","in","se","au"],Crémation:["dc","sc","ur","di","se","au"]};
+let DEM_TOUT=false;
+function typeDos(){ const T=window.PFSCEL?PFSCEL.type:(x=>""), h=(()=>{ try{ return new URLSearchParams(location.hash.slice(1)); }catch(e){ return new URLSearchParams(); } })();
+  return T(h.get("type")||Q.get("type"))||T(D.dossier&&D.dossier.type); }
+function scelUtile(){ const h=(()=>{ try{ return new URLSearchParams(location.hash.slice(1)); }catch(e){ return new URLSearchParams(); } })(), v=h.get("scel")||Q.get("scel");
+  if(v==="0"||v==="1") return v==="1";
+  return window.PFSCEL?PFSCEL.utile({type:typeDos(),cim:V.cim||(D.dossier&&D.dossier.cim)}).utile:true; }
+function demUtiles(){ const ty=typeDos(), sc=scelUtile(), L=DEMANDES.filter(d=>!d.essai||TQ||DEMO);
+  const ok=d=>d.id==="sc"?sc:(!UTILES[ty]||UTILES[ty].includes(d.id));
+  return {ty,sc,A:L.filter(d=>ok(d)||(R&&R.id===d.id)),B:L.filter(d=>!ok(d)&&!(R&&R.id===d.id))}; }
+function dessinerDem(){ const {ty,sc,A,B}=demUtiles(), bt=d=>'<button type="button" data-d="'+d.id+'"'+(R&&R.id===d.id?' class="on"':'')+'><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b><span>'+esc(d.sous)+'</span></div></button>';
+  const vus=DEM_TOUT?A.concat(B):A;
+  $("dem").innerHTML=vus.map(bt).join("")+(B.length&&!DEM_TOUT?'<button type="button" class="plusD" id="demPlus" aria-expanded="false">Autre chose… ('+B.length+')</button>':'');
+  const pq=!sc&&!vus.some(d=>d.id==="sc")?(ty==="Inhumation"?"Inhumation dans la commune : pas de scellés à demander (CGCT L. 2213-14).":"Pas de scellés à demander pour ce dossier (CGCT L. 2213-14).")+" Un cas particulier ? « Autre chose… »."
+    :ty==="Crémation"&&!DEM_TOUT&&B.length?"Crémation : seules les demandes utiles sont affichées.":"";
+  $("demNote").textContent=pq;
+  const p=$("demPlus"); if(p) p.onclick=()=>{ DEM_TOUT=true; dessinerDem(); const b=document.querySelector('#dem [data-d="'+B[0].id+'"]'); if(b) b.focus(); }; }
+dessinerDem();
 $("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d);
+  document.querySelectorAll("#dem button").forEach(x=>x.classList.toggle("on",x===b));
   R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
   if(M&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
   dessinerChamps(); maj(); });
@@ -450,25 +497,56 @@ async function lireScansRecus(){
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,recu:m.receivedDateTime,cats:m.categories||[]})); }
   SCR=out; dessinerScR(); }
 function dessinerScR(){ const box=$("scR"); box.hidden=false;
-  box.innerHTML='<div class="t">📎 SCANS REÇUS : cliquez pour joindre (ils seront rangés au nom du défunt)<a href="scans.html">Tous les scans ›</a></div>'
-   +(SCR.length?'<div class="l">'+SCR.map((x,i)=>'<button type="button" class="s'+(PJ.some(f=>f._scan===x)?" on":"")+'" data-sc="'+i+'"><div class="v">'+(x.demo?'<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i></div>':'<span>…</span>')+'</div><b>'+(PJ.some(f=>f._scan===x)?"✓ Joint":"＋ Joindre")+'</b><span>'+quandScan(x.recu)+'</span></button>').join("")+'</div>'
+  /* 16/12 : toucher le scan = le voir EN GRAND ; « ＋ Joindre » dessous (ou dans l'aperçu) = le joindre */
+  box.innerHTML='<div class="t">📎 SCANS REÇUS : touchez un scan pour le voir en grand, puis « Joindre » (ils seront rangés au nom du défunt)<a href="scans.html">Tous les scans ›</a></div>'
+   +(SCR.length?'<div class="l">'+SCR.map((x,i)=>'<div class="s'+(PJ.some(f=>f._scan===x)?" on":"")+'" data-i="'+i+'"><button type="button" class="v" data-voir="'+i+'" aria-label="Voir en grand le scan reçu '+esc(quandScan(x.recu))+'">'+(x.demo?'<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i></div>':'<span>…</span>')+'</button><span>'+quandScan(x.recu)+'</span><button type="button" class="j" data-sc="'+i+'">'+(PJ.some(f=>f._scan===x)?"✓ Joint":"＋ Joindre")+'</button></div>').join("")+'</div>'
      :'<div class="vide">Aucun scan à ranger ces 7 derniers jours.</div>');
   vignettes(); }
 async function octetsScan(x){ if(x.bytes) return x.bytes; const t=await token(["Mail.ReadWrite"],false);
   const r=await fetch(GR+"me/messages/"+encodeURIComponent(x.id)+"/attachments/"+encodeURIComponent(x.att)+"/$value",{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("scan "+r.status);
   x.bytes=new Uint8Array(await r.arrayBuffer()); return x.bytes; }
-async function vignettes(){ for(const [i,x] of SCR.entries()){ if(x.demo) continue; const v=document.querySelector('#scR [data-sc="'+i+'"] .v'); if(!v||v.querySelector("canvas")) continue;
+async function vignettes(){ for(const [i,x] of SCR.entries()){ if(x.demo) continue; const v=document.querySelector('#scR [data-i="'+i+'"] .v'); if(!v||v.querySelector("canvas")) continue;
     try{ if(x.cv){ v.innerHTML=""; v.appendChild(x.cv); continue; }
       if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
       const doc=await pdfjs.getDocument({data:(await octetsScan(x)).slice(0),isEvalSupported:false}).promise, pg=await doc.getPage(1), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:260/v1.width});
       const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; x.cv=c; v.innerHTML=""; v.appendChild(c); }
     catch(e){ console.warn("vignette",e); v.textContent="PDF"; } } }
-$("scR").addEventListener("click",async e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; const x=SCR[+b.dataset.sc];
+$("scR").addEventListener("click",e=>{ const v=e.target.closest("[data-voir]"); if(v) voirGrand(+v.dataset.voir); });
+async function joindreScan(x){
   const i=PJ.findIndex(f=>f._scan===x); if(i>=0){ PJ.splice(i,1); dessinerPj(); dessinerScR(); maj(); return; }
   try{ const by=DEMO?new Uint8Array([37,80,68,70]):await octetsScan(x); const d=new Date(x.recu);
     const f=new File([by],propreF((nomDef()||"Scan")+" – scan du "+p2(d.getDate())+"-"+p2(d.getMonth()+1))+(PJ.filter(z=>z._scan).length?" ("+(PJ.filter(z=>z._scan).length+1)+")":"")+".pdf",{type:"application/pdf"});
     await ajouter([f]); const g=PJ.find(z=>z.name===f.name&&!z._scan); if(g) g._scan=x; dessinerPj(); dessinerScR(); maj(); }
-  catch(x2){ dire("⚠️ Ce scan n'a pas pu être joint ("+esc(String(x2&&x2.message||x2).slice(0,60))+").",true); } });
+  catch(x2){ dire("⚠️ Ce scan n'a pas pu être joint ("+esc(String(x2&&x2.message||x2).slice(0,60))+").",true); } }
+$("scR").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(b) joindreScan(SCR[+b.dataset.sc]); });
+/* ---------- 🔍 l'aperçu EN GRAND (16/12/2026) ----------
+   Le PDF vient de la boîte contact@ (Graph, octetsScan : la même lecture que la vignette) et il est dessiné ici, page par page,
+   par pdf.js rangé dans le site (lib/pdfjs) : aucun service extérieur, rien ne sort de l'espace Microsoft de l'agence.
+   ✕ ou Échap pour fermer ; ‹ › (ou les flèches du clavier, ou glisser le doigt) pour passer d'un scan à l'autre. */
+let GRAND=-1, GRAND_RETOUR=null;
+async function voirGrand(i){ if(i<0||i>=SCR.length) return; const x=SCR[i]; GRAND=i;
+  let ov=$("grand"); if(!ov){ GRAND_RETOUR=document.activeElement; ov=document.createElement("div"); ov.id="grand"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Scan en grand"); document.body.appendChild(ov); document.documentElement.style.overflow="hidden";
+    ov.addEventListener("click",e=>{ const b=e.target.closest("[data-g]"); if(!b) return; const a=b.dataset.g;
+      if(a==="x") fermerGrand(); else if(a==="p") voirGrand(GRAND-1); else if(a==="n") voirGrand(GRAND+1); else if(a==="j"){ joindreScan(SCR[GRAND]).then(()=>{ if($("grand")) voirGrand(GRAND); }); } });
+    let x0=null, y0=null; ov.addEventListener("touchstart",e=>{ if(e.touches.length===1){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; } else x0=null; },{passive:true});
+    ov.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+      if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)) voirGrand(GRAND+(dx<0?1:-1)); },{passive:true}); }
+  const joint=PJ.some(f=>f._scan===x);
+  ov.innerHTML='<div class="gh"><button type="button" class="x" data-g="x" aria-label="Fermer l\'aperçu">✕</button><b>Scan reçu '+esc(quandScan(x.recu).replace(/^A/,"a").replace(/^H/,"h").replace(/^L/,"l"))+'</b><span>'+(i+1)+' / '+SCR.length+'</span><span class="sp"></span>'
+    +'<button type="button" data-g="p" aria-label="Scan précédent"'+(i>0?"":" disabled")+'>‹</button><button type="button" data-g="n" aria-label="Scan suivant"'+(i<SCR.length-1?"":" disabled")+'>›</button>'
+    +'<button type="button" class="jg" data-g="j">'+(joint?"✓ Joint · retirer":"＋ Joindre")+'</button></div><div class="gp" id="gp" tabindex="-1"><p class="att">Ouverture du scan…</p></div>';
+  ov.querySelector(".x").focus();
+  const gp=$("gp");
+  if(x.demo){ gp.innerHTML='<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i><i></i><i style="width:55%"></i><i></i><i style="width:80%"></i></div>'; return; }
+  try{ if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
+    const doc=await pdfjs.getDocument({data:(await octetsScan(x)).slice(0),isEvalSupported:false}).promise; if(GRAND!==i||!$("grand")) return;
+    gp.innerHTML=""; const larg=Math.min(900,gp.clientWidth-16)*Math.min(2,window.devicePixelRatio||1);
+    for(let n=1;n<=Math.min(doc.numPages,12);n++){ const pg=await doc.getPage(n), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:larg/v1.width});
+      const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; c.setAttribute("aria-label","Page "+n); gp.appendChild(c);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; if(GRAND!==i||!$("grand")) return; } }
+  catch(e){ console.warn("aperçu",e); if(GRAND===i&&$("gp")) $("gp").innerHTML='<p class="att">Ce scan ne s\'affiche pas ici. Ouvrez-le dans « Tous les scans ».</p>'; } }
+function fermerGrand(){ const ov=$("grand"); if(!ov) return; ov.remove(); GRAND=-1; document.documentElement.style.overflow=""; try{ (GRAND_RETOUR&&document.contains(GRAND_RETOUR)?GRAND_RETOUR:$("scR")).focus(); }catch(e){} }
+document.addEventListener("keydown",e=>{ if(!$("grand")) return; if(e.key==="Escape"){ e.preventDefault(); fermerGrand(); } else if(e.key==="ArrowLeft") voirGrand(GRAND-1); else if(e.key==="ArrowRight") voirGrand(GRAND+1); });
 async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan); if(!L.length||DEMO) return L.length;
   let ok=0; const t=await token(["Files.ReadWrite"],true);
   for(const f of L){ const x=f._scan; try{ const ch=cheminScan(x.recu,typeDem);
@@ -514,7 +592,7 @@ if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : 
   const dm=DEMANDES.find(x=>x.id===arg("demande"));
   if(dm){ R=dm; R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=c.def.slice(); });
     ["jour","heure","cim","lieu","du","au","mebJ","mebH","cerJ","cerH"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
-    const b=document.querySelector('#dem [data-d="'+dm.id+'"]'); if(b) b.classList.add("on"); dessinerChamps(); }
+    dessinerDem(); dessinerChamps(); }
   if(n&&arg("geste")) GESTE={nom:n,id:arg("geste")}; })();
 maj(); charger(false);
 </script>
