@@ -176,7 +176,8 @@ const STEPS=[
  {id:"defunt",t:"Défunt",ico:"🕊️",ok:()=>!!(d.civ&&d.nom.trim()),
   sum:()=>`${d.civ} ${d.nom}${d.deces?" · décédé"+(d.civ==="Madame"?"e":"")+" le "+d.deces:""}`,
   html:()=>`${seg("civ",["Monsieur","Madame"])}
-   <label class="l">Prénom NOM</label><div class="ac"><input class="t" data-k="nom" value="${esc(d.nom)}" placeholder="Tapez son nom : s'il est déjà rentré, tout se remplit" autocomplete="off"></div>
+   <label class="l">✍️ NOM</label><div class="ac"><input class="t" data-k="_nN" value="${esc(nomCoupe(d.nom).N)}" placeholder="DUPONT : s'il est déjà rentré, il est proposé" autocomplete="off"></div>
+   <label class="l">✍️ Prénom</label><input class="t" data-k="_nP" value="${esc(nomCoupe(d.nom).P)}" placeholder="Jean" autocomplete="off">
    ${d.civ==="Madame"?`<label class="l">Née (nom de naissance)</label><input class="t" data-k="nee" value="${esc(d.nee)}" placeholder="MARTIN">`:""}
    <div class="row"><div><label class="l">Naissance</label>${dIn("naiss","12/05/1940")}</div><div><label class="l">Décès</label>${dIn("deces","13/12")}</div></div>
    <label class="l">👨‍👩‍👧 Famille (pouvoir)</label><input class="t" data-k="fam" value="${esc(d.fam)}" placeholder="Mme Marie DUPONT, épouse">`},
@@ -290,7 +291,11 @@ function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTx
 
 // ===================== Saisie =====================
 function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); x.setDate(x.getDate()-1); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
-function setK(k,v,re){ if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (Nathan) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+/* 16/12 soir (Nathan) : NOM et Prénom dans deux cases, le NOM d'abord ; la fiche garde un seul « Prénom NOM » (d.nom). */
+function nomCoupe(t){ const w=String(t||"").trim().split(/\s+/).filter(Boolean); if(!w.length) return {P:"",N:""};
+  let i=w.length; while(i>0&&/\p{Lu}/u.test(w[i-1])&&w[i-1]===w[i-1].toUpperCase()) i--; if(i===w.length||(i===0&&w.length>1)) i=w.length-1;
+  return {P:w.slice(0,i).join(" "),N:w.slice(i).join(" ")}; }
+function setK(k,v,re){ if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (Nathan) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
@@ -307,7 +312,7 @@ function bind(){
     i.addEventListener("change",()=>{ if(["CERC","CAP","EMB"].includes(i.dataset.list)) setK(k,i.value.trim(),false); });
     i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value,i.dataset.k==="deces"||i.dataset.k==="naiss"); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } }
       if(i.dataset.h){ const p=pHeure(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); } document.querySelectorAll(`[data-hq="${k}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===d[k])); } };
-    if(i.dataset.list) acBind(i,i.dataset.list); if(k==="nom"&&window.PFNOMDEF) PFNOMDEF(i); });
+    if(i.dataset.list) acBind(i,i.dataset.list); if(k==="_nN"&&window.PFNOMDEF) PFNOMDEF(i); });
   document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const hd=document.querySelector(`[data-hd="${b.dataset.cal}"]`), p=pDate(d[b.dataset.cal]); if(p) hd.value=`${p.d.getFullYear()}-${pad(p.d.getMonth()+1)}-${pad(p.d.getDate())}`; try{ hd.showPicker(); }catch(x){ hd.style.opacity=1; hd.style.pointerEvents="auto"; hd.focus(); } });
   document.querySelectorAll("[data-hd]").forEach(hd=>hd.onchange=()=>{ const [y,m,j]=hd.value.split("-"); if(y) setK(hd.dataset.hd,`${j}/${m}/${y}`,true); });
   const s=$("send"); if(s) s.onclick=send;
@@ -538,15 +543,15 @@ function lierRecherche(i,HOST,MODE){ let box=null, L=[], idx=0; const close=()=>
     if(n<0&&MODE==="nom") return;   // on continue à la main : le nom tapé est déjà dans la fiche
     if(n<0){ if(d.nom&&d.nom!==i.value.trim()){ garder(); d=blank(); } d.nom=i.value.trim(); d.dosId=0; save(); cur=0; render("civ"); DOSN.textContent="➕ Nouveau défunt : il sera ajouté à l'appli à l'envoi"; return; }
     const x=L[n];
-    if(x.p){ garder(); d=blank(); d.nom=x.p.nom; save(); i.value=d.nom; await reprendrePartage(); return; }
-    if(x.o){ garder(); d=blank(); depuisNecro(x.o,false); save(); i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); reprendrePartage(); return; }
-    await prendreDossier(x); save(); i.value=x.f.Defunt; DOSQ.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); reprendrePartage(); }
+    if(x.p){ garder(); d=blank(); d.nom=x.p.nom; save(); if(MODE==="nom") render(); else i.value=d.nom; await reprendrePartage(); return; }
+    if(x.o){ garder(); d=blank(); depuisNecro(x.o,false); save(); if(MODE!=="nom") i.value=d.nom; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); DOSN.textContent="📰 Repris de : "+((x.o.outils||[]).join(", ")||"la saisie"); reprendrePartage(); return; }
+    await prendreDossier(x); save(); if(MODE!=="nom") i.value=x.f.Defunt; DOSQ.value=x.f.Defunt; cur=STEPS.findIndex(s=>!s.ok()); if(cur<0) cur=5; render(); reprendrePartage(); }
 }
 lierRecherche(DOSQ,DOSBOX,"barre");
 window.PFNOMDEF=i=>{ if(i.dataset.pfRech) return; i.dataset.pfRech="1"; lierRecherche(i,i.parentNode,"nom"); };
 /* « Changer de défunt » (bandeau) : la fiche à l'écran est mise de côté, on repart du champ « Prénom NOM » */
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#pfdBan button"); if(!b) return; ev.stopImmediatePropagation(); ev.preventDefault();
-  garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); setTimeout(()=>{ const n=document.querySelector('input.t[data-k="nom"]'); if(n){ n.scrollIntoView({block:"center",behavior:"smooth"}); n.focus(); } },120); },true);
+  garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); setTimeout(()=>{ const n=document.querySelector('input.t[data-k="_nN"]'); if(n){ n.scrollIntoView({block:"center",behavior:"smooth"}); n.focus(); } },120); },true);
 // un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
 async function prendreDossier(x){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
   if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
