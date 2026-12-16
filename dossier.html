@@ -324,7 +324,7 @@ dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script>
-<script src="lib/inscrire-dossier.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/photo-defunt.js"></script><script src="lib/recap-famille.js"></script><!-- 💌 16/12 : un seul récap par famille, envoyé / à renvoyer / ce qui manque --><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
+<script src="lib/inscrire-dossier.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script><script src="lib/scans-defunt.js"></script><!-- 📎 Scans + 📁 Son dossier (16/12 soir) --><script src="lib/photo-defunt.js"></script><script src="lib/recap-famille.js"></script><!-- 💌 16/12 : un seul récap par famille, envoyé / à renvoyer / ce qui manque --><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
 <script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
 "use strict";
@@ -1026,6 +1026,8 @@ function voir(){ const d=CUR; if(!d) return;
   autre("bonsAutre","Autre chose…",ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
     derriere.length?`<div class="bons">${derriere.map(bon).join("")}</div>`:"");
   voirEtat(d,S,ty,c); voirCom(d);
+  /* 16/12 soir (Nathan) : 📎 Scans à attribuer + 📁 son dossier OneDrive (Défunts › NOM Prénom), sous les boutons */
+  if(window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{});
   /* 16/12 18 h 58 (Nathan : « les petites annotations, pourquoi tu les laisses ? ») : sous les boutons, seulement un statut court */
   $("sPla").textContent=""; $("sBon").textContent=""; $("sInf").textContent=d.fait.info||d.fait.infoPoste?"✓ Envoyée":"";
   $("sFM").textContent=/imprim/i.test($("sFM").textContent)&&/✓/.test($("sFM").textContent)?"✓ Imprimée":"";

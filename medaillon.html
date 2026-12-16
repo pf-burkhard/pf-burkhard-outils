@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
-<script src="lib/reprise.js"></script>
+<script src="lib/reprise.js"></script><script src="lib/dossier-defunt.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/^(nathanpetermann|pf-burkhard)\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Médaillon – PF BURKHARD</title>
 <style>
@@ -118,7 +118,7 @@ var PFBG=(function(){/* PFENVOI v2 */
  async function save(path,blob){if(TQ){var _p=path.split("/");_p[_p.length-1]="⚠️ SUPPRIMER - TEST – "+_p[_p.length-1];path=_p.join("/")}var a=acc();if(!a)throw new Error("pas connecté");var t=await app.acquireTokenSilent({scopes:["Files.ReadWrite"],account:a});
   var u="https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename";
   var r=await fetch(u,{method:"PUT",headers:{"Authorization":"Bearer "+t.accessToken,"Content-Type":"application/octet-stream"},body:blob});if(!r.ok)throw new Error("OneDrive "+r.status);return (await r.json()).webUrl}
- function arch(dossier,type,nom,ext){var d=new Date(),p=function(n){return String(n).padStart(2,"0")},M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+ function arch(dossier,type,nom,ext){if(window.PFDOSSIER&&/^11 - APPLI BURKHARD\//.test(dossier))return PFDOSSIER.archive(dossier,type,nom,ext);var d=new Date(),p=function(n){return String(n).padStart(2,"0")},M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var c=function(s){return String(s||"").replace(/[\\/:*?"<>|#%]/g," ").replace(/\s+/g," ").trim()};
   return dossier+"/"+d.getFullYear()+"/"+p(d.getMonth()+1)+" - "+M[d.getMonth()]+"/"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" – "+type+" – "+c(nom)+"."+ext}
  function nz(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim().split(" ").filter(function(x){return x&&["M","MME","MR","MONSIEUR","MADAME","MLLE"].indexOf(x)<0}).sort().join(" ")}

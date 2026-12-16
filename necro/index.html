@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="../lib/reprise.js"></script>
+<script src="../lib/reprise.js"></script><script src="../lib/dossier-defunt.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/^(nathanpetermann|pf-burkhard)\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -993,11 +993,11 @@ async function outlookFam(){
 }
 /* 14/12 : l'avis part à contact@ + l'adresse marketing de l'agence, et le Word est rangé dans 11 - APPLI BURKHARD › Avis de décès */
 async function avisCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
-  const path="11 - APPLI BURKHARD/Avis de décès/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
+  const path=PFDOSSIER.fichier({nom:d.nom,prenom:d.prenom},"Avis de décès","docx");
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()}); return r.ok; }catch(x){ console.warn("copie avis",x); return false; } }
 /* 14/12 : chaque nécro envoyée au RL est rangée dans 11 - APPLI BURKHARD › Nécrologies › année › mois */
 async function necroCopie(fileName){ try{ if(!(GRAPH_ON&&gAccount())) return false; const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken; const dt=new Date(),M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]; const tq=new URLSearchParams(location.search).get("test");
-  const path="11 - APPLI BURKHARD/Nécrologies/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(fileName).replace(/[\\/:*?"<>|#%]/g," ");
+  const path=PFDOSSIER.fichier({nom:d.nom,prenom:d.prenom},"Nécrologie","docx");
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await necroDocx()}); return r.ok; }catch(x){ console.warn("copie nécro",x); return false; } }
 // ---- Avis de décès → contact@ + marketing (agence) ----
 async function outlookAvis(){
@@ -1016,7 +1016,7 @@ async function outlookAvis(){
 async function printAvis(){ const w=window.open("","_blank"); if(w&&GRAPH_ON&&gAccount()){ try{
     w.document.write('<meta charset="utf-8"><title>Avis de décès</title><body style="font-family:-apple-system,Segoe UI,Arial;padding:40px">⏳ Préparation de l\'avis (identique au Word)…</body>');
     const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken, A=avis(d), dt=new Date(), M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"], tq=new URLSearchParams(location.search).get("test");
-    const path="11 - APPLI BURKHARD/Avis de décès/"+dt.getFullYear()+"/"+String(dt.getMonth()+1).padStart(2,"0")+" - "+M[dt.getMonth()]+"/"+(tq?"⚠️ SUPPRIMER - TEST – ":"")+String(clean(A.file)+".docx").replace(/[\\/:*?"<>|#%]/g," ");
+    const path=PFDOSSIER.fichier({nom:d.nom,prenom:d.prenom},"Avis de décès","docx");
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+path.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},body:await makeDocx()});
     if(!r.ok) throw new Error("PUT "+r.status); const it=await r.json();
     const p=await fetch("https://graph.microsoft.com/v1.0/me/drive/items/"+it.id+"/content?format=pdf",{headers:{Authorization:"Bearer "+t}}); if(!p.ok) throw new Error("PDF "+p.status);
