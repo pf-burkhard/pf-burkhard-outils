@@ -351,7 +351,7 @@ function depuisInfo(m,i,premiere){
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:EMB(t("emb")),
-      pf:oui("pf")||t("famA")?heure(t("famA"))||"Oui":low(i.pf)==="non"?"Non":"",sc:"",tr:t("tr"),   // 16/12 : une heure de famille = famille présente
+      pf:low(i.pf)==="non"?"Non":oui("pf")||t("famA")?heure(t("famA"))||"Oui":"",sc:"",tr:t("tr"),   // 16/12 : une heure de famille = famille présente, sauf si « Non » (contrôle 14 h 21 : heure restée après Oui → Non)
       note:L(hMeb&&"Mise en bière à "+hMeb,t("fam")&&"Famille : "+t("fam"),habits,notes),
       rdv2:DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:"",
       cre:cr?J(t("crema"),autreJour("crLe","cerLe",""),heure(t("crA"))):"",
