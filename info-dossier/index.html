@@ -74,7 +74,7 @@ textarea.t{min-height:60px;resize:vertical}
 #recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
 <script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-<link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body>
 <div id="testBar"></div>
 <div class="top">
@@ -613,7 +613,7 @@ async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return
     lst(d.soins==="Oui"&&"soins",d.habil==="Oui"&&"habillage",...d.options.map(esc)),d.tr&&"Puis : "+esc(d.tr)]);
   if(d.cer==="Oui") add(d.cerD,d.cerH,"⛪","Cérémonie · "+(d.cerL||""),"#0071e3",[d.dons==="Oui"&&"Boîte à dons"]);
   if(d.type==="Crémation"&&d.crema==="Saint-Avold") add(d.trD,d.trH,"🚐","Transfert vers Saint-Avold","#ff9f0a",["Départ : "+esc(reposTxt())+" → crématorium de Saint-Avold"]);
-  if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff3b30",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
+  if(d.type==="Crémation") add(d.crD,d.crH,"🔥","Crémation · "+d.crema,"#ff9500",[d.urne&&"⚱️ Urne : "+esc(d.urne)+(d.urneC==="Oui"?" · cendrier":"")]);
   if(d.type==="Inhumation") add(d.inD,d.inH,"🪦","Inhumation · "+d.cim,"#34c759",[lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+esc(d.conc.toLowerCase()),d.emp&&"emplacement "+esc(d.emp),d.mar&&"marbrier "+esc(d.mar),d.croix==="Oui"&&"croix de remarque")]);
   ev.sort((a,b)=>a.k-b.k);
   const qui=[d.civ,nom].filter(Boolean).join(" ")+(d.nee?" née "+d.nee:""), n=new Date(), cejour=`${JOURS[n.getDay()]} ${pad(n.getDate())}/${pad(n.getMonth()+1)} à ${n.getHours()} h ${pad(n.getMinutes())}`;
