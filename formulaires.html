@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bons crémas et chambres funéraires – PF BURKHARD</title>
+<title>Bons crémas et chambres funéraires – Pompes Funèbres BURKHARD</title>
 <link rel="stylesheet" href="lib/pdfjs/pdf_viewer.css">
 <style>
 :root{--bg:#f6f5f2;--ink:#1e2a3a;--mute:#6b7280;--line:#e5e7eb;--acc:#1f7a4d;--y:#f3c26b}
@@ -90,7 +90,7 @@ var PFBG=(function(){/* PFENVOI v2 */
  return {tok:tok,ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
-<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/gestes.js"></script><script src="lib/imprimer.js"></script><script src="lib/defunt-bloc.js" defer></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
+<link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/gestes.js"></script><script src="lib/imprimer.js"></script><script src="lib/defunt-bloc.js" defer></script><script src="lib/fiche-bon.js"></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
 body{background:#f5f5f7}
 header{position:sticky;top:0;background:rgba(245,245,247,.92);backdrop-filter:blur(12px);border:0;padding:24px 40px 14px;align-items:flex-end}
 header h1{font-size:34px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f;line-height:1.1}
@@ -112,6 +112,13 @@ aside h3{font-size:13px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
 #vwrap{background:#e8e8ed}
 #empty .doigt::before{content:"👈"}
 @media(max-width:900px){header,.dosbar,main{padding-left:16px!important;padding-right:16px!important}main{grid-template-columns:minmax(0,1fr)}#empty .doigt::before{content:"👆"}}
+/* 16/12 : la fiche à grosses cases à gauche, le bon à droite (plein écran) ; au téléphone, la fiche d'abord */
+main{grid-template-columns:240px minmax(0,1fr)}
+body.aFiche main>section{display:grid;grid-template-columns:minmax(380px,5fr) minmax(0,6fr);gap:20px;align-items:start}
+body.aFiche #msg,body.aFiche #info{grid-column:1/-1}
+body.aFiche #fiche{max-height:calc(100vh - 210px);overflow:auto;position:sticky;top:120px;border-radius:18px}
+@media(max-width:1200px){body.aFiche main>section{grid-template-columns:minmax(0,1fr)}body.aFiche #fiche{max-height:none;position:static;overflow:visible}body.aFiche #vwrap{height:80vh}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 </style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body>
 <header><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
@@ -124,7 +131,8 @@ aside h3{font-size:13px;letter-spacing:.05em;color:#6e6e73;margin:6px 16px 8px}
 <section>
 <div id="msg"></div>
 <div id="info" hidden></div>
-<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty"><span><span class="doigt"></span> Choisissez le bon à remplir.<br><small>Vous le remplissez ici, directement sur le document, puis « 📨 Envoyer » (il part depuis contact@ avec le PDF joint) ou « 🖨️ Imprimer ».</small></span></div></div>
+<div id="fiche" hidden></div>
+<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty"><span><span class="doigt"></span> Choisissez le bon à remplir.<br><small>Vous répondez à quelques questions en gros : tout se reporte tout seul sur le bon. Puis « Envoyer » (il part en PDF depuis contact@) ou « Imprimer ».</small></span></div></div>
 </section></main>
 <script type="module">
 const FORMS=[
@@ -144,10 +152,12 @@ let pdfjs,viewerMod,viewer,doc=null,cur=null,fobj={},bytesName="";
 // préremplissage : #pre=<base64url JSON {f:"sta",nom:"",prenom:""}> (reste dans le navigateur) ou ?defunt=Prénom NOM
 const PRE=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("pre");if(h){const s=h.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(s))))}}catch(_){}const d=new URLSearchParams(location.search).get("defunt");if(d){const p=d.trim().split(/\s+/);const up=p.filter(x=>x===x.toUpperCase()&&/\p{L}/u.test(x));return{nom:up.join(" ")||p.slice(-1).join(" "),prenom:p.filter(x=>!up.includes(x)).join(" ")}}return{}})();
 // liste
-(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"🔥 Bons crématorium","Chambres funéraires":"🏛️ Chambres funéraires","Marbrerie":"🪨 Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – PF BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}if(!GG||GG==="Marbrerie")h+=`<a class="tile" href="keskastel.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="e">🪨</span><span><b>Keskastel</b><small>Bon de travaux · s'ouvre dans sa page</small></span></a>`;$("list").innerHTML=h})();
+(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"Bons crématorium","Chambres funéraires":"Chambres funéraires","Marbrerie":"Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – Pompes Funèbres BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}if(!GG||GG==="Marbrerie")h+=`<a class="tile" href="keskastel.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="e">🪨</span><span><b>Keskastel</b><small>Bon de travaux · s'ouvre dans sa page</small></span></a>`;$("list").innerHTML=h})();
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)open(b.dataset.f)});
 // ?f=sta|sbr|pam… : ouvre directement le bon (fenêtre « Envoyer… » de l'appli)
-window.addEventListener("load",()=>{const f=new URLSearchParams(location.search).get("f");if(f&&FORMS.some(x=>x.id===f))open(f)});
+window.addEventListener("load",()=>{const q=new URLSearchParams(location.search),f=q.get("f");if(f&&FORMS.some(x=>x.id===f))return open(f);
+ /* 16/12 : le dossier connaît le crématorium → le bon s'ouvre tout seul (un geste de moins) */
+ if(q.get("g")==="crema"&&(PRE.nom||PRE.prenom)&&window.PFFICHE)setTimeout(()=>PFFICHE.crema(PRE).then(c=>{if(cur)return;const id=/sarre?br/i.test(c)?"sbr":/avold/i.test(c)?"sta":"";if(id)open(id)}),1200)});
 async function libs(){if(pdfjs)return;pdfjs=await import("./lib/pdfjs/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href;globalThis.pdfjsLib=pdfjs;viewerMod=await import("./lib/pdfjs/pdf_viewer.mjs");
  const bus=new viewerMod.EventBus();const link=new viewerMod.PDFLinkService({eventBus:bus});
  viewer=new viewerMod.PDFViewer({container:$("viewerContainer"),viewer:$("viewer"),eventBus:bus,linkService:link,annotationMode:pdfjs.AnnotationMode.ENABLE_FORMS,textLayerMode:0});link.setViewer(viewer);
@@ -173,7 +183,10 @@ async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;docu
   // préremplissage du défunt
   const setF=(names,val)=>{if(!val)return;for(const n of names)for(const o of (fobj[n]||[]))if(o.id)doc.annotationStorage.setValue(o.id,{value:val})};
   if(f.prenom.length){setF(f.nom,(PRE.nom||"").toUpperCase());setF(f.prenom,cap(PRE.prenom))}else setF(f.nom,[(PRE.nom||"").toUpperCase(),cap(PRE.prenom)].filter(Boolean).join(" "));
-  viewer.setDocument(doc);$("empty").style.display="none";$("bSend").disabled=false;$("bPrint").disabled=false;say("✏️ Remplissez le bon directement sur le document (zones jaunes), puis « 📨 Envoyer à "+f.short+" » ou « 🖨️ Imprimer ».")}
+  if(window.PFFICHE&&PFFICHE.connu(f.id)){document.body.classList.add("aFiche");$("fiche").hidden=false}else{document.body.classList.remove("aFiche");$("fiche").hidden=true}
+  if(window.PFFICHE)PFFICHE.monter({f,doc,fobj,PRE});
+  viewer.setDocument(doc);$("empty").style.display="none";$("bSend").disabled=false;$("bPrint").disabled=false;
+  say(PFFICHE&&PFFICHE.connu(f.id)?"✏️ Répondez dans la fiche : tout se reporte tout seul sur le bon. Le bouton « Envoyer » vous attend à la fin.":"✏️ Remplissez le bon directement sur le document, puis « Envoyer à "+f.short+" » ou « Imprimer », en haut.")}
  catch(x){console.warn(x);$("empty").textContent="⚠️ Le bon n'a pas pu s'ouvrir.";say(x.message==="login"?"🔑 Touchez « Se connecter » (cadre bleu en haut).":"⚠️ Le bon n'a pas pu s'ouvrir depuis le OneDrive ("+x.message+"). Rien n'est parti.",true)}}
 function val(names){const out=[];for(const n of names)for(const o of (fobj[n]||[])){if(!o.id)continue;const v=doc.annotationStorage.getValue(o.id,{value:o.value}).value;if(v&&String(v).trim()){out.push(String(v).trim());break}}return out.join(" ")}
 function goField(names){for(const n of names)for(const o of (fobj[n]||[])){const el=document.querySelector(`[data-element-id="${o.id}"] input,[data-element-id="${o.id}"] textarea`)||document.querySelector(`#pdfjs_internal_id_${o.id}`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>{el.classList.remove("flash");el.focus()},400);return}}}
