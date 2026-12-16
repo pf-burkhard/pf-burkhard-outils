@@ -554,7 +554,7 @@ async function send(){
       ["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold","Départ : "+reposTxt()],
       ["Crémation",dCr&&iso(dCr,hCr),d.crema,d.urne?"Urne : "+d.urne+(d.urneC==="Oui"?" · cendrier":""):""],
       ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
-    const plErr=[];
+    const plErr=[], plIds=[];   // plIds : les lignes écrites, pour le calendrier Outlook (lib/agenda.js)
     let plan=null; try{ plan=(await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t)).filter(v=>v.fields.Title===nom); }
     catch(x){ console.warn("planning : lecture",x); plErr.push("lecture impossible, rien n'a été ajouté au Planning"); }   // sans la lecture, on n'écrit pas : jamais de ligne en double
     for(const [ty,q,l,rq,emp] of (plan?PL:[])){
@@ -562,14 +562,16 @@ async function send(){
       const x=plan.find(v=>v.fields.TypeInter===ty)||(ty==="Transfert"?plan.find(v=>v.fields.TypeInter==="Autre"&&/^Transfert/.test(v.fields.Remarques||"")):null);
       try{
         if(!q){ // l'intervention n'existe plus (ex. cérémonie retirée, autre crématorium) : la ligne créée par cette page est annulée, jamais supprimée
-          if(x&&x.fields.Source==="Info de dossier"&&x.fields.Statut==="Prévu") await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Statut:"Annulé"});
+          if(x&&x.fields.Source==="Info de dossier"&&x.fields.Statut==="Prévu"){ await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Statut:"Annulé"}); plIds.push(x.id); }
           continue; }
-        if(x) await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Quand:q,...(l?{Lieu:l}:{}),...(x.fields.Statut==="Annulé"?{Statut:"Prévu"}:{}),...(rq&&!x.fields.Remarques?{Remarques:rq}:{}),...(d.fam&&!x.fields.ContactFamille?{ContactFamille:d.fam}:{}),...(emp&&!x.fields.Emplacement?{Emplacement:emp}:{})});
+        if(x){ plIds.push(x.id); await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Quand:q,...(l?{Lieu:l}:{}),...(x.fields.Statut==="Annulé"?{Statut:"Prévu"}:{}),...(rq&&!x.fields.Remarques?{Remarques:rq}:{}),...(d.fam&&!x.fields.ContactFamille?{ContactFamille:d.fam}:{}),...(emp&&!x.fields.Emplacement?{Emplacement:emp}:{})}); }
         else { const F={Title:nom,TypeInter:ty,Quand:q,DateAConfirmer:false,Lieu:l||"",Agence:agence,Statut:"Prévu",SaisiPar:QUI||"Page Info de dossier",Source:"Info de dossier",...(rq?{Remarques:rq}:{}),...(d.fam?{ContactFamille:d.fam}:{}),...(emp?{Emplacement:emp}:{})};
-          try{ await gsend("POST",G+"Planning/items",t,{fields:F}); }
-          catch(e){ if(ty!=="Transfert") throw e; await gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Saint-Avold · "+rq}}); } }
+          try{ plIds.push((await gsend("POST",G+"Planning/items",t,{fields:F})).id); }
+          catch(e){ if(ty!=="Transfert") throw e; plIds.push((await gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Saint-Avold · "+rq}})).id); } }
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
+    // 3 bis) 📅 calendrier Outlook de contact@ (rappel la veille) : en arrière-plan, jamais bloquant (lib/agenda.js relit chaque ligne)
+    if(window.PFAGENDA) (async()=>{ for(const id of plIds.filter(Boolean)) await PFAGENDA.synchroniser({id},token,{}); })();
     // 4) Journal du dossier
     try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:QUI||"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
@@ -661,5 +663,6 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); lo
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
   if(!d._sent) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
 </script>
+<script src="../lib/agenda.js"></script><!-- 📅 les lignes du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>
