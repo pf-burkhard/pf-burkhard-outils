@@ -147,9 +147,10 @@ function i01(d){
     R(1077,BIG(20,"LIEU DE REPOS",d.dep??(d.tr||d.repos),C)),
     R(1020,BIG(14,autre?"CÉRÉMONIE À":"EN L’ÉGLISE DE",autre?d.egl:String(d.egl??"").replace(/^(l['’]\s*)?[ée]glise\s+(de\s+|d['’]\s*)?/i,""),C),BIG(6,"À",d.cer,C,36)),
     R(396,CASES(10,DUO(d.dons,"Boîte à dons")),CASES(10,DUO(d.croix,"Croix de remarque"))),
-    R(963,BIG(14,"INHUMATION AU CIMETIÈRE DE",d.cim,C),V(6,"PAR",d.par,{b:false})),
-    R(963,BIG(20,"CRÉMATION À",d.cre,C)),
-    R(1077,N(20,d.note2)),
+    // 16/12 (Nathan) : on n'imprime que la ligne utile (inhumation OU crémation) ; la place gagnée va à la note
+    ...(String(d.cre??"").trim()&&!String(d.cim??"").trim()?[]:[R(963,BIG(14,"INHUMATION AU CIMETIÈRE DE",d.cim,C),V(6,"PAR",d.par,{b:false}))]),
+    ...(String(d.cim??"").trim()&&!String(d.cre??"").trim()?[]:[R(963,BIG(20,"CRÉMATION À",d.cre,C))]),
+    R(1077+((String(d.cre??"").trim()&&!String(d.cim??"").trim())||(String(d.cim??"").trim()&&!String(d.cre??"").trim())?963:0),N(20,d.note2)),
     ...POR(4,8,8,CL,C,P,2)]};
   return {tbls:[meb,cer]};
 }
@@ -307,13 +308,14 @@ function depuisInfo(m,i,premiere){
   const transfert=cr&&trLe&&"Transfert au crématorium : "+jour(trLe)+(trA?" à "+heure(trA):"");
   const pap=t("pap")||X.Papiers, emp=t("emp")||X.Emplacement, mar=t("mar")||X.Marbrier;
   const habits=J(soins,pap&&"Papiers : "+pap), tombe=J(emp&&"Emplacement : "+emp,mar&&"Marbrier : "+mar);
-  const notes=premiere&&libres, depart=t("tr")||repos, hMeb=heure(t("mebA"));
+  const notes=premiere&&libres, depart=(t("tr")&&!/^non$/i.test(t("tr"))?t("tr"):"")||repos,   // 16/12 : « Non » (pas de réintégration) n'est pas un lieu
+   hMeb=heure(t("mebA"));
   const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
   const base={n,tel:t("tel"),por:String(D.por??""),porMeb:D.porMeb==null?null:String(D.porMeb),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
     case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
-      pf:oui("pf")?heure(t("famA"))||"Oui":low(i.pf)==="non"?"Non":"",sc:"",tr:t("tr"),
+      pf:oui("pf")||t("famA")?heure(t("famA"))||"Oui":low(i.pf)==="non"?"Non":"",sc:"",tr:t("tr"),   // 16/12 : une heure de famille = famille présente
       note:L(hMeb&&"Mise en bière à "+hMeb,t("fam")&&"Famille : "+t("fam"),habits,notes),
       rdv2:DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:"",
       cre:cr?J(t("crema"),autreJour("crLe","cerLe",""),heure(t("crA"))):"",
