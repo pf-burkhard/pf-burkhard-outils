@@ -163,7 +163,12 @@ function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.
 // toutes les fiches à faire pour ce défunt (⭐ sur chacune)
 function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   const ap=/cr[ée]m/i.test(f&&f.Obseques||"")?"i02":"inh";
-  if(f&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c===ap&&faite("meb")))) return ["meb",ap]; return [c]; }
+  if(f&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c===ap&&faite("meb")))) return ["meb",ap];
+  /* 16/12/2026 19 h 45 (Nathan, dossier réel) : cérémonie + crémation à Saint-Avold, ou crémation un autre jour que la cérémonie
+     → après la cérémonie le corps revient à Behren, et la fiche Transfert crématorium est TOUJOURS à faire ensuite */
+  if(c==="i01"&&ap==="i02"&&(/avold/i.test(f.Crema||"")||(String(f.CremaLe||"").trim()&&String(f.CremaLe).slice(0,10)!==String(f.CeremonieLe||"").slice(0,10)))) return ["i01","i02"];
+  return [c]; }
+const prochaine=m=>{ const L=SUITE.length>1?SUITE:conseils(), i=L.indexOf(m); return i>=0?L[i+1]||null:null; };
 let SUITE=[], CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (Nathan : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
@@ -186,7 +191,7 @@ function menu(){ const C=conseils();
   $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"} style="border-left:6px solid #${FI[k][3]}!important"><i style="background:#${FI[k][4]};border-radius:12px;width:46px;height:46px;display:grid;place-items:center">${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:C.includes(k)?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
-  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Denis","Nathan"]:PRENOMS,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Denis","Nathan"]:PRENOMS,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
   $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (Nathan) : la bonne fiche par défaut, mais on peut la changer ici */
@@ -239,7 +244,8 @@ const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()
 const hh=v=>{ const x=heureLue(v); return x?x[0]+"h"+(x[1]?pad(x[1]):""):""; };
 function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k]=v; };
   if(m==="meb"||m==="i01"){ s("MEBDate",jj(d.j)); if(m==="meb") s("MEBHeure",hh(d.rdv)); s("Cercueil",d.cerc); s("Capiton",d.cap); }
-  if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl); }
+  if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl);
+    if(/cr[ée]m/i.test(d.obs||"")){ s("CremaLe",jj(d.crD)); s("CremaA",hh(d.crH)); s("Crema",/sarre|saar/i.test(d.crema||"")?"Sarrebruck":/avold/i.test(d.crema||"")?"Saint-Avold":""); } }
   if(m==="inh"){ s("InhumLe",jj(d.j)); s("InhumA",hh(d.inh||d.rdv)); s("Cimetiere",d.cim); }
   if(m==="i02"){ s("CremaLe",jj(d.jour||d.j)); s("CremaA",hh(d.creh)); s("Crema",/sarre|saar/i.test(d.cre||"")?"Sarrebruck":/avold/i.test(d.cre||"")?"Saint-Avold":""); }
   if(m==="sarre"){ s("CremaLe",jj(d.rdv)); s("CremaA",hh(d.creh)); o.Crema="Sarrebruck"; }
@@ -249,6 +255,14 @@ async function versDossier(m,d){ const f=DEF&&DEF.info; if(!f||f._brouillon||!f.
   if(!DEMO){ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"InfoDossier/items/"+f.id+"/fields",t,ch); }
   Object.assign(f,ch); return Object.keys(ch).length; }
 let ENCOURS=false;
+/* 16/12/2026 19 h 50 (Nathan) : à la fin de la fiche, « Enregistrer › Dossier » valide (Planning + dossier) et revient sur la page du défunt ;
+   « Fiche suivante › » ouvre la fiche d'après (Transfert crématorium après la cérémonie, par exemple) */
+window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||!DEF) return;
+  if(e.data.t==="pfb_fiche_suivante"){ const px=FI[e.data.m]?e.data.m:prochaine(CUR); if(px) ouvrir(px); return; }
+  if(e.data.t!=="pfb_fiche_valider") return;
+  const E=$("etat"); try{ await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } }
+  catch(x){ E.innerHTML=`<div class="att">⚠️ Pas noté au Planning : ${esc(x.message||x)}. Réessayez.</div>`; return; }
+  location.href="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom); });
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
