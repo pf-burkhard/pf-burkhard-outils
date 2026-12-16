@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiches mission – Pompes Funèbres BURKHARD</title>
+<!-- 16/12/2026 14 h 24 (Nathan, carte « Oui, comme ça ») : la page Fiches mission, faite COMME les bons crémas (formulaires.html).
+     En haut le défunt (obligatoire : retrouvé dans l'appli, nécro, Info de dossier… ou « ＋ Nouveau défunt »), à gauche le menu des fiches,
+     à droite les cases et la fiche qui se met en forme toute seule (fiche-mission.html, mode form). À l'impression :
+     la mission va au Planning (lignes créées ou mises à jour, jamais en double) et au dossier du défunt (Journal « Fiche de mission sortie »).
+     ?demo=1 = exemples inventés, rien n'est lu ni écrit. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.hd{background:#fff;padding:22px 40px 16px;border-bottom:1px solid #e5e5ea}.hd small{color:#6e6e73;font-weight:600;font-size:13px}.hd h1{font-size:34px;margin:6px 0 2px;letter-spacing:-.02em}.hd p{margin:0;color:#6e6e73}
+.wrap{padding:18px 40px 40px}
+.def{background:#fff;border:1px solid #e5e5ea;border-radius:20px;padding:18px 22px}.def h3{margin:0 0 4px;font-size:20px}.def h3 span{color:#e11d48}
+.def input{display:block;width:100%;font:inherit;font-size:18px;padding:13px 16px;margin-top:10px;border:1.5px solid #d2d2d7;border-radius:12px;outline:none}.def input:focus{border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+.sug{display:flex;flex-direction:column;gap:6px;margin-top:8px}.sug:empty{display:none}
+.sug button{text-align:left;font:600 17px -apple-system,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid #d2d2d7;background:#f5f5f7;color:#1d1d1f;cursor:pointer}.sug button:hover{background:#e8f1fd;border-color:#0071e3}
+.sug button.neuf{background:#0071e3;color:#fff;border-color:#0071e3}
+.ok{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:12px 14px;font-weight:700;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ok button{margin-left:auto;background:#fff;border:1px solid #bbf7d0;color:#0071e3;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.row{display:flex;gap:18px;margin-top:18px;align-items:flex-start}
+.menu{width:260px;flex:none;position:sticky;top:10px}.menu .c{font-size:13px;font-weight:700;color:#6e6e73;letter-spacing:.04em;margin:8px 16px 8px;text-transform:uppercase}
+.menu .it{width:100%!important;text-align:left;font:inherit;background:#fff!important;border:0!important;color:#1d1d1f!important;min-height:0!important;box-shadow:none!important;border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;border-left:6px solid var(--c)!important;cursor:pointer}
+.it i{font-style:normal;font-size:22px;flex:none}.it b{display:block;font-size:16px}.it small{color:#6e6e73;font-size:13px}.menu .it.on{background:var(--b)!important;outline:2px solid var(--c)}.menu .it b{color:#1d1d1f}
+.it .cs{display:inline-block;margin-top:3px;background:#fff4e5;color:#8a4b00;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.it[disabled]{opacity:.45;cursor:not-allowed}
+.zone{flex:1;min-width:0}.vide{background:#e9e9ee;border-radius:20px;padding:80px 20px;text-align:center;color:#6e6e73;font-size:18px}
+iframe{width:100%;border:0;border-radius:20px;background:#f5f5f7;min-height:900px;display:block}
+.fait{margin:0 0 12px;background:#dcfce7;color:#166534;border-radius:14px;padding:12px 16px;font-weight:700}.fait a{color:#0071e3}
+.att{margin:0 0 12px;background:#fff4e5;color:#8a4b00;border-radius:14px;padding:12px 16px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;border-radius:14px;padding:12px 18px;font-weight:700;display:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.12)}#toast.err{color:#b91c1c}
+@media(max-width:900px){.wrap,.hd{padding-left:14px;padding-right:14px}.row{flex-direction:column}.menu{width:100%;position:static}}
+</style>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script>
+</head>
+<body>
+<div class="hd"><small>Pompes Funèbres BURKHARD</small><h1>Fiches mission</h1><p>Choisissez le défunt puis la fiche : tout ce qui est connu se remplit tout seul.</p></div>
+<div class="wrap">
+ <div id="testBar"></div>
+ <div class="def"><h3>🔎 Le défunt <span>*</span></h3>Tapez son nom : s'il est déjà dans l'appli (nécro, avis, Info de dossier, Planning), tout se remplit.
+  <input id="q" autocomplete="off" placeholder="Prénom NOM, dans n'importe quel ordre" autocapitalize="words" spellcheck="false"><div class="sug" id="sug"></div><div id="choisi"></div></div>
+ <div class="row"><nav class="menu" id="menu"></nav><div class="zone" id="zone"><div class="vide">👆 Choisissez d'abord le défunt, puis la fiche à gauche.</div></div></div>
+</div>
+<div id="toast"></div>
+<script>
+// ===================== Réglages (les mêmes que le Planning) =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
+const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:", BOX="contact@pf-burkhard.fr";
+const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo");
+const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const cle=s=>norm(String(s||"").replace(/^\s*(⚠️\s*)?SUPPRIMER\s*-?\s*TEST\s*/i,"")).split(" ").filter(Boolean).sort().join(" ");
+const pad=n=>String(n).padStart(2,"0");
+function toast(t,err){ const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2600); }
+
+// ===================== Connexion Microsoft (compte contact@, comme le Planning) =====================
+const SC_READ=["Sites.Read.All"], SC_WRITE=["Sites.ReadWrite.All"];
+let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
+const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;   // seule necro/ est déclarée chez Microsoft
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas (réseau).")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  try{ return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({scopes:sc,account:a||undefined,loginHint:BOX,redirectStartPage:location.href}); return new Promise(()=>{}); } throw e; } }
+const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
+async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
+async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200)); return r.status===204?{}:r.json(); }
+async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; }
+
+// ===================== Les données =====================
+// Info de dossier → clés de la fiche (mêmes clés que le Planning et l'Info de dossier : ficheMissionURL)
+const CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];
+let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, neuf}
+async function charger(interactive){
+  if(DEMO){ demo(); PRET=true; return; }
+  const t=await token(SC_READ,interactive);
+  const [dos,inf,pl]=await Promise.all([tout(G+"Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut)&$top=999",t).catch(()=>[]),
+    tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
+    tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[])]);
+  const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
+  DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
+  INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; });
+  PLAN=pl.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title));
+  PRET=true; }
+function demo(){   // exemples inventés : rien n'est lu ni écrit
+  DOS=[{id:1,Defunt:"Jeanne EXEMPLE",DateDeces:"2026-12-14",TypeObseques:"Crémation"},{id:2,Defunt:"Louis MODÈLE",DateDeces:"2026-12-13",TypeObseques:"Inhumation"},{id:3,Defunt:"Marc ESSAI",DateDeces:"2026-12-10"}];
+  INFO={}; INFO[cle("Jeanne EXEMPLE")]={Title:"Jeanne EXEMPLE",Civilite:"Madame",Repos:"Behren",MEBDate:"17/12/2026",MEBHeure:"9h",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Martin, Behren",CeremonieLe:"17/12/2026",CeremonieA:"10h",Obseques:"Crémation",Crema:"Saint-Avold",CremaLe:"17/12/2026",CremaA:"14h",Cercueil:"TALLYS",Options:"fleurs;registre",Famille:"Paul EXEMPLE (fils)",FamilleTel:"06 00 00 00 00"};
+  INFO[cle("Louis MODÈLE")]={Title:"Louis MODÈLE",Civilite:"Monsieur",Repos:"Forbach",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"14h",Obseques:"Inhumation",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"15h",MEBDate:"18/12/2026",MEBHeure:"13h"};
+  PLAN=[{id:7,Title:"Jeanne EXEMPLE",TypeInter:"Cérémonie",Quand:"2026-12-17T09:00:00Z",Lieu:"Église Saint-Martin, Behren",Statut:"Prévu"}]; }
+const tousNoms=()=>{ const m=new Map(); [...DOS.map(d=>d.Defunt||d.Title),...Object.values(INFO).map(f=>f.Title),...PLAN.map(p=>p.Title)].forEach(n=>{ if(n&&!m.has(cle(n))) m.set(cle(n),n); }); return [...m.values()].sort(); };
+function beauNom(s){ const w=String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").split(" ").filter(Boolean);
+  let N=w.filter(x=>x.length>1&&x===x.toUpperCase()&&/\p{Lu}/u.test(x)), P=w.filter(x=>!N.includes(x));
+  if(!N.length&&w.length>1){ N=[w[w.length-1]]; P=w.slice(0,-1); }
+  const cap=x=>x.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return ((P.length?cap(P.join(" "))+" ":"")+N.join(" ").toUpperCase()).trim(); }
+
+// ===================== Le défunt (obligatoire) =====================
+$("q").addEventListener("input",()=>{ const m=norm($("q").value).split(" ").filter(Boolean), v=beauNom($("q").value);
+  const r=m.length?tousNoms().filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,6):[];
+  const connu=tousNoms().some(n=>cle(n)===cle(v));
+  $("sug").innerHTML=r.map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}${INFO[cle(n)]?' <small style="color:#166534">· Info de dossier</small>':""}</button>`).join("")
+    +(!connu&&v.split(" ").length>1?`<button type="button" class="neuf" data-neuf="${esc(v)}">＋ Nouveau défunt : ${esc(v)}</button>`:(m.length&&!r.length?`<div style="color:#86868b;font-size:14px">Son prénom puis son nom, ex. Jean DUPONT.</div>`:"")); });
+$("sug").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; choisirDefunt(b.dataset.nom||b.dataset.neuf,!!b.dataset.neuf); });
+function choisirDefunt(nom,neuf){
+  if(neuf&&window.PFINSCRIT&&!DEMO){ PFINSCRIT.noter(nom,{test:!!TEST}); PFINSCRIT.inscrire({token,dos:DOS.map(d=>({id:d.id,fields:d})),test:!!TEST}).catch(()=>{}); }
+  const info=INFO[cle(nom)]||null, dos=DOS.find(d=>cle(d.Defunt||d.Title)===cle(nom))||null;
+  DEF={nom,info,dos,neuf}; $("q").value=""; $("sug").innerHTML=""; $("q").style.display="none";
+  const fr=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1]:v||""; };
+  const bits=[neuf?"🆕 nouveau dossier créé dans l'appli":info?"Info de dossier":dos?"dossier de l'appli":"",dos&&dos.DateDeces&&"décédé(e) le "+fr(dos.DateDeces),info&&info.Obseques,info&&info.CeremonieLe&&"cérémonie le "+info.CeremonieLe].filter(Boolean);
+  $("choisi").innerHTML=`<div class="ok">✓ ${esc(nom)}<span style="font-weight:500">${esc(bits.join(" · "))}</span><button type="button" id="chg">Changer</button></div>`;
+  $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); $("zone").innerHTML=`<div class="vide">👆 Choisissez d'abord le défunt, puis la fiche à gauche.</div>`; };
+  menu(); const c=conseil(); if(c) ouvrir(c); else $("zone").innerHTML=`<div class="vide">👈 Choisissez la fiche à gauche.</div>`; }
+
+// ===================== Le menu des fiches (dans l'ordre du dossier, couleurs des fiches) =====================
+const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
+  amb:["🚑","Avant mise en bière","Sortie de corps","4B5563","E5E7EB"],meb:["⚰️","Mise en bière","Avec le retour à plier","6D28D9","EDE9FE"],inh:["🪦","Inhumation","Corps déjà en bière","3730A3","E0E7FF"],
+  i02:["🔥","Transfert crématorium","Saint-Avold","C2410C","FFEDD5"],sarre:["🚐","Accompagnement crémation","Sarrebruck, la famille","0369A1","E0F2FE"],urne:["⚱️","Urne","Cimetière, columbarium","047857","D1FAE5"]};
+const GROUPES=[["Le plus souvent",["i01","mbt","mbi"]],["Une mission",["amb","meb","inh","i02","sarre","urne"]]];
+// la fiche conseillée d'après l'Info de dossier (mêmes règles que fiche-mission.html : situation)
+function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.Ceremonie)==="oui", vide=k=>!String(f[k]??"").trim(), meb=!(vide("MEBDate")&&vide("MEBHeure")&&vide("Cercueil"));
+  if(/cr[ée]m/i.test(f.Obseques||"")) return cer?"i01":meb?"mbt":"i02";
+  if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?"mbi":"inh"; return null; }
+let CUR=null;
+function menu(){ const c=conseil();
+  $("menu").innerHTML=GROUPES.map(([t,l])=>`<div class="c">${t}</div>`+l.map(k=>{ const [e,n,s,C,B]=FI[k]; return `<button type="button" class="it${CUR===k&&DEF?" on":""}" data-m="${k}" style="--c:#${C};--b:#${B}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b><small>${esc(s)}</small>${c===k?'<br><span class="cs">⭐ Conseillée pour ce dossier</span>':""}</div></button>`; }).join("")).join(""); }
+$("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
+function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
+  const d={m,form:1,...(i?{i}:{n:DEF.nom})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
+  const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
+  $("zone").innerHTML=`<div id="etat"></div><iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
+  const fr=$("fr"); fr.addEventListener("load",()=>{ const h=()=>{ try{ fr.style.height=Math.max(900,fr.contentDocument.documentElement.scrollHeight+20)+"px"; }catch(x){} }; h(); setTimeout(h,500); try{ new ResizeObserver(h).observe(fr.contentDocument.body); }catch(x){} }); }
+
+// ===================== À l'impression : Planning + dossier =====================
+const MOIS={janv:1,"févr":2,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,"août":8,aout:8,sept:9,oct:10,nov:11,"déc":12,dec:12};
+function dateLue(s){ s=String(s??"").trim(); const now=new Date(); let m=s.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*[\/.]\s*(\d{2,4}))?/);
+  if(m){ let y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; const d=new Date(y,+m[2]-1,+m[1]); if(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) d.setFullYear(y+1); return d; }
+  return null; }
+function heureLue(s){ const m=String(s??"").match(/(\d{1,2})\s*(?:h|:|\.)\s*(\d{0,2})/i)||String(s??"").match(/^\s*(\d{1,2})\s*$/); return m&&+m[1]<24?[+m[1],+(m[2]||0)]:null; }
+const quand=(j,h)=>{ const d=dateLue(j); if(!d) return null; const x=heureLue(h); if(x) d.setHours(x[0],x[1],0,0); return d; };
+const PN=s=>String(s??"").split(/[;,]/).map(x=>x.trim()).filter(Boolean).join(", ");
+// ce que chaque fiche met au Planning (types existants de la liste ; « Accompagnement Sarrebruck » = Crémation + Sarrebruck, comme partout)
+function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,q:quand(j,h),lieu:String(lieu??"").trim(),por:PN(por),...(x||{})});
+  const REPOS=d.repos||"Chambre funéraire de Behren";
+  if(m==="meb") add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb);
+  if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb); add("Cérémonie",d.j2||d.j,d.cer||d.rdv2,d.egl,d.por); }
+  if(m==="mbt"){ add("Mise en bière",d.rdv,d.h||d.j,d.meb||REPOS,d.por); if(String(d.cre??"").trim()) add("Crémation",d.rdv,d.creh,d.cre,""); }
+  if(m==="mbi"){ add("Mise en bière",d.rdv,d.h||d.j,d.meb||REPOS,d.por); add("Inhumation",d.rdv,d.inh,d.cim,d.por); }
+  if(m==="inh") add("Inhumation",d.j,d.inh||d.rdv,d.cim,d.por);
+  if(m==="i02") add("Crémation",d.jour||d.j,d.creh,d.cre||"Saint-Avold",d.por);
+  if(m==="sarre") add("Crémation",d.rdv,d.creh,"Sarrebruck",""
+    ,{acc:String(d.acc??"").trim()});
+  if(m==="urne") add("Inhumation d'urne",d.j,d.h||d.rdv,d.cim,d.por);
+  if(m==="amb") add("Sortie de corps",d.j,d.h||d.rdv,d.lev,d.por);
+  return L; }
+const memeJ=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+async function versPlanning(nom,m,fiche,d){
+  const L=missions(m,d), sans=L.filter(x=>!x.q), ok=L.filter(x=>x.q), faits=[];
+  const titre=(TEST&&!/SUPPRIMER/i.test(nom)?"SUPPRIMER TEST ":"")+nom;
+  let t=null; if(!DEMO) t=await token(SC_WRITE,true);
+  for(const x of ok){
+    const sar=x.type==="Crémation"&&/sarre|saar/i.test(x.lieu);
+    const ex=PLAN.find(p=>cle(p.Title)===cle(nom)&&p.TypeInter===x.type&&p.Statut!=="Annulé"&&(!p.Quand||memeJ(new Date(p.Quand),x.q))&&(x.type!=="Crémation"||sar===/sarre|saar/i.test(p.Lieu||"")));
+    const f={Quand:x.q.toISOString(),DateAConfirmer:false,...(x.lieu?{Lieu:x.lieu}:{}),...(x.por?{PorteursNoms:x.por}:{}),...(x.acc?{Accompagnant:x.acc}:{})};
+    if(ex){ if(!DEMO) await gsend("PATCH",G+"Planning/items/"+ex.id+"/fields",t,f); Object.assign(ex,f); faits.push("✏️ "+x.type); }
+    else { let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
+      const F={Title:titre,TypeInter:x.type,Statut:"Prévu",Agence:ag,SaisiPar:QUI||"Fiches mission",Source:"Fiche mission",...f};
+      let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}); id=+r.id; } PLAN.push({id,...F}); faits.push("＋ "+x.type); } }
+  if(!DEMO){ const now=new Date().toISOString(), dosId=DEF&&DEF.dos?DEF.dos.id:0;
+    await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
+  return {faits,sans}; }
+let ENCOURS=false;
+window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
+  if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
+  if(ENCOURS) return; ENCOURS=true; const E=$("etat");
+  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{});
+    E.innerHTML=`<div class="fait">✓ Fiche « ${esc(e.data.fiche)} » imprimée · ✓ dans le dossier de ${esc(DEF.nom)}${r.faits.length?" · ✓ au Planning ("+esc(r.faits.join(", "))+")":""} · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir au Planning ›</a></div>`
+      +(r.sans.length?`<div class="att">✎ Pas de date lisible pour : ${esc(r.sans.map(x=>x.type).join(", "))}. Mettez le jour (ex. 17/12) dans la fiche, puis réimprimez.</div>`:"")
+      +(DEMO?`<div class="att">Exemples inventés : rien n'a été enregistré.</div>`:""); }
+  catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }
+  ENCOURS=false; });
+
+// ===================== Démarrage =====================
+if(DEMO) $("testBar").innerHTML=`<div class="att">👀 Exemples inventés : rien n'est lu ni enregistré.</div>`;
+if(TEST) $("testBar").innerHTML=`<div class="att">🧪 Mode test : ce qui est posé ici est marqué « SUPPRIMER TEST ».</div>`;
+menu();
+(async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
+    $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
+  const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(n) choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false); })();
+</script>
+<script src="../lib/inscrire-dossier.js"></script>
+<script src="../lib/dossier-barre.js"></script>
+</body>
+</html>
