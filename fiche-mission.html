@@ -350,13 +350,12 @@ function choisir(v){
 /* 16/12/2026 : la FICHE RETOUR (lib/retours.js) sort avec la fiche de mission (« 🖨️ Imprimer » = les deux), ou seule.
    Les sections suivent les fiches affichées : I01 = mise en bière + cérémonie, I02/Sarrebruck = crémation, I03 = mise en bière + transfert,
    I04 = mise en bière + inhumation, I05 = inhumation, urne, avant mise en bière = transfert. Jamais dans le Word. */
-const RM_SEC={i01:["meb","cer"],i02:["cre"],mbt:["meb","tra","cre"],mbi:["meb","inh"],inh:["inh"],urne:["urn"],amb:["tra"],sarre:["cre"]};
+const RM_SEC={i01:["meb"],mbt:["meb"],mbi:["meb"]};   // 16/12 9 h 50 (Nathan) : retour seulement pour les mises en bière
 function missionFiche(){ if(!window.PFRETOUR||!PAGES.length) return null;
   const i=D.i||{}, secs=[...new Set(LISTE.flatMap(m=>RM_SEC[m]||[]))];
-  if(/inhum/i.test(i.obs||"")&&LISTE.includes("i01")) secs.push("inh");
   if(!secs.length) return null;
   const M=PFRETOUR.mission(String(i.nom||D.n||"").trim()||" ","",[]); const T=PFRETOUR.TITRE, ord=["tra","meb","cer","cre","inh","urn"];
-  M.secs=[...new Set(secs)].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)); M.titre=M.secs.map(x=>T[x]).join(" + ");
+  M.secs=[...new Set(secs)].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)); M.titre="Mise en bière";
   M.cremation=/cr[ée]m/i.test(i.obs||"")||M.secs.includes("cre");
   M.por=String(D.porMeb||D.por||D.acc||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean); M.nom=String(i.nom||D.n||"").trim(); M.jourTxt=i.mebLe?jour(String(i.mebLe)):String(D.j||"");
   return M; }
