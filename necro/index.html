@@ -1093,6 +1093,26 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
 })();
 })();
 </script>
+<script src="../lib/inscrire-dossier.js"></script><script src="../lib/saisie-partagee.js"></script>
+<script>/* 16/12/2026 (Nathan) : ce qui est tapé pour le défunt est enregistré tout seul dans le OneDrive de l'agence (lib/saisie-partagee.js),
+   retrouvable depuis l'autre agence et sur la page du défunt. Un défunt dont on connaît le prénom, le NOM et la date de décès
+   devient un dossier sur les 2 agences (sans doublon) : c'est ainsi qu'on « crée un défunt » depuis la Nécro. */
+(function(){ if(!window.PFSAISIE) return;
+ PFSAISIE.suivre({page:"necro",titre:"Nécro & avis",lien:"necro/",
+   prendre:function(){ if(!d||!clean(d.prenom)||!clean(d.nom)) return {nom:""}; d._tS=Date.now(); save();
+     var c={}; for(var k in d){ if(k!=="override"||d.override) c[k]=d[k]; }
+     return {nom:cap(d.prenom)+" "+up(d.nom),d:c,envoye:!!(d._doneAv||(MODE==="necro"&&d._doneNec))}; },
+   inscrire:function(){ return d&&d.dod?{dd:d.dod,dn:d.dob,nee:d.nomNaiss,sexe:d.sexe}:null; } });
+ /* reprise de ce qu'un autre poste a tapé : appelée par l'ouverture « ?defunt= » ci-dessous */
+ window.necPartage=async function(q,K,want){ var sh=await PFSAISIE.lire("necro",q); if(!sh||!sh.d) return false;
+   if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)===want&&(+d._tS||0)>=(+sh.t||0)) return false;   // ce poste a plus récent
+   if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)!==want&&window.archiveCurrent) await window.archiveCurrent();
+   d={...blank(),...sh.d}; d._tS=+sh.t||Date.now(); seen=new Set(); if(photoURL) URL.revokeObjectURL(photoURL); photoURL=""; photoBlob=null; save();
+   cur=STEPS.findIndex(function(x){ return !x.ok(); }); if(cur<0) cur=STEPS.length-1; goStep(cur);
+   var qui=sh.par?" par "+sh.par:"", ou=sh.poste?" à "+sh.poste:"";
+   toast("⏳ Nécro reprise : commencée"+qui+ou+" "+PFSAISIE.quand(sh.t)+(d.photo==="1"?" (photo à redéposer)":""),6000); return true; };
+})();
+</script>
 <script>/* Appli Suivi BURKHARD : ?defunt=Prénom NOM[&deces=AAAA-MM-JJ&obs=AAAA-MM-JJ&heure=HH:MM&cim=…&commune=…]
    → ouvre la nécro de CE défunt : reprise si elle existe (en cours ou registre), sinon nouvelle nécro préremplie. */
 (function(){var Q=new URLSearchParams(location.search),q=Q.get("defunt");if(!q)return;
@@ -1107,6 +1127,7 @@ var dosFill=function(){var k=0,t=setInterval(function(){k++;var ok=window.necDos
   for(var a in M){var v=x[a];if(a==="sexe")v=/^(f|mme|madame)/i.test(v||"")?"F":/^(m|monsieur)/i.test(v||"")?"M":"";if(v&&!d[M[a]]){d[M[a]]=v;ch++}}if(x.cim&&!d.suite){d.suite="inh";ch++}
   if(ch){save();renderStep()}}catch(e){console.warn("dosFill",e)}},250)};
 var go=async function(){try{
+  if(window.necPartage&&await window.necPartage(q,K,want)){fill();save();renderStep();dosFill();return}   /* 16/12 : tapée sur l'autre poste, plus récente */
   if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)===want){fill();save();renderStep();toast("📝 Nécro de "+o.p+" "+o.n+" reprise");dosFill();return}
   var r=window.regFind?window.regFind(want,K):null;
   if(r&&window.regReopen){await window.regReopen(r.id);fill();save();renderStep();dosFill();return}

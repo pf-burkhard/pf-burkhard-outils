@@ -584,20 +584,27 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
 function put(id,v){var e=document.getElementById(id);if(e&&!e.value&&v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}}
 setTimeout(function(){[["prenom","nom"],["mPrenom","mNom"],["uPrenom","uNom"]].forEach(function(a){put(a[0],o.p);put(a[1],o.n)})},700)})();
 </script>
+<script src="lib/saisie-partagee.js"></script>
 <script>/* PFB brouillon auto v1 : la saisie est gardée sur cet appareil 7 jours */
 (function(){try{var P=location.pathname.split("/").pop().replace(/\.html$/,"")||"page",DK="burkhard-brouillon-"+P;
 function kk(s){return String(s||"").toLowerCase().trim().split(/\s+/).filter(Boolean).sort().join(" ")}
 var q=kk(new URLSearchParams(location.search).get("defunt")),b=null,sent=false,tm;
 try{b=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){}
-function bandeau(){var d=document.createElement("div");d.id="pfbBr";d.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:10px 14px;background:#e8f2ff;color:#0b3d91;border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between";
-d.innerHTML='<span>📝 Brouillon repris (saisie non envoyée)</span><button type="button" style="min-height:36px;padding:4px 12px;border:0;border-radius:10px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer">Repartir de zéro</button>';
-d.querySelector("button").onclick=function(){try{localStorage.removeItem(DK)}catch(e){}location.reload()};document.body.appendChild(d)}
-if(b&&b.o&&Date.now()-b.t<7*864e5&&(!q||kk(b.o.defunt)===q||kk(b.q)===q)){setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
+function bandeau(txt){var o0=document.getElementById("pfbBr");if(o0)o0.remove();var d=document.createElement("div");d.id="pfbBr";d.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:10px 14px;background:#e8f2ff;color:#0b3d91;border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between";
+d.innerHTML='<span></span><button type="button" style="min-height:36px;padding:4px 12px;border:0;border-radius:10px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer">Repartir de zéro</button>';d.firstChild.textContent=txt||"📝 Brouillon repris (saisie non envoyée)";
+d.querySelector("button").onclick=function(){try{localStorage.removeItem(DK)}catch(e){}var w=0;try{if(window.PFSAISIE){PFSAISIE.envoye();w=900}}catch(e){}setTimeout(function(){location.reload()},w)};document.body.appendChild(d)}
+var local=!!(b&&b.o&&Date.now()-b.t<7*864e5&&(!q||kk(b.o.defunt)===q||kk(b.q)===q));
+if(local){setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
+/* 16/12/2026 (Nathan) : aussi enregistré dans le OneDrive de l'agence (lib/saisie-partagee.js) : retrouvé sur l'autre agence et sur la page du défunt */
+var TI="Bon d'urne",QR=new URLSearchParams(location.search).get("defunt")||"";
+function petit(o){var c={};for(var k in o){var x=o[k];if(typeof x==="string"&&x.length>20000)continue;if(x&&typeof x==="object"&&JSON.stringify(x).length>20000)continue;c[k]=x}return c}
+if(window.PFSAISIE){PFSAISIE.suivre({page:P,titre:TI,lien:P+".html",prendre:function(){var o=window.pfbCollect();var n=String(o.defunt||"").replace(/\s+n[ée]e\s.*$/i,"").trim();return{nom:(o.prenom&&o.nom)?n:"",d:petit(o)}}});
+if(QR)PFSAISIE.lire(P,QR).then(function(sh){if(!sh||!sh.d||(local&&(+b.t||0)>=(+sh.t||0)))return;setTimeout(function(){try{window.pfbFill(sh.d);bandeau("⏳ Repris : commencé"+(sh.par?" par "+sh.par:"")+(sh.poste?" à "+sh.poste:"")+" "+PFSAISIE.quand(sh.t))}catch(e){console.warn("reprise",e)}},local?0:900)})}
 function sv(){if(sent)return;clearTimeout(tm);tm=setTimeout(function(){try{var o=window.pfbCollect();var s=JSON.stringify({t:Date.now(),q:q,o:o});
 if(s.length>1500000){for(var k in o){if(typeof o[k]==="string"&&o[k].length>20000)delete o[k];else if(o[k]&&typeof o[k]==="object"&&JSON.stringify(o[k]).length>20000)delete o[k]}s=JSON.stringify({t:Date.now(),q:q,o:o})}
 localStorage.setItem(DK,s)}catch(e){}},400)}
 var f=document.getElementById("f");f.addEventListener("input",function(){sent=false;sv()});f.addEventListener("change",sv);
-window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
+window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{window.PFSAISIE&&PFSAISIE.envoye()}catch(e){}try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
 }catch(e){console.warn("brouillon",e)}})();
 </script>
 <script>/* 15/12/2026 : 📦 Stock des urnes (urne.html?stock=1) : lu dans le tableau de suivi, feuille A4 N&B à cocher en comptant */

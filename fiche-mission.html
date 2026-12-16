@@ -111,7 +111,7 @@ body:has(.chooser){background:#f5f5f7}
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
-<script src="lib/fiche-word.js"></script>
+<script src="lib/fiche-word.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -587,6 +587,7 @@ function formulaire(){
     garder(); dessinerF(); });
   const fin=quoi=>{ if(window.parent===window) try{ new BroadcastChannel("pfb_fiche").postMessage({t:"imprimee",nom:FD.n||"",quoi,m:FM,fiche:MODELES[FM].nom,resume:[FD.j,FD.rdv&&"à "+FD.rdv,FD.repos,FD.porMeb&&"porteurs : "+FD.porMeb].filter(Boolean).join(" · ")}); }catch(x){}
     try{ if(window.parent!==window) window.parent.postMessage({t:"pfb_fiche_imprimee",m:FM,fiche:MODELES[FM].nom,quoi,d:FD},location.origin); }catch(x){}   // page Fiches mission : Planning + dossier
+    try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){}
     $("fMsg").textContent=quoi==="Word"?"✓ Word téléchargé.":D.form?"✓ Imprimé":"✓ Imprimé. Si la page du défunt est ouverte, c'est noté dans le dossier."; };
   $("fPrint").onclick=()=>{ window.print(); fin("papier"); };
   $("fPdf").onclick=()=>{ $("fMsg").textContent=D.form?"":"Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF »."; setTimeout(()=>{ window.print(); fin("PDF"); },300); };
@@ -602,7 +603,12 @@ if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   if(D.form) document.body.classList.add("dansPage");
   try{ const g=JSON.parse(localStorage.getItem(FKEY())||"null"); if(g&&g.d&&Date.now()-g.t<20*864e5) FD={...FD,...g.d}; }catch(e){}
   sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none"; $("cRet").onchange=dessinerF; $("lRet").style.display=RSEC[FM]?"":"none";
-  formulaire(); }
+  formulaire();
+  /* 16/12/2026 (Nathan) : la fiche tapée est aussi enregistrée dans le OneDrive de l'agence (lib/saisie-partagee.js) ; rouverte sur l'autre agence, elle reprend */
+  if(window.PFSAISIE&&String(FD.n||"").trim()){ const TI="Fiche mission – "+MODELES[FM].nom;
+    PFSAISIE.suivre({page:"fiche-"+FM,titre:TI,lien:"missions/",prendre:()=>({nom:String(FD.n||"").trim(),d:FD})});
+    PFSAISIE.lire("fiche-"+FM,FD.n).then(sh=>{ if(!sh||!sh.d) return; let g=null; try{ g=JSON.parse(localStorage.getItem(FKEY())||"null"); }catch(e){}
+      if(g&&(+g.t||0)>=(+sh.t||0)) return; try{ localStorage.setItem(FKEY(),JSON.stringify({t:+sh.t||Date.now(),d:sh.d})); }catch(e){ return; } location.reload(); }); } }
 else if(D.m==="auto"&&D.i){ const k=situation(D.i); choisir("s:"+k); if(k==="?") sel.selectedIndex=-1; }
 else if(MODELES[D.m]) choisir("m:"+D.m);
 else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display=$("lRet").style.display="none";
