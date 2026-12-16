@@ -125,9 +125,9 @@ const pad=n=>String(n).padStart(2,"0");
 const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 function toast(t,ms){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),ms||3000); }
 // dates tapées « 15/12 », « 15/12/26 », « 15122026 » → {d: Date, txt: "15/12/2026"}
-function pDate(s){ s=String(s||"").trim(); if(!s) return null; let g=s.replace(/[.\-\s]/g,"/"); if(/^\d{8}$/.test(g)) g=g.slice(0,2)+"/"+g.slice(2,4)+"/"+g.slice(4); if(/^\d{4}$/.test(g)) g=g.slice(0,2)+"/"+g.slice(2);
+function pDate(s,passe){ s=String(s||"").trim(); if(!s) return null; let g=s.replace(/[.\-\s]/g,"/"); if(/^\d{8}$/.test(g)) g=g.slice(0,2)+"/"+g.slice(2,4)+"/"+g.slice(4); if(/^\d{4}$/.test(g)) g=g.slice(0,2)+"/"+g.slice(2);
   const p=g.split("/").filter(Boolean); if(p.length<2||p.length>3) return false; const dd=+p[0], mm=+p[1]; let yy=p.length===3?+p[2]:0; if(!dd||!mm||mm>12||dd>31||isNaN(yy)) return false;
-  const now=new Date(); if(!yy){ yy=now.getFullYear(); const c=new Date(yy,mm-1,dd); if(c<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) yy++; } else if(yy<100) yy+=2000;
+  const now=new Date(); if(!yy){ yy=now.getFullYear(); const c=new Date(yy,mm-1,dd); if(passe){ if(c>now) yy--; } else if(c<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) yy++; } else if(yy<100){ yy+=2000; if(passe&&new Date(yy,mm-1,dd)>now) yy-=100; }
   const c=new Date(yy,mm-1,dd); if(c.getDate()!==dd) return false; return {d:c,txt:`${pad(dd)}/${pad(mm)}/${yy}`}; }
 function pHeure(s){ s=String(s||"").toLowerCase().replace(/\s/g,"").replace("h",":").replace(".",":"); if(!s) return null; if(/^\d{1,2}$/.test(s)) s+=":00"; if(/:$/.test(s)) s+="00"; const m=s.match(/^(\d{1,2}):(\d{2})$/); if(!m||+m[1]>23||+m[2]>59) return false; return {min:+m[1]*60+ +m[2],txt:`${+m[1]}h${m[2]}`}; }
 const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${t.slice(0,5)}`:t; };
@@ -283,7 +283,7 @@ function bind(){
   document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); });
   document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k;
     i.oninput=()=>setK(k,i.value,false);
-    i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } }
+    i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value,i.dataset.k==="deces"||i.dataset.k==="naiss"); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } }
       if(i.dataset.h){ const p=pHeure(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); } } };
     if(i.dataset.list) acBind(i,i.dataset.list); });
   document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const hd=document.querySelector(`[data-hd="${b.dataset.cal}"]`), p=pDate(d[b.dataset.cal]); if(p) hd.value=`${p.d.getFullYear()}-${pad(p.d.getMonth()+1)}-${pad(p.d.getDate())}`; try{ hd.showPicker(); }catch(x){ hd.style.opacity=1; hd.style.pointerEvents="auto"; hd.focus(); } });
@@ -522,7 +522,7 @@ async function send(){
   try{
     const t=await token(SC_WRITE,true);
     const nom=(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
-    const dDec=pDate(d.deces), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?(inSuite(),pDate(d.inD)):null, hIn=inHeure();
+    const dDec=pDate(d.deces,true), dMeb=pDate(d.mebD), hMeb=pHeure(d.mebH), dCer=d.cer==="Oui"?pDate(d.cerD):null, hCer=pHeure(d.cerH), dCr=d.type==="Crémation"?pDate(d.crD):null, hCr=pHeure(d.crH), dIn=d.type==="Inhumation"?(inSuite(),pDate(d.inD)):null, hIn=inHeure();
     const agence=d.repos==="Forbach"?"Forbach":"Behren";
     // 1) Dossiers (création si nouveau, sinon mise à jour)
     let dos=d.dosId?{id:d.dosId}:null;
@@ -554,7 +554,7 @@ async function send(){
       ["Transfert",dCr&&d.crema==="Saint-Avold"&&pDate(d.trD)&&iso(pDate(d.trD),pHeure(d.trH)),"Crématorium de Saint-Avold","Départ : "+reposTxt()],
       ["Crémation",dCr&&iso(dCr,hCr),d.crema,d.urne?"Urne : "+d.urne+(d.urneC==="Oui"?" · cendrier":""):""],
       ["Inhumation",dIn&&iso(dIn,hIn),d.cim,lst(!d.inH&&suiteCer()&&"À la suite de la cérémonie",d.conc&&"Concession "+d.conc.toLowerCase(),d.mar&&"marbrier "+d.mar,d.croix==="Oui"&&"croix de remarque"),d.emp]];
-    const plErr=[];
+    const plErr=[], plIds=[];   // plIds : les lignes écrites, pour le calendrier Outlook (lib/agenda.js)
     let plan=null; try{ plan=(await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Statut,Source,Remarques,ContactFamille,Emplacement)&$top=999",t)).filter(v=>v.fields.Title===nom); }
     catch(x){ console.warn("planning : lecture",x); plErr.push("lecture impossible, rien n'a été ajouté au Planning"); }   // sans la lecture, on n'écrit pas : jamais de ligne en double
     for(const [ty,q,l,rq,emp] of (plan?PL:[])){
@@ -562,14 +562,16 @@ async function send(){
       const x=plan.find(v=>v.fields.TypeInter===ty)||(ty==="Transfert"?plan.find(v=>v.fields.TypeInter==="Autre"&&/^Transfert/.test(v.fields.Remarques||"")):null);
       try{
         if(!q){ // l'intervention n'existe plus (ex. cérémonie retirée, autre crématorium) : la ligne créée par cette page est annulée, jamais supprimée
-          if(x&&x.fields.Source==="Info de dossier"&&x.fields.Statut==="Prévu") await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Statut:"Annulé"});
+          if(x&&x.fields.Source==="Info de dossier"&&x.fields.Statut==="Prévu"){ await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Statut:"Annulé"}); plIds.push(x.id); }
           continue; }
-        if(x) await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Quand:q,...(l?{Lieu:l}:{}),...(x.fields.Statut==="Annulé"?{Statut:"Prévu"}:{}),...(rq&&!x.fields.Remarques?{Remarques:rq}:{}),...(d.fam&&!x.fields.ContactFamille?{ContactFamille:d.fam}:{}),...(emp&&!x.fields.Emplacement?{Emplacement:emp}:{})});
+        if(x){ plIds.push(x.id); await gsend("PATCH",G+"Planning/items/"+x.id+"/fields",t,{Quand:q,...(l?{Lieu:l}:{}),...(x.fields.Statut==="Annulé"?{Statut:"Prévu"}:{}),...(rq&&!x.fields.Remarques?{Remarques:rq}:{}),...(d.fam&&!x.fields.ContactFamille?{ContactFamille:d.fam}:{}),...(emp&&!x.fields.Emplacement?{Emplacement:emp}:{})}); }
         else { const F={Title:nom,TypeInter:ty,Quand:q,DateAConfirmer:false,Lieu:l||"",Agence:agence,Statut:"Prévu",SaisiPar:QUI||"Page Info de dossier",Source:"Info de dossier",...(rq?{Remarques:rq}:{}),...(d.fam?{ContactFamille:d.fam}:{}),...(emp?{Emplacement:emp}:{})};
-          try{ await gsend("POST",G+"Planning/items",t,{fields:F}); }
-          catch(e){ if(ty!=="Transfert") throw e; await gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Saint-Avold · "+rq}}); } }
+          try{ plIds.push((await gsend("POST",G+"Planning/items",t,{fields:F})).id); }
+          catch(e){ if(ty!=="Transfert") throw e; plIds.push((await gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Saint-Avold · "+rq}})).id); } }
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
+    // 3 bis) 📅 calendrier Outlook de contact@ (rappel la veille) : en arrière-plan, jamais bloquant (lib/agenda.js relit chaque ligne)
+    if(window.PFAGENDA) (async()=>{ for(const id of plIds.filter(Boolean)) await PFAGENDA.synchroniser({id},token,{}); })();
     // 4) Journal du dossier
     try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:QUI||"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
@@ -661,5 +663,6 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); lo
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
   if(!d._sent) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
 </script>
+<script src="../lib/agenda.js"></script><!-- 📅 les lignes du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>
