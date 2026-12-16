@@ -150,7 +150,7 @@ function choisirDefunt(nom,neuf){
     if(!CUR) menu(); }); }
 
 // ===================== Le menu des fiches (dans l'ordre du dossier, couleurs des fiches) =====================
-const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
+const FI={i01:["⛪","Mise en bière + cérémonie","2 feuilles","A16207","FEF3C7"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
   amb:["🚑","Avant mise en bière","Sortie de corps","4B5563","E5E7EB"],meb:["⚰️","Mise en bière","Avec le retour à plier","6D28D9","EDE9FE"],inh:["🪦","Inhumation","Corps déjà en bière","3730A3","E0E7FF"],
   i02:["🔥","Transfert crématorium","Saint-Avold","C2410C","FFEDD5"],sarre:["🚐","Accompagnement crémation","Sarrebruck, la famille","0369A1","E0F2FE"],urne:["⚱️","Urne","Cimetière, columbarium","047857","D1FAE5"]};
 const GROUPES=[["Le plus souvent",["i01","meb","inh","i02"]],["Une mission",["amb","sarre","urne"]]];
@@ -183,7 +183,7 @@ function faite(k){ if(!DEF) return null; const n=norm(NOMF[k]);
   if(!l) return null; const d=new Date(l.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1); }
 function menu(){ const C=conseils();
   const L=GROUPES.flatMap(g=>g[1]); L.sort((a,b)=>(C.includes(a)?C.indexOf(a):99)-(C.includes(b)?C.indexOf(b):99));
-  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:C.includes(k)?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
+  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"} style="border-left:6px solid #${FI[k][3]}!important"><i style="background:#${FI[k][4]};border-radius:12px;width:46px;height:46px;display:grid;place-items:center">${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:C.includes(k)?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
   const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Denis","Nathan"]:PRENOMS,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
