@@ -106,6 +106,8 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 .gl{display:none}
 @media(max-width:700px){body{padding:12px 10px 8px}.top h1{font-size:30px}.top #wk{min-width:0;font-size:17px}html,body{height:auto}body{min-height:100vh}.body{flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch}.ag{flex:0 0 940px;height:660px}.gl{display:block;color:var(--mute);font-size:13px;font-weight:600;margin:0 0 6px}.leg{white-space:normal;gap:6px 14px}}
 @media print{body{padding:0}.top button,.vw,aside,.leg{display:none!important}}
+.poS{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}.poS:empty{display:none}
+.poS button{text-align:left;font:600 17px -apple-system,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid #d2d2d7;background:#f5f5f7;color:#1d1d1f;cursor:pointer}.poS button:hover{background:#e8f1fd;border-color:#0071e3}
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <script src="../lib/cimetieres.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
@@ -277,9 +279,9 @@ function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Inf
 
 /* 16/12/2026 : « Imprimer la fiche » laisse une ligne « Fiche de mission sortie » au Journal (Etape FM), comme la page du défunt :
    « À faire » ne réclame plus la fiche de cette mise en bière. Une ligne au plus toutes les 6 heures par défunt et par poste. */
-document.addEventListener("click",e=>{ const a=e.target.closest("#goFiche"); if(!a||DEMO) return; const n=String(a.dataset.n||"").trim(); if(!n) return;
-  const k="pfb_fm_"+n.toLowerCase(); try{ if(Date.now()-(+localStorage.getItem(k)||0)<6*3600e3) return; localStorage.setItem(k,String(Date.now())); }catch(x){}
-  token(SC_WRITE,true).then(t=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:(TEST&&!/SUPPRIMER/i.test(n)?"SUPPRIMER TEST ":"")+n,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Appli"}}))
+document.addEventListener("click",e=>{ const a=e.target.closest("#goFiche"); if(!a||DEMO) return; const n=String(a.dataset.n||"").trim(), fn=String(a.dataset.f||"").trim(); if(!n) return;
+  const k="pfb_fm_"+n.toLowerCase()+(fn?"|"+fn.toLowerCase():""); try{ if(Date.now()-(+localStorage.getItem(k)||0)<6*3600e3) return; localStorage.setItem(k,String(Date.now())); }catch(x){}
+  token(SC_WRITE,true).then(t=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:(TEST&&!/SUPPRIMER/i.test(n)?"SUPPRIMER TEST ":"")+n,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fn,Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Appli"}}))
     .catch(()=>{ try{ localStorage.removeItem(k); }catch(x){} }); });
 
 // ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
@@ -456,7 +458,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(sar?"Accompagnement Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
-   ${NOUV===l.id||FICHEV===l.id?`<div class="nouv" role="status"><b>${NOUV===l.id?"✅ Ajouté au planning et au calendrier de contact@":"La fiche de mission de "+esc(l.title)}</b><a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Faire la fiche de mission</a></div>`:""}
+   ${NOUV===l.id||FICHEV===l.id?`<div class="nouv" role="status"><b>${NOUV===l.id?"✅ Ajouté au planning et au calendrier de contact@":"La fiche de mission de "+esc(l.title)}</b><a class="go" id="goFiche" data-n="${esc(l.title)}" data-f="${esc(fi.nom)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Faire la fiche de mission</a></div>`:""}
    <div class="lb">${sar?"🚐 Qui accompagne ?":"① Qui y va ?"} ${cpt}</div><div class="ch">${puces}</div>
    <div class="lb">La fiche du dossier</div>
    <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b></div></div>
@@ -466,7 +468,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
        <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
-   <div class="bas">${NOUV===l.id||FICHEV===l.id?"":`<a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>`}
+   <div class="bas">${NOUV===l.id||FICHEV===l.id?"":`<a class="go" id="goFiche" data-n="${esc(l.title)}" data-f="${esc(fi.nom)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>`}
    <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
@@ -482,11 +484,16 @@ function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_
   dlg.innerHTML=`<h2 id="poT">${esc(P.t)}</h2><p class="s">${JOURS[jour.getDay()][0].toUpperCase()+JOURS[jour.getDay()].slice(1)} ${jour.getDate()} ${MOIS[jour.getMonth()]}</p>
    ${seul?"":`<label>Quoi ?</label><div class="qu no-pf" id="poQ"></div><div id="poQ2" class="no-pf"></div>`}
    <div id="poC">
-   <label>Défunt</label><input id="poN" list="poL" autocomplete="off" placeholder="Prénom NOM"><datalist id="poL">${DOSNOMS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   <label>Défunt</label><input id="poN" autocomplete="off" placeholder="Tapez quelques lettres du nom"><div class="poS" id="poS"></div>
    <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h).replace(" h","h").replace(" ",""))}" placeholder="14h30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><datalist id="poCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="fx" id="poOf"></div></div></div>
    <div id="poPw"><label>Qui s'occupe des papiers ?</label><div class="seg pap" id="poP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
    <div class="dispo" id="poD"></div></div>
    <div class="acts"><button type="button" data-a="non">Annuler</button><button type="button" class="pri" data-a="oui">✓ Poser au calendrier</button></div>`;
+  // 16/12 (Nathan : « je ne retrouve pas les défunts déjà dedans ») : comme « Créer ou rechercher un défunt » : mots dans n'importe quel ordre, grandes lignes
+  $("poN").addEventListener("input",()=>{ const m=norm($("poN").value).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...LINES.map(l=>l.title)])];
+    const r=m.length?tous.filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,6):[];
+    $("poS").innerHTML=r.filter(n=>norm(n)!==norm($("poN").value)).map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}</button>`).join(""); });
+  $("poS").addEventListener("click",e=>{ const b=e.target.closest("button[data-nom]"); if(!b) return; $("poN").value=b.dataset.nom; $("poS").innerHTML=""; $("poH").focus(); });
   dlg.showModal(); majPose(); setTimeout(()=>{ const x=POSE.k?$("poN"):dlg.querySelector("#poQ button"); x&&x.focus(); },30); }
 const puce=(k,on)=>{ const o=TY[k]||GROUPES[k]; return `<button type="button" data-k="${k}" class="${on?"on":""}${o.lab.length>18?" lg":""}"><i>${o.ico}</i><span>${esc(o.lab)}</span></button>`; };
 function majPose(){ const P=POSE.P, T=POSE.k?TY[POSE.k]:null;
@@ -569,7 +576,7 @@ function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa proch
   const L=LINES.filter(l=>duDossier(l)&&l.statut!=="Annulé"), D=L.filter(l=>l.start).sort((a,b)=>a.start-b.start), auj=jour0(new Date());
   const H=new URLSearchParams(location.hash.slice(1)), mi=+H.get("mission")||0;   // 16/12 : arrivée depuis « 🖨️ Fiches de mission » du défunt
   const c=(mi&&L.find(l=>l.id===mi))||D.find(l=>l.start>=auj)||D[D.length-1]||L[0];
-  if(c){ if(c.start) W=lundi(c.start); SEL=c.id; if(H.get("fiche")) FICHEV=c.id; $("dosB").innerHTML=""; }
+  if(c){ if(c.start) W=lundi(c.start); SEL=c.id; if(H.get("fiche")&&(!mi||c.id===mi)) FICHEV=c.id; $("dosB").innerHTML=""; }
   else $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/#defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
 async function recharger(interactive){ try{ await charger(interactive); versDossier(); document.body.classList.remove("attente"); $("ag").style.display="grid"; dessiner(); agendaRattraper(); }
   catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
