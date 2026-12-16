@@ -197,9 +197,9 @@ function deRetour(m){ const n=Math.max(0,Math.round((Date.parse(jour()+"T12:00:0
     url:ROOT+"retour/"+(suite?suite+"&":"?")+"m="+encodeURIComponent(m.k)}; }
 /* 16/12/2026 : mise en bière toute proche dont la fiche de mission n'est pas sortie de la page du défunt (Journal « FM ») */
 function deFiche(m){ const n=Math.round((Date.parse(m.jour+"T12:00:00")-Date.parse(jour()+"T12:00:00"))/864e5);
-  return {k:"fm:"+m.k,cat:"tra",ico:"🖨️",src:"fiche",nom:m.nom,titre:"Faire la fiche de mission · "+m.nom,
-    texte:"Mise en bière "+(n===0?"aujourd'hui":n===1?"demain":"le "+PFRETOUR.jourTxt(m.jour))+(m.heure?" à "+m.heure:"")+". La fiche sort toute remplie de la page du défunt : 2 clics, puis Imprimer.",
-    tags:[["o","🖨️ Fiche de mission"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:0,go:"ouvrir",bouton:"Faire la fiche ›",
+  return {k:"fm:"+m.k,cat:"tra",ico:"🖨️",src:"fiche",nom:m.nom,titre:"Faire la fiche de mise en bière · "+m.nom,
+    texte:"Mise en bière "+(n===0?"aujourd'hui":n===1?"demain":"le "+PFRETOUR.jourTxt(m.jour))+(m.heure?" à "+m.heure:"")+". La fiche est déjà remplie depuis la page du défunt : on vérifie dans les grandes cases, puis Imprimer.",
+    tags:[["o","🖨️ Fiche de mise en bière"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:0,go:"ouvrir",bouton:"Faire la fiche ›",
     url:ROOT+"dossier.html"+(suite?suite:"")+"#defunt="+encodeURIComponent(m.nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
   return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",

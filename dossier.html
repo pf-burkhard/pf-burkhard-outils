@@ -580,23 +580,23 @@ const FM_CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Rep
 function ficheURL(d){ if(!d.inf) return "";
   const i=Object.fromEntries(FM_CLES.map(([k,c])=>[k,d.inf[c]??""]));
   const de=t=>d.plan.filter(p=>p.type===t&&p.por&&p.por.length).sort((a,b)=>(b.quand||0)-(a.quand||0))[0], meb=de("Mise en bière"), cer=de("Cérémonie")||de("Inhumation")||meb;
-  return "fiche-mission.html?v=3#"+encodeURIComponent(JSON.stringify({m:"auto",i,por:cer?cer.por.join("; "):"",...(meb?{porMeb:meb.por.join("; ")}:{})})); }
+  return "fiche-mission.html?v=4#"+encodeURIComponent(JSON.stringify({m:"meb",i,por:cer?cer.por.join(", "):"",porMeb:meb?meb.por.join(", "):""})); }   // 16/12 : la mise en bière seulement, en formulaire
 function ficheDe(d){ if(!PLUS.jou) return null;
   return PLUS.jou.filter(f=>f.Etape==="FM"&&f.Quand&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand))[0]||false; }
-async function noterFiche(d){ const f={Title:(TEST?"SUPPRIMER TEST ":"")+nomDe(d),DossierID:d.id||0,Etape:"FM",Libelle:"Fiche de mission sortie",Etat:"Fait",
+async function noterFiche(d,o){ o=o||{}; const f={Title:(TEST?"SUPPRIMER TEST ":"")+nomDe(d),DossierID:d.id||0,Etape:"FM",Libelle:"Fiche de mise en bière "+(o.quoi==="Word"?"téléchargée (Word)":"imprimée"),Motif:String(o.resume||"").slice(0,250),Etat:"Fait",
     Par:(()=>{ try{ return window.PFQUI&&PFQUI.get()||localStorage.getItem("pfb_par")||""; }catch(e){ return ""; } })(),Quand:new Date().toISOString(),Origine:"Appli"};
+  const fd=PLUS.jou&&PLUS.jou.filter(x=>x.Etape==="FM"&&x.Quand&&cle(x.Title||"")===d.k)[0]; if(fd&&Date.now()-Date.parse(fd.Quand)<3600e3) return;   // déjà notée dans l'heure : pas de 2e ligne
   if(PLUS.jou) PLUS.jou.unshift(f);
   if(DEMO) return;
-  const fd=ficheDe(d); if(fd&&fd!==f&&fd.Quand&&Date.now()-Date.parse(fd.Quand)<6*3600e3) return;       // déjà notée il y a peu : pas de 2e ligne
   try{ const t=await token(["Sites.ReadWrite.All"],true);
     const r=await fetch(G+encodeURIComponent("Journal dossiers")+"/items",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({fields:f})});
     if(!r.ok) throw new Error(r.status); }
   catch(e){ const el=$("fmEt"); if(el) el.innerHTML=`<small class="run">La fiche est ouverte, mais elle n'a pas pu être notée dans le dossier : rechargez la page puis touchez de nouveau le bouton.</small>`; } }
 function blocFiche(d,S){
-  if(S.src!=="info"||!d.inf) return `<div class="fm"><span class="fmE">🖨️</span><span><b>Fiche de mission</b><small>Elle sort toute remplie dès que l'Info de dossier est envoyée.</small></span></div>`;
+  if(S.src!=="info"||!d.inf) return `<div class="fm"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Elle se remplit toute seule dès que l'Info de dossier est envoyée.</small></span></div>`;
   const fd=ficheDe(d), q=fd&&new Date(fd.Quand), par=fd&&quiNom(fd.Par);
-  const et=fd?`<small class="ok">✓ Sortie le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore sortie</small>`:"";
-  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche de mission</b><small>Toute remplie, la bonne fiche pour la situation. Vérifiez, puis Imprimer.</small><span id="fmEt">${et}</span></span><em>${fd?"Ressortir ›":"Sortir la fiche ›"}</em></a>`; }
+  const et=fd?`<small class="ok">✓ ${fd.Libelle&&/Word/.test(fd.Libelle)?"Téléchargée":"Imprimée"} le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore imprimée</small>`:"";
+  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Déjà remplie : vous vérifiez dans les grandes cases, puis Imprimer. Le retour des porteurs est en bas.</small><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
 function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const par=quiNom(S.par);
@@ -608,10 +608,13 @@ function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
     +blocFiche(d,S)
     +`<a class="sf" href="${esc(vers("info-dossier/",[["id",d.id||""]]))}">${S.src?"Compléter ou corriger dans l'Info de dossier ›":(COMMUN.lu||{}).info===false?"Ouvrir l'Info de dossier ›":"Tout rentrer une fois dans l'Info de dossier ›"}</a></section>`;
   el.hidden=false;
-  const b=$("bFM"); if(b) b.onclick=()=>{ noterFiche(d); setTimeout(()=>{ voirSait(d); voirFil(d); },400); }; }
+}
+/* la fiche (autre onglet) dit quand elle est imprimée : on l'inscrit dans le dossier du défunt affiché */
+try{ new BroadcastChannel("pfb_fiche").onmessage=e=>{ const m=e.data||{}, d=CUR; if(m.t!=="imprimee"||!d) return;
+  if(m.nom&&cle(m.nom)!==d.k) return; noterFiche(d,m).then(()=>{ voirSait(d); voirFil(d); }); voirSait(d); voirFil(d); }; }catch(e){}
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
-const ETAPE={FM:"Fiche de mission sortie",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
+const ETAPE={FM:"Fiche de mise en bière",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
 let FILTOUT=false;
 function filDe(d){ if(!PLUS.jou) return null;
   return PLUS.jou.filter(f=>garde(f.Title)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })
