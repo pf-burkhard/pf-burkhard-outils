@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .row{display:grid;grid-template-columns:minmax(230px,360px) 1fr 214px 18px;align-items:center;gap:16px;padding:13px 24px;border-top:1px solid var(--line);cursor:pointer}
 .row:hover{background:#fafafc}
 .row .n{min-width:0}
-.row .n b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n b,.row .n a.nom{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n small{display:block;color:var(--mute);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n small.late{color:var(--am);font-weight:600}
 .st{display:flex;align-items:flex-start;min-width:0;width:100%;max-width:780px;margin:0 auto}
@@ -68,6 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .login{margin:50px auto;max-width:520px;background:#fff;border-radius:20px;padding:30px;text-align:center}.login p{color:var(--mute)}
 .go{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;width:100%}
 #undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;max-width:94vw;font-weight:600}
+.row .n a.nom{font-weight:700;color:var(--ink);text-decoration:none}.row .n a.nom:hover{color:var(--blue);border-color:var(--blue)}.row.opt{background:#f3fbf5}
 #undo button{border:0;background:#f2f2f7;border-radius:10px;padding:8px 14px;font-weight:700;color:var(--blue);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.12);border-radius:12px;padding:11px 18px;font-weight:600;display:none;z-index:50;max-width:92vw}
 #toast.err{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
@@ -118,7 +119,7 @@ const norm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace
 const lab=s=>S(s).replace(/^[●○\s]+/,"").trim();
 const pad=n=>String(n).padStart(2,"0");
 let TY=TYPES[Q.get("t")]?Q.get("t"):"u", TAB=Q.get("tab")==="late"?"late":"todo",   /* &tab=late : ouvert depuis « À faire » (Ça traîne) */
-    FIL=DEF, DATA=null, OUV=null, PEND=null, OCC=false, N=0;
+    FIL=DEF, DATA=null, OUV=null, PEND=null, OCC=false, N=0, OPT=new Map(), FILE=Promise.resolve();
 
 // ===================== Connexion Microsoft =====================
 let app=null;
@@ -274,15 +275,18 @@ function entete(){ const T=TYPES[TY], par=QUI?"?qui="+encodeURIComponent(QUI):""
   const x=$("xl"); if(DATA&&DATA.url){ x.href=DATA.url; x.hidden=false; } else x.hidden=true;
   $("types").innerHTML=Object.keys(TYPES).filter(k=>k!==TY).map(k=>`<a href="?t=${k}" data-t="${k}">${TYPES[k].ico} ${TYPES[k].nom}</a>`).join("");
   $("testBar").innerHTML=TEST?`<div class="test">🧪 Mode essai : seules les lignes « SUPPRIMER » sont affichées.</div>`:DEMO?`<div class="test">Exemples inventés : rien n'est lu ni écrit dans les tableaux.</div>`:""; }
-function suivi(r){ if(r.arch) return ""; return `<div class="st${r.hors?" off":""}">`+r.pas.map((p,j)=>{ const c=r.hors?"":r.done||j<r.cur?"ok":j===r.cur?"now":""; return `<div class="${c}"><i>${c==="ok"?"✓":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}</div>`; }).join("")+`</div>`; }
+function suivi(r){ if(r.arch) return ""; const o=OPT.get(r.k), cur=r.cur+(o&&!o.p?o.d:0); return `<div class="st${r.hors?" off":""}">`+r.pas.map((p,j)=>{ const c=r.hors?"":r.done||j<cur?"ok":j===cur?"now":""; return `<div class="${c}"><i>${c==="ok"?"✓":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}</div>`; }).join("")+`</div>`; }
 function ligne(r){ const op=OUV===r.k;
   const sous=r.arch?r.sub:r.done?r.sub:[r.action,r.sub].filter(Boolean).join(" · ");
-  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip ok">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`:r.next?`<button class="act" data-go="${esc(r.k)}"${PEND||OCC?" disabled":""}>✓ ${esc(r.next)}</button>`+(r.plus==="oui"?`<button class="lk2" data-plus="${esc(r.k)}"${PEND||OCC?" disabled":""}>${esc(r.src.plus.lib)}</button>`:r.plus==="fait"?`<span class="lk2 ok">${esc(r.src.plus.lib)} aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
-  return `<div class="row${op?" op":""}" data-k="${esc(r.k)}"><div class="n"><b>${esc(r.nom)}</b><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act}</div><div class="chev">›</div></div>`+(op?detail(r):""); }
+  const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip ok">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`:r.next?`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)}</button>`+(r.plus==="oui"?`<button class="lk2" data-plus="${esc(r.k)}">${esc(r.src.plus.lib)}</button>`:r.plus==="fait"?`<span class="lk2 ok">${esc(r.src.plus.lib)} aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
+  const o=OPT.get(r.k); const act2=o?`<span class="chip ok">${o.d<0?"↩":"✓"} ${esc(o.t)}</span>`:act;
+  return `<div class="row${op?" op":""}${o?" opt":""}" data-k="${esc(r.k)}"><div class="n"><a class="nom" href="${esc(dosLien(r.nom))}" title="Ouvrir le dossier de ${esc(r.nom)}">${esc(r.nom)}</a><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act2}</div><div class="chev">›</div></div>`+(op?detail(r):""); }
+function dosLien(n){ return "../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(n); }
 function dateFin(r){ const i=r.h.findIndex(x=>/^(clôturé le|fermeture)$/i.test(x.trim())); return i>=0&&typeof r.v[i]==="number"?S(r.tx[i]):""; }
 const CACHE=/^(défunt|étape|prochaine action|où en est-on \?|statut|suivi|priorité|n|k|rang|rang conc\.|année|année conc\.|mois|vendu|type)$/i;
 function detail(r){ const c=r.h.map((h,i)=>[h.trim(),S(r.tx[i])]).filter(x=>x[1]&&!CACHE.test(x[0]));
   return `<div class="det">`+(c.length?c.map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join(""):`<div class="full">Rien d'autre de noté pour l'instant.</div>`)
+    +(!r.arch&&!r.src.of&&r.cur>0&&!OPT.has(r.k)?`<div class="full"><button class="lk2" data-back="${esc(r.k)}">↩ Revenir à l'étape d'avant : « ${esc(lab(r.pas[r.cur-1]?r.pas[r.cur-1][0]:""))} »</button></div>`:"")
     +(DATA.url?`<div class="full">${r.arch||r.done?"":"Pour corriger une date ou une remarque : "}<a href="${esc(DATA.url)}" target="_blank" rel="noopener">📊 ouvrir le tableau ↗</a></div>`:"")+`</div>`; }
 function dessiner(){ if(!DATA) return; entete();
   const rows=DATA.rows.filter(visible), open=rows.filter(r=>!r.done), late=open.filter(r=>r.late);
@@ -310,7 +314,7 @@ async function recharger(inter,changer){ const n=++N; if(!DATA||DATA.ty!==TY){ D
 
 // ===================== Étape suivante =====================
 /* Même règle que le script « Appli - Étape suivante » : on relit le tableau juste avant d'écrire ; si la ligne a déjà bougé, on ne touche à rien. */
-async function ecrire(r,plus){ const T=TYPES[TY], s=r.src, t=await token(true), f=await API.plage(T.wb,s.tb,t);
+async function ecrire(r,plus,recul){ const T=TYPES[TY], s=r.src, t=await token(true), f=await API.plage(T.wb,s.tb,t);
   const h=f.values[0].map(x=>S(x).toLowerCase()), v=f.values.slice(1), iD=h.indexOf("défunt"), vals=h.map(()=>null), fmt=h.map(()=>null);
   let i=-1, msg="", nv="", aDate=false; const date=c=>{ vals[c]=serie(); fmt[c]="dd/mm/yyyy"; aDate=true; }, meme=k=>S(v[k][iD])&&norm(v[k][iD])===norm(r.nom);
   if(s.of){ const iF=h.indexOf("fermeture"), iP=h.indexOf("prestation");
@@ -330,6 +334,10 @@ async function ecrire(r,plus){ const T=TYPES[TY], s=r.src, t=await token(true), 
       return {ok:true,msg:S(v[i][iD])+" : "+s.plus.dit+" le "+jjmm(),i,c:ip,plus:true}; }
     const e=S(v[i][iE]), act=pas.indexOf(e)+1;
     if(act<1) return {ok:false,msg:`${r.nom} : étape « ${lab(e)} » inconnue, à choisir dans le tableau`};
+    if(recul){ if(act<2) return {ok:false,msg:`${r.nom} : déjà à la première étape`};
+      nv=pas[act-2]; vals[iE]=nv; const a0=adresse(f.address), rn0=a0.r1+1+i;
+      await API.ecrit(T.wb,a0.sh,a0.c1+rn0+":"+a0.c2+rn0,{values:[vals]},t); try{ await API.calcul(T.wb,t); }catch(x){}
+      return {ok:true,msg:S(v[i][iD])+" : revenu à « "+lab(nv)+" » (les dates déjà notées restent dans le tableau)",i,nv}; }
     if(act>=pas.length) return {ok:false,msg:`${r.nom} : pas d'étape après « ${lab(e)} »`};
     nv=pas[act]; const arr=act+1, der=arr===pas.length; vals[iE]=nv;
     for(const p of s.poses){ if(!(p[0]===arr||(p[0]===0&&der))) continue; const ic=h.findIndex(x=>x.indexOf(p[1])===0); if(ic<0) continue;
@@ -339,28 +347,38 @@ async function ecrire(r,plus){ const T=TYPES[TY], s=r.src, t=await token(true), 
   await API.ecrit(T.wb,a.sh,a.c1+rn+":"+a.c2+rn,aDate?{values:[vals],numberFormat:[fmt]}:{values:[vals]},t);
   try{ await API.calcul(T.wb,t); }catch(x){}
   return {ok:true,msg,i,nv,of:!!s.of}; }
-function demander(k,plus){ if(PEND||OCC||!DATA) return; const r=DATA.rows.find(x=>x.k===k); if(!r||(plus?r.plus!=="oui":!r.next)) return;
-  PEND={r,n:5}; const tic=()=>{ $("undoT").textContent=`${r.nom} → ${plus?r.src.plus.lib.replace(/^\S+\s/,"").toLowerCase()+" aujourd'hui":r.next} · dans ${PEND.n} s`; };
+/* Un clic = l'écran change TOUT DE SUITE ; « Annuler » reste 3 s ; l'écriture dans le tableau se fait derrière,
+   une à la fois (file), et on prévient seulement si elle échoue (la ligne revient alors comme avant). */
+function demander(k,plus,recul){ if(!DATA) return; const r=DATA.rows.find(x=>x.k===k); if(!r) return;
+  if(!recul&&(plus?r.plus!=="oui":!r.next)) return;
+  if(PEND) valider();
+  const quoi=recul?"retour à « "+lab(r.pas[r.cur-1]?r.pas[r.cur-1][0]:"")+" »":plus?r.src.plus.lib.replace(/^\S+\s/,"")+" aujourd'hui":r.next;
+  OPT.set(k,{t:quoi,d:recul?-1:1,p:!!plus}); OUV=null;
+  PEND={r,plus,recul,n:3}; const tic=()=>{ $("undoT").textContent=`✓ ${r.nom} : ${quoi}`; $("undoB").textContent=`Annuler (${PEND.n})`; };
   $("undo").style.display="flex"; $("undoB").hidden=false; tic(); dessiner();
-  PEND.t=setInterval(()=>{ if(--PEND.n>0) return tic(); clearInterval(PEND.t); faire(r,plus); },1000); }
-function annuler(){ if(!PEND) return; clearInterval(PEND.t); PEND=null; $("undo").style.display="none"; dessiner(); toast("Annulé, rien n'est changé."); }
-async function faire(r,plus){ PEND=null; OCC=true; $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement dans le tableau…"; let res;
-  try{ res=await ecrire(r,plus); }catch(e){ res={ok:false,msg:"Le tableau n'a pas pu être modifié (ouvert ailleurs ou protégé ?). À vérifier dans le tableau. "+String(e&&e.message||e).slice(0,90)}; }
+  PEND.t=setInterval(()=>{ if(--PEND.n>0) return tic(); valider(); },1000); }
+function valider(){ if(!PEND) return; const p=PEND; clearInterval(p.t); PEND=null; $("undo").style.display="none"; faire(p.r,p.plus,p.recul); }
+function annuler(){ if(!PEND) return; clearInterval(PEND.t); OPT.delete(PEND.r.k); PEND=null; $("undo").style.display="none"; dessiner(); toast("Annulé, rien n'est changé."); }
+function faire(r,plus,recul){ FILE=FILE.then(async()=>{ OCC=true; let res;
+  try{ res=await ecrire(r,plus,recul); }catch(e){ res={ok:false,msg:"Le tableau n'a pas pu être modifié (ouvert ailleurs ou protégé ?). À vérifier dans le tableau. "+String(e&&e.message||e).slice(0,90)}; }
   const vu=()=>{ const l=DATA&&DATA.rows.find(x=>x.src.tb===r.src.tb&&x.i===res.i); return !!l&&norm(l.nom)===norm(r.nom)&&(res.plus?l.v[res.c]===serie():res.of?l.done:l.etape===res.nv); };
   for(const att of [0,1200,2500]){ if(att) await new Promise(ok=>setTimeout(ok,att)); try{ await charger(false); }catch(e){} if(!res.ok||vu()) break; }
   if(res.ok&&!vu()) res={ok:false,msg:"À vérifier dans le tableau : "+r.nom+" n'a pas l'air d'avoir changé."};
-  OCC=false; $("undo").style.display="none"; dessiner(); toast((res.ok?"✅ ":"⚠️ ")+res.msg+(res.ok&&DEMO?" (exemple, rien n'est écrit)":""),!res.ok); }
+  OPT.delete(r.k); OCC=false; dessiner();
+  if(!res.ok) toast("⚠️ Pas enregistré : "+res.msg,true); else toast("✅ "+res.msg+(DEMO?" (exemple, rien n'est écrit)":""));
+  }); }
 
 // ===================== Clics =====================
 $("list").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b){ e.stopPropagation(); return demander(b.dataset.go); }
+  const bk=e.target.closest("[data-back]"); if(bk){ e.stopPropagation(); return demander(bk.dataset.back,false,true); }
   const pl=e.target.closest("[data-plus]"); if(pl){ e.stopPropagation(); return demander(pl.dataset.plus,true); } if(e.target.closest(".lk2")) return;
   if(e.target.closest("a")) return; const r=e.target.closest(".row"); if(r){ OUV=OUV===r.dataset.k?null:r.dataset.k; dessiner(); } });
 $("tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ TAB=b.dataset.tab; OUV=null; dessiner(); } });
-$("types").addEventListener("click",e=>{ const a=e.target.closest("[data-t]"); if(!a) return; e.preventDefault(); if(PEND||OCC) return; TY=a.dataset.t; TAB="todo"; OUV=null;
+$("types").addEventListener("click",e=>{ const a=e.target.closest("[data-t]"); if(!a) return; e.preventDefault(); if(PEND) valider(); TY=a.dataset.t; TAB="todo"; OUV=null;
   const u=new URLSearchParams(location.search); u.set("t",TY); history.replaceState(null,"","?"+u.toString()+location.hash); recharger(false); });
 $("dosB").addEventListener("click",e=>{ if(e.target.id==="tous"){ FIL=""; $("q").value=""; dessiner(); } });
 $("q").value=FIL; $("q").addEventListener("input",e=>{ FIL=e.target.value.trim(); OUV=null; dessiner(); });
-$("undoB").onclick=annuler; $("reload").onclick=()=>{ if(!PEND&&!OCC) recharger(false).then(()=>DATA&&toast("À jour.")); };
+$("undoB").onclick=annuler; $("reload").onclick=()=>{ if(PEND) valider(); if(!OCC) recharger(false).then(()=>DATA&&toast("À jour.")); };
 recharger(false);
 </script>
 <script src="../lib/dossier-barre.js"></script>
