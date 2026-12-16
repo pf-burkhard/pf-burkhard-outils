@@ -166,6 +166,24 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 @media(max-width:820px){.row.sv{grid-template-columns:auto 1fr auto}.row.sv .se{grid-column:1;grid-row:1}.row.sv .rn{grid-column:2}.row.sv em{grid-column:3}.row.sv .rp{grid-column:2/-1}}
 @media(max-width:420px){.bons{grid-template-columns:1fr}}
 @media print{.haut,.ap em,.tile .o,.sf,.plus,.cx,.libre{display:none!important}html,body{background:#fff}.card{box-shadow:none;border:1px solid #bbb}.pfEye{color:inherit}}
+/* 16/12 : fiche « Nouveau défunt » + « Commencé, pas encore envoyé » */
+.nvFond{position:fixed;inset:0;z-index:9995;background:rgba(245,245,247,.86);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 16px}
+.nvFond[hidden]{display:none}
+.nvBox{width:100%;max-width:760px;background:#fff;border-radius:24px;padding:28px 32px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.nvBox h2{font-size:30px;margin:0 0 4px}.nvI{color:#6e6e73;margin:0 0 10px;font-size:17px}
+.nvG{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.nvG label{display:block;font-weight:600;margin:14px 0 6px;font-size:16px}
+.nvG input{width:100%;box-sizing:border-box;border:1.5px solid #d2d2d7;border-radius:12px;padding:13px 15px;font-size:19px;font-family:inherit;background:#fff;color:#1d1d1f;min-height:52px}
+.nvG input:focus{outline:0;border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.nvCh{display:flex;gap:8px}.nvCh button{flex:1;min-height:52px;border:1.5px solid #d2d2d7;background:#fff;border-radius:12px;font-weight:600;font-size:17px;font-family:inherit;color:#1d1d1f;cursor:pointer}
+.nvCh button[aria-pressed=true]{border-color:#0071e3;background:#e8f2ff;color:#0058b0}
+.nvGo{display:block;width:100%;margin-top:20px;background:#0071e3;color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:20px;font-family:inherit;text-align:left;cursor:pointer}
+.nvGo span{display:block;font-weight:400;font-size:15px;opacity:.92;margin-top:2px}.nvGo:disabled{opacity:.55;cursor:default}
+.nvNon{display:block;margin:12px auto 0;background:none;border:0;color:#0071e3;font-weight:600;font-size:17px;font-family:inherit;cursor:pointer;min-height:44px}
+.nvM{color:#c25e00;font-weight:600;min-height:1em;margin:10px 0 0}
+@media (max-width:700px){.nvG{grid-template-columns:1fr}.nvBox{padding:22px 18px}}
+.com{padding:20px 22px;margin:16px 0}.com h2{margin:0 0 6px;font-size:20px}.com .cr{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff8ec;border:1px solid #f3d9a6;border-radius:14px;padding:12px 14px;margin-top:8px;text-decoration:none;color:#1d1d1f}
+.com .cr b{font-size:17px}.com .cr small{display:block;color:#6e6e73;font-size:14px;margin-top:2px}.com .cr em{font-style:normal;color:#0071e3;font-weight:600;white-space:nowrap;border:1.5px solid #0071e3;border-radius:12px;padding:8px 14px}
 </style><style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
@@ -203,6 +221,7 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
   <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small class="pro" id="pPla" hidden></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
  </div>
+ <div id="dCom" hidden></div><!-- 16/12 (Nathan) : fiches commencées et pas encore envoyées, sur n'importe quel poste (lib/saisie-partagee.js) -->
  <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
  <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
  <h2>Bons et envois</h2>
@@ -216,6 +235,22 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
  <p class="libre" id="dLibre" hidden></p>
  <p class="note" id="noteB"></p>
 </section>
+<!-- 16/12/2026 (Nathan : « quand on rentre nom, prénom, qu'on mette plus ») : la fiche « Nouveau défunt ». Rien d'obligatoire sauf le nom. -->
+<div id="nv" class="nvFond" hidden role="dialog" aria-modal="true" aria-labelledby="nvT"><form class="card nvBox" id="nvF" autocomplete="off">
+ <h2 id="nvT">Nouveau défunt</h2>
+ <p class="nvI">Complétez ce que vous savez. Le reste viendra plus tard.</p>
+ <div class="nvG">
+  <div><label for="nvP">Prénom</label><input id="nvP" autocapitalize="words" spellcheck="false" placeholder="ex. Jean"></div>
+  <div><label for="nvN">NOM</label><input id="nvN" autocapitalize="characters" spellcheck="false" placeholder="ex. DUPONT"></div>
+  <div><label for="nvDd">🕯️ Décédé(e) le</label><input id="nvDd" type="date"></div>
+  <div><label for="nvDn">🎂 Né(e) le</label><input id="nvDn" type="date"></div>
+  <div><label>Obsèques</label><div class="nvCh" data-k="type"><button type="button" data-v="Crémation">🔥 Crémation</button><button type="button" data-v="Inhumation">🪦 Inhumation</button></div></div>
+  <div><label>Agence</label><div class="nvCh" data-k="agence"><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div>
+ </div>
+ <p class="nvM" id="nvM" role="alert"></p>
+ <button type="submit" class="nvGo" id="nvGo">Créer le dossier<span>Il apparaît aussitôt sur tous les postes (Behren et Forbach).</span></button>
+ <button type="button" class="nvNon" id="nvNon">Annuler</button>
+</form></div>
 </main>
 
 <script src="lib/cimetieres.js"></script>
@@ -224,7 +259,7 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script>
-<script src="lib/inscrire-dossier.js"></script><script src="lib/recap-famille.js"></script><!-- 💌 16/12 : un seul récap par famille, envoyé / à renvoyer / ce qui manque --><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
+<script src="lib/inscrire-dossier.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/recap-famille.js"></script><!-- 💌 16/12 : un seul récap par famille, envoyé / à renvoyer / ce qui manque --><!-- 16/12/2026 : un dossier créé est inscrit tout de suite dans « Dossiers » -->
 <script src="lib/encaissements.js"></script><!-- 💶 encaissements et « À refacturer » (essai, ?demo) --><!-- 📞 les familles à appeler (lecture seule ici) -->
 <script>
 "use strict";
@@ -330,7 +365,7 @@ async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.p
 let COMMUN={dos:[],info:[],plan:[],reg:[],lu:{}}, CONN=DEMO?"ok":"attente";    // lu : ce qui a vraiment été lu (une liste illisible n'est pas une liste vide)
 /* Ce qui se lit ensuite, sans faire attendre la page : le fil (liste « Journal dossiers »), les familles à appeler
    (lib/appels.js) et les Info de dossier commencées sur un autre poste, pas encore envoyées. null = pas encore lu. */
-let PLUS={jou:null,app:null,sais:null,suiv:null,fini:false};
+let PLUS={jou:null,app:null,sais:null,suiv:null,fic:[],fini:false};
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 const SAISIES="1 - OBSÈQUES/Saisies en cours – ne pas modifier", PRE_TEST="⚠️ SUPPRIMER - TEST – ";
 async function charger(interactive){
@@ -375,9 +410,11 @@ async function plus(){
 async function saisies(){ const t=await token(SC_FILES,false);
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+SAISIES.split("/").map(encodeURIComponent).join("/")+":/children?$top=200&$orderby=lastModifiedDateTime desc",{headers:{Authorization:"Bearer "+t},cache:"no-store"});
   if(r.status===404) return []; if(!r.ok) throw new Error("OneDrive "+r.status);
-  const lim=Date.now()-14*864e5, F=((await r.json()).value||[]).filter(f=>f.file&&/\.json$/.test(f.name)&&(TEST?f.name.startsWith(PRE_TEST):!/^⚠️/.test(f.name))&&Date.parse(f.lastModifiedDateTime)>lim).slice(0,25);
+  const lim=Date.now()-14*864e5, F=((await r.json()).value||[]).filter(f=>f.file&&/\.json$/.test(f.name)&&(TEST?f.name.startsWith(PRE_TEST):!/^⚠️/.test(f.name))&&Date.parse(f.lastModifiedDateTime)>lim).slice(0,80);
   const L=await Promise.all(F.map(f=>fetch(f["@microsoft.graph.downloadUrl"]||("https://graph.microsoft.com/v1.0/me/drive/items/"+f.id+"/content"),f["@microsoft.graph.downloadUrl"]?{}:{headers:{Authorization:"Bearer "+t}}).then(x=>x.ok?x.json():null).catch(()=>null)));
-  return L.filter(p=>p&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
+  /* 16/12 : les autres fiches (Nécro, bons, fiches mission : lib/saisie-partagee.js) portent un titre ; sans titre = Info de dossier */
+  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
+  return L.filter(p=>p&&!p.titre&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
 
 /* Le suivi après les obsèques : les tableaux Excel de l'équipe (ceux de la page Suivis), en lecture seule, lus une seule fois
    à la première ouverture d'un défunt. Un tableau illisible n'affirme rien : sa ligne reste sans état. */
@@ -463,7 +500,7 @@ const BESOIN={"Cérémonie":4,"Inhumation":4,"Convoi":4,"Mise en bière":2,"Sort
 function manque(f){ if(f.Statut==="Fait") return "";
   if(f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||"")) return String(f.Accompagnant||"").trim()?"":"accompagnant";
   return BESOIN[f.TypeInter]&&!String(f.PorteursNoms||"").split(/[;,]/).some(x=>x.trim())?"porteurs":""; }
-const vide=(k,prenom,nom,id)=>({k,prenom:prenom||"",nom:nom||"",dd:"",obs:"",cim:"",type:"",id:id||0,fait:{},cours:{},plan:[],inf:null,reg:null,loc:null,sais:null});
+const vide=(k,prenom,nom,id)=>({k,prenom:prenom||"",nom:nom||"",dd:(NEUF[k]||{}).dd||"",obs:"",cim:"",type:(NEUF[k]||{}).type||"",id:id||0,fait:{},cours:{},plan:[],inf:null,reg:null,loc:null,sais:null});
 function fusion(){
   const M=new Map();
   const fiche=(prenom,nom)=>{ const k=cle(prenom+" "+nom); if(!k) return null; let d=M.get(k);
@@ -532,7 +569,7 @@ function liste(){
   $("liste").innerHTML=h; $("liste").hidden=!h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
   let n="";
   if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom)+"&nouveau=1")}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
-  else if(mots.length&&!vus.length) n=`<p class="note">Pour un nouveau défunt : son prénom puis son nom, par exemple Jean Dupont.</p>`;
+  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre="+encodeURIComponent($("nq").value.trim()):""))}"><b>＋ Nouveau défunt</b><span>Prénom, NOM et ce que vous savez déjà (décès, naissance…).</span></a>`;   // 16/12 : toujours visible
   $("neuf").innerHTML=n; const b=$("inv"); if(b) b.onclick=()=>{ INV=!INV; liste(); $("nq").focus(); };
 }
 function note(){ const h=CONN==="non"?`<button type="button" class="cx" data-cx="1">🔑 Se connecter à ${esc(BOX)} pour voir les dossiers de l'agence</button>`
@@ -809,7 +846,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("bons").innerHTML=BONS.filter(devant).map(bon).join("");
   autre("bonsAutre","Autre chose…",ty==="Inhumation"?"Inhumation : pas d'urne ni de crématorium pour ce dossier.":ty==="Crémation"?"Crémation : la marbrerie, la gravure et le médaillon ne servent pas d'habitude.":"",
     BONS.filter(x=>!devant(x)).length?`<div class="bons">${BONS.filter(x=>!devant(x)).map(bon).join("")}</div>`:"");
-  voirEtat(d,S,ty);
+  voirEtat(d,S,ty); voirCom(d);
   voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
@@ -820,6 +857,14 @@ function voir(){ const d=CUR; if(!d) return;
     :neuf?"Nouveau défunt : rien n'est encore enregistré. Il apparaîtra dans les dossiers en cours dès la Nécro, l'Info de dossier ou un bon envoyé."
     :"Ce qui sera envoyé ou noté pour ce défunt s'affichera ici : quoi, quand, par qui.";
   $("dLibre").hidden=!lu; }
+/* 16/12/2026 (Nathan) : ce qui a été tapé pour ce défunt et pas encore envoyé, sur n'importe quel poste */
+const EMO={"Nécro & avis":"📰","Bon de gravure":"🪦","Bon de médaillon":"🖼️","Bon d'urne":"⚱️","Marbrerie de Keskastel":"🏛️"};
+function voirCom(d){ const el=$("dCom"); if(!el) return; const L=(PLUS.fic||[]).filter(x=>garde(x.nom)&&memeDefunt(d,x.nom));
+  if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
+  const q=t=>window.PFSAISIE?PFSAISIE.quand(t):"";
+  el.innerHTML=`<section class="card com" aria-label="Commencé, pas encore envoyé"><h2>Commencé, pas encore envoyé</h2>`+L.map(x=>{ const qui=quiNom(x.par);
+    return `<a class="cr" href="${esc(vers(x.lien||"necro/"))}"><span><b>${EMO[x.titre]||(/^Fiche/.test(x.titre)?"🖨️":"📝")} ${esc(x.titre)}</b><small>commencé${qui?" par "+esc(qui):""}${x.poste?" à "+esc(x.poste):""}${x.t?" · dernière saisie "+esc(q(x.t)):""}</small></span><em>Reprendre ›</em></a>`; }).join("")+`</section>`;
+  el.hidden=false; }
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=nomDe(d); document.title=nomDe(d)+" – Dossier – Pompes Funèbres BURKHARD";
   suivisDemande(); voir();
@@ -828,12 +873,40 @@ function dossier(){ const d=CUR; FILTOUT=false;
   else{ $("gestes").hidden=true; $("gestes").innerHTML=""; }
 }
 
+/* ===================== Nouveau défunt (16/12/2026) =====================
+   Prénom + NOM (repris de ce qu'on a tapé), décès, naissance, crémation ou inhumation, agence : rien d'obligatoire sauf le nom.
+   « Créer le dossier » → lib/inscrire-dossier.js inscrit la ligne « Dossiers » (dates comprises, sans doublon) et le registre commun
+   des outils (la Nécro et les bons reprennent naissance et décès), puis la page du défunt s'ouvre. Annuler : rien n'est créé. */
+function nouveau(nom){ const c=couper(nom||""), f=$("nvF"), V={type:"",agence:""};
+  try{ const a=localStorage.getItem("pfb_agence"); if(a==="Behren"||a==="Forbach") V.agence=a; }catch(e){}
+  $("nvP").value=beauP(c.p); $("nvN").value=String(c.n||"").toUpperCase(); $("nvDd").value=""; $("nvDn").value=""; $("nvM").textContent="";
+  const ch=()=>f.querySelectorAll(".nvCh").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(V[g.dataset.k]===b.dataset.v))));
+  ch(); f.querySelectorAll(".nvCh").forEach(g=>g.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const k=g.dataset.k; V[k]=V[k]===b.dataset.v?"":b.dataset.v; ch(); });
+  $("nv").hidden=false; setTimeout(()=>($("nvP").value&&$("nvN").value?$("nvDd"):$("nvP")).focus(),50);
+  const fermer=()=>{ $("nv").hidden=true; document.removeEventListener("keydown",echap); }, echap=e=>{ if(e.key==="Escape") fermer(); };
+  document.addEventListener("keydown",echap);
+  $("nvNon").onclick=fermer;
+  f.onsubmit=e=>{ e.preventDefault();
+    const p=$("nvP").value.replace(/\s+/g," ").trim(), n=$("nvN").value.replace(/\s+/g," ").trim();
+    if(!p||!n){ $("nvM").textContent="Le prénom et le NOM, s'il vous plaît : le reste peut attendre."; ($("nvP").value.trim()?$("nvN"):$("nvP")).focus(); return; }
+    const plein=nomDe({prenom:p,nom:n}), dd=$("nvDd").value, dn=$("nvDn").value;
+    if(dd&&dn&&dn>dd){ $("nvM").textContent="La date de naissance est après le décès : vérifiez."; $("nvDn").focus(); return; }
+    if(dd&&new Date(dd+"T12:00:00")>new Date(Date.now()+864e5)){ $("nvM").textContent="La date de décès est dans le futur : vérifiez."; $("nvDd").focus(); return; }
+    const dej=DOS.find(d=>d.k===cle(plein));
+    if(!DEMO&&window.PFINSCRIT&&!(dej&&dej.id)){ PFINSCRIT.noter(plein,{test:TEST,champs:{dd,dn,type:V.type,agence:V.agence}}); if(CONN==="ok") setTimeout(inscrireAttente,0); }
+    if(V.agence) try{ localStorage.setItem("pfb_agence",V.agence); }catch(x){}
+    NEUF[cle(plein)]={dd,dn,type:V.type};
+    fermer(); location.hash="defunt="+encodeURIComponent(plein); };
+}
+const NEUF={};   // ce qu'on vient de dire dans la fiche « Nouveau défunt » : montré tout de suite, avant même l'inscription
+
 /* ===================== Aiguillage : le dièse dit quel dossier est ouvert ===================== */
 function lire(){ let H; try{ H=new URLSearchParams(location.hash.slice(1)); }catch(e){ return null; } const n=sansNee(H.get("defunt")||""); return n?{nom:n,id:+H.get("id")||0}:null; }
 function route(){ const h=lire();
-  if(h&&/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : noté sur ce poste pour être inscrit dans « Dossiers » (jamais en ?demo)
-    if(!DEMO&&window.PFINSCRIT){ PFINSCRIT.noter(beau(h.nom),{test:TEST}); if(CONN==="ok") setTimeout(inscrireAttente,0); }   // déjà connecté (page Dossiers) : tout de suite
-    history.replaceState(history.state,"",location.pathname+location.search+location.hash.replace(/&nouveau=1(?=&|$)/,"")); }
+  if(/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : la fiche s'ouvre ; le dossier est créé à « Créer le dossier » (jamais en ?demo)
+    const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
+    history.replaceState(history.state,"",location.pathname+location.search+(String(H)?"#"+String(H):""));
+    nouveau(h?h.nom:pre); if(!h){ CUR=null; liste(); $("vB").hidden=true; $("vA").hidden=false; note(); return; } }
   if(h){ const k=cle(h.nom), c=couper(h.nom);
     CUR=(h.id&&DOS.find(d=>d.id===h.id&&d.k===k))||DOS.find(d=>d.k===k)||vide(k,c.p,c.n,h.id);
     dossier(); $("vA").hidden=true; $("vB").hidden=false; }

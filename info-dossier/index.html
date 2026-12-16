@@ -77,7 +77,7 @@ textarea.t{min-height:60px;resize:vertical}
 #recapDlg{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.18)}#recapDlg::backdrop{background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #recapDlg .rc{padding:22px}#recapDlg .rcPrev{border:1px solid #d2d2d7;border-radius:12px;padding:6px 16px;background:#fff;font-size:15px;line-height:1.45;max-height:52vh;overflow:auto}#recapDlg h2{margin:0 0 6px;font-size:22px}#recapDlg textarea.t{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical}#recapDlg input.t{width:100%;box-sizing:border-box}#recapDlg .rcB{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#recapDlg .rcB button{flex:1;min-width:150px}
 </style>
-<script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
+<script src="../lib/saisie-partagee.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <div id="testBar"></div>
@@ -478,7 +478,12 @@ const partQui=p=>"commencé"+(p.par?" par "+p.par:" sur un autre poste")+" "+gQu
 async function pTok(){ await msalInit(); const a=acc(); if(!a) throw new Error("pas connecté"); return (await app.acquireTokenSilent({scopes:["Files.ReadWrite"],account:a})).accessToken; }
 async function pEcrire(o){ const t=await pTok(); const r=await fetch(pUrl(o.d.nom)+"?@microsoft.graph.conflictBehavior=replace",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(o)}); if(!r.ok) throw new Error("OneDrive "+r.status); }
 function partageBientot(){ if(!d._modif||d._sent||!String(d.nom||"").trim()||!(d._t>(d._tPart||0))) return; clearTimeout(pTimer);
-  pTimer=setTimeout(async()=>{ const t0=d._t, c={...d}; try{ await pEcrire({v:1,t:t0,par:QUI,envoye:0,d:c}); if(norm(d.nom)===norm(c.nom)) d._tPart=t0; try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} }catch(x){ console.warn("saisie partagée",x); } },3000); }
+  pTimer=setTimeout(async()=>{ const t0=d._t, c={...d}; try{ await pEcrire({v:1,t:t0,par:QUI,envoye:0,d:c}); if(norm(d.nom)===norm(c.nom)) d._tPart=t0; try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} window.PFSAISIE&&PFSAISIE.marque(t0); }catch(x){ console.warn("saisie partagée",x); window.PFSAISIE&&PFSAISIE.dire("Gardé sur ce poste (OneDrive injoignable)","lo"); } },3000); }
+/* 16/12/2026 (Nathan) : la pastille « ✓ Enregistré » et le bouton « Enregistrer » comme sur les autres fiches (lib/saisie-partagee.js) */
+if(window.PFSAISIE) PFSAISIE.surForce(async()=>{ if(!String(d.nom||"").trim()){ PFSAISIE.dire("Tapez d'abord le nom du défunt","lo"); return; }
+  clearTimeout(pTimer); const t0=Date.now(), c={...d}; d._t=d._t||t0;
+  try{ await pEcrire({v:1,t:t0,par:QUI,envoye:d._sent&&!d._modif?1:0,d:c}); d._tPart=t0; try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} PFSAISIE.marque(t0); }
+  catch(x){ PFSAISIE.dire(/connect/.test(x.message)?"Gardé sur ce poste (pas connecté à contact@)":"Gardé sur ce poste (OneDrive injoignable)","lo"); } });
 function partageEnvoye(){ const c={...d}; pEcrire({v:1,t:Date.now(),par:QUI,envoye:1,d:c}).catch(x=>console.warn("saisie partagée (envoyée)",x)); }
 async function partLire(nom){ const t=await pTok(); const r=await fetch(pUrl(nom),{headers:{Authorization:"Bearer "+t}}); if(r.status===404) return null; if(!r.ok) throw new Error("OneDrive "+r.status); return r.json(); }
 // à l'ouverture d'un défunt : si un autre poste a tapé plus récemment et n'a pas encore envoyé, on reprend sa saisie
