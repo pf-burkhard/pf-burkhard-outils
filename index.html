@@ -221,7 +221,7 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
       var d=new Date(it.mod), quand=(new Date().toDateString()===d.toDateString()?"aujourd'hui":"le "+d.getDate()+"/"+(d.getMonth()+1))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
       var obs=[f.Obseques,f.CeremonieLe&&("cérémonie "+f.CeremonieLe+(f.CeremonieA?" "+f.CeremonieA:"")),f.MEBDate&&("mise en bière "+f.MEBDate+(f.MEBHeure?" "+f.MEBHeure:""))].filter(Boolean).join(" · ");
       return '<div data-id="'+esc(it.id)+'"><i>📥</i><div><b>Nouveau de Forbach : '+esc(f.Title)+'</b><span>'+esc(obs||"Info de dossier")+' · envoyé '+quand+'</span></div>'
-        +'<div class="ac"><a class="pr" target="_blank" rel="noopener" href="fiche-mission.html#'+encodeURIComponent(JSON.stringify({m:"auto",i:i}))+'">🖨️ Imprimer la fiche</a>'
+        +'<div class="ac"><a class="pr" href="missions/'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">🖨️ Fiche de mission</a>'
         +'<a class="pr" style="background:#fff;color:#0071e3" href="dossier.html'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">Ouvrir</a><button data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">✓ Vu</button></div></div>'; }).join(""); }
   box.addEventListener("click",function(e){ var b=e.target.closest("[data-vu]"); if(!b) return; vus[b.dataset.vu]=b.dataset.mod;
     try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){} b.closest("[data-id]").remove(); });
