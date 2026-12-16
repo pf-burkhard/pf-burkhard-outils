@@ -260,8 +260,8 @@ const jourFiche=d=>d?JOURS[d.getDay()].slice(0,3)+". "+pad(d.getDate())+"/"+pad(
 function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Info de dossier ; sinon d'après le type de la ligne
   const f=infoDe(l.title), g=groupe(l), por=t=>{ const x=g.find(v=>v.type===t); return x?x.por.join("; "):""; };
   const url=o=>"../fiche-mission.html#"+encodeURIComponent(JSON.stringify(o)), hh=l.start&&!sansHeure(l)?hTxt(hDe(l.start)):"", jj=jourFiche(l.start);
-  if(URN.includes(l.type)) return {nom:"Inhumation d'urne",aide:"La fiche urne, avec le cimetière, l'heure et le porteur choisi.",
-    url:url({m:"urne",n:l.title,rdv:(l.agence||"Behren")+" · ",j:jj,cim:l.lieu||"",h:hh,empl:l.empl||"",tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
+  if(URN.includes(l.type)) return {nom:"Inhumation d'urne",aide:f?"La fiche urne, remplie depuis l'Info de dossier (cimetière, emplacement, téléphone) et le créneau.":"La fiche urne, avec le cimetière, l'heure et le porteur choisi.",
+    url:url(f?{m:"urne",i:Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""])),j:jj,h:hh,cim:l.lieu||"",por:l.por.join("; "),note:l.rem||""}:{m:"urne",n:l.title,rdv:(l.agence||"Behren")+" · ",j:jj,cim:l.lieu||"",h:hh,empl:l.empl||"",tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
   if(estSarre(l)) return {nom:"Accompagnement Sarrebruck",aide:"La fiche de l'accompagnant, avec l'heure de crémation.",
     url:url(f?{m:"sarre",i:Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""])),acc:l.acc||""}:{m:"sarre",n:l.title,rdv:jj,creh:hh,acc:l.acc||"",tel:l.contact||""})};
   if(f){ const s=situation(f), i=Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""]));
@@ -273,6 +273,13 @@ function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Inf
   return {nom:({i02:"I02 · Crémation",inh:"I05 · Inhumation simple",amb:"Avant mise en bière",i01:"I01 · Mise en bière + Cérémonie"})[m],aide:"Pas d'Info de dossier pour ce défunt : la fiche sort avec ce que le Planning connaît, à compléter à l'écran.",
     url:url({m,n:l.title,rdv:"Behren · ",j:jj,rdv2:"Behren · ",j2:jj,repos:l.type==="Mise en bière"?l.lieu||"":"",egl:l.type==="Cérémonie"?l.lieu||"":"",cer:l.type==="Cérémonie"?hh:"",cim:l.type==="Inhumation"?l.lieu||"":"",inh:l.type==="Inhumation"?hh:"",cre:l.type==="Crémation"?l.lieu||"":"",creh:l.type==="Crémation"?hh:"",lev:l.type==="Sortie de corps"?l.lieu||"":"",h:hh,tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
 }
+
+/* 16/12/2026 : « Imprimer la fiche » laisse une ligne « Fiche de mission sortie » au Journal (Etape FM), comme la page du défunt :
+   « À faire » ne réclame plus la fiche de cette mise en bière. Une ligne au plus toutes les 6 heures par défunt et par poste. */
+document.addEventListener("click",e=>{ const a=e.target.closest("#goFiche"); if(!a||DEMO) return; const n=String(a.dataset.n||"").trim(); if(!n) return;
+  const k="pfb_fm_"+n.toLowerCase(); try{ if(Date.now()-(+localStorage.getItem(k)||0)<6*3600e3) return; localStorage.setItem(k,String(Date.now())); }catch(x){}
+  token(SC_WRITE,true).then(t=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:(TEST&&!/SUPPRIMER/i.test(n)?"SUPPRIMER TEST ":"")+n,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Appli"}}))
+    .catch(()=>{ try{ localStorage.removeItem(k); }catch(x){} }); });
 
 // ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
 const SC_READ=["Sites.Read.All"], SC_WRITE=["Sites.ReadWrite.All"];
@@ -458,7 +465,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
        <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
-   <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
+   <div class="bas"><a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
    <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 

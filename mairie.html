@@ -17,6 +17,7 @@
 <script src="lib/dossiers-appli.js"></script>
 <script src="lib/gestes.js"></script>
 <script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) -->
+<script src="lib/scans-source.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
@@ -474,7 +475,9 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
   finally{ occupe=false; maj(); } });
 
 // ===================== 📎 Scans reçus (dossier SCAN de contact@) : joindre = ranger, en un geste =====================
-/* Même règle que scans.html : le scan joint est copié, après l'envoi, dans
+/* 16/12 : les scans viennent d'abord du OneDrive (lib/scans-source.js, dossier « Scans/📥 À ranger » rempli par le flux) ;
+   ceux-là sont DÉPLACÉS et renommés après l'envoi. Les mails SCAN d'avant le flux suivent l'ancienne règle :
+   Même règle que scans.html : le scan joint est copié, après l'envoi, dans
    11 - APPLI BURKHARD/Scans/AAAA/MM - mois/AAAA-MM-JJ – Demande – NOM Prénom.pdf, et le mail reçoit l'étiquette « 📎 Scan rangé ».
    Rien n'est déplacé ni supprimé. En essai (?test=) : rangé dans « Scans/⚠ SUPPRIMER - essais », mail pas touché. */
 const CAT_OK="📎 Scan rangé", CAT_NON="📎 Pas à garder";
@@ -487,29 +490,32 @@ function cheminScan(iso,type){ const x=new Date(iso), y=x.getFullYear(), m=p2(x.
   return (TQ?"11 - APPLI BURKHARD/Scans/⚠ SUPPRIMER - essais":"11 - APPLI BURKHARD/Scans")+"/"+y+"/"+m+" - "+MOIS[x.getMonth()]+"/"+y+"-"+m+"-"+p2(x.getDate())+" – "+propreF(type)+" – "+propreF(nomDef()||"Sans nom")+".pdf"; }
 async function lireScansRecus(){
   if(DEMO){ const h=Date.now(); SCR=[{id:"d1",att:"a",recu:new Date(h-15*60000).toISOString(),demo:"DÉCLARATION DE DÉCÈS"},{id:"d2",att:"a",recu:new Date(h-50*60000).toISOString(),demo:"CERTIFICAT DE DÉCÈS"}]; return dessinerScR(); }
+  let od=[]; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false)); }catch(e){ console.warn("scans OneDrive",e); }
   const t=await token(["Mail.ReadWrite"],false); let f=null;
   for(const u of [GR+"me/mailFolders",GR+"me/mailFolders/inbox/childFolders"]){ const j=await gx("GET",u+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",t); if(j&&j.value&&j.value[0]){ f=j.value[0].id; break; } }
-  if(!f) return;
-  const depuis=new Date(Date.now()-7*864e5).toISOString();
-  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=12",t);
+  if(!f){ SCR=od; return dessinerScR(); }
+  const depuis=new Date(Date.now()-7*864e5).toISOString(), avant=PFSCANS.FLUX_DEPUIS?" and receivedDateTime lt "+PFSCANS.FLUX_DEPUIS:"";
+  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+avant+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=12",t);
   const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)), out=[];
   for(const m of L){ const a={value:m.attachments||[]};
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,recu:m.receivedDateTime,cats:m.categories||[]})); }
-  SCR=out; dessinerScR(); }
+  SCR=od.slice(0,20).concat(out); dessinerScR(); }
 function dessinerScR(){ const box=$("scR"); box.hidden=false;
   /* 16/12 : toucher le scan = le voir EN GRAND ; « ＋ Joindre » dessous (ou dans l'aperçu) = le joindre */
-  box.innerHTML='<div class="t">📎 SCANS REÇUS : touchez un scan pour le voir en grand, puis « Joindre » (ils seront rangés au nom du défunt)<a href="scans.html">Tous les scans ›</a></div>'
+  box.innerHTML='<div class="t">📎 SCANS REÇUS : touchez un scan pour le voir en grand, puis « Joindre » (ils seront rangés au nom du défunt)<a href="scans.html'+(D&&D.nom?'#defunt='+encodeURIComponent((cap(D.prenom||"")+" "+String(D.nom).toUpperCase()).trim()):"")+'">Tous les scans ›</a></div>'
    +(SCR.length?'<div class="l">'+SCR.map((x,i)=>'<div class="s'+(PJ.some(f=>f._scan===x)?" on":"")+'" data-i="'+i+'"><button type="button" class="v" data-voir="'+i+'" aria-label="Voir en grand le scan reçu '+esc(quandScan(x.recu))+'">'+(x.demo?'<div class="papier"><b>'+esc(x.demo)+'</b><i></i><i></i><i style="width:70%"></i><i></i></div>':'<span>…</span>')+'</button><span>'+quandScan(x.recu)+'</span><button type="button" class="j" data-sc="'+i+'">'+(PJ.some(f=>f._scan===x)?"✓ Joint":"＋ Joindre")+'</button></div>').join("")+'</div>'
-     :'<div class="vide">Aucun scan à ranger ces 7 derniers jours.</div>');
+     :'<div class="vide">Aucun scan à ranger pour l\'instant.</div>');
   vignettes(); }
-async function octetsScan(x){ if(x.bytes) return x.bytes; const t=await token(["Mail.ReadWrite"],false);
+async function octetsScan(x){ if(x.bytes) return x.bytes;
+  if(x.src==="od"){ x.bytes=await PFSCANS.octets(x,await token(["Files.ReadWrite"],false)); return x.bytes; }
+  const t=await token(["Mail.ReadWrite"],false);
   const r=await fetch(GR+"me/messages/"+encodeURIComponent(x.id)+"/attachments/"+encodeURIComponent(x.att)+"/$value",{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("scan "+r.status);
   x.bytes=new Uint8Array(await r.arrayBuffer()); return x.bytes; }
 async function vignettes(){ for(const [i,x] of SCR.entries()){ if(x.demo) continue; const v=document.querySelector('#scR [data-i="'+i+'"] .v'); if(!v||v.querySelector("canvas")) continue;
     try{ if(x.cv){ v.innerHTML=""; v.appendChild(x.cv); continue; }
       if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
       const doc=await pdfjs.getDocument({data:(await octetsScan(x)).slice(0),isEvalSupported:false}).promise, pg=await doc.getPage(1), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:260/v1.width});
-      const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; x.cv=c; v.innerHTML=""; v.appendChild(c); }
+      const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; x.cv=c; v.querySelector(":scope > :not(.zm)")?.remove(); v.prepend(c); }
     catch(e){ console.warn("vignette",e); v.textContent="PDF"; } } }
 $("scR").addEventListener("click",e=>{ const v=e.target.closest("[data-voir]"); if(v) voirGrand(+v.dataset.voir); });
 async function joindreScan(x){
@@ -550,6 +556,7 @@ document.addEventListener("keydown",e=>{ if(!$("grand")) return; if(e.key==="Esc
 async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan); if(!L.length||DEMO) return L.length;
   let ok=0; const t=await token(["Files.ReadWrite"],true);
   for(const f of L){ const x=f._scan; try{ const ch=cheminScan(x.recu,typeDem);
+      if(x.src==="od"){ await PFSCANS.deplacer(x,ch,t); ok++; SCR=SCR.filter(y=>y!==x); continue; }
       await gx("PUT",GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",t,f,true);
       if(!TQ){ try{ const tm=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(x.id),tm,{categories:Array.from(new Set((x.cats||[]).concat(CAT_OK)))}); }catch(e){ console.warn("étiquette",e); } }
       ok++; SCR=SCR.filter(y=>y!==x); }
