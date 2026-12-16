@@ -200,7 +200,7 @@ function alerte(t){ $("bKo").textContent=t; $("bKo").hidden=!t; $("bOk").hidden=
 function seg(id,v){ $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v||b.textContent)===v))); }
 function verifier(){ const b=CUR?E.blocage(CUR,F.mode,+$("eM").value):"";
   $("zCh").hidden=F.mode!=="Chèque"; $("zF").hidden=F.type!=="Acompte";
-  $("eI").textContent=F.type==="Acompte"?"⏳ Gardé au coffre · alerte à J+28 · puis Rendu ✍️ / Déposé 🏦 / Détruit. Jamais dans une remise.":""; $("eI").hidden=F.type!=="Acompte";
+  $("eI").textContent=F.type==="Acompte"?"⏰ Rappel J+28":""; $("eI").hidden=F.type!=="Acompte";   // 16/12 12 h 24 (Nathan) : juste « Rappel J+28 »
   $("eA").textContent=b; $("eA").hidden=!b; $("eOk").disabled=!!b||!F.type||!F.mode||!(+$("eM").value>0)||(!$("zAg").hidden&&!F.agence); }
 $("plusE").onclick=()=>{ dire(""); F={type:"",mode:"",agence:""}; seg("sT",""); seg("sM",""); seg("sAg",""); ["eM","eN","eB","eF"].forEach(i=>$(i).value=""); $("eD").value=E.jIso(0);
   $("zAg").hidden=!!(CUR&&CUR.agence);
