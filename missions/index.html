@@ -220,7 +220,10 @@ menu();
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); POR=(H.get("por")||"").trim(); try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
-    const k=FI[H.get("fiche")]?H.get("fiche"):H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null; if(k) ouvrir(k); } })();
+    const k=FI[H.get("fiche")]?H.get("fiche"):H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
+    /* 16/12/2026 18 h 09 (Nathan : « les fiches mission se font toutes seules quand on remplit l'Info de dossier ») :
+       Info de dossier envoyée → la fiche conseillée s'ouvre déjà remplie ; « ‹ » ramène au choix des fiches */
+    const c=k||(H.get("choix")?null:conseil()); if(c) ouvrir(c); } })();
 </script>
 <script src="../lib/inscrire-dossier.js"></script>
 <script src="../lib/dossier-barre.js"></script>
