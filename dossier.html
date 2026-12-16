@@ -621,7 +621,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("dI").textContent=c?"En bleu : la suite conseillée. Rien n'est obligatoire.":"Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.";
   $("bons").innerHTML=BONS.map(([e,t,p,k])=>`<a class="card bon" href="${esc(vers(p,p==="mairie.html"?[["cim",d.cim]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):""}</a>`).join("");
   voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
-  if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO});
+  if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */
   const neuf=!d.id&&!Object.keys(d.fait).length&&!Object.keys(d.cours).length&&!d.plan.length&&!d.sais, lu=CONN==="ok"&&F&&!F.length&&(DEMO||PLUS.fini);

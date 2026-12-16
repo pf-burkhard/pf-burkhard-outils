@@ -5,7 +5,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Encaissements – Pompes Funèbres BURKHARD</title>
-<!-- 16/12/2026 (besoins 3 et 7, VERSION D'ESSAI, 2e passe) : suit la maquette validée le 14/12 (10-encaissements.html).
+<!-- 16/12/2026 (besoins 3 et 7, 2e passe) : suit la maquette validée le 14/12 (10-encaissements.html).
+     16/12/2026 (« branche les encaissements ») : en service, la page lit et écrit la liste SharePoint « Encaissements »
+     (compte contact@, Microsoft Graph) et note chaque encaissement au « Journal dossiers ». ?demo : exemples, rien n'est écrit.
+     ?test=… : lignes « SUPPRIMER TEST … » seulement.
      ACOMPTE ou PAIEMENT, jamais de mélange ; AVA reste la caisse : aucun solde calculé ici. Page blanche : rien d'AVA.
      Les règles et les blocages sont dans ../lib/encaissements.js. Aucun rouge, aucun noir en aplat. -->
 <style>
@@ -73,9 +76,10 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
 <small class="pfEye">Pompes Funèbres BURKHARD</small>
 
 <!-- ============ Vue 1 : la maquette validée du 14/12 ============ -->
-<section id="vA">
+<section id="vA" hidden>
  <h1>Encaissements</h1>
  <p class="s">Acompte ou paiement&nbsp;: jamais de mélange. AVA reste la caisse.</p>
+ <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
  <div class="kpis" id="kpis"></div>
  <div id="zJ"></div>
  <h2>⏳ Acomptes gardés · au coffre</h2>
@@ -92,6 +96,7 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
  <p class="s" id="bS"></p>
  <div class="act"><button type="button" class="btn p" id="plusE">＋ Chèque / espèces reçu</button></div>
  <div class="card form" id="fE" hidden>
+  <div id="zAg" hidden><label>Agence</label><div class="seg" id="sAg"><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div>
   <label>Type</label><div class="seg" id="sT"><button type="button" data-v="Acompte">⏳ Acompte</button><button type="button" data-v="Paiement">✅ Paiement</button></div>
   <label>Moyen</label><div class="seg" id="sM"><button type="button" data-v="Chèque">Chèque</button><button type="button" data-v="Espèces">Espèces</button><button type="button" data-v="CB">Carte</button><button type="button" data-v="Virement">Virement</button></div>
   <label for="eM">Montant (€)</label><input id="eM" type="number" inputmode="decimal" min="0" step="0.01">
@@ -103,6 +108,7 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
   <div class="act"><button type="button" class="btn p" id="eOk" disabled>Enregistrer</button><button type="button" class="btn" id="eNo">Annuler</button></div>
  </div>
  <div class="ok" id="bOk" hidden></div>
+ <div class="alerte" id="bKo" hidden></div>
  <h2>Acomptes</h2>
  <div class="card list" id="bAc"></div>
  <h2>Paiements</h2>
@@ -123,16 +129,30 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
 <script src="../lib/encaissements.js"></script>
 <script>
 "use strict";
-const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), E=PFENC, esc=E.esc, eur=E.eur;
+const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test"), E=PFENC, esc=E.esc, eur=E.eur;
 E.style();
-let L=E.lire({demo:DEMO}), CUR=null, F={type:"",mode:""}, APERCU="";
-if(DEMO) $("bandeau").innerHTML='<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet. Rien n\'est imprimé ni envoyé.</div>';
-else { $("bandeau").innerHTML='<div class="demo">Cette page arrive bientôt. En attendant, les encaissements se notent dans l\'Appli Suivi BURKHARD : <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4">ouvrir l\'Appli Suivi ›</a></div>'; document.addEventListener("DOMContentLoaded",()=>{ document.querySelectorAll("main > :not(#bandeau):not(.top):not(header)").forEach(e=>{ if(!e.contains($("bandeau"))) e.hidden=true; }); }); }
+let L=DEMO?E.lire({demo:true}):[], CUR=null, F={type:"",mode:"",agence:""}, APERCU="", PRET=DEMO, OCC=false;
+/* En service (16/12/2026) : la liste SharePoint « Encaissements », lue et écrite avec le compte contact@ (lib/encaissements.js).
+   Tant qu'elle n'est pas lue, rien ne s'affiche : une liste illisible n'est jamais une liste vide. */
+function bandeau(h){ $("bandeau").innerHTML=h||""; }
+if(DEMO) bandeau('<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet. Rien n\'est imprimé ni envoyé.</div>');
+async function connecter(interactive){
+  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture de la liste Encaissements…</div>'); $("vA").hidden=true; $("vB").hidden=true;
+  try{ L=await E.charger({test:TEST,interactive}); PRET=true;
+    bandeau(TEST?'<div class="demo">🧪 Mode test : les lignes notées ici commencent par « SUPPRIMER TEST » et seules celles-là sont lues. Aucun mail ne part.</div>':"");
+    route(); }
+  catch(e){ const co=!!(e&&e.connexion)||/interaction_required|login_required|no_account|pas connecté/i.test(String(e&&(e.errorCode||e.message)||e));
+    bandeau(`<div class="alerte" style="margin:0 0 14px">${co?"Connectez-vous avec le compte contact@ pour lire et noter les encaissements.":"La liste Encaissements n'a pas pu être lue : rien n'est affiché pour ne pas vous tromper. "+esc(String(e&&e.message||e).slice(0,140))}</div>`
+      +`<div class="act" style="margin:0 0 14px"><button type="button" class="btn p" id="cnx">${co?"Se connecter (contact@)":"Réessayer"}</button></div>`);
+    $("cnx").onclick=()=>connecter(true); } }
 const lienD=x=>"#defunt="+encodeURIComponent(x.nom), moyen=m=>m==="CB"?"Carte":m;
 const chq=e=>e.mode==="Chèque"?`chèque ${e.num||"sans n°"}${e.banque?" · "+e.banque:""}`:moyen(e.mode).toLowerCase();
+/* une écriture à la fois : les boutons attendent la réponse, l'erreur se dit en orange */
+async function une(fn){ if(OCC) return null; OCC=true; document.body.style.cursor="progress"; try{ return await fn(); } finally{ OCC=false; document.body.style.cursor=""; } }
+function alerteListe(t){ $("zErr").textContent=t||""; $("zErr").hidden=!t; }
 
 /* ---------- vue 1 ---------- */
-function liste(){ const A=L.map(x=>({x,s:E.etat(x)})), G=[], J=[];
+function liste(){ const A=L.filter(x=>x.enc.length||x.deb.length).map(x=>({x,s:E.etat(x)})), G=[], J=[];
   A.forEach(a=>{ a.s.gardes.forEach(e=>G.push({x:a.x,e})); a.s.arrives.forEach(e=>J.push({x:a.x,e})); });
   const R=["Behren","Forbach"].map(ag=>({ag,r:E.remise(L,ag)})), tot=R.reduce((t,o)=>t+o.r.total,0), nb=R.reduce((t,o)=>t+o.r.lignes.length,0);
   const ouv=A.reduce((t,a)=>t+a.s.ouverts.length,0);
@@ -149,15 +169,15 @@ function liste(){ const A=L.map(x=>({x,s:E.etat(x)})), G=[], J=[];
        :`<button type="button" class="sbtn" data-ap="${ag}">✅ Remise prête · aperçu</button><button type="button" class="sbtn p" data-rem="Déposée" data-ag="${ag}">Déposée 🏦</button>`)+`</div>`
      +(APERCU===ag?apercu(ag,r):"")
     :`<div class="vide">Aucun chèque ni espèces à remettre.</div>`)+`</div>`).join("");
-  $("zA").innerHTML=A.length?A.map(({x,s})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(x.agence||"Behren")} · ${esc(E.resume(x,s))}</span></span>${E.pastille(s)}<em aria-hidden="true">›</em></a>`).join("")
+  $("zA").innerHTML=A.length?A.map(({x,s})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(x.agence||"Agence ?")} · ${esc(E.resume(x,s))}</span></span>${E.pastille(s)}<em aria-hidden="true">›</em></a>`).join("")
    :`<div class="vide">Rien de noté pour l'instant : les encaissements se notent dossier par dossier.</div>`;
-  $("vA").querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{ const x=E.trouver(L,b.dataset.x), v=b.dataset.fin; let m=0;
+  $("vA").querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>une(async()=>{ const x=E.trouver(L,b.dataset.x), v=b.dataset.fin; let m=0;
     if(v==="depose"){ const a=x.enc.find(e=>e.id===b.dataset.e); m=a.montant; }
-    E.finAcompte(x,b.dataset.e,v,m); liste(); });
+    b.disabled=true; const r=await E.finAcompte(x,b.dataset.e,v,m); liste(); alerteListe(r.ok?r.msg&&"Noté"+r.msg:r.msg); }));
   $("vA").querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{ APERCU=APERCU===b.dataset.ap?"":b.dataset.ap; liste(); });
-  $("vA").querySelectorAll("[data-rem]").forEach(b=>b.onclick=()=>{ E.marquerRemise(L,b.dataset.ag,b.dataset.rem); APERCU=""; liste(); }); }
-/* aperçu du bordereau général (tableau par chèque) : à l'écran seulement, en essai aucun PDF ni mail */
-function apercu(ag,r){ return `<div class="apercu"><h3>Bordereau de remise · ${ag} · lundi ${E.dTxt(r.lundi)}</h3><p>Aperçu seulement (version d'essai) : aucun PDF ni mail n'est créé.</p>`
+  $("vA").querySelectorAll("[data-rem]").forEach(b=>b.onclick=()=>une(async()=>{ b.disabled=true; const r=await E.marquerRemise(L,b.dataset.ag,b.dataset.rem); APERCU=""; liste(); alerteListe(r.ok?"":r.msg); })); }
+/* aperçu du bordereau général (tableau par chèque) : à l'écran seulement, aucun PDF ni mail */
+function apercu(ag,r){ return `<div class="apercu"><h3>Bordereau de remise · ${ag} · lundi ${E.dTxt(r.lundi)}</h3><p>Aperçu à l'écran seulement : aucun PDF ni mail n'est créé.</p>`
   +`<table class="bord"><thead><tr><th>Défunt</th><th>N° chèque</th><th>Banque</th><th class="m">Montant</th></tr></thead><tbody>`
   +r.lignes.map(({x,e})=>`<tr><td>${esc(x.nom)}</td><td>${e.mode==="Chèque"?esc(e.num||"—"):"Espèces"}</td><td>${esc(e.banque||"—")}</td><td class="m">${eur(e.montant)}</td></tr>`).join("")
   +`<tr><td colspan="3"><b>Total</b></td><td class="m"><b>${eur(r.total)}</b></td></tr></tbody></table></div>`; }
@@ -165,47 +185,53 @@ function apercu(ag,r){ return `<div class="apercu"><h3>Bordereau de remise · ${
 /* ---------- vue 2 : un défunt ---------- */
 function dossier(){ const x=CUR, s=E.etat(x);
   $("bN").textContent=x.nom; document.title=x.nom+" – Encaissements – Pompes Funèbres BURKHARD";
-  $("bS").innerHTML=E.pastille(s)+" <span style='margin-left:6px'>"+esc((x.agence||"Behren")+(x.domicile?` · contrat signé à domicile le ${E.dTxt(x.domicile)}`:""))+"</span>";
+  $("bS").innerHTML=E.pastille(s)+" <span style='margin-left:6px'>"+esc((x.agence||"Agence à choisir")+(x.domicile?` · contrat signé à domicile le ${E.dTxt(x.domicile)}`:""))+"</span>";
   const ac=x.enc.filter(e=>e.type==="Acompte"), pa=x.enc.filter(e=>e.type==="Paiement");
-  const etA={garde:"⏳ gardé au coffre",rendu:"Rendu ✍️",depose:"Déposé 🏦",detruit:"Détruit"};
+  const etA={garde:"⏳ gardé au coffre",rendu:"Rendu ✍️",depose:"Déposé 🏦",detruit:"Détruit",rejete:"Rejeté"};
   $("bAc").innerHTML=ac.length?ac.map(e=>`<div class="lig"><b>${esc(etA[e.etat]||"")}${E.arrive(e)?" · 🔔 J+28 arrivé":""}</b><span>${esc(chq(e))} · J+28 le ${E.dTxt(E.echeance(e))}</span><span class="m">${eur(e.montant)}</span></div>`).join(""):`<div class="vide">Aucun acompte.</div>`;
-  $("bPa").innerHTML=pa.length?pa.map(e=>`<div class="lig"><b>${esc(moyen(e.mode))}</b><span>${esc(chq(e))} · ${E.dTxt(e.date)}${(e.mode==="Chèque"||e.mode==="Espèces")?" · remise : "+(e.rem||"de la semaine"):""}</span><span class="m">${eur(e.montant)}</span></div>`).join(""):`<div class="vide">Aucun paiement noté.</div>`;
+  const remT=e=>e.rem==="Reçu"?"déjà en banque":e.rem==="Rejeté"?"rejeté":"remise : "+(e.rem||"de la semaine");
+  $("bPa").innerHTML=pa.length?pa.map(e=>`<div class="lig"><b>${esc(moyen(e.mode))}</b><span>${esc(chq(e))} · ${E.dTxt(e.date)}${(e.mode==="Chèque"||e.mode==="Espèces")?" · "+esc(remT(e)):""}</span><span class="m">${eur(e.montant)}</span></div>`).join(""):`<div class="vide">Aucun paiement noté.</div>`;
   $("bDeb").innerHTML=x.deb.length?E.htmlDebours(x):`<div class="vide" style="padding:16px 0">Aucun débours avancé pour la famille.</div>`;
-  E.lier($("bDeb"),x,()=>{ dossier(); dire("Noté."); }); }
-function dire(t){ $("bOk").textContent=t; $("bOk").hidden=!t; }
+  E.lier($("bDeb"),x,r=>{ dossier(); if(r&&!r.ok) alerte(r.msg); else dire("Noté."+(r&&r.msg||"")); }); }
+function dire(t){ $("bOk").textContent=t; $("bOk").hidden=!t; $("bKo").hidden=true; }
+function alerte(t){ $("bKo").textContent=t; $("bKo").hidden=!t; $("bOk").hidden=true; }
 
 /* ＋ Chèque / espèces reçu : Acompte ou Paiement, le moyen, le montant, on enregistre. Les 2 blocages s'affichent en orange. */
 function seg(id,v){ $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v||b.textContent)===v))); }
 function verifier(){ const b=CUR?E.blocage(CUR,F.mode,+$("eM").value):"";
   $("zCh").hidden=F.mode!=="Chèque"; $("zF").hidden=F.type!=="Acompte";
   $("eI").textContent=F.type==="Acompte"?"⏳ Gardé au coffre · alerte à J+28 · puis Rendu ✍️ / Déposé 🏦 / Détruit. Jamais dans une remise.":""; $("eI").hidden=F.type!=="Acompte";
-  $("eA").textContent=b; $("eA").hidden=!b; $("eOk").disabled=!!b||!F.type||!F.mode||!(+$("eM").value>0); }
-$("plusE").onclick=()=>{ dire(""); F={type:"",mode:""}; seg("sT",""); seg("sM",""); ["eM","eN","eB","eF"].forEach(i=>$(i).value=""); $("eD").value=E.jIso(0);
+  $("eA").textContent=b; $("eA").hidden=!b; $("eOk").disabled=!!b||!F.type||!F.mode||!(+$("eM").value>0)||(!$("zAg").hidden&&!F.agence); }
+$("plusE").onclick=()=>{ dire(""); F={type:"",mode:"",agence:""}; seg("sT",""); seg("sM",""); seg("sAg",""); ["eM","eN","eB","eF"].forEach(i=>$(i).value=""); $("eD").value=E.jIso(0);
+  $("zAg").hidden=!!(CUR&&CUR.agence);
   $("fE").hidden=false; verifier(); $("fE").scrollIntoView({block:"nearest"}); };
 $("sT").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; F.type=b.dataset.v; seg("sT",F.type); verifier(); };
 $("sM").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; F.mode=b.dataset.v; seg("sM",F.mode); verifier(); };
+$("sAg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; F.agence=b.dataset.v; seg("sAg",F.agence); verifier(); };
 $("eM").oninput=verifier;
 $("eNo").onclick=()=>{ $("fE").hidden=true; };
-$("eOk").onclick=()=>{ const r=E.ajouterEnc(CUR,{type:F.type,montant:+$("eM").value,mode:F.mode,date:$("eD").value,num:$("eN").value,banque:$("eB").value,facture:$("eF").value});
-  if(!r.ok){ $("eA").textContent=r.msg; $("eA").hidden=false; return; }
-  $("fE").hidden=true; dossier(); dire(`${F.type} de ${eur(+$("eM").value)} noté.`); };
+$("eOk").onclick=()=>une(async()=>{ const mt=+$("eM").value, ty=F.type; $("eOk").disabled=true; $("eOk").textContent="Enregistrement…";
+  const r=await E.ajouterEnc(CUR,{type:ty,montant:mt,mode:F.mode,date:$("eD").value,num:$("eN").value,banque:$("eB").value,facture:$("eF").value,agence:F.agence});
+  $("eOk").textContent="Enregistrer";
+  if(!r.ok){ $("eA").textContent=r.msg; $("eA").hidden=false; verifier(); return; }
+  $("fE").hidden=true; dossier(); dire(`${ty} de ${eur(mt)} noté.${r.msg||""}`); });
 
 /* ＋ Débours : on touche le libellé, on tape le montant, on ajoute */
 $("plusD").onclick=()=>{ dire(""); ["dL","dM","dF"].forEach(i=>$(i).value=""); seg("sD",""); $("dA").hidden=true; $("fD").hidden=false; $("fD").scrollIntoView({block:"nearest"}); };
 $("sD").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; $("dL").value=b.textContent; seg("sD",b.textContent); $("dM").focus(); };
 $("dNo").onclick=()=>{ $("fD").hidden=true; };
-$("dOk").onclick=()=>{ const r=E.ajouterDeb(CUR,{lib:$("dL").value,montant:+$("dM").value,four:$("dF").value});
-  if(!r.ok){ $("dA").textContent=r.msg; $("dA").hidden=false; return; } $("fD").hidden=true; dossier(); dire("Débours ajouté : à trancher, refacturé ou pas."); };
+$("dOk").onclick=()=>une(async()=>{ $("dOk").disabled=true; const r=await E.ajouterDeb(CUR,{lib:$("dL").value,montant:+$("dM").value,four:$("dF").value}); $("dOk").disabled=false;
+  if(!r.ok){ $("dA").textContent=r.msg; $("dA").hidden=false; return; } $("fD").hidden=true; dossier(); dire("Débours ajouté : à trancher, refacturé ou pas."+(r.msg||"")); });
 
-function route(){ let n=""; try{ n=new URLSearchParams(location.hash.slice(1)).get("defunt")||""; }catch(e){}
+function route(){ if(!PRET) return; let n=""; try{ n=new URLSearchParams(location.hash.slice(1)).get("defunt")||""; }catch(e){}
   CUR=n?E.trouver(L,n):null;
-  if(n&&!CUR&&DEMO){ CUR={nom:n,agence:"Behren",enc:[],deb:[]}; L.push(CUR); }
-  $("fE").hidden=true; $("fD").hidden=true; dire("");
+  if(n&&!CUR){ if(DEMO){ CUR={nom:n,agence:"Behren",enc:[],deb:[]}; L.push(CUR); } else CUR=E.nouveau(L,n.trim()); }
+  $("fE").hidden=true; $("fD").hidden=true; dire(""); alerteListe("");
   if(CUR){ dossier(); $("vA").hidden=true; $("vB").hidden=false; $("retour").hidden=false; }
   else{ document.title="Encaissements – Pompes Funèbres BURKHARD"; liste(); $("vB").hidden=true; $("vA").hidden=false; $("retour").hidden=true; } }
 $("retour").onclick=e=>{ e.preventDefault(); history.pushState(null,"",location.pathname+location.search); route(); window.scrollTo(0,0); };
 window.addEventListener("hashchange",()=>{ route(); window.scrollTo(0,0); });
-route();
+if(DEMO) route(); else connecter(false);
 </script>
 <script src="../lib/qui.js"></script>
 </body>
