@@ -190,12 +190,12 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
  <h1 id="dT">Que voulez-vous faire pour <span id="dN"></span>&nbsp;?</h1>
  <p id="dS"></p>
  <div id="dEtat" hidden></div><!-- 16/12 (Nathan) : où en est le défunt, une ligne par étape, + la prochaine chose à faire -->
- <p class="intro" id="dI">Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.</p>
+ <p class="intro" id="dI" hidden></p>
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
  <div class="g3">
-  <a class="card tile porte" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small>À remplir en premier, à Behren comme à Forbach : repos, mise en bière, cérémonie, cimetière. Ce qui est rentré sert à tout le dossier, et les fiches des porteurs partent d'ici.</small><span class="f"><span id="sInf"></span></span><span class="o" id="oInf">Ouvrir ›</span></a>
-  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small>Le texte pour le journal et l'avis à afficher.</small><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
-  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small>Qui y va, quel jour, à quelle heure.</small><small class="pro" id="pPla"></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
+  <a class="card tile porte" id="tInf"><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><span class="f"><span id="sInf"></span></span><span class="o" id="oInf">Ouvrir ›</span></a>
+  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><span class="f"><span id="sNec"></span><span class="o">Ouvrir ›</span></span></a>
+  <a class="card tile" id="tPla"><i class="cs"></i><span class="e">📅</span><b>Planning</b><small class="pro" id="pPla" hidden></small><span class="f"><span id="sPla"></span><span class="o">Ouvrir ›</span></span></a>
  </div>
  <div id="dSait" hidden></div><!-- ce qu'on sait : dates, lieux, habits, papiers (Info de dossier + Planning) -->
  <div id="dEnc" hidden></div><!-- 💶 encaissements et débours à refacturer : bloc court (lib/encaissements.js, essai) -->
@@ -212,6 +212,7 @@ details.autre>small{display:block;margin:0 2px 10px;color:#6e6e73;font-size:14px
 </section>
 </main>
 
+<script src="lib/cimetieres.js"></script>
 <script src="lib/nom-cherche.js"></script>
 <script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><!-- ⚱️ urne : 3 gestes préparés -->
@@ -500,7 +501,7 @@ function resume(d){ const P=[];
   if(d.plan.length) P.push(pastille("inf","📅 "+d.plan.length+" au planning"));
   [["gravure","✏️ Gravure"],["medaillon","🖼️ Médaillon"],["urne","⚱️ Urne"],["keskastel","🪨 Marbrerie de Keskastel"]].forEach(([k,t])=>{ if(d.fait[k]) P.push(pastille("ok",t)); else if(d.cours[k]) P.push(pastille("run",t+" en cours")); });
   return P.join(""); }
-function sousTitre(d){ return [d.dd?"décès le "+jfr(d.dd):"",d.obs?"obsèques le "+jfr(d.obs):"",d.cim?"cimetière de "+d.cim:""].filter(Boolean).join(" · "); }
+function sousTitre(d){ return [d.dd?"décès le "+jfr(d.dd):"",d.obs?"obsèques le "+jfr(d.obs):"",d.cim?(window.PFCIM?PFCIM.nom(d.cim).replace(/^C/,"c"):"cimetière de "+d.cim):""].filter(Boolean).join(" · "); }
 
 /* ===================== Vue 1 : tous les dossiers =====================
    UNE case, la même que sur l'accueil : on tape comme on veut (ordre, majuscules, accents), les défunts trouvés
@@ -603,25 +604,9 @@ function recapDe(d){ if(!PLUS.jou) return null;                                 
   return L[0]||false; }
 function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`${esc(v)}${sous?`<small>${esc(sous)}</small>`:""}`,cls:cls||""}), aFaire=(e,l)=>R.push({e,l,h:`<span class="todo">✎ à compléter</span>`,cls:""});
   const P=t=>d.plan.filter(p=>p.type===t&&p.quand).sort((a,b)=>a.quand-b.quand)[0]||null, hh=v=>pMin(v)!=null?hTxt(pMin(v)):String(v||"").trim(), lieu=v=>String(v||"").replace(" · ",", ");
-  if(k.repos) A("🕊️","Lieu de repos",REPOS_LIEU[k.repos]||k.repos);
-  const pm=P("Mise en bière");
-  if(k.mebD||k.mebH) A("⚰️","Mise en bière",maj1(quandTxt(k.mebD,k.mebH)),k.pf==="Oui"?"Famille présente"+(k.famA?", arrivée à "+hh(k.famA):""):k.pf==="Non"?"Sans la famille":"");
-  else if(pm) A("⚰️","Mise en bière",maj1(quandDate(pm.quand)),"d'après le Planning");
-  else if(S.src) aFaire("⚰️","Mise en bière");
-  const pc=P("Cérémonie"), rg=d.reg;
-  if(k.cer==="Non") A("⛪","Cérémonie","Pas de cérémonie","","non");
-  else if(k.cerD||k.cerH||k.cerL) A("⛪","Cérémonie",maj1(quandTxt(k.cerD,k.cerH))||"Jour à préciser",lieu(k.cerL));
-  else if(pc) A("⛪","Cérémonie",maj1(quandDate(pc.quand)),[lieu(pc.lieu),"d'après le Planning"].filter(Boolean).join(" · "));
-  else if(rg&&rg.obs&&pJour(rg.obs)) A("⛪","Cérémonie",maj1(quandTxt(rg.obs,rg.obsH)),[[rg.obsL,rg.obsC].filter(Boolean).join(", "),"d'après la Nécro"].filter(Boolean).join(" · "));
-  else if(S.src) aFaire("⛪","Cérémonie");
-  const pi=P("Inhumation"), pk=P("Crémation");
-  if(k.type==="Crémation") A("🔥","Crémation",maj1(quandTxt(k.crD,k.crH))||"Jour à préciser",k.crema?"Crématorium de "+k.crema:"");
-  else if(k.type==="Inhumation"){ const suite=k.cer==="Oui"&&!!k.cerD&&k.inD===k.cerD&&!k.inH, j=pJour(k.inD);
-    A("🪦","Inhumation",suite&&j?maj1(jLong(j))+", à la suite de la cérémonie":maj1(quandTxt(k.inD,k.inH))||"Jour à préciser",k.cim?"Cimetière de "+k.cim:""); }
-  else if(pk) A("🔥","Crémation",maj1(quandDate(pk.quand)),[pk.lieu?"Crématorium de "+pk.lieu:"","d'après le Planning"].filter(Boolean).join(" · "));
-  else if(pi) A("🪦","Inhumation",maj1(quandDate(pi.quand)),[pi.lieu?"Cimetière de "+pi.lieu:"","d'après le Planning"].filter(Boolean).join(" · "));
-  else if(S.src) aFaire("🕯️","Crémation ou inhumation");
-  d.plan.filter(p=>URNES.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0)).forEach(p=>A("⚱️",p.type,p.quand?maj1(quandDate(p.quand)):"Jour à poser",[p.lieu,p.fait?"fait":""].filter(Boolean).join(" · ")));
+  /* 16/12 (Nathan : « pourquoi on a 2 fois le récapitulatif ? ») : repos, mise en bière, cérémonie, crémation et inhumation
+     sont en haut de la page (voirEtat) ; ici seulement ce qui n'y est pas. */
+  d.plan.filter(p=>URNES.includes(p.type)).sort((a,b)=>(a.quand||0)-(b.quand||0)).forEach(p=>A("⚱️",p.type,p.quand?maj1(quandDate(p.quand)):"Jour à poser",[p.lieu&&p.type!=="Dispersion"&&window.PFCIM?PFCIM.nom(p.lieu):p.lieu,p.fait?"fait":""].filter(Boolean).join(" · ")));
   if(k.habits) A("👔","Habits",k.habits); else if(S.src) aFaire("👔","Habits");
   if(k.pap) A("📄","Les papiers",k.pap); else if(S.src) aFaire("📄","Les papiers");
   if(k.fam||k.famTel){ const tel=k.famTel.replace(/[^\d+]/g,""), rc=recapDe(d), q=rc&&new Date(rc.Quand);
@@ -648,17 +633,17 @@ async function noterFiche(d,o){ o=o||{}; const f={Title:(TEST?"SUPPRIMER TEST ":
     if(!r.ok) throw new Error(r.status); }
   catch(e){ const el=$("fmEt"); if(el) el.innerHTML=`<small class="run">La fiche est ouverte, mais elle n'a pas pu être notée dans le dossier : rechargez la page puis touchez de nouveau le bouton.</small>`; } }
 function blocFiche(d,S){
-  if(S.src!=="info"||!d.inf) return `<div class="fm"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Elle se remplit toute seule dès que l'Info de dossier est envoyée.</small></span></div>`;
+  if(S.src!=="info"||!d.inf) return `<div class="fm"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Après l'Info de dossier</small></span></div>`;
   const fd=ficheDe(d), q=fd&&new Date(fd.Quand), par=fd&&quiNom(fd.Par);
   const et=fd?`<small class="ok">✓ ${fd.Libelle&&/Word/.test(fd.Libelle)?"Téléchargée":"Imprimée"} le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore imprimée</small>`:"";
-  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Déjà remplie : vous vérifiez dans les grandes cases, puis Imprimer. Le retour des porteurs est en bas.</small><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
+  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
 function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const par=quiNom(S.par);
   const etat=S.src==="info"?`<small class="ok">✓ Info de dossier envoyée${par?" par "+esc(par):""}${S.quand?", "+leTxt(S.quand):""}</small>`
     :S.src==="saisie"?`<small class="run">⏳ Saisie commencée${par?" par "+esc(par):" sur un autre poste"}, pas encore envoyée</small>`
     :S.src==="poste"?(d.fait.infoPoste?`<small class="ok">✓ Info de dossier envoyée de ce poste</small>`:`<small class="run">⏳ Saisie en cours sur ce poste, pas encore envoyée</small>`):"";
-  el.innerHTML=`<section class="card sait" aria-label="Ce qu'on sait"><div class="sh"><h2>Ce qu'on sait</h2>${etat}</div>`
+  el.innerHTML=`<section class="card sait" aria-label="Ce qu'on sait"><div class="sh"><h2>Ce qu'on sait</h2>${S.src==="info"?"":etat}</div>`
     +L.map(r=>`<div class="sr"><span class="l"><span aria-hidden="true">${r.e}</span> ${esc(r.l)}</span><span class="v${r.cls?" "+r.cls:""}">${r.h}</span></div>`).join("")
     +blocFiche(d,S)
     +`<a class="sf" href="${esc(vers("info-dossier/",[["id",d.id||""]]))}">${S.src?"Compléter ou corriger dans l'Info de dossier ›":(COMMUN.lu||{}).info===false?"Ouvrir l'Info de dossier ›":"Tout rentrer une fois dans l'Info de dossier ›"}</a></section>`;
@@ -702,8 +687,9 @@ function etapes(d,S,ty){ const k=S.k, now=new Date(), auj=new Date(); auj.setHou
     let quand=null, avecH=false;
     if(pq&&pq.quand){ quand=pq.quand; avecH=!!(quand.getHours()||quand.getMinutes()); }
     else if(E.d&&k[E.d]){ const j=pJour(k[E.d]), m=pMin(k[E.h]); if(j){ quand=new Date(j); if(m!=null){ quand.setHours(Math.floor(m/60),m%60,0,0); avecH=true; } } }
-    const lieu=pq&&pq.lieu||(E.id==="cer"?String(k.cerL||"").replace(" · ",", "):E.id==="cre"&&k.crema?"crématorium de "+k.crema:E.id==="inh"&&(k.cim||d.cim)?"cimetière de "+(k.cim||d.cim):"");
-    const r={id:E.id,e:E.e,l:E.l,lieu,quand,avecH,manque:pq&&pq.manque||""};
+    const lieu=E.id==="inh"&&pq&&pq.lieu&&window.PFCIM?PFCIM.nom(pq.lieu):pq&&pq.lieu||(E.id==="cer"?String(k.cerL||"").replace(" · ",", "):E.id==="cre"&&k.crema?"crématorium de "+k.crema:E.id==="inh"&&(k.cim||d.cim)?(window.PFCIM?PFCIM.nom(k.cim||d.cim):"cimetière de "+(k.cim||d.cim)):"");
+    const fam=E.id==="meb"&&k.pf==="Oui"?"famille présente"+(k.famA&&pMin(k.famA)!=null?" à "+hTxt(pMin(k.famA)):""):"";
+    const r={id:E.id,e:E.e,l:E.l,lieu:[lieu,fam].filter(Boolean).join(" · "),quand,avecH,manque:pq&&pq.manque||""};
     if(E.id==="cer"&&k.cer==="Non"&&!P.length){ r.st="non"; r.txt="pas de cérémonie"; }
     else if(pf||pj){ const q=pf&&pf.quand||pj; r.st="ok"; r.txt="✓ faite"+(q?" "+(quandCourt(q,false)==="aujourd'hui"||quandCourt(q,false)==="hier"?quandCourt(q,false):"le "+jcourt(q)):""); r.src=pf?"Planning":"Journal"; }
     else if(quand&&(avecH?quand>now:quand>=auj)){ r.st="prev"; r.txt="prévue "+(/^(aujourd|demain)/.test(quandCourt(quand,avecH))?"":"le ")+quandCourt(quand,avecH); }
@@ -766,7 +752,7 @@ function voirSuivis(d){ const S=PLUS.suiv?PLUS.suiv.filter(l=>garde(l.nom)&&meme
     const ko=PLUS.suivErr||KO.has(k);
     const sous=l?`<span class="et${l.clos?" cl":""}">${esc(l.lib)}</span>${l.action&&!l.fini?`<span>${esc(l.action)}</span>`:""}${n>0?`<span>et ${n} autre${n>1?"s":""} ligne${n>1?"s":""}</span>`:""}`
       :ko?`<span class="ko">⚠️ Tableau illisible pour l'instant : rien n'est affirmé ici. Ouvrez le suivi pour voir.</span>`
-      :k==="k"&&marbre?`<span>À suivre pour une inhumation : ouverture et fermeture du caveau, gravure, monument si prévu.</span>`:"";
+      :"";
     return `<a class="row sv" href="${esc(DEMO?"suivi/?demo&t="+k+"#defunt="+encodeURIComponent(nomDe(d)):vers("suivi/?t="+k))}"><span class="se" aria-hidden="true">${e}</span><span class="rn"><b>${esc(t)}</b>${sous}</span>${l&&l.fini&&!l.clos?`<span class="rp">${finSuivi(d,l)}</span>`:""}<em aria-hidden="true">›</em></a>`; };
   /* utile pour ce type, ou une ligne existe déjà pour ce défunt : devant ; le reste derrière « Autre chose… » */
   const ordre=U?SUIVIS.slice().sort((a,b)=>(U.suiv.indexOf(a[2])+1||9)-(U.suiv.indexOf(b[2])+1||9)):SUIVIS,
@@ -785,7 +771,6 @@ function voir(){ const d=CUR; if(!d) return;
   $("oInf").textContent=d.fait.info||d.fait.infoPoste?"Modifier ›":d.cours.info||d.sais?"Reprendre ›":"Remplir ›";
   $("tPla").href=vers("planning/"); $("sPla").innerHTML=etatPlan(d); $("pPla").textContent=prochainePlan(d);
   const c=conseil(d); ["tNec","tInf","tPla"].forEach(id=>{ const t=$(id), on=!!c&&c.t===id; t.classList.toggle("suite",on); t.querySelector(".cs").textContent=on?c.txt:""; });
-  $("dI").textContent=c?"En bleu : la suite conseillée. Rien n'est obligatoire.":"Ouvrez seulement ce dont ce dossier a besoin, dans l'ordre que vous voulez.";
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
   const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};

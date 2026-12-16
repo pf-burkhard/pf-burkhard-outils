@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body>
 <div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1 id="h1"></h1><span class="sp"></span><span class="who" id="who"></span><input id="q" type="search" placeholder="🔍 Nom du défunt" autocomplete="off"><a class="lnk" id="xl" target="_blank" rel="noopener" hidden>📊 Tableau ↗</a><a class="new" id="nv"></a></div>
-<p class="pfSub" style="margin:4px 0 10px;color:#3a3a3c;font-size:16px;line-height:1.4">Chaque dossier avance étape par étape : touchez « étape suivante » dès que c'est fait. Une étape « famille » se ferme par l'appel : « 📞 Famille prévenue ✓ ».</p>
+
 <div id="testBar"></div>
 <div id="dosB"></div>
 <div class="bar"><div class="seg" id="tabs"></div><span class="sp"></span><div class="ty" id="types"></div><button class="nb" id="reload" title="Recharger">⟳</button></div>
@@ -260,7 +260,7 @@ function ligne(r){ const op=OUV===r.k;
   const act=!r.arch&&r.hors&&r.etape?`<span class="chip">${esc(lab(r.etape))}</span>`:r.arch&&/^✖/.test(r.sub)?`<span class="chip">${esc(r.quand||"Clos")}</span>`:r.arch||r.done?`<span class="chip${sansPreuve?"":" ok"}">✓ ${esc(r.quand||dateFin(r)||"Terminé")}</span>`
     :r.next?(r.fam&&r.ferme?`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)} · appel déjà noté le ${jm(r.appelLe)}</button>`
       :r.fam?`<button class="act fam" data-fam="${esc(r.k)}">📞 Famille prévenue ✓</button>`:`<button class="act" data-go="${esc(r.k)}">✓ ${esc(r.next)}</button>`)
-      +(r.appelBtn?`<button class="lk2" data-fam="${esc(r.k)}">📞 Famille prévenue ✓ (noter l'appel)</button>`:"")
+      +(r.appelBtn?`<button class="lk2" data-fam="${esc(r.k)}">📞 Famille prévenue ✓</button>`:"")
       +(r.appelAuj&&TY==="u"?`<span class="lk2 ok">📞 appel noté aujourd'hui ✓</span>`:""):`<span class="chip">${esc(lab(r.etape)||"À choisir dans le tableau")}</span>`;
   const o=OPT.get(r.k); const act2=o?`<span class="chip ok">${o.d<0?"↩":"✓"} ${esc(o.t)}</span>`:act+relBouton(r);
   return `<div class="row${op?" op":""}${o?" opt":""}" data-k="${esc(r.k)}"><div class="n"><a class="nom" href="${esc(dosLien(r.nom))}" title="Ouvrir le dossier de ${esc(r.nom)}">${esc(r.nom)}</a><small class="${r.late?"late":""}" title="${esc(sous)}">${esc(sous)||"&nbsp;"}</small></div>${suivi(r)||"<div></div>"}<div class="ac">${act2}</div><div class="chev">›</div></div>`+(op?detail(r):""); }

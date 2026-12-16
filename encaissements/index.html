@@ -78,7 +78,7 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
 <!-- ============ Vue 1 : la maquette validée du 14/12 ============ -->
 <section id="vA" hidden>
  <h1>Encaissements</h1>
- <p class="s">Acompte ou paiement&nbsp;: jamais de mélange. AVA reste la caisse.</p>
+ 
  <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
  <div class="kpis" id="kpis"></div>
  <div id="zJ"></div>
@@ -87,7 +87,7 @@ table.bord{width:100%;border-collapse:collapse;font-size:15px}table.bord th,tabl
  <div id="zR"></div>
  <h2>Dossiers</h2>
  <div class="card list" id="zA"></div>
- <p class="note">Un dossier passe au vert («&nbsp;✓ tout est tranché&nbsp;») quand aucun acompte n'attend au coffre et que chaque débours est tranché&nbsp;: refacturé ou pas. Un acompte n'entre jamais dans une remise.</p>
+ 
 </section>
 
 <!-- ============ Vue 2 : un défunt ============ -->
@@ -160,7 +160,7 @@ function liste(){ const A=L.filter(x=>x.enc.length||x.deb.length).map(x=>({x,s:E
    +`<div class="kpi"><b>${eur(tot)}</b><span>🏦 Remise de la semaine (${nb})</span></div><div class="kpi"><b>${ouv}</b><span>🧾 Débours à trancher</span></div>`;
   $("zJ").innerHTML=J.length?`<h2 style="color:#8a4b00">🔔 À traiter · J+28 après la facture</h2><div class="card list">${J.map(({x,e})=>`<div class="rg"><span class="lab2">Acompte</span><span class="rn"><b>${esc(x.nom)}</b><span>${e.facture?"Facture du "+E.dTxt(e.facture):"Reçu le "+E.dTxt(e.date)} · J+28 le ${E.dTxt(E.echeance(e))} · ${esc(chq(e))}</span></span><span class="m">${eur(e.montant)}</span>`
     +`<span class="act" style="margin:0"><button type="button" class="sbtn" data-fin="rendu" data-x="${esc(x.nom)}" data-e="${esc(e.id)}">Rendu ✍️</button><button type="button" class="sbtn p" data-fin="depose" data-x="${esc(x.nom)}" data-e="${esc(e.id)}">Déposé 🏦</button><button type="button" class="sbtn" data-fin="detruit" data-x="${esc(x.nom)}" data-e="${esc(e.id)}">Détruit</button></span></div>`).join("")}</div>`
-    +`<p class="note">Déposé 🏦 : l'acompte devient un paiement, plafonné à son montant, et entre dans la remise. Rendu ✍️ : contre signature de la famille.</p>`:"";
+    +``:"";
   $("zG").innerHTML=G.length?G.map(({x,e})=>`<a class="row" href="${lienD(x)}"><span class="lab2">Acompte</span><span class="rn"><b>${esc(x.nom)}</b><span>${e.facture?"Facture du "+E.dTxt(e.facture):"Reçu le "+E.dTxt(e.date)} · J+28 le ${E.dTxt(E.echeance(e))}</span></span><b style="white-space:nowrap">${eur(e.montant)}</b><em aria-hidden="true">›</em></a>`).join(""):`<div class="vide">Aucun acompte au coffre.</div>`;
   $("zR").innerHTML=R.map(({ag,r})=>`<h2>🏦 Remise de la semaine · ${ag}</h2><div class="card list">`
    +(r.lignes.length?r.lignes.map(({x,e})=>`<div class="rg"><span class="lab2 p">Paiement</span><span class="rn"><b>${esc(x.nom)}</b><span>${esc(chq(e))}${e.de?" · acompte déposé à J+28":""}</span></span><span class="m">${eur(e.montant)}</span></div>`).join("")

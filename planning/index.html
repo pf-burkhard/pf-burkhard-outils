@@ -94,6 +94,8 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 #pose .qu button{display:flex;align-items:center;gap:8px;color:#1d1d1f!important}#pose .qu button>span{flex:1;min-width:0}#pose .qu button>i{font-style:normal;flex:none}
 #pose .qu button.on{background:var(--blue)!important;border-color:var(--blue);color:#fff!important}.qu2{margin-top:8px;padding:8px;background:#f5f5f7;border-radius:14px}.qu2 button{font-size:15px}
 .sl{font-size:12.5px;font-weight:800;color:#6e6e73;text-transform:uppercase;letter-spacing:.03em;margin:10px 0 0 4px}
+.seg.pap{display:grid;grid-template-columns:1fr 1fr}.seg.pap button{font-size:15px}
+.nouv{background:#eef6ff;border:1px solid #cfe3fb;border-radius:14px;padding:12px 14px;margin:10px 0 4px}.nouv b{display:block;font-size:16px;margin-bottom:8px}.nouv .go{display:flex;justify-content:center}
 .fx{border:2px solid #f0f0f2;background:#f5f5f7;border-radius:12px;padding:11px 14px;font-size:17px;min-height:48px;color:#3a3a3c}.seg button{min-height:44px}
 #poC[hidden],#poO[hidden],.fx[hidden]{display:none}
 .dispo{margin-top:12px;font-size:14px;line-height:1.5}.dispo .l{color:#166534;font-weight:600}.dispo .p{color:#b45309;font-weight:600}
@@ -106,7 +108,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 @media print{body{padding:0}.top button,.vw,aside,.leg{display:none!important}}
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
+<script src="../lib/cimetieres.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
 .agL{display:none}
 .leg i{border:1px solid rgba(0,0,0,.22);box-sizing:border-box}
 body.attente .leg,body.attente .gl{display:none!important}
@@ -131,7 +133,6 @@ body.attente .top .nb,body.attente .vw{display:none!important}
 <body>
 <div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Planning</h1><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button>
   <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Actualiser">⟳ Actualiser</button><button class="nb" id="print">🖨 Semaine</button></div>
-<p class="pfSub" style="margin:4px 0 10px;color:#6e6e73;font-size:15px;line-height:1.4">Qui fait quoi, et quand. Touchez une carte pour la fiche de mission, les porteurs ou l'impression.</p>
 <div id="testBar"></div>
 <div id="pfAgenda"></div><!-- 📅 calendrier Outlook : la petite ligne « autoriser une fois » (lib/agenda.js) -->
 <div id="dosB"></div>
@@ -374,7 +375,7 @@ async function poser(o){ const nom=(TEST&&!/SUPPRIMER/i.test(o.nom)?"SUPPRIMER T
   const champs={Title:nom,TypeInter:o.type,Quand:o.quand.toISOString(),DateAConfirmer:false,Lieu:o.lieu,Agence:o.agence,Statut:"Prévu",SaisiPar:QUI||"Page Planning",Source:"Planning",...(o.rem?{Remarques:o.rem}:{})};
   let id=Math.max(0,...LINES.map(l=>l.id))+1;
   let rep=null; if(!DEMO){ const t=await token(SC_WRITE,true); rep=await gsend("POST",G+"Planning/items",t,{fields:champs}); id=+rep.id; }
-  const l=ligne(id,{...champs,...(rep&&rep.fields||{})}); LINES.push(l); agenda(l); SEL=l.id; W=lundi(l.start); dessiner(); toast("✅ Posé au planning : "+nom); }
+  const l=ligne(id,{...champs,...(rep&&rep.fields||{})}); LINES.push(l); agenda(l); SEL=l.id; NOUV=l.id; W=lundi(l.start); dessiner(); toast("✅ Posé au planning : "+nom); }
 
 // ===================== Calendrier Outlook de contact@ (lib/agenda.js, 16/12/2026) =====================
 // Après chaque écriture réussie : la ligne part aussi dans le calendrier (rappel la veille). Jamais bloquant : sans le droit, petite ligne « autoriser une fois ».
@@ -455,17 +456,17 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(sar?"Accompagnement Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
-   ${l.source==="Info de dossier"?`<div class="rep">✓ repris de l'Info de dossier, rien à retaper</div>`:""}
+   ${NOUV===l.id?`<div class="nouv" role="status"><b>✅ Ajouté au planning et au calendrier de contact@</b><a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Faire la fiche de mission</a></div>`:""}
    <div class="lb">${sar?"🚐 Qui accompagne ?":"① Qui y va ?"} ${cpt}</div><div class="ch">${puces}</div>
    <div class="lb">La fiche du dossier</div>
-   <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b><small>${esc(fi.aide)}</small></div></div>
+   <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b></div></div>
    ${g.length>1?`<div class="mo">`+g.filter(x=>!suiteDe(x)).map(x=>`<div data-id="${x.id}" class="${x===l?"cur":""}"><span>${ICO(x)} ${esc(x.type)} · ${JOURS[x.start.getDay()].slice(0,3)}. ${x.start.getDate()}${sansHeure(x)?"":" · "+hTxt(hDe(x.start))}</span><em>${esc(etat(x).t.replace(/^[✓🔴👷]\s*/u,""))}</em></div>`).join("")+`</div>`:""}
    ${SMS?`<div class="sms"><b>📲 Prévenir par écrit</b>${qui.map((n,i)=>{ const t=telDe(n), pv=estPrev(l,n);
       return `<div class="pv"><div class="pvh"><b>${esc(n)}</b>${pv?`<span class="okc">✓ prévenu${l.prev[cleP(n)]?" "+esc(l.prev[cleP(n)]):""}</span>`:`<span class="noc">pas prévenu</span>`}</div>
        <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
-   <div class="bas"><a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
+   <div class="bas">${NOUV===l.id?"":`<a class="go" id="goFiche" data-n="${esc(l.title)}" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>`}
    <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
@@ -473,16 +474,17 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
 /* 16/12/2026 (retour de Nathan) : la fenêtre suit le filtre actif. « Urnes » → seulement les types d'urne ;
    « Tout » → d'abord QUOI (cérémonie, mise en bière, crémation, accompagnement Sarrebruck, inhumation, urne, autre…) ;
    « Cérémonies » / « Sarrebruck » / « Mises en bière » → le bon type déjà choisi. Plus de liste « Libres de… » (place perdue). */
-let POSE=null;
+let POSE=null, NOUV=null;   // NOUV : la mission qu'on vient d'ajouter (16/12, Nathan : « être au courant et faire une fiche de mission »)
+const PAPIERS=["Denis LEROY","Jean BURKHARD","Nathan PETERMANN","Fabienne RUBY"];   // les mêmes que « Qui êtes-vous ? » (lib/qui.js)
 function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
   const P=POSES[F]||POSES[""], seul=P.l.length===1;
-  POSE={jour,h,agence:ag,P,k:F?P.l[0]:null,g:null}; const dlg=$("pose");
+  POSE={jour,h,agence:ag,P,k:F?P.l[0]:null,g:null,pap:""}; const dlg=$("pose");
   dlg.innerHTML=`<h2 id="poT">${esc(P.t)}</h2><p class="s">${JOURS[jour.getDay()][0].toUpperCase()+JOURS[jour.getDay()].slice(1)} ${jour.getDate()} ${MOIS[jour.getMonth()]}</p>
    ${seul?"":`<label>Quoi ?</label><div class="qu no-pf" id="poQ"></div><div id="poQ2" class="no-pf"></div>`}
    <div id="poC">
    <label>Défunt</label><input id="poN" list="poL" autocomplete="off" placeholder="Prénom NOM"><datalist id="poL">${DOSNOMS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-   <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h).replace(" h","h").replace(" ",""))}" placeholder="14h30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><div class="fx" id="poOf"></div></div></div>
-   <label>Agence</label><div class="seg" id="poA">${["Behren","Forbach"].map(a=>`<button type="button" data-ag="${a}" class="${a===ag?"on":""}">${a}</button>`).join("")}</div>
+   <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h).replace(" h","h").replace(" ",""))}" placeholder="14h30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><datalist id="poCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="fx" id="poOf"></div></div></div>
+   <div id="poPw"><label>Qui s'occupe des papiers ?</label><div class="seg pap" id="poP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
    <div class="dispo" id="poD"></div></div>
    <div class="acts"><button type="button" data-a="non">Annuler</button><button type="button" class="pri" data-a="oui">✓ Poser au calendrier</button></div>`;
   dlg.showModal(); majPose(); setTimeout(()=>{ const x=POSE.k?$("poN"):dlg.querySelector("#poQ button"); x&&x.focus(); },30); }
@@ -494,6 +496,9 @@ function majPose(){ const P=POSE.P, T=POSE.k?TY[POSE.k]:null;
   $("poC").hidden=!T; if(!T) return;
   $("poO").hidden=!!T.fixe; $("poOf").hidden=!T.fixe; $("poOf").textContent=T.fixe||"";
   $("poOl").textContent=T.fixe?"Crématorium":T.lieu; $("poO").placeholder=T.ph||"";
+  const cim=T.lieu==="Cimetière"; if(cim) $("poO").setAttribute("list","poCim"); else $("poO").removeAttribute("list");
+  if(cim&&!T.fixe) $("poO").placeholder="Tapez 3 lettres : Beh…";
+  $("poPw").hidden=!cim;                                       // les papiers : seulement quand il y a un cimetière (mairie)
   majDispo(); }
 function heureLue(s){ const m=String(s||"").trim().match(/^(\d{1,2})\s*(?:[h:.]\s*(\d{1,2})?)?$/i); if(!m||+m[1]>23||+(m[2]||0)>59) return null; return +m[1]+(+(m[2]||0))/60; }
 function majDispo(){ const T=POSE&&POSE.k&&TY[POSE.k]; if(!T) return; const h=heureLue($("poH").value);
@@ -527,19 +532,24 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
     if(!TEST&&!DEMO) window.open(url,"_blank"); else toast((DEMO?"Exemple : ":"Test : ")+"rien n'est envoyé ("+(v.dataset.env==="wa"?"WhatsApp":"SMS")+" à "+v.dataset.n+")");
     window.__dernierEnvoi=url; marquerPrev(l,v.dataset.n).then(()=>panneau()); return; }
   if(!a) return; const k=a.dataset.a;
-  if(k==="x"){ SEL=null; dessiner(); } else if(k==="fait") fait(l); else if(k==="sms"){ SMS=!SMS; panneau(); }
+  if(k==="x"){ SEL=null; NOUV=null; dessiner(); } else if(k==="fait") fait(l); else if(k==="sms"){ SMS=!SMS; panneau(); }
   else if(k==="copie"){ navigator.clipboard&&navigator.clipboard.writeText($("smsT"+a.dataset.i).value).then(()=>toast("Texte copié")); }
   else if(k==="prev"){ marquerPrev(l,a.dataset.n).then(()=>panneau()); }
   else if(k==="retirer"){ if(a.dataset.sur){ retirer(l); } else { a.dataset.sur="1"; a.textContent="Cliquer encore pour retirer"; } } });
 $("pose").addEventListener("click",async e=>{ const ag=e.target.closest("[data-ag]"), a=e.target.closest("[data-a]"), q=e.target.closest("[data-k]");
   if(ag){ POSE.agence=ag.dataset.ag; try{ localStorage.setItem("pfb_agence",POSE.agence); }catch(x){} document.querySelectorAll("#poA button").forEach(b=>b.classList.toggle("on",b===ag)); return; }
+  const pp=e.target.closest("[data-pap]"); if(pp){ POSE.pap=pp.dataset.pap; document.querySelectorAll("#poP button").forEach(b=>b.classList.toggle("on",b===pp)); return; }
   if(q){ const k=q.dataset.k; if(GROUPES[k]){ POSE.g=POSE.g===k?null:k; if(!POSE.g||!GROUPES[k].l.concat(GROUPES[k].m||[]).includes(POSE.k)) POSE.k=null; }
     else { POSE.k=k; if(POSE.P.l.includes(k)) POSE.g=null; } majPose(); if(POSE.k&&!$("poN").value) $("poN").focus(); return; }
   if(!a) return; if(a.dataset.a==="non"){ $("pose").close(); return; }
   const T=POSE.k&&TY[POSE.k]; if(!T){ toast("Choisissez d'abord quoi ajouter",true); return; }
   const nom=$("poN").value.trim(), h=heureLue($("poH").value); if(!nom){ $("poN").focus(); toast("Il manque le nom du défunt",true); return; } if(h==null){ $("poH").focus(); return; }
+  const cim=T.lieu==="Cimetière"&&!T.fixe, lieu=T.fixe||(cim&&window.PFCIM?PFCIM.commune($("poO").value):$("poO").value.trim());
+  if(cim&&!lieu){ $("poO").focus(); toast("Il manque le cimetière",true); return; }
+  if(cim&&!POSE.pap){ toast("Qui s'occupe des papiers ?",true); return; }
   const quand=new Date(POSE.jour); quand.setHours(Math.floor(h),Math.round((h%1)*60),0,0); a.disabled=true;
-  try{ await poser({nom,type:T.type,rem:T.rem||"",quand,lieu:T.fixe||$("poO").value.trim(),agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
+  const rem=[T.rem||"",cim?"Papiers : "+POSE.pap:""].filter(Boolean).join(" · ");
+  try{ await poser({nom,type:T.type,rem,quand,lieu,agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
 $("pose").addEventListener("input",e=>{ if(e.target.id==="poH") majDispo(); });
 $("print").onclick=()=>{ const J=semaineJours(), V=visibles();
   const jours=J.map(d=>({t:(JOURS[d.getDay()]+" "+d.getDate()).toUpperCase(),it:V.filter(l=>l.start&&memeJ(l.start,d)&&l.statut==="Prévu").sort((a,b)=>a.start-b.start).map(l=>((sansHeure(l)?"":hTxt(hDe(l.start))+" ")+lieuTxt(l)+" · "+l.title+(l.por.length?" · "+l.por.join(", "):"")+(l.acc?" · "+l.acc:"")).trim())}));
