@@ -153,15 +153,17 @@ function choisirDefunt(nom,neuf){
 const FI={i01:["⚰️","Mise en bière + cérémonie","2 feuilles","6D28D9","EDE9FE"],mbt:["⚰️","MEB + transfert crématorium","Sans cérémonie","C2410C","FFEDD5"],mbi:["⚰️","MEB + inhumation","Sans cérémonie","3730A3","E0E7FF"],
   amb:["🚑","Avant mise en bière","Sortie de corps","4B5563","E5E7EB"],meb:["⚰️","Mise en bière","Avec le retour à plier","6D28D9","EDE9FE"],inh:["🪦","Inhumation","Corps déjà en bière","3730A3","E0E7FF"],
   i02:["🔥","Transfert crématorium","Saint-Avold","C2410C","FFEDD5"],sarre:["🚐","Accompagnement crémation","Sarrebruck, la famille","0369A1","E0F2FE"],urne:["⚱️","Urne","Cimetière, columbarium","047857","D1FAE5"]};
-const GROUPES=[["Le plus souvent",["i01","meb","mbi"]],["Une mission",["amb","inh","i02","sarre","urne"]]];
+const GROUPES=[["Le plus souvent",["i01","meb","inh","i02"]],["Une mission",["amb","sarre","urne"]]];
 // la fiche conseillée d'après l'Info de dossier (mêmes règles que fiche-mission.html : situation)
 function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.Ceremonie)==="oui", vide=k=>!String(f[k]??"").trim(), meb=!(vide("MEBDate")&&vide("MEBHeure")&&vide("Cercueil"));
   /* 16/12/2026 18 h 37 (Nathan) : crémation sans cérémonie = mise en bière et transfert ne sont pas le même jour → 2 fiches (meb puis i02), plus de « MEB + transfert » */
   if(/cr[ée]m/i.test(f.Obseques||"")) return cer?"i01":meb?(faite("meb")&&!faite("i02")?"i02":"meb"):"i02";
-  if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?"mbi":"inh"; return null; }
+  /* 16/12 18 h 42 (Nathan : « toutes les mises en bière ont la même base ») : inhumation sans cérémonie = fiche Mise en bière + fiche Inhumation */
+  if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?(faite("meb")&&!faite("inh")?"inh":"meb"):"inh"; return null; }
 // toutes les fiches à faire pour ce défunt (⭐ sur chacune)
 function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
-  if(f&&/cr[ée]m/i.test(f.Obseques||"")&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c==="i02"&&faite("meb")))) return ["meb","i02"]; return [c]; }
+  const ap=/cr[ée]m/i.test(f&&f.Obseques||"")?"i02":"inh";
+  if(f&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c===ap&&faite("meb")))) return ["meb",ap]; return [c]; }
 let CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (Nathan : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
@@ -170,9 +172,9 @@ function typeFiche(t,lieu){ const c=conseil();
   if(URNES.includes(t)) return "urne";
   if(t==="Crémation") return /sarre|saar/i.test(lieu)?"sarre":"i02";
   if(t==="Sortie de corps"||t==="Transfert") return "amb";
-  if(t==="Mise en bière") return ["i01","mbi"].includes(c)?c:"meb";
+  if(t==="Mise en bière") return c==="i01"?c:"meb";
   if(t==="Cérémonie") return "i01";
-  if(t==="Inhumation") return ["i01","mbi"].includes(c)?c:"inh";
+  if(t==="Inhumation") return c==="i01"?c:"inh";
   return null; }
 // les fiches déjà sorties pour ce défunt (Journal « Fiche de mission sortie », Motif = nom de la fiche)
 const NOMF={amb:"Avant mise en bière",meb:"Mise en bière",i01:"Mise en bière + cérémonie",mbt:"Mise en bière + transfert crématorium",mbi:"Mise en bière + inhumation",inh:"Inhumation",i02:"Transfert crématorium",sarre:"Accompagnement crémation",urne:"Inhumation d'urne"};

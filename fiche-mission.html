@@ -314,7 +314,7 @@ const SITU={
   "cr-dir":{t:"🔥 Crémation · sans cérémonie",f:["meb","i02"],d:"Mise en bière, puis transfert au crématorium un autre jour."},
   "cr-tr":{t:"🔥 Crémation · transport seul",f:["i02"],d:"Ni mise en bière ni cérémonie à prévoir."},
   "in-cer":{t:"🪦 Inhumation · cérémonie",f:["i01"],d:"Mise en bière, cérémonie puis inhumation."},
-  "in-dir":{t:"🪦 Inhumation · sans cérémonie",f:["mbi"],d:"Mise en bière puis inhumation directe."},
+  "in-dir":{t:"🪦 Inhumation · sans cérémonie",f:["meb","inh"],d:"Mise en bière, puis inhumation."},
   "in-seul":{t:"🪦 Inhumation simple",f:["inh"],d:"Ni mise en bière ni cérémonie à prévoir."},
   "?":{t:"❓ Crémation ou inhumation : pas encore choisi",f:["i01"],d:"Choisissez la situation dans la liste."}
 };
@@ -667,8 +667,8 @@ else if(MODELES[D.m]) choisir("m:"+D.m);
 else { sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display=$("lRet").style.display="none";
   const bt=k=>{ const m=MODELES[k], [f,c]=COUL[m.c]; return `<button class="tuile" style="--f:#${f};--c:#${c}" onclick="$('bPrint').style.display='';choisir('m:${k}')"><span class="e">${m.e}</span><b>${esc(m.nom)}</b><small>${esc(m.d)}</small></button>`; };
   $("out").innerHTML=`<div class="chooser"><small class="m">Pompes Funèbres BURKHARD</small><h1>Fiches de mission</h1>`+
-    `<h3>Le plus souvent</h3><div class="grille">${["i01","meb","mbi"].map(bt).join("")}</div>`+
-    `<h3>Une mission</h3><div class="grille">${["amb","inh","i02","sarre","urne"].map(bt).join("")}</div>`+
+    `<h3>Le plus souvent</h3><div class="grille">${["i01","meb","inh","i02"].map(bt).join("")}</div>`+
+    `<h3>Une mission</h3><div class="grille">${["amb","sarre","urne"].map(bt).join("")}</div>`+
     `<h3>Pour le tableau</h3><div class="grille">${["semaine"].map(bt).join("")}</div></div>`; }
 if(D.print&&D.m==="semaine") setTimeout(()=>window.print(),700);   // 16/12 12 h 15 (Nathan) : « Imprimer le planning » en 2 clics : la fenêtre d'impression s'ouvre seule
 </script>
