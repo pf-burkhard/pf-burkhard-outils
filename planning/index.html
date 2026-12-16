@@ -570,7 +570,7 @@ function heureSimple(v){ const x=String(v||"").trim().replace(/\s/g,""); let m=x
 let RDV=null;
 function ouvrirRdv(old){ if(!PRET){ toast("Le planning n'est pas encore chargé",true); return; }
   const auj=jour0(new Date()), J=[]; for(let i=1;J.length<6&&i<14;i++){ const d=addJ(auj,i); if(d.getDay()!==0) J.push(d); }
-  RDV={old:old||null,J,j:old&&old.start?jour0(old.start):J[0],h:null,pap:"",cr:F==="sar"?"Sarrebruck":F==="tra"?"Saint-Avold":"",ty:old?old.type:(F==="sar"||F==="tra"?"Sarrebruck":F==="urn"?"Inhumation d'urne":"Inhumation")};
+  RDV={old:old||null,J,j:old&&old.start?jour0(old.start):null,h:null,pap:"",cr:F==="sar"?"Sarrebruck":F==="tra"?"Saint-Avold":"",ty:old?old.type:(F==="sar"||F==="tra"?"Sarrebruck":F==="urn"?"Inhumation d'urne":"Inhumation")};
   if(RDV.j&&!J.some(d=>memeJ(d,RDV.j))) J.unshift(RDV.j);
   const dlg=$("rdv");
   dlg.innerHTML=`<h2>${old?"Changer l'heure":"＋ Nouvelle mission"}</h2>
@@ -578,9 +578,9 @@ function ouvrirRdv(old){ if(!PRET){ toast("Le planning n'est pas encore chargé"
    ${old?"":`<label>⚱️ Quoi ?</label><div class="rP" id="rT">${RDVT.filter(([t])=>F==="urn"?["Inhumation d'urne","Columbarium","Dispersion"].includes(t):F==="sar"||F==="tra"?t==="Sarrebruck":true).map(([t,i,l])=>`<button type="button" data-ty="${esc(t)}" class="${t===RDV.ty?"on":""}">${t==="Sarrebruck"&&F==="tra"?"🔥 Transfert créma":t==="Sarrebruck"&&F==="sar"?"🚐 Accompagnement Sarrebruck":i+" "+esc(l)}</button>`).join("")}</div>`}
    <div id="rCw"><label>🪦 Cimetière</label><input id="rC" list="rCim" autocomplete="off" placeholder="Tapez 3 lettres : Beh…" value="${esc(old?old.lieu:"")}"${old?" disabled":""}><datalist id="rCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
    ${old?"":`<div id="rKw"><label>🔥 Crématorium</label><div class="rP" id="rK">${["Saint-Avold","Sarrebruck"].filter(c=>F==="sar"?c==="Sarrebruck":F==="tra"?c==="Saint-Avold":true).map(c=>`<button type="button" data-cr="${c}">${c}</button>`).join("")}</div></div>`}
-   <label>📅 Le jour</label><div class="rJ" id="rJ"></div>
-   <label>⏰ L'heure</label><div class="rH" id="rH"></div>
-   <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="color:#6e6e73;font-size:15px;white-space:nowrap">Une autre heure :</span><input id="rA" inputmode="numeric" autocomplete="off" style="max-width:160px"><span style="color:#6e6e73;font-size:15px;white-space:nowrap;margin-left:12px">Un autre jour :</span><input id="rD" inputmode="numeric" autocomplete="off" style="max-width:160px"></div>
+   <!-- 16/12 19 h 01 (Nathan : « trop lourd, trop d'infos ») : 2 cases, on tape « 21 10 » et « 10 30 » ; une seule ligne si ça tombe sur autre chose -->
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>📅 Le jour</label><input id="rD" inputmode="numeric" autocomplete="off" value="${old&&old.start?pad(old.start.getDate())+"/"+pad(old.start.getMonth()+1):""}"></div><div><label>⏰ L'heure</label><input id="rA" inputmode="numeric" autocomplete="off"></div></div>
+   <div id="rH" style="margin-top:6px;font-size:15px;color:#9a5b00"></div>
    ${old?"":`<div id="rPw"><label>Qui s'occupe des papiers ?</label><div class="rP" id="rP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`}
    <div class="acts"><button type="button" data-a="non">Annuler</button><button type="button" class="pri" data-a="oui" id="rOk" disabled>Choisissez une heure</button></div>`;
   $("rN").addEventListener("input",()=>{ const m=norm($("rN").value).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...LINES.map(l=>l.title)])];
@@ -589,7 +589,7 @@ function ouvrirRdv(old){ if(!PRET){ toast("Le planning n'est pas encore chargé"
   $("rC").addEventListener("input",majRdv);
   if(window.PFMASK){ PFMASK.heure($("rA"),v=>v); PFMASK.date($("rD"),v=>v); }   // 10 → 10: → 10:30 ; 21 → 21/ → 21/10
   $("rA").addEventListener("input",()=>{ const h=heureSimple($("rA").value.replace(/:$/,"")); RDV.h=h; majRdv(); });
-  $("rD").addEventListener("input",()=>{ const d=window.PFMASK&&PFMASK.lire($("rD").value); if(d){ if(!RDV.J.some(x=>memeJ(x,d))){ RDV.J.push(d); RDV.J.sort((a,b)=>a-b); } RDV.j=d; majRdv(); } });
+  $("rD").addEventListener("input",()=>{ const v=$("rD").value, d=window.PFMASK&&(PFMASK.lire(v)||(/^\d{1,2}\/?$/.test(v)?PFMASK.lire(v.replace("/","")+"/"+(new Date().getMonth()+1)):null)); RDV.j=d||null; majRdv(); });
   dlg.showModal(); majRdv(); }
 function creneau(j,h,sauf){ const deb=new Date(j); deb.setHours(Math.floor(h),Math.round((h%1)*60),0,0); const fn=new Date(deb.getTime()+3600e3);
   const meme=visibles().filter(x=>x!==sauf&&x.statut==="Prévu"&&x.start&&!sansHeure(x)&&x.start<fn&&fin(x)>deb);
@@ -597,16 +597,14 @@ function creneau(j,h,sauf){ const deb=new Date(j); deb.setHours(Math.floor(h),Ma
   if(!meme.length&&lib>=4) return {c:"ok",t:"libre",deb};
   return {c:"mi",t:meme.length?"en même temps : "+(meme[0].type==="Cérémonie"?"cérémonie":meme[0].type.toLowerCase()):lib+" libres",deb}; }
 function majRdv(){ if(!RDV) return; const R=RDV;
-  $("rJ").innerHTML=R.J.map((d,i)=>`<button type="button" data-j="${i}" class="${memeJ(d,R.j)?"on":""}">${JOURS[d.getDay()].slice(0,3)}. ${d.getDate()}</button>`).join("");
-  const hs=RDVH.includes(R.h)||R.h==null?RDVH:[...RDVH,R.h].sort((a,b)=>a-b);
-  $("rH").innerHTML=hs.map(h=>{ const c=creneau(R.j,h,R.old); return `<button type="button" data-h="${h}" class="${R.h===h?"on":c.c}">${hTxt(h)}<small>${R.h===h?"choisi":esc(c.t)}</small></button>`; }).join("");
+  const cc=R.j&&R.h!=null?creneau(R.j,R.h,R.old):null; $("rH").textContent=cc&&cc.c!=="ok"?"⚠ "+cc.t:"";
   const sar=R.ty==="Sarrebruck"; if($("rCw")) $("rCw").hidden=sar||!!R.old&&false; if($("rPw")) $("rPw").hidden=sar;
   const nom=$("rN").value.trim();
   if(sar&&!R.crMain){ const f=INFO[norm(nom)]; const c=f&&/sarre|saar/i.test(f.Crema||"")?"Sarrebruck":f&&/avold/i.test(f.Crema||"")?"Saint-Avold":""; if(c) R.cr=c; }
   if($("rKw")){ $("rKw").hidden=!sar; document.querySelectorAll("#rK button").forEach(b=>b.classList.toggle("on",b.dataset.cr===R.cr)); }
   const ok=$("rOk"), cim=sar?R.cr:$("rC").value.trim();
-  ok.disabled=R.h==null||!nom||!cim;
-  ok.textContent=R.h==null?"Choisissez une heure":!nom?"Il manque le défunt":!cim?(sar?"Choisissez le crématorium":"Il manque le cimetière"):(R.old?"Déplacer à ":"Réserver "+(sar?(R.cr==="Sarrebruck"?"l'accompagnement Sarrebruck":"le transfert à Saint-Avold"):(RDVT.find(x=>x[0]===R.ty)||[,,""])[2].toLowerCase())+" · ")+JOURS[R.j.getDay()].slice(0,3)+". "+R.j.getDate()+" à "+hTxt(R.h)+(sar?"":" · "+(window.PFCIM?PFCIM.commune(cim)||cim:cim)); }
+  ok.disabled=!R.j||R.h==null||!nom||!cim;
+  ok.textContent=!R.j?"Tapez le jour":R.h==null?"Tapez l'heure":!nom?"Il manque le défunt":!cim?(sar?"Choisissez le crématorium":"Il manque le cimetière"):(R.old?"Déplacer à ":"Réserver "+(sar?(R.cr==="Sarrebruck"?"l'accompagnement Sarrebruck":"le transfert à Saint-Avold"):(RDVT.find(x=>x[0]===R.ty)||[,,""])[2].toLowerCase())+" · ")+JOURS[R.j.getDay()].slice(0,3)+". "+R.j.getDate()+" à "+hTxt(R.h)+(sar?"":" · "+(window.PFCIM?PFCIM.commune(cim)||cim:cim)); }
 $("rdvGo").onclick=()=>ouvrirRdv(null);
 $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R) return; const j=e.target.closest("[data-j]"), h=e.target.closest("[data-h]"), pp=e.target.closest("[data-pap]"), n=e.target.closest("#rS [data-nom]"), a=e.target.closest("[data-a]");
   if(n){ $("rN").value=n.dataset.nom; $("rS").innerHTML=""; majRdv(); return; }
