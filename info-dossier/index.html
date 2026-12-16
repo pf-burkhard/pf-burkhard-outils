@@ -413,7 +413,9 @@ function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("d
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
    <div class="rcB"><button type="button" class="go" id="rcSend">📨 Envoyer à la famille</button><button type="button" class="back" id="rcPrint">🖨️ Imprimer (A4)</button><button type="submit" class="back">Fermer</button></div></form>`;
   const P=$("rcPlus"), maj=()=>$("rcPrev").innerHTML=rHTML(P.value); maj(); P.oninput=maj;
-  const mq=window.PFRECAP?PFRECAP.manque(d):[]; $("rcManque").textContent=mq.length?"🟠 Il manque : "+mq.join(", "):"";
+  const mqMaj=()=>{ const mq=window.PFRECAP?PFRECAP.manque(d):[]; $("rcManque").textContent=mq.length?"🟠 Il manque : "+mq.join(", "):""; }; mqMaj();
+  /* la fiche du défunt peut finir d'arriver après l'ouverture (Microsoft lent, #recap=1) : aperçu et « Il manque » suivent, sans toucher à la frappe */
+  const iv=setInterval(()=>{ if(!w.open){ clearInterval(iv); return; } if(document.activeElement!==P) maj(); mqMaj(); rEtatMaj(); },1000);
   $("rcPrint").onclick=()=>recapImprimer(P.value);
   $("rcSend").onclick=async()=>{ const to=$("rcTo").value.trim(); if(!TEST&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ toast("✋ Il manque le mail de la famille",4000); $("rcTo").focus(); return; }
     if(TEST&&!TEST_MAIL){ toast("🧪 Test sans adresse de l'agence : aucun mail ne part",5000); return; }
@@ -434,7 +436,8 @@ function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("�
 const R_LIB="Récap envoyé à la famille", QNOM={"Denis":"Denis LEROY","M. Burkhard":"Jean BURKHARD","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"};
 let RECAP_ETAT=null, RECAP_CLE="";   // null = pas encore lu (ou pas connecté) · false = pas encore envoyé · {quand,par}
 const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
-const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&/^sig:/.test(RECAP_ETAT.motif||"")&&RECAP_ETAT.motif.slice(4)!==PFRECAP.sig(d));   // 16/12 : une date a changé depuis l'envoi
+const rSig=()=>window.PFRECAP?PFRECAP.sig({...d,repos:reposTxt()}):"";   // même valeur que la colonne Repos enregistrée (lieu libre compris)
+const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&/^sig:/.test(RECAP_ETAT.motif||"")&&RECAP_ETAT.motif.slice(4)!==rSig());   // 16/12 : une date a changé depuis l'envoi
 function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
   const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
   if(rARenvoyer()) return "À renvoyer : une date a changé depuis l'envoi"+(isNaN(x)?"":" du "+z(x.getDate())+"/"+z(x.getMonth()+1));
@@ -450,7 +453,7 @@ async function recapEtat(){ const cle=norm(rNom())+"|"+(d.dosId||""); if(!cle||c
     const m=L.map(v=>v.fields||{}).filter(f=>f.Libelle===R_LIB&&((d.dosId&&+f.DossierID===+d.dosId)||norm(f.Title)===n)).sort((a,b)=>Date.parse(b.Quand||0)-Date.parse(a.Quand||0))[0];
     if(RECAP_CLE===cle) RECAP_ETAT=m?{quand:m.Quand,par:m.Par,motif:m.Motif||""}:false; }catch(e){ if(RECAP_CLE===cle) RECAP_ETAT=null; }
   rEtatMaj(); }
-async function recapNoter(dest){ const sg=window.PFRECAP?"sig:"+PFRECAP.sig(d):""; RECAP_ETAT={quand:new Date().toISOString(),par:QUI,motif:sg}; rEtatMaj();
+async function recapNoter(dest){ const sg=window.PFRECAP?"sig:"+rSig():""; RECAP_ETAT={quand:new Date().toISOString(),par:QUI,motif:sg}; rEtatMaj();
   try{ const t=await token(SC_WRITE,true);
     await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli",...(sg?{Motif:sg}:{})}}); }
   catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }

@@ -621,7 +621,7 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
     R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}${!k.fam&&!k.famTel?`<span class="todo">✎ à compléter</span>`:""}`
       +(e&&e.t==="envoye"?`<small class="ok">✓ Récap envoyé le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${quiNom(rc.Par)?" par "+esc(quiNom(rc.Par)):""}</small>`
         :e&&e.t==="renvoyer"?`<small class="re">🟠 Récap à renvoyer : une date a changé depuis l'envoi du ${pad(q.getDate())}/${pad(q.getMonth()+1)}</small>`
-        :e&&S.src==="info"?`<small>Récap pas encore envoyé à la famille</small>`:"")
+        :e&&S.src==="info"?`<small class="re">🟠 Récap pas encore envoyé à la famille</small>`:"")
       +(mq.length?`<small class="re">Il manque : ${esc(mq.join(", "))}</small>`:"")
       +(S.src==="info"?`<a class="rcf" href="${esc(vers("info-dossier/",[["id",d.id||""],["recap","1"]]))}">💌 ${e&&e.t!=="pas"?"Revoir le récap famille":"Faire le récap famille"} ›</a>`:"")}); }
   return R; }
