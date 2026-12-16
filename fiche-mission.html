@@ -322,6 +322,8 @@ function heure(s){                   // "14:30", "14h30", "1430", "14 h" → "14
   if(!m||+m[1]>23||+(m[2]||0)>59) return s;
   return +m[1]+" h "+String(m[2]||"0").padStart(2,"0");
 }
+// 16/12 : l'Info de dossier donne « CRZ 270 NN · Croix avec Christ… » ; au tableau, les porteurs lisent le NOM (la référence AVA rétrécissait tout)
+const EMB=s=>String(s??"").replace(/^[A-Z0-9][A-Z0-9 .\-]{1,15}\s·\s/,"").trim();
 const DEPOT="Behren · ";             // on complète l'heure du rendez-vous dans Word
 function depuisInfo(m,i,premiere){
   const t=k=>String(i[k]??"").trim(), oui=k=>low(i[k])==="oui", L=(...a)=>a.filter(Boolean).join("\n"), J=(...a)=>a.filter(Boolean).join(" · ");
@@ -348,13 +350,13 @@ function depuisInfo(m,i,premiere){
   const base={n,obs:cr?"Crémation":inhu?"Inhumation":"",tel:t("tel"),por:String(D.por??""),porMeb:D.porMeb==null?null:String(D.porMeb),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?t("crema"):"",creh:cr?heure(t("crA")):"",inh:heure(t("inA"))};
   const cases=(...k)=>k.filter(Boolean).join(";");
   switch(m){
-    case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),
+    case "i01": return {...base,rdv:DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:EMB(t("emb")),
       pf:oui("pf")||t("famA")?heure(t("famA"))||"Oui":low(i.pf)==="non"?"Non":"",sc:"",tr:t("tr"),   // 16/12 : une heure de famille = famille présente
       note:L(hMeb&&"Mise en bière à "+hMeb,t("fam")&&"Famille : "+t("fam"),habits,notes),
       rdv2:DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:"",
       cre:cr?J(t("crema"),autreJour("crLe","cerLe",""),heure(t("crA"))):"",
       note2:inhu?L(J(t("inA")&&"Inhumation à "+heure(t("inA")),autreJour("inLe","cerLe","le "),t("conc")&&"Concession "+low(i.conc)),tombe):L(transfert,urne)};
-    case "meb": return {...base,rdv:hMeb,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:t("emb"),porMeb:String(D.porMeb??D.por??""),
+    case "meb": return {...base,rdv:hMeb,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:EMB(t("emb")),porMeb:String(D.porMeb??D.por??""),
       pf:oui("pf")?"Oui"+(t("famA")?", à "+heure(t("famA")):""):low(i.pf)==="non"?"Non":"",sc:/cr[ée]m/i.test(t("obs"))?"À poser (crémation)":"",tr:t("tr"),note:L(t("fam")&&"Famille : "+t("fam"),habits,notes)};
     case "i02": return {...base,jour:jour(t("crLe")),hd:"",opt:cases(t("urne")&&"urne"),note:L(premiere&&transfert,urne,notes)};
     case "mbt": return {...base,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:hMeb,opt:cases(oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
