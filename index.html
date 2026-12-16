@@ -77,22 +77,63 @@ a.scan:hover{background:#fafafc}
 /* 16/12/2026 : sur ordinateur, l'accueil prend toute la largeur (2 colonnes : le dossier à gauche, l'agence à droite) */
 @media(min-width:1180px){main{max-width:1360px;padding:34px 40px 50px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:36px;align-items:start}
  main>.hd,main>h1,main>#demoBar{grid-column:1/-1}.colB>h2.hc:first-child{margin-top:0}.colB .grid{margin-top:8px}}
+/* 16/12/2026 (audit Apple, correction 1) : « Aujourd'hui » en haut de l'accueil, tout ce qui presse au même endroit */
+p.date{margin:-16px 0 20px;color:#6e6e73;font-size:17px}
+.auj{margin-top:18px}
+.ajH{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px}
+.ajH h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.ajH a{color:#0071e3;font-weight:600;font-size:16px}
+.ajF{background:#fff;border:2px solid #0071e3;border-radius:22px;padding:20px 22px;box-shadow:0 6px 20px rgba(0,113,227,.10)}
+.ajF.ko{border-color:#d93025}
+.ajF .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ajF .tag{border-radius:9px;padding:4px 10px;font-weight:600;font-size:14px;background:#f2f2f7;color:#3a3a3c}
+.ajF .tag.b{background:#e8f1fd;color:#0058b0}.ajF .tag.o{background:#fff1e0;color:#a85a00}.ajF .tag.r{background:#fdecea;color:#c0281c}
+.ajF h3{margin:0 0 4px;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.ajF p{margin:0;color:#6e6e73;font-size:16.5px}
+.ajF a.tel{display:inline-block;margin-top:10px;color:#0071e3;font-weight:700;font-size:22px}
+.ajF .who{color:#6e6e73;font-size:16px}
+.ajF a.ajGo{display:block;margin-top:14px;background:#0071e3;color:#fff;border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;font-size:18px;min-height:48px}
+.ajF a.ajGo:hover{background:#0a7cf0}
+.ajS{background:#fff;border-radius:20px;margin-top:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+a.ajL{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid #eef0f3;min-height:52px;background:#fff}
+.ajS a.ajL:first-child,#ajC>a.ajL{border-top:0}
+#ajC>a.ajL{border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+a.ajL:hover{background:#f5f8ff}
+a.ajL .ic{font-size:22px;width:28px;text-align:center}
+a.ajL .tx{flex:1;font-size:17px}
+a.ajL .c{border-radius:9px;padding:4px 10px;font-weight:600;font-size:13.5px;background:#f2f2f7;color:#48484a;white-space:nowrap}
+a.ajL .c.o{background:#fff1e0;color:#a85a00}a.ajL .c.r{background:#fdecea;color:#c0281c}
+a.ajL em{font-style:normal;color:#c7c7cc;font-size:22px}
+.ajOk{background:#fff;border-radius:20px;padding:18px 20px;font-size:18px;font-weight:600;color:#1d1d1f;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ajOk span{display:block;color:#6e6e73;font-weight:500;font-size:15.5px;margin-top:2px}
+a.ajN{display:block;margin-top:10px;background:#fff;border-radius:18px;padding:15px 20px;color:#0071e3;font-weight:600;font-size:17px;box-shadow:0 1px 2px rgba(0,0,0,.04);min-height:50px}
+a.ajN:hover{background:#f5f8ff}
+@media(min-width:1180px){.colB>h2.hc:first-child{margin-top:0}
+ /* ordinateur : 7 tuiles sur 3 colonnes, Suivis en bandeau, plus de grandes cases vides */
+ .colB .grid{grid-template-columns:1fr 1fr 1fr;gap:14px}.colB .grid>a.t{min-height:0;padding:18px 20px}.colB .grid>a.t b{font-size:20px}.colB .grid>a.t span{font-size:15px}
+ .colB .grid>div.t{grid-column:1/-1;order:-1;display:flex;align-items:center;gap:14px;min-height:0;padding:14px 18px}.colB .grid>div.t>i{display:none}.colB .grid>div.t>b{margin:0;font-size:20px}
+ .colB .grid>div.t .ch{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;flex:1;min-width:0}.colB .grid>div.t .ch{gap:6px;display:flex;flex-wrap:wrap}.colB .grid>div.t .ch a{flex:1 1 auto}.colB .grid>div.t .ch a{font-size:15px;padding:10px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:700px){.ajF h3{font-size:20px}.ajF{padding:16px 18px}.porte>span{display:none}.porte label{margin-bottom:10px}
+ /* téléphone : l'accueil tient en un écran et demi : 3 dossiers (le reste derrière « Tous les dossiers »), tuiles compactes sur 3 colonnes */
+ #pqC a.pr:nth-of-type(n+4){display:none}
+ .grid{grid-template-columns:1fr 1fr 1fr;gap:8px}.grid>a.t{min-height:0;padding:14px 6px;text-align:center}.grid>a.t i{font-size:28px}.grid>a.t b{font-size:15px;margin-top:6px;letter-spacing:0}
+ .grid>div.t{padding:14px}.grid>div.t>i{display:none}.grid>div.t>b{margin-top:0;font-size:17px}.grid>div.t .ch{grid-template-columns:1fr 1fr;margin-top:8px}.grid>div.t .ch a{font-size:15px;padding:10px;text-align:center}}
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <main>
 <div class="hd"><small class="m">Pompes Funèbres BURKHARD</small><span data-qui-chip></span></div>
-<h1>Que voulez-vous faire&nbsp;?</h1>
+<h1 id="hi">Bonjour</h1><p class="date" id="jr"></p>
 <div id="demoBar"></div>
 <div class="colA">
-<form class="porte" autocomplete="off" role="search"><label for="pq">Tapez le nom du défunt</label><span>Pour une nécro, un bon, une fiche : on part toujours du défunt. S'il existe déjà, il apparaît ; sinon, on le crée.</span>
+<form class="porte" autocomplete="off" role="search"><label for="pq">Tapez le nom du défunt</label><span>Pour le retrouver, ou le créer s'il est nouveau.</span>
 <input id="pq" type="search" placeholder="Prénom NOM, ex. Jean DUPONT" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><div id="pqR" hidden></div></form>
+<section class="auj" id="auj" aria-live="polite"><div class="ajH"><h2>Aujourd'hui</h2><a class="ajT" id="ajT" href="afaire/">Tout voir ›</a></div><div id="ajC"><a class="ajL" href="afaire/"><span class="ic">👉</span><span class="tx">Ce qu'il y a à faire aujourd'hui, une chose à la fois</span><em>›</em></a></div><a class="ajN" id="ajN" href="afaire/#pb">＋ Noter quelque chose à ne pas oublier</a></section>
 <div class="fb" id="fb"></div>
-<div class="fb" id="ap"><a href="afaire/"><i>👉</i><div><b>À faire aujourd'hui</b><span>une chose à la fois</span></div><em>›</em></a></div><!-- 👉 « À faire » : la seule porte des familles à rappeler ; toujours là, même poste non connecté -->
+</div><div class="colB">
 <h2 class="hc">Dossiers en cours</h2>
 <div class="card" id="pqC"></div>
-</div><div class="colB">
 <h2 class="hc">Pour toute l'agence</h2>
 <div class="grid">
 <a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b><span>Qui va où cette semaine, et les fiches à imprimer.</span></a>
@@ -102,10 +143,10 @@ a.scan:hover{background:#fafafc}
 <a class="t" href="porteurs.html" data-qui><i>🦺</i><b>Déclarer les porteurs</b><span>À PRESTIM, jour et noms repris du Planning.</span></a>
 <a class="t" href="bons.html" data-qui><i>📨</i><b>Bons et envois</b><span>Crématorium, chambre funéraire, gravure, marbrerie, mairie.</span></a>
 <a class="t" href="annuaire/" data-qui><i>📒</i><b>Annuaire</b><span>Mairies, cimetières, églises, hôpitaux : adresse et téléphone.</span></a>
+<a class="t" id="lienEnc" href="encaissements/" data-qui><i>💶</i><b>Encaissements</b><span>Acomptes gardés, remise de la semaine, débours à refacturer.</span></a>
 </div>
-<details class="plus"><summary>Plus <span>Encaissements, statistiques, scans</span></summary>
+<details class="plus"><summary>Plus <span>Statistiques, scans à ranger</span></summary>
 <nav class="pl">
-<a id="lienEnc" href="encaissements/" data-qui><i>💶</i><b>Encaissements</b><span>acomptes gardés, remise de la semaine, débours à refacturer</span><em>›</em></a>
 <a href="stats/" data-qui><i>📊</i><b>Statistiques</b><span>combien d'obsèques, crémations, appels… (quantités, sans montant)</span><em>›</em></a>
 <a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan">ranger un scan reçu</span><em>›</em></a>
 </nav></details>
@@ -152,32 +193,6 @@ a.scan:hover{background:#fafafc}
 <script src="lib/porte-accueil.js"></script>
 <script src="lib/appels.js"></script>
 <script>
-/* « 👉 À faire aujourd'hui » : LA porte des familles à rappeler (la page appels/ reste, mais n'est plus une porte de l'accueil).
-   La ligne est toujours là, écrite dans la page : « une chose à la fois », sans nombre. Si ce poste est déjà connecté à contact@
-   et que les deux sources (lib/appels.js) sont lues, le sous-titre dit en plus combien de familles attendent ;
-   si une source manque, on ne donne pas de nombre (jamais un faux compte). Icône neutre : le vert veut dire « fait ». */
-(function(){ var box=document.getElementById("ap"); if(!box||!window.PFAPPELS) return;
-  var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
-  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
-    box.innerHTML='<a href="afaire/'+suite+'"><i>👉</i><div><b>À faire aujourd\'hui</b><span>'+(c?c+(c>1?" familles":" famille")+' à appeler · '+esc(quoi.slice(0,2).join(" · ")):"une chose à la fois")+'</span></div><em>›</em></a>'; }
-  if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
-  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
-  if(!dejaCo) return;
-  function go(){ (async function(){ try{
-    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
-    if(app.initialize) await app.initialize(); var a=app.getAllAccounts()[0]; if(!a) return;
-    var r=await PFAPPELS.lire({test:Q.has("test"),jeton:async function(sc){ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }});
-    if(!r.err.liste&&!r.err.urnes) dire(r.lignes);
-  }catch(e){} })(); }
-  /* la bibliothèque Microsoft est déjà demandée par « Scans à ranger » : on attend la même, sans la recharger */
-  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
-    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
-    s.addEventListener("load",go); }
-  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
-})();
-</script>
-<script>
 /* « 📥 Nouveau de Forbach » : une Info de dossier envoyée par Forbach (M. Burkhard) apparaît ici, sans mail en plus,
    avec la fiche de mission à imprimer en 2 clics. « ✓ Vu » la retire sur ce poste. Rien n'est lu si le poste n'est pas déjà connecté. */
 (function(){ var box=document.getElementById("fb"); if(!box) return;
@@ -210,6 +225,69 @@ a.scan:hover{background:#fafafc}
   }catch(e){} })(); }
   if(window.msal) go(); else { var s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; s.onload=go; document.head.appendChild(s); }
   setInterval(function(){ if(!Q.has("demo")&&document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script>
+/* 16/12/2026 (audit Apple, correction 1) : « Aujourd'hui » = tout ce qui presse, au même endroit, en haut de l'accueil.
+   D'où viennent les lignes (rien n'est recalculé ici, aucune règle en double) :
+     · la page À faire (afaire/), ouverte dans un cadre caché du même site : elle expose PFAFAIRE_ETAT (familles à rappeler,
+       ça traîne, pense-bêtes) ; les gestes (Appelé ✓, relance, pense-bête) restent DANS À faire : un seul endroit qui écrit ;
+     · le Planning (planning/), cadre caché aussi : son bandeau « Demain : il manque… » (rouge seulement s'il manque quelqu'un).
+   La 1re ligne est montrée en grand avec son téléphone ; le bouton bleu ouvre À faire sur CETTE carte (#voir=…).
+   Poste pas connecté, ou rien lu dans les 20 s : la ligne simple « Ce qu'il y a à faire aujourd'hui » reste, jamais de faux « rien à faire ». */
+(function(){
+  var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
+  var C=document.getElementById("ajC"); if(!C) return;
+  document.getElementById("ajT").href="afaire/"+suite; document.getElementById("ajN").href="afaire/"+suite+"#pb";
+  C.querySelector("a").href="afaire/"+suite;
+  /* Bonjour + date */
+  var J=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"], d=new Date();
+  document.getElementById("jr").textContent=J[d.getDay()]+" "+d.getDate()+" "+M[d.getMonth()];
+  function hi(q){ var n={"M. Burkhard":"Monsieur Burkhard"}[q]||q||""; document.getElementById("hi").textContent=n?"Bonjour "+n:"Bonjour"; }
+  try{ hi(window.PFQUI&&PFQUI.get()); }catch(e){} document.addEventListener("pfqui",function(e){ hi(e.detail&&e.detail.qui); });
+  setTimeout(function(){ try{ hi(window.PFQUI&&PFQUI.get()); }catch(e){} },400);
+  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  var A=null, P=null, fin=false;
+  function cadre(src){ var f=document.createElement("iframe"); f.src=src; f.setAttribute("aria-hidden","true"); f.tabIndex=-1; f.title="";
+    f.style.cssText="position:absolute;left:-10000px;top:0;width:420px;height:900px;border:0;visibility:hidden"; document.body.appendChild(f); return f; }
+  var fA, fP;
+  function lancer(){ if(fA) fA.remove(); if(fP) fP.remove(); A=null; P=null; fin=false;
+    fA=cadre("afaire/"+suite); fP=cadre("planning/"+suite); var t0=Date.now();
+    var iv=setInterval(function(){
+      try{ var e=fA.contentWindow.PFAFAIRE_ETAT; if(e&&e.pret) A=e; }catch(x){}
+      try{ var al=fP.contentDocument&&fP.contentDocument.getElementById("alert"); if(al&&al.textContent.trim()) P={txt:al.textContent.trim(),cls:al.className}; }catch(x){}
+      var tard=Date.now()-t0>20000;
+      if(A&&(P||Date.now()-t0>8000)||tard){ clearInterval(iv); fin=true; dessiner(); }
+      else if(A) dessiner();
+    },400); }
+  function chip(l){ return l.cat==="tra"?'<span class="c o">'+l.age+' jour'+(l.age>1?"s":"")+'</span>':l.cat==="pb"?'<span class="c">pense-bête</span>':'<span class="c">famille</span>'; }
+  function dessiner(){
+    if(!A||A.connexion) return;            /* pas connecté : la ligne simple reste */
+    var L=[];
+    /* Planning : rouge = il manque quelqu'un demain ; « à prévenir » = ligne simple ; tout va bien / rien de prévu = rien */
+    if(P&&!/\bok\b/.test(P.cls)&&!/rien de prévu/i.test(P.txt)){
+      var ko=/^🔴/.test(P.txt), t=P.txt.replace(/^[^\p{L}\d]+/u,""), m=/^(Demain|Lundi) : ([\s\S]*)$/.exec(t), corps=m?m[2]:t, manque=/^il manque/i.test(corps);
+      L.push({plan:true,ko:ko,manque:manque,ico:ko?"🔴":manque?"🦺":"📲",titre:corps.charAt(0).toUpperCase()+corps.slice(1),quand:m?m[1]:"Demain"}); }
+    (A.lignes||[]).forEach(function(l){ L.push(l); });
+    if(!L.length){ C.innerHTML='<div class="ajOk">✓ Rien qui presse'+(A.err&&A.err.length?'<span>Une partie n\'a pas pu être lue : ouvrez « Tout voir ».</span>':'<span>Tout est à jour pour aujourd\'hui.</span>')+'</div>'; return; }
+    var f=L[0], h;
+    if(f.plan){ h='<div class="ajF'+(f.ko?" ko":"")+'"><div class="tags"><span class="tag '+(f.ko?"r":"b")+'">'+esc(f.quand)+'</span><span class="tag">📅 Planning</span></div>'
+      +'<h3>'+esc(f.titre)+'</h3><a class="ajGo" href="planning/'+suite+'">'+(f.manque?"Choisir et prévenir ›":"Ouvrir le Planning ›")+'</a></div>'; }
+    else{ h='<div class="ajF"><div class="tags"><span class="tag '+(f.cat==="tra"?"o":"b")+'">'+esc(f.ico)+' '+(f.cat==="fam"?"Famille à rappeler":f.cat==="tra"?"Ça traîne un peu":"Pense-bête")+'</span></div>'
+      +'<h3>'+esc(f.titre)+'</h3><p>'+esc(f.texte)+'</p>'
+      +(f.tel?'<a class="tel" href="tel:'+esc(f.tel.replace(/\s/g,""))+'">'+esc(f.tel)+'</a>'+(f.who?' <span class="who">· '+esc(f.who)+'</span>':''):'')
+      +'<a class="ajGo" href="afaire/'+suite+'#voir='+encodeURIComponent(f.k)+'">'+(f.go==="relance"?"✉️ Préparer la relance ›":f.cat==="fam"?"Noter l'appel ›":"Commencer ›")+'</a></div>'; }
+    var R=L.slice(1,window.matchMedia("(max-width:700px)").matches?3:5);
+    if(R.length) h+='<div class="ajS">'+R.map(function(l){
+      if(l.plan) return '<a class="ajL" href="planning/'+suite+'"><span class="ic">'+l.ico+'</span><span class="tx">'+esc(l.titre)+'</span><span class="c'+(l.ko?" r":"")+'">'+esc(l.quand.toLowerCase())+'</span></a>';
+      return '<a class="ajL" href="afaire/'+suite+'#voir='+encodeURIComponent(l.k)+'"><span class="ic">'+esc(l.ico)+'</span><span class="tx">'+esc(l.titre)+'</span>'+chip(l)+'</a>'; }).join("")+'</div>';
+    C.innerHTML=h;
+    document.getElementById("ajT").textContent=L.length>R.length+1?"Tout voir ("+L.length+") ›":"Tout voir ›"; }
+  /* après l'affichage de l'accueil, pour ne rien ralentir ; relu au retour sur la page (après un appel noté, par exemple) */
+  setTimeout(lancer,300);
+  window.addEventListener("pageshow",function(e){ if(e.persisted) lancer(); });
+  var cache=0; document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") cache=Date.now(); else if(cache&&Date.now()-cache>60000) lancer(); });
 })();
 </script>
 

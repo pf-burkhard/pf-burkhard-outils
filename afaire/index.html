@@ -390,7 +390,16 @@ $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=me
   POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
 
 // ===================== Départ =====================
-async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; CONF=null; TARD.clear(); dessiner(); }
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); etat(true); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; RESTE=0; CONF=null; TARD.clear(); dessiner(); etat(false); arrivee(); }
+/* 16/12/2026 (audit Apple, correction 1) : l'accueil montre « Aujourd'hui » en lisant CETTE page dans un cadre caché (même site).
+   On y expose seulement ce qu'il faut pour dessiner les lignes ; les gestes (Appelé ✓, relance, pense-bête) restent ICI, un seul endroit qui écrit. */
+function etat(co){ try{ window.PFAFAIRE_ETAT={pret:true,connexion:co,err:ERR.slice(),
+  lignes:co?[]:rang().filter(l=>!TARD.has(l.k)).map(l=>({k:l.k,ico:l.ico,titre:l.titre,texte:l.texte,tel:l.tel||"",who:l.who||"",cat:l.cat,age:l.age,go:l.go}))}; }catch(e){} }
+/* venu de l'accueil : #voir=… met cette carte en premier ; #pb ouvre « Noter un pense-bête » */
+function arrivee(){ const h=location.hash||"";
+  const v=/^#voir=(.+)$/.exec(h); if(v){ const k=decodeURIComponent(v[1]); if(L.some(l=>l.k===k)) avant(k); }
+  if(h==="#pb"){ const b=$("pbBox"); if(b){ b.open=true; b.scrollIntoView({block:"center"}); setTimeout(()=>{ try{ $("pbT").focus(); }catch(x){} },250); } }
+  if(v||h==="#pb") try{ history.replaceState(null,"",location.pathname+location.search); }catch(x){} }
 go();
 }
 </script>

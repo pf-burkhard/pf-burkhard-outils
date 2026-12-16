@@ -193,7 +193,7 @@ function etat(l){
   const b=besoin(l), n=l.por.length;
   if(!b) return n?pv(l.por,l.por.join(", ")):{c:"ok",t:"✓ rien à prévoir",ko:false};
   if(!n) return {c:"no",t:"🔴 porteurs ?",ko:true};
-  if(n<b) return {c:"mid",t:"👷 "+n+" sur "+b,ko:false};
+  if(n<b) return {c:"mid",t:"🦺 "+n+" sur "+b,ko:false};
   return pv(l.por,n<=2?l.por.join(", "):n+" porteurs");
 }
 const ICO=l=>({"Mise en bière":"⚰️","Sortie de corps":"⚰️","Cérémonie":"⛪","Inhumation":"🪦","Convoi":"🚗","Transfert":"🚐","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"}[l.type]||(l.type==="Crémation"?(estSarre(l)?"🚐":"🔥"):"📌"));
@@ -281,7 +281,7 @@ function recap(l,nom){ const g=groupe(l).filter(x=>x.start&&x!==l&&memeJ(x.start
   const avec=(estSarre(l)?[]:l.por).filter(x=>norm(x)!==norm(nom));
   return `Bonjour ${nom}, mission Pompes Funèbres BURKHARD :\n${ICO(l)} ${estSarre(l)?"Accompagnement crématorium de Sarrebruck":l.type} – ${l.title}\n📅 ${j}\n📍 ${l.lieu||"lieu à confirmer"}`
     +(g.length?"\n"+g.map(x=>`puis ${x.type.toLowerCase()} ${hTxt(hDe(x.start))}${x.lieu?" · "+x.lieu:""}`).join("\n"):"")
-    +(avec.length?`\n👷 avec ${avec.join(", ")}`:"")+`\nLa fiche est au tableau à Behren. Tu peux me répondre OK ? Merci beaucoup ! L'équipe des Pompes Funèbres BURKHARD`; }
+    +(avec.length?`\nAvec ${avec.join(", ")}`:"")+`\nLa fiche est au tableau à Behren. Tu peux me répondre OK ? Merci beaucoup ! L'équipe des Pompes Funèbres BURKHARD`; }
 const numero=t=>{ let n=String(t||"").replace(/[^\d+]/g,""); if(/^0\d{9}$/.test(n)) n="+33"+n.slice(1); return n; };
 async function charger(interactive){
   if(DEMO){ if(!PRET){ demo(); PRET=true; } return true; }
@@ -356,7 +356,7 @@ function dessiner(){
   const MQ=LD.filter(l=>etat(l).c==="mid");
   $("alert").className="al"+(KO.length?"":LD.length&&!PA.length&&!MQ.length?" ok":" no");
   $("alert").textContent=KO.length?"🔴 "+quand+" : il manque "+KO.slice(0,3).map(l=>(estSarre(l)?"l'accompagnant":"les porteurs")+" pour "+l.title+" ("+(l.type==="Crémation"?"Sarrebruck":l.type.toLowerCase())+(sansHeure(l)?"":", "+hTxt(hDe(l.start)))+")").join(" · ")+(KO.length>3?" · et "+(KO.length-3)+" autre"+(KO.length>4?"s":""):"")
-    :MQ.length?"👷 "+quand+" : il manque encore des porteurs pour "+MQ.slice(0,3).map(l=>l.title+" ("+etat(l).t.replace(/^\S+\s/,"")+")").join(" · ")
+    :MQ.length?"🦺 "+quand+" : il manque encore des porteurs pour "+MQ.slice(0,3).map(l=>l.title+" ("+etat(l).t.replace(/^\S+\s/,"")+")").join(" · ")
     :LD.length?(PA.length?quand+" : "+PP+" personne"+(PP>1?"s":"")+" prévenue"+(PP>1?"s":"")+" sur "+PT+" · à prévenir : "+PA.slice(0,4).join(", ")+(PA.length>4?"…":"")
       :"✅ "+quand+" : tout le monde est prévenu ("+LD.length+" mission"+(LD.length>1?"s":"")+")"):quand+" : rien de prévu";
   // onglets
@@ -408,14 +408,14 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    <div class="lb">${sar?"🚐 Qui accompagne ?":"① Qui y va ?"} ${cpt}</div><div class="ch">${puces}</div>
    <div class="lb">La fiche du dossier</div>
    <div class="fi"><div class="pg"><u></u><u class="g"></u><u class="g"></u><u class="y"></u><u class="g"></u><u></u><u class="g"></u><u class="y"></u><u class="g"></u></div><div><b>${esc(fi.nom)}</b><small>${esc(fi.aide)}</small></div></div>
-   ${g.length>1?`<div class="mo">`+g.filter(x=>!suiteDe(x)).map(x=>`<div data-id="${x.id}" class="${x===l?"cur":""}"><span>${ICO(x)} ${esc(x.type)} · ${JOURS[x.start.getDay()].slice(0,3)}. ${x.start.getDate()}${sansHeure(x)?"":" · "+hTxt(hDe(x.start))}</span><em>${esc(etat(x).t.replace(/^[✓🔴👷]\s*/u,""))}</em></div>`).join("")+`</div>`:""}
+   ${g.length>1?`<div class="mo">`+g.filter(x=>!suiteDe(x)).map(x=>`<div data-id="${x.id}" class="${x===l?"cur":""}"><span>${ICO(x)} ${esc(x.type)} · ${JOURS[x.start.getDay()].slice(0,3)}. ${x.start.getDate()}${sansHeure(x)?"":" · "+hTxt(hDe(x.start))}</span><em>${esc(etat(x).t.replace(/^[✓🔴👷🦺]\s*/u,""))}</em></div>`).join("")+`</div>`:""}
    ${SMS?`<div class="sms"><b>📲 Prévenir par écrit</b>${qui.map((n,i)=>{ const t=telDe(n), pv=estPrev(l,n);
       return `<div class="pv"><div class="pvh"><b>${esc(n)}</b>${pv?`<span class="okc">✓ prévenu${l.prev[cleP(n)]?" "+esc(l.prev[cleP(n)]):""}</span>`:`<span class="noc">pas prévenu</span>`}</div>
        <textarea id="smsT${i}">${esc(recap(l,n))}</textarea>
        ${t?`<a data-env="sms" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">📱 SMS</a><a data-env="wa" data-i="${i}" data-n="${esc(n)}" data-t="${esc(t)}" href="#">💬 WhatsApp</a>`:`<span class="nt">Pas de numéro dans l'appli</span>`}<button data-a="copie" data-i="${i}">📋 Copier</button>${pv?"":`<button data-a="prev" data-n="${esc(n)}">✓ Prévenu autrement</button>`}</div>`; }).join("")||`<div style="color:#86868b;margin-top:6px">Choisis d'abord qui y va.</div>`}</div>`:""}
    <div class="grow"></div>
    <div class="bas"><a class="go" href="${esc(fi.url)}" target="_blank" rel="noopener">🖨️ Imprimer la fiche</a>
-   <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">👷 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
+   <div class="lk"><button data-a="sms">📲 Prévenir${qui.length?` (${nPrev}/${qui.length})`:""}</button>${l.start&&l.por.length?`<a href="../porteurs.html${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#jour=${l.start.getFullYear()}-${pad(l.start.getMonth()+1)}-${pad(l.start.getDate())}">🦺 Déclarer à PRESTIM</a>`:""}<button data-a="fait">${l.statut==="Fait"?"↩︎ Pas fait":"✓ C'est fait"}</button>${l.source==="Info de dossier"?`<a href="../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):""}#defunt=${encodeURIComponent(l.title.replace(/^SUPPRIMER TEST\s+/i,""))}" target="_blank" rel="noopener">✏️ Modifier (Info de dossier)</a>`:`<button class="dg" data-a="retirer">Retirer du planning</button>`}</div></div>`;
 }
 
 // ===================== Poser sur un créneau (urne, hors dossier) =====================
