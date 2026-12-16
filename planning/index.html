@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .m.c1>i{display:block;position:absolute;top:3px;right:5px;margin:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m.c1.nw>i{font-size:0}.m.c1.nw>i::before{content:attr(data-s);font-size:12px}
 .ad .m{flex-wrap:nowrap}
-.m .no{background:var(--red);color:#fff}.m .ok{background:#dcfce7;color:#166534}.m .mid{background:#ffedd5;color:#9a3412}
+.m .no{background:var(--red);color:#fff}.m .ok{background:#dcfce7;color:#166534}.m .pv{background:#ececf0;color:#3a3a3c}.m .mid{background:#ffedd5;color:#9a3412}
 .m.ko{border-color:var(--red)}.m.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.25);z-index:2}.m.fait{opacity:.55}
 .sb{background:#e0f2fe}.sa{background:#fff7ed}.me{background:#f5f3ff}.ce{background:#fef9c3}.ur{background:#ecfdf5}.in{background:#eef2ff}
 .ghost{position:absolute;left:3px;right:3px;border:2.5px dashed var(--blue);border-radius:9px;background:#f5f9ff;color:var(--blue);font-weight:800;font-size:13px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:1}
@@ -163,12 +163,15 @@ function suiteDe(l){ if(l.type!=="Inhumation"||!l.start) return null;
 const besoin=l=>BESOIN[l.type]||0;
 function etat(l){
   if(l.statut==="Fait") return {c:"ok",t:"✓ fait",ko:false};
-  if(estSarre(l)) return l.acc?{c:"ok",t:"✓ "+l.acc,ko:false}:{c:"no",t:"🔴 accompagnant ?",ko:true};
+  /* 16/12/2026 (besoins 5-6, choix du directeur à confirmer par Nathan) : jamais de faux vert. Une personne CHOISIE mais pas
+     PRÉVENUE (colonne Prevenus) est grise « à prévenir » ; le vert « ✓ » attend que tout le monde soit prévenu. */
+  const pv=(q,t)=>toutPrev(l)?{c:"ok",t:"✓ "+t,ko:false}:{c:"pv",t:"📲 "+t+" · à prévenir",ko:false};
+  if(estSarre(l)) return l.acc?pv([l.acc],l.acc):{c:"no",t:"🔴 accompagnant ?",ko:true};
   const b=besoin(l), n=l.por.length;
-  if(!b) return n?{c:"ok",t:"✓ "+l.por.join(", "),ko:false}:{c:"ok",t:"✓ rien à prévoir",ko:false};
+  if(!b) return n?pv(l.por,l.por.join(", ")):{c:"ok",t:"✓ rien à prévoir",ko:false};
   if(!n) return {c:"no",t:"🔴 porteurs ?",ko:true};
   if(n<b) return {c:"mid",t:"👷 "+n+" sur "+b,ko:false};
-  return {c:"ok",t:"✓ "+(n<=2?l.por.join(", "):n+" porteurs"),ko:false};
+  return pv(l.por,n<=2?l.por.join(", "):n+" porteurs");
 }
 const ICO=l=>({"Mise en bière":"⚰️","Sortie de corps":"⚰️","Cérémonie":"⛪","Inhumation":"🪦","Convoi":"🚗","Transfert":"🚐","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"}[l.type]||(l.type==="Crémation"?(estSarre(l)?"🚐":"🔥"):"📌"));
 const CLS=l=>({"Mise en bière":"me","Sortie de corps":"me","Cérémonie":"ce","Inhumation":"in","Convoi":"in","Transfert":"sa"}[l.type]||(URN.includes(l.type)?"ur":l.type==="Crémation"?(estSarre(l)?"sb":"sa"):""));
@@ -313,16 +316,20 @@ function couloirs(ev){   // missions qui se chevauchent : côte à côte
   if(grp.length) clos(); return max; }
 function carte(l,pos){ const e=etat(l), d=duree(l), s=LINES.find(x=>suiteDe(x)===l), long=sansHeure(l)?false:d>=1.5;
   const h1=sansHeure(l)?"":hTxt(hDe(l.start)), ligne2=long?`<span>${ICO(l)} ${h1} → ${hTxt(hDe(l.start)+d)}</span><span>${esc(lieuTxt(l))}</span>`:`<span>${ICO(l)} ${h1?h1+" · ":""}${esc(lieuTxt(l))}</span>`;
-  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}" data-s="${e.ko?"🔴 ?":e.c==="mid"?esc(e.t.replace(/^\S+\s(\d+) sur (\d+)$/,"$1/$2")):"✓"}">${esc(e.t)}${toutPrev(l)?" · 📲":""}</i></div>`; }
+  return `<div class="m ${CLS(l)}${e.ko?" ko":""}${l.id===SEL?" sel":""}${l.statut==="Fait"?" fait":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" style="${pos||""}" title="${esc(l.title+" · "+lieuTxt(l))}"><b>${esc(l.title)}</b>${ligne2}${s?`<span>puis 🪦 ${hTxt(hDe(s.start))} · ${esc(s.lieu||"inhumation")}</span>`:""}<i class="${e.c}" data-s="${e.ko?"🔴 ?":e.c==="mid"?esc(e.t.replace(/^\S+\s(\d+) sur (\d+)$/,"$1/$2")):e.c==="pv"?"📲":"✓"}">${esc(e.t)}${toutPrev(l)?" · 📲":""}</i></div>`; }
 function dessiner(){
   const J=semaineJours(), auj=jour0(new Date()), V=visibles(), sem=V.filter(l=>l.start&&l.start>=W&&l.start<addJ(W,J.length));
   $("wk").textContent=J[0].getDate()+(J[0].getMonth()!==J[J.length-1].getMonth()?" "+MOIS[J[0].getMonth()]:"")+" – "+J[J.length-1].getDate()+" "+MOIS[J[J.length-1].getMonth()];
   $("who").textContent=DEMO?"Exemples inventés":(QUI?"👤 "+QUI:"");
   // bandeau : demain (ou lundi si demain est dimanche)
   const dem=addJ(auj,auj.getDay()===6?2:1), LD=V.filter(l=>l.start&&memeJ(l.start,dem)&&l.statut==="Prévu"), KO=LD.filter(l=>etat(l).ko), quand=auj.getDay()===6?"Lundi":"Demain";
-  $("alert").className="al"+(KO.length?"":LD.length?" ok":" no");
+  /* le bandeau compte les personnes PRÉVENUES (colonne Prevenus), pas seulement les personnes désignées : vert seulement si tout le monde l'est */
+  const QU=LD.map(l=>({l,q:estSarre(l)?(l.acc?[l.acc]:[]):l.por})), PT=QU.reduce((a,x)=>a+x.q.length,0), PP=QU.reduce((a,x)=>a+x.q.filter(n=>estPrev(x.l,n)).length,0);
+  const PA=[...new Set(QU.flatMap(x=>x.q.filter(n=>!estPrev(x.l,n))))];
+  $("alert").className="al"+(KO.length?"":LD.length&&!PA.length?" ok":" no");
   $("alert").textContent=KO.length?"🔴 "+quand+" : il manque "+KO.slice(0,3).map(l=>(estSarre(l)?"l'accompagnant":"les porteurs")+" pour "+l.title+" ("+(l.type==="Crémation"?"Sarrebruck":l.type.toLowerCase())+(sansHeure(l)?"":", "+hTxt(hDe(l.start)))+")").join(" · ")+(KO.length>3?" · et "+(KO.length-3)+" autre"+(KO.length>4?"s":""):"")
-    :LD.length?"✅ "+quand+" : tout le monde est prévu ("+LD.length+" mission"+(LD.length>1?"s":"")+")":quand+" : rien de prévu";
+    :LD.length?(PA.length?quand+" : "+PP+" personne"+(PP>1?"s":"")+" prévenue"+(PP>1?"s":"")+" sur "+PT+" · à prévenir : "+PA.slice(0,4).join(", ")+(PA.length>4?"…":"")
+      :"✅ "+quand+" : tout le monde est prévenu ("+LD.length+" mission"+(LD.length>1?"s":"")+")"):quand+" : rien de prévu";
   // onglets
   const nSar=sem.filter(l=>estSarre(l)&&etat(l).ko).length;
   $("tabs").innerHTML=[["","Tout"],["cer","⛪ Cérémonies"],["sar","🚐 Sarrebruck"+(nSar?` <em>${nSar}</em>`:"")],["urn","⚱️ Urnes"],["meb","⚰️ Mises en bière"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("");
