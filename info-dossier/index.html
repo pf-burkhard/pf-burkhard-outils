@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(location.hostname!=="nathanpetermann.github.io"){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<script src="../lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/^(nathanpetermann|pf-burkhard)\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Info de dossier – PF BURKHARD</title>
@@ -98,7 +99,7 @@ const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f
 const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
 const BOX="contact@pf-burkhard.fr";
 const DEST=[BOX,"jean@pf-burkhard.fr"];   // bon de travail : les 2 agences (Behren = contact@, Forbach = M. Burkhard), choix de Nathan le 15/12/2026
-const PLANNING="https://nathanpetermann.github.io/pf-burkhard-outils/planning/"; // la page Planning (lien du mail et de la fin de saisie)
+const PLANNING=(/\.github\.io$/.test(location.hostname)?location.origin:"https://pf-burkhard.github.io")+"/pf-burkhard-outils/planning/"; // la page Planning (lien du mail et de la fin de saisie)
 const Q=new URLSearchParams(location.search);
 // Mode test : ?test=prenom@pf-burkhard.fr → tout est écrit avec « SUPPRIMER TEST » devant le nom et le bon de travail ne part qu'à cette adresse.
 // L'adresse doit être une adresse de l'agence (@pf-burkhard.fr). Toute autre valeur (?test=1, autre domaine, vide) : on reste en mode test mais AUCUN mail ne part.
@@ -325,7 +326,7 @@ fetch("../necro/index.html",{cache:"force-cache"}).then(r=>r.text()).then(t=>{ c
 const SC_READ=["Sites.Read.All"], SC_WRITE=["Sites.ReadWrite.All"], SC_MAIL=["Mail.Send"];
 let app=null;
 // adresse de retour : seule celle de la page Nécro est déclarée dans Entra (sinon la fenêtre de connexion échoue, AADSTS50011)
-const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+const REDIR=/^(nathanpetermann|pf-burkhard)\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
 const acc=()=>app&&app.getAllAccounts()[0]||null;
 async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
   app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
@@ -413,7 +414,9 @@ function recapOuvrir(){ let w=$("recapDlg"); if(!w){ w=document.createElement("d
    <label class="l">Aperçu</label><div id="rcPrev" class="rcPrev"></div>
    <div class="rcB"><button type="button" class="go" id="rcSend">📨 Envoyer à la famille</button><button type="button" class="back" id="rcPrint">🖨️ Imprimer (A4)</button><button type="submit" class="back">Fermer</button></div></form>`;
   const P=$("rcPlus"), maj=()=>$("rcPrev").innerHTML=rHTML(P.value); maj(); P.oninput=maj;
-  const mq=window.PFRECAP?PFRECAP.manque(d):[]; $("rcManque").textContent=mq.length?"🟠 Il manque : "+mq.join(", "):"";
+  const mqMaj=()=>{ const mq=window.PFRECAP?PFRECAP.manque(d):[]; $("rcManque").textContent=mq.length?"🟠 Il manque : "+mq.join(", "):""; }; mqMaj();
+  /* la fiche du défunt peut finir d'arriver après l'ouverture (Microsoft lent, #recap=1) : aperçu et « Il manque » suivent, sans toucher à la frappe */
+  const iv=setInterval(()=>{ if(!w.open){ clearInterval(iv); return; } if(document.activeElement!==P) maj(); mqMaj(); rEtatMaj(); },1000);
   $("rcPrint").onclick=()=>recapImprimer(P.value);
   $("rcSend").onclick=async()=>{ const to=$("rcTo").value.trim(); if(!TEST&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)){ toast("✋ Il manque le mail de la famille",4000); $("rcTo").focus(); return; }
     if(TEST&&!TEST_MAIL){ toast("🧪 Test sans adresse de l'agence : aucun mail ne part",5000); return; }
@@ -434,7 +437,8 @@ function recapImprimer(plus){ const w=window.open("","_blank"); if(!w){ toast("�
 const R_LIB="Récap envoyé à la famille", QNOM={"Denis":"Denis LEROY","M. Burkhard":"Jean BURKHARD","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"};
 let RECAP_ETAT=null, RECAP_CLE="";   // null = pas encore lu (ou pas connecté) · false = pas encore envoyé · {quand,par}
 const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
-const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&/^sig:/.test(RECAP_ETAT.motif||"")&&RECAP_ETAT.motif.slice(4)!==PFRECAP.sig(d));   // 16/12 : une date a changé depuis l'envoi
+const rSig=()=>window.PFRECAP?PFRECAP.sig({...d,repos:reposTxt()}):"";   // même valeur que la colonne Repos enregistrée (lieu libre compris)
+const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&/^sig:/.test(RECAP_ETAT.motif||"")&&RECAP_ETAT.motif.slice(4)!==rSig());   // 16/12 : une date a changé depuis l'envoi
 function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
   const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
   if(rARenvoyer()) return "À renvoyer : une date a changé depuis l'envoi"+(isNaN(x)?"":" du "+z(x.getDate())+"/"+z(x.getMonth()+1));
@@ -450,7 +454,7 @@ async function recapEtat(){ const cle=norm(rNom())+"|"+(d.dosId||""); if(!cle||c
     const m=L.map(v=>v.fields||{}).filter(f=>f.Libelle===R_LIB&&((d.dosId&&+f.DossierID===+d.dosId)||norm(f.Title)===n)).sort((a,b)=>Date.parse(b.Quand||0)-Date.parse(a.Quand||0))[0];
     if(RECAP_CLE===cle) RECAP_ETAT=m?{quand:m.Quand,par:m.Par,motif:m.Motif||""}:false; }catch(e){ if(RECAP_CLE===cle) RECAP_ETAT=null; }
   rEtatMaj(); }
-async function recapNoter(dest){ const sg=window.PFRECAP?"sig:"+PFRECAP.sig(d):""; RECAP_ETAT={quand:new Date().toISOString(),par:QUI,motif:sg}; rEtatMaj();
+async function recapNoter(dest){ const sg=window.PFRECAP?"sig:"+rSig():""; RECAP_ETAT={quand:new Date().toISOString(),par:QUI,motif:sg}; rEtatMaj();
   try{ const t=await token(SC_WRITE,true);
     await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli",...(sg?{Motif:sg}:{})}}); }
   catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }
