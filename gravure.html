@@ -200,7 +200,7 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <form id="f" autocomplete="off">
 <fieldset><legend><b>👤</b>Le dossier</legend><div class="g g3">
 <div style="grid-column:span 2" hidden><label>Qui remplit ?</label><input type="hidden" id="par"><div class="picks" id="parPicks"><button type="button" class="pk" data-par="Denis">😎 Denis</button><button type="button" class="pk" data-par="M. Burkhard">🎩 M. Burkhard</button><button type="button" class="pk" data-par="Nathan">🙂 Nathan</button><button type="button" class="pk" data-par="Fabienne">💐 Fabienne</button></div></div>
-<div><label for="date">Date</label><input type="date" id="date"></div>
+<div hidden><label for="date">Date</label><input type="date" id="date"></div><!-- 16/12 18 h 06 (Nathan) : un bon est toujours daté du jour : la case ne s'affiche plus -->
 <div class="full"><label>Monsieur ou Madame ?</label><input type="hidden" id="sexe"><div class="picks" id="sexPicks"><button type="button" class="pk" data-sx="M">👔 Monsieur</button><button type="button" class="pk" data-sx="F">👗 Madame</button></div></div>
 <div><label for="prenom">Prénom du défunt</label><input id="prenom"></div>
 <div><label for="nom">NOM du défunt</label><input id="nom" style="text-transform:uppercase"></div>
@@ -226,7 +226,8 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <div class="full" id="posBox"><label>À graver</label><div class="chips">
 <label class="chip"><input type="checkbox" name="pos" value="à gauche">à gauche</label>
 <label class="chip"><input type="checkbox" name="pos" value="au centre">au centre</label>
-<label class="chip"><input type="checkbox" name="pos" value="à droite">à droite</label></div></div>
+<label class="chip"><input type="checkbox" name="pos" value="à droite">à droite</label>
+<label class="chip"><input type="checkbox" id="phPl">📷 Une photo sera posée : laisser la place</label></div><small style="display:block;color:#6e6e73;margin-top:6px">Facultatif. Cochez la photo pour que le graveur garde la place du médaillon.</small></div><!-- 16/12 18 h 07 (Nathan) -->
 <div><label for="sous">Sous… <small>(facultatif)</small></label><input id="sous"></div>
 <div><label for="exist">Gravures déjà existantes</label><input id="exist"></div>
 <input type="checkbox" id="famOk" hidden>
@@ -348,7 +349,7 @@ function render(){
   $("autoTxt").hidden=!txtManual;
   document.querySelectorAll("[data-par]").forEach(b=>b.classList.toggle("on",b.dataset.par===$("par").value));$("scBar").style.width=(n/c.length*100)+"%";
   const t=texte();$("pv").textContent=t||"Le texte à graver apparaît ici";$("pv").classList.toggle("empty",!t);
-  const p=positions();$("pvPos").textContent=colum()?"🏺 "+plaq():p.length?"À graver "+p.join(", ")+(v("sous")?" · sous "+v("sous"):""):"";
+  const p=positions();$("pvPos").textContent=(colum()?"🏺 "+plaq():p.length?"À graver "+p.join(", ")+(v("sous")?" · sous "+v("sous"):""):"")+($("phPl").checked?((p.length||colum())?" · ":"")+"📷 place pour une photo":"");
   const ready=n===c.length;
   $("bWord").disabled=!ready;if($("bPrint"))$("bPrint").disabled=!ready;$("bLigne").disabled=!ready;
   const d=defunt(),ci=cimetiere();
@@ -404,7 +405,7 @@ function buildDocx(){
     TR(820,TC(H,LV("Défunt :",civil()),3)+TC(H,LV("Cimetière de :",cimetiere()),3)),
     TR(760,TC(H,LV("Où :",colum()?plaq():v("lieu")==="atelier"?"Sur plaque, à l'atelier":v("lieu")==="tombe"?"Sur la tombe, au cimetière":""),3)+TC(H,LV("Couleur des lettres :",v("coul")+(v("police")?" · police : "+v("police"):"")),3)),
     TR(820,TC(H,LV("Sépulture, nom de la tombe :",v("sepulture")),3)+TC(H,LV("Situation, rangée, numéro :",v("situation")),3)),
-    TR(1000,TC(H,P(R("À graver :",{b:1,s:9}))+P(R(colum()?"Toute la plaquette (centré)":pos,{s:11}),{before:40})+P(R("Sous : ",{b:1,s:9})+R(v("sous"),{s:11}),{before:60}),3)+TC(H,LV("Gravures déjà existantes :",v("exist")),3)),
+    TR(1000,TC(H,P(R("À graver :",{b:1,s:9}))+P(R(colum()?"Toute la plaquette (centré)":pos,{s:11}),{before:40})+($("phPl").checked?P(R("Photo : ",{b:1,s:9})+R("une photo sera posée, laisser la place",{s:11}),{before:60}):"")+P(R("Sous : ",{b:1,s:9})+R(v("sous"),{s:11}),{before:60}),3)+TC(H,LV("Gravures déjà existantes :",v("exist")),3)),
     TR(4200,TC(W,P(R("TEXTE À GRAVER",{b:1,s:16}),{c:1})+P(R("En lettres majuscules, bien lisible, avec les accents",{s:9}),{c:1,after:200})+P(R(texte(),{b:1,s:15}),{c:1}),6)),
     TR(3500,TC(H,P(R("Photo de la tombe :",{b:1,s:9}))+(draw?P(draw,{c:1,before:60}):""),3)+TC(H,LV("Esquisse, dessin, explication :",v("esq")),3)),
   ].join("");
@@ -440,10 +441,10 @@ async function openDocx(file){try{const z=await unzip(await file.arrayBuffer());
   if(img){const b=z[img];let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);const du="data:image/"+(/png$/i.test(img)?"png":"jpeg")+";base64,"+btoa(s);const im=new Image();im.onload=()=>{setPhoto(du,im.width,im.height);render()};im.src=du}
   renderReg();say("Bon de "+(o.defunt||"")+" rouvert depuis le Word.");scrollTo({top:0})}catch(e){say("Impossible de lire ce Word.",true)}}
 const FIELDS=["date","par","sexe","nee","obs","dn","dd","lieu","coul","police","dfmt","nom","prenom","devis","cim","cimAutre","sepulture","situation","sous","exist","texte","esq"];
-const collect=()=>{const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.pos=positions();o.famOk=$("famOk").checked;o.suivi=suiviOk;o.defunt=defunt();o.cimetiere=cimetiere();o.savedAt=new Date().toISOString();
+const collect=()=>{const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.pos=positions();o.phPl=$("phPl").checked;o.famOk=$("famOk").checked;o.suivi=suiviOk;o.defunt=defunt();o.cimetiere=cimetiere();o.savedAt=new Date().toISOString();
   if(photo&&photo.du){o.photo=photo.du;o.pw=photo.w;o.ph=photo.h}return o};
 const fill=o=>{txtManual=false;suiviOk=!!o.suivi;["lieu","coul"].forEach(k=>$(k).value="");$("dfmt").value="full";$("f").reset();$("par").value="";$("sexe").value="";FIELDS.forEach(k=>{if(typeof o[k]==="string")$(k).value=o[k]});
-  document.querySelectorAll('input[name=pos]').forEach(i=>i.checked=(o.pos||[]).includes(i.value));$("famOk").checked=!!o.famOk||o.devis==="Oui";["st1","st2"].forEach(i=>$(i).classList.remove("ok","go"));$("st3").classList.remove("on");txtManual=!!o.texte&&o.texte!==autoText();$("ph").value="";
+  document.querySelectorAll('input[name=pos]').forEach(i=>i.checked=(o.pos||[]).includes(i.value));$("phPl").checked=!!o.phPl;$("famOk").checked=!!o.famOk||o.devis==="Oui";["st1","st2"].forEach(i=>$(i).classList.remove("ok","go"));$("st3").classList.remove("on");txtManual=!!o.texte&&o.texte!==autoText();$("ph").value="";
   setPhoto(typeof o.photo==="string"&&o.photo.startsWith("data:image/")?o.photo:null,o.pw,o.ph);render()};
 const RK="burkhard-gravure-registre";
 const loc=()=>{try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}};
