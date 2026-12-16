@@ -68,8 +68,8 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 <small class="pfEye">Pompes Funèbres BURKHARD</small>
 
 <section id="vL">
- <h1>Retours de mission</h1>
- <p class="s">Le retour est le bas de chaque fiche de mission&nbsp;: les porteurs le cochent sur place, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
+ <h1>Retours de mise en bière et d’urne</h1>
+ <p class="s">Le retour est le bas de la fiche (mise en bière, crémation, urne)&nbsp;: scellés, ce qui a été posé, où est l’urne. Les porteurs le cochent, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
  <div class="alerte" id="zErr" hidden></div>
  <div id="zA"></div>
  <h2>À venir · le retour sort avec la fiche de mission</h2>
@@ -120,8 +120,8 @@ function ligne(m,o){ o=o||{};
 function dessiner(){
   const a=M.filter(m=>!m.retour&&m.jour<=auj&&(DEMO||m.jour>=R.DEBUT)), v=M.filter(m=>m.jour>auj), d=M.filter(m=>m.retour).reverse();
   $("zA").innerHTML=`<h2>${a.length?"⏳ À reporter · fiche rendue ?":"✓ Rien à reporter"}</h2>`+(a.length?`<div class="orange">${a.map(m=>ligne(m)).join("")}</div>`
-    :`<div class="card vide">Toutes les missions passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
-  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mission prévue au Planning pour les 7 prochains jours.</div>`;
+    :`<div class="card vide">Toutes les mises en bière et urnes passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
+  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mise en bière ni urne prévue au Planning pour les 7 prochains jours.</div>`;
   $("nD").textContent=d.length?"("+d.length+")":""; $("zD").innerHTML=d.length?d.map(m=>ligne(m,{vue:1})).join(""):`<div class="vide">Aucun retour reporté pour l'instant.</div>`;
 }
 async function charger(interactive){
@@ -142,15 +142,11 @@ function ouvrir(k){ const m=M.find(x=>x.k===k); if(!m) return;
   let sec=null, open=false;
   Qs.forEach(q=>{ if(q.sec!==sec){ if(open) h+=`</div>`; sec=q.sec; h+=`<div class="sec">${esc(q.sec?R.TITRE[q.sec]:"Pour finir")}</div><div class="card">`; open=true; }
     h+=`<div class="q">`+(q.txt?`<label for="qNote">${q.ico?q.ico+" ":""}${esc(q.lab)}</label><textarea id="qNote" placeholder="Ce qui est écrit en bas de la fiche"></textarea>`
-      :`<span class="l">${q.ico?q.ico+" ":""}${esc(q.lab)}</span><div class="seg" data-q="${q.id}">${q.ch.map(c=>`<button type="button" class="${(q.alerte||[]).includes(c)?"al":""}" aria-pressed="false" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`
-        +(q.heure?`<div class="sub" id="scDet" hidden><label for="qH">À quelle heure ?</label><input id="qH" type="time" style="max-width:220px">
-            <span class="l" style="margin-top:12px">Par qui ?</span><div class="seg" data-q="scelPar">${q.par.map(c=>`<button type="button" aria-pressed="false" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-            <label for="qN" style="margin-top:12px">Nom (si écrit)</label><input id="qN" autocomplete="off"></div><p class="aide">${esc(q.aide||"")}</p>`:"")
+      :`<span class="l">${q.ico?q.ico+" ":""}${esc(q.lab)}${q.multi?` <span style="font-weight:400;color:#6e6e73">(touchez chaque case cochée sur la fiche)</span>`:""}</span><div class="seg${q.multi?" multi":""}" data-q="${q.id}">${q.ch.map(c=>`<button type="button" class="${(q.alerte||[]).includes(c)?"al":""}" aria-pressed="false" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`
+        +(q.heure?`<div class="sub" id="scDet" hidden><label for="qH">À quelle heure ?</label><input id="qH" type="time" style="max-width:220px"></div><p class="aide">${esc(q.aide||"")}</p>`:"")
         +(q.id==="scel"&&m.demScel?`<p class="aide">Demande à la mairie partie le ${dmy(m.demScel)}.</p>`:""))+`</div>`; });
   if(open) h+=`</div>`;
-  h+=`<div class="sec">Qui l'a faite</div><div class="card"><div class="q"><span class="l">👷 Qui l'a faite ? <span style="font-weight:400;color:#6e6e73">(touchez chaque nom coché sur la fiche)</span></span><div class="seg multi" id="qPor">${m.por.map(p=>`<button type="button" aria-pressed="false" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
-      <label for="qAut" style="margin-top:12px">Autres noms écrits sur la fiche (séparés par une virgule)</label><input id="qAut" autocomplete="off" placeholder="ex. : Paul, Marc"><p class="aide">C'est ce qui est enregistré : le Planning est corrigé tout seul si l'équipe a changé (PRESTIM part de là).</p></div></div>
-    <div class="act" style="margin-top:18px"><button class="btn p" id="bOk">Enregistrer le retour</button></div><div id="fMsg"></div>`;
+  h+=`<div class="act" style="margin-top:18px"><button class="btn p" id="bOk">Enregistrer le retour</button></div><div id="fMsg"></div>`;
   $("vF").innerHTML=h; $("vL").hidden=true; $("vF").hidden=false; $("bRet").hidden=false; window.scrollTo(0,0);
   $("bOk").onclick=enregistrer; }
 function voirRetour(m){ const f=m.retour;
@@ -161,22 +157,21 @@ function voirRetour(m){ const f=m.retour;
 function fermer(){ CUR=null; $("vF").hidden=true; $("vL").hidden=false; $("bRet").hidden=true; dessiner(); }
 $("bRet").onclick=fermer;
 async function enregistrer(){ const m=CUR; if(!m) return; const b=$("bOk");
-  REP.note=($("qNote")||{}).value||""; REP.scelH=($("qH")||{}).value||""; REP.scelNom=($("qN")||{}).value||"";
+  REP.note=($("qNote")||{}).value||""; REP.scelH=($("qH")||{}).value||"";
   if(REP.scelH) REP.scelH=REP.scelH.replace(":"," h ");
-  REP.faitPar=[...document.querySelectorAll("#qPor button[aria-pressed=true]")].map(x=>x.dataset.p).concat((($("qAut")||{}).value||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean));
-  if(!Object.keys(REP).some(k=>String(REP[k]||"").trim())){ $("fMsg").innerHTML=`<div class="alerte">Rien n'est coché : recopiez au moins une case de la fiche.</div>`; return; }
+  document.querySelectorAll(".seg.multi[data-q]").forEach(g=>{ REP[g.dataset.q]=[...g.querySelectorAll("button[aria-pressed=true]")].map(x=>x.dataset.v); });
+  if(!Object.keys(REP).some(k=>String(REP[k]||"").replace(/,/g,"").trim())){ $("fMsg").innerHTML=`<div class="alerte">Rien n'est coché : recopiez au moins une case de la fiche.</div>`; return; }
   b.disabled=true; b.textContent="⏳ Enregistrement…";
   try{ const r=await R.ecrire(m,REP,{demo:DEMO,test:TEST,qui:qui(),jeton:sc=>token(sc,true)}); const x=R.resume(m,REP);
     const reste=M.filter(y=>!y.retour&&y.jour<=auj&&(DEMO||y.jour>=R.DEBUT));
     $("fMsg").innerHTML=`<div class="ok">✅ Retour noté dans le dossier de ${esc(m.nom)}${DEMO?" (exemple, rien n'est écrit)":""}.</div>`
-      +(r.planning===true?`<div class="ok" style="background:#eaf3ff;color:#0058b0">👷 Planning corrigé : ${esc(REP.faitPar.join(", "))}.</div>`:r.planning===false?`<div class="alerte">Le Planning n'a pas pu être corrigé : changez l'équipe à la main dans le Planning.</div>`:"")
       +(x.alerte?`<div class="alerte">⚠️ Un point demande votre attention (case orange) : il est marqué « ⚠️ » dans le dossier.</div>`:"")
       +`<div class="act" style="margin-top:14px">${reste.length?`<button class="btn p" data-m="${esc(reste[0].k)}">Fiche suivante : ${esc(reste[0].nom)} ›</button>`:""}<button class="btn" id="bFin">‹ Tous les retours</button></div>`;
     b.hidden=true; $("bFin").onclick=fermer; }
   catch(e){ b.disabled=false; b.textContent="Enregistrer le retour";
     $("fMsg").innerHTML=`<div class="alerte">Pas enregistré (${esc(e.message||e)}). Réessayez ; si la fenêtre Microsoft s'ouvre, autorisez-la.</div>`; } }
 document.addEventListener("click",e=>{
-  const mp=e.target.closest("#qPor button"); if(mp){ mp.setAttribute("aria-pressed",mp.getAttribute("aria-pressed")==="true"?"false":"true"); return; }
+  const mp=e.target.closest(".seg.multi button"); if(mp){ mp.setAttribute("aria-pressed",mp.getAttribute("aria-pressed")==="true"?"false":"true"); return; }
   const s=e.target.closest(".seg button"); if(s){ const g=s.parentNode, k=g.dataset.q, on=s.getAttribute("aria-pressed")!=="true";
     g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false")); if(on) s.setAttribute("aria-pressed","true"); REP[k]=on?s.dataset.v:"";
     if(k==="scel"&&$("scDet")) $("scDet").hidden=REP.scel!=="Oui"; return; }

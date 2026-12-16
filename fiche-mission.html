@@ -67,7 +67,7 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 }
 </style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body class="fiche-a4">
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
-<div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Moitié du bas : les porteurs cochent sur place, plient la feuille et la rendent au bureau"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
+<div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière, crémations et urnes : moitié du bas = retour, la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
 <script src="lib/fiche-word.js"></script>
 <script src="lib/retours.js"></script>
@@ -181,42 +181,37 @@ const sarre=d=>demi(d,"ACCOMPAGNEMENT SARREBRUCK","A4501A","F7E3D5",{rdvLab:"RDV
 // la feuille se plie en deux (le retour derrière la mission, même place au tableau qu'avant) et revient au bureau,
 // où on la reporte dans l'appli (page Retours de mission). Questions = lib/retours.js (les mêmes qu'à l'écran de report).
 // Remplace le refus du 09/12 « bande RETOUR sur la fiche » (registre).
-const RSEC={i01:["meb","cer"],i02:["cre"],sarre:["cre"],mbt:["meb","cre"],mbi:["meb","inh"],inh:["inh"],urne:["urn"],amb:["tra"]};
+// 16/12 10 h 10-10 h 12 (Nathan) : SIMPLE, là où les retours manquent le plus : mises en bière et urnes. Fiche du haut inchangée ;
+// qui l'a faite et famille présente sont déjà en haut. Questions = lib/retours.js (les mêmes qu'à l'écran de report).
+const RSEC={i01:["meb"],mbt:["meb","cre"],mbi:["meb"],i02:["cre"],sarre:["cre"],urne:["urn"]};
 const DEMI_H=7900;                                       // une moitié d'A4 (twips), pli au milieu de la feuille
 const hT=t=>t.rows.reduce((a,r)=>a+r.h,0);
 function retourTbl(m,d,C,CL){
-  const cr=/cr[ée]m/i.test(String(D.i&&D.i.obs||""))||!!String(d.cre??"").trim()||m==="mbt"||m==="i02"||m==="sarre";
-  const Q=window.PFRETOUR?PFRETOUR.questions({secs:RSEC[m]||[],cremation:cr}):[];
-  const q=(x,txt)=>[{x:txt+"   ",sz:20},...x.ch.flatMap((c,i)=>[...(i?[{x:"   ",sz:20}]:[]),...K(false,c)])];
-  const rows=[R(680,T(4,"RETOUR",C,40),V(5,"DÉFUNT",d.n,{vs:30}))];
-  const P=(m==="i01"&&d.porMeb!=null?noms({por:d.porMeb}):noms(d)).concat(String(d.acc??"").trim()?[String(d.acc).trim()]:[]);
-  const n=Math.max(2,Math.ceil((P.length+1)/2));
-  for(let i=0;i<n;i++) rows.push(R(396,{t:"PL",span:1,fill:CL,col:C,txt:i?"":"QUI L'A FAITE ?",vm:!i?"debut":"suite",n},
-    {t:"PN",span:5,val:P[i*2]||"",col:C,on:false},{t:"PN",span:3,val:P[i*2+1]||"",col:C,on:false}));
-  const H=510, courtes=[];
-  const vider=()=>{ while(courtes.length){ const a=courtes.shift(), b=courtes.shift();
-    rows.push(R(H,...(b?[CASES(4,q(a,a.lab),"left"),CASES(5,q(b,b.lab),"left")]:[CASES(9,q(a,a.lab),"left")]))); } };
-  for(const x of Q){
-    if(x.txt) continue;
-    if(x.id==="scel"){ vider();
-      rows.push(R(H,CASES(9,[...q(x,x.lab),{x:"      à ____ h ____",sz:20}],"left")),
-                R(H,CASES(9,[{x:"Devant :   ",sz:20},...x.par.flatMap((c,i)=>[...(i?[{x:"   ",sz:20}]:[]),...K(false,c)]),{x:"      Nom : ____________________",sz:20}],"left")));
-      continue; }
-    if(x.ch.length<=3&&(x.lab+x.ch.join("")).length<=34) courtes.push(x); else { vider(); rows.push(R(H,CASES(9,q(x,x.lab),"left"))); }
+  const cr=["mbt","i02","sarre"].includes(m)||(m==="i01"&&(/cr[ée]m/i.test(String(D.i&&D.i.obs||""))||!!String(d.cre??"").trim()));
+  const G=(t,sz=28)=>({x:t,sz}), B=txt=>[{on:false,sz:34},{x:" "+txt,sz:28}], esp=G("      ");
+  const choix=l=>l.flatMap((c,i)=>[...(i?[esp]:[]),...B(c)]);
+  const titre=m==="urne"?"RETOUR D'URNE":RSEC[m].includes("meb")?"MISE EN BIÈRE DE":"DÉFUNT";
+  const rows=[R(737,T(4,"RETOUR",C,44),V(5,titre==="RETOUR D'URNE"?"DÉFUNT":titre,d.n,{vs:30}))];
+  for(const q of PFRETOUR.questions({secs:RSEC[m],cremation:cr})){
+    if(q.txt) continue;
+    if(q.multi){ const L=[]; for(let i=0;i<q.ch.length;i+=3) L.push(q.ch.slice(i,i+3));
+      L.forEach((l,i)=>rows.push(R(907,{t:"PL",span:1,fill:CL,col:C,txt:i?"":q.lab.toUpperCase(),vm:L.length>1?(i?"suite":"debut"):undefined,n:L.length},CASES(8,[esp,...choix(l)],"left")))); continue; }
+    rows.push(R(q.heure?1077:907,CASES(9,[G(q.lab+"    ",30),...choix(q.ch),...(q.heure?[G("        à ______ h ______")]:[])],"left")));
   }
-  vider();
-  rows.push(R(340,CASES(9,[{x:"Un souci ? Écris-le ici :",sz:20}],"left")));
-  rows.push(R(Math.max(700,DEMI_H-hT({rows})),N(9,"")));
+  rows.push(R(454,CASES(9,[G("Un souci ? Écris-le ici :",24)],"left")));
+  rows.push(R(Math.max(900,DEMI_H-hT({rows})),N(9,"")));
   return {cols:GI02,rows};
 }
-// pose le retour sous une fiche (demi-fiche : moitié du bas ; I01 pleine page : une demi-feuille de retour à part)
+// demi-fiches (I02, I03, I04, urne, Sarrebruck) : le retour prend la moitié du bas. I01 : la mise en bière garde sa moitié du haut + le retour en bas,
+// la cérémonie sort sur sa propre demi-feuille (comme quand on découpait l'I01 en deux).
 function avecRetour(p,m,d){
+  if(!RSEC[m]||!window.PFRETOUR) return [p];
   const t=p.tbls[0], C=t.rows[0].cells[0].fill, CL=(t.rows[0].cells.find(c=>c.fill&&c.t==="V")||{}).fill||"EEEEEE";
-  if(!RSEC[m]) return [p];
-  if(!p.demi) return [p,{demi:true,tbls:[retourTbl(m,d,C,CL)]}];
   const nr=t.rows.find(r=>r.cells.some(c=>c.t==="N")), plus=DEMI_H-hT(t);
   if(nr&&plus>0) nr.h+=plus;                              // la note de la mission prend la place libre : le pli tombe au milieu
-  return [{demi:true,plie:true,tbls:[t,retourTbl(m,d,C,CL)]}];
+  const out=[{demi:true,plie:true,tbls:[t,retourTbl(m,d,C,CL)]}];
+  if(p.tbls[1]) out.push({demi:true,tbls:p.tbls.slice(1)});
+  return out;
 }
 
 const MODELES={
@@ -391,7 +386,7 @@ function choisir(v){
   fit();
   $("bWord").style.display=PAGES.length?"":"none";
   $("info").textContent=s?`${LISTE.length>1?LISTE.length+" fiches":"1 fiche"} (${LISTE.map(m=>MODELES[m].code).join(" + ")}) · ${s.d} · ${AIDE}`:(PAGES.length?"":"A4 paysage · ")+AIDE;
-  sel.style.display=""; sel.value=v; $("lRet").style.display=PAGES.length?"":"none";
+  sel.style.display=""; sel.value=v; $("lRet").style.display=LISTE.some(m=>RSEC[m])?"":"none";
 }
 async function word(){
   const b=$("bWord"); b.disabled=true;
