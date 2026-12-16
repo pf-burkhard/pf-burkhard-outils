@@ -101,7 +101,7 @@ $("L").addEventListener("click",e=>{ const c=e.target.closest("button[data-copie
   const b=e.target.closest(".it>button"); if(!b) return; const it=b.parentNode, on=!it.classList.contains("on"); it.classList.toggle("on",on); b.setAttribute("aria-expanded",String(on)); });
 async function go(interactive){ const r=await charger(interactive);
   if(r===null){ $("L").innerHTML='<div class="login"><b style="font-size:20px;display:block">Se connecter à contact@</b><p style="color:#6e6e73">Une seule fois sur cet appareil : ensuite l\'Annuaire arrive tout seul.</p><button type="button" id="co">Se connecter</button></div>'; $("co").onclick=()=>go(true); return; }
-  if(!r) return; puces(); liste(); $("q").focus(); }
+  if(!r){ $("L").innerHTML=""; return; } puces(); liste(); $("q").focus(); }
 go(false);
 </script>
 <script src="../lib/dossier-barre.js"></script>
