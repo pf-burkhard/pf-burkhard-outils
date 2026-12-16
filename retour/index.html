@@ -69,13 +69,13 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 
 <section id="vL">
  <h1>Retours de mise en bière</h1>
- <p class="s">Le retour est le bas de la fiche de mise en bière&nbsp;: scellés posés, avis de vitrine, photo, fleurs, bijoux, tenture, registre. Les porteurs le cochent, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
+ 
  <div class="alerte" id="zErr" hidden></div>
  <div id="zA"></div>
  <h2>À venir · le retour sort avec la fiche de mission</h2>
  <div class="card list" id="zV"></div>
  <details class="dej" id="dD"><summary>✓ Déjà reportés <span id="nD"></span></summary><div class="card list" id="zD"></div></details>
- <p class="note">Scellés (CGCT L. 2213-14 et R. 2213-45)&nbsp;: obligatoires pour toute crémation, posés devant un policier, un agent de police municipale ou le garde champêtre&nbsp;; pour un transport hors de la commune, nous fermons devant un membre de la famille, sinon devant la police. La fiche le rappelle aux porteurs.</p>
+ 
 </section>
 
 <section id="vF" hidden></section>
@@ -138,7 +138,7 @@ function ouvrir(k){ const m=M.find(x=>x.k===k); if(!m) return;
   if(m.retour){ voirRetour(m); return; }
   CUR=m; REP={}; const Qs=R.questions(m);
   let h=`<div class="card rap"><b>${esc(m.nom)}</b><span>${esc(m.titre)} · ${esc(R.jourTxt(m.jour))}${m.heure?" · "+esc(m.heure):""}</span><span>${esc(m.por.join(", "))}</span></div>
-    <p class="s" style="margin-top:0">Recopiez ce qui est coché sur la fiche. Une case vide sur le papier&nbsp;: laissez vide ici aussi.</p>`;
+    `;
   let sec=null, open=false;
   Qs.forEach(q=>{ if(q.sec!==sec){ if(open) h+=`</div>`; sec=q.sec; h+=`<div class="sec">${esc(q.sec?R.TITRE[q.sec]:"Pour finir")}</div><div class="card">`; open=true; }
     h+=`<div class="q">`+(q.txt?`<label for="qNote">${q.ico?q.ico+" ":""}${esc(q.lab)}</label><textarea id="qNote" placeholder="Ce qui est écrit en bas de la fiche"></textarea>`
