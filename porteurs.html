@@ -6,8 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Déclarer les porteurs – PF BURKHARD</title>
 <!-- 15/12/2026 : reprise en page du site de « PRESTIM – Déclaration des porteurs.html » v11 (OneDrive contact@ › 7 - PERSONNEL › PRESTIM).
-     Mêmes 13 porteurs, même destinataire, même objet, même texte, même ouverture dans Outlook (rien ne part sans le clic « Envoyer » d'Outlook).
+     Même destinataire, même objet, même texte, même ouverture dans Outlook (rien ne part sans le clic « Envoyer » d'Outlook).
      En plus : le jour, l'heure et les noms sont repris des missions posées au Planning (liste SharePoint Planning, lecture seule).
+     16/12/2026 : AUCUN nom de personne dans ce fichier (le site et son code sont publics). Les porteurs de PRESTIM sont lus, après connexion,
+     dans l'espace de l'agence : liste SharePoint « Cache appli », ligne dont le Titre est « prestim » (voir Réglages).
      #jour=AAAA-MM-JJ = jour choisi d'avance (bouton du Planning). ?demo = exemples inventés, rien n'est lu. ?test=adresse = le mail va à cette adresse. -->
 <style>
 *{box-sizing:border-box}
@@ -37,6 +39,7 @@ input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;f
 .p small{display:block;font-size:13px;color:#86868b;margin-top:2px;font-weight:500}
 .p.on{border-color:#0071e3;background:#0071e3;color:#fff}.p.on small{color:#d6e8fc}
 .p.on::before{content:"✓ "}
+#qInfo{color:#6e6e73;font-size:14.5px;margin:0 0 10px}#qInfo:empty{display:none}
 .ap{background:#f5f5f7;border-radius:14px;padding:14px;font-size:15px}
 .ap dl{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;margin:0 0 10px}
 .ap dt{color:#86868b}.ap dd{margin:0;font-weight:600;word-break:break-word}
@@ -68,6 +71,7 @@ input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;f
 
 <div class="card">
   <h2><span>2</span>Qui ?</h2>
+  <div id="qInfo" aria-live="polite"></div>
   <div class="grid" id="liste"></div>
   <input id="autre" placeholder="Autre porteur (Prénom NOM)" style="margin-top:10px">
 </div>
@@ -84,11 +88,12 @@ input{width:100%;padding:11px 12px;border:1px solid #d2d2d7;border-radius:12px;f
 const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), ENTEST=Q.has("test"), TEST=(Q.get("test")||"").trim();
 // en test : seulement une adresse de test @pf-burkhard.fr, sinon AUCUN destinataire (jamais la vraie adresse de PRESTIM)
 const DEST=ENTEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(TEST)?TEST:""):"prestim@orange.fr";
-// Noms vérifiés avec le registre du personnel PRESTIM (novembre 2026) — liste identique à la v11
-const PORTEURS=[["Philippe","BERJOLET"],["Pierre","VASEL"],["Adrien","CANTARO"],["Arnaud","FOLMAR"],
-  ["Christophe","SCHOWING"],["Daniel","DEMMERLE"],["Freddy","ADRIAN","Alfred ADRIAN"],
-  ["Jean-François","BERGER"],["Martial","FORMERY"],["Michel","LAVALLEE"],["Raphael","FERRETTO"],
-  ["Stefan","SCHNEIDER"],["Vincent","BOUR"]];
+// 16/12/2026 : AUCUN nom de personne dans ce fichier, le site et son code sont publics.
+// Les porteurs de PRESTIM (noms vérifiés avec le registre du personnel de PRESTIM) sont rangés dans l'espace de l'agence :
+// liste SharePoint « Cache appli », ligne dont le Titre est « prestim », colonne Json = [["Prénom","NOM"],["Prénom","NOM","Nom complet si différent"],…].
+// Ils sont lus avec le Planning, après connexion (lecture seule). En ?demo : exemples inventés.
+let PORTEURS=DEMO?[["Jean","DUPONT"],["Paul","DURAND"],["Luc","MARTIN"],["Marc","EXEMPLE"],["Hugo","DÉMO"],["Léo","ESSAI"]]:[];
+let LISTE=DEMO?"ok":"attente";   // attente (lecture en cours) · deconnecte · ok · absente (pas de ligne « prestim ») · illisible
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
 const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:", BOX="contact@pf-burkhard.fr";
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -99,12 +104,12 @@ const nomPlein=x=>x[2]||(x[0]+" "+x[1]);
 const AUJ=new Date();
 
 // ===================== État =====================
-let LINES=[], choisis=[], manuel=false, SELJ=null;
+let LINES=[], choisis=[], manuel=false, SELJ=null, PL=DEMO?"ok":"attente", PLMSG="";   // PL (Planning) : attente · deconnecte · ok · erreur
 
-// un nom du Planning (« Philippe », « Freddy », « Alfred ADRIAN »…) → le porteur PRESTIM, sinon null
+// un nom du Planning (« Jean », « Luc », « Jean DUPONT »…) → le porteur PRESTIM, sinon null
 function prestim(n){ const k=norm(n); return PORTEURS.find(x=>[x[0],nomPlein(x),x[0]+" "+x[1],x[1]].some(v=>norm(v)===k))||null; }
 
-// ===================== Planning (lecture seule) =====================
+// ===================== Planning et porteurs (lecture seule) =====================
 let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
 const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
 async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
@@ -116,19 +121,35 @@ async function token(interactive){ await msalInit(); const a=acc(), sc=["Sites.R
   return (await app.acquireTokenPopup({scopes:sc,loginHint:BOX})).accessToken; }
 async function lire(interactive){
   if(DEMO){ demo(); return true; }
-  const t=await token(interactive); let u="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/Planning/items?$expand=fields&$top=999", out=[];
-  while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; }
+  const t=await token(interactive), G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
+  const tout=async u=>{ const out=[]; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+  // les deux lectures partent ensemble ; les porteurs sont gardés même si le Planning ne répond pas
+  const [ca,pl]=await Promise.allSettled([tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200"),tout(G+"Planning/items?$expand=fields&$top=999")]);
+  lirePorteurs(ca);
+  if(pl.status!=="fulfilled"){ PL="erreur"; PLMSG=String(pl.reason&&pl.reason.message||pl.reason||""); return false; }
   const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
-  LINES=out.map(it=>{ const f=it.fields||{}, q=f.Quand?new Date(f.Quand):null;
+  LINES=pl.value.map(it=>{ const f=it.fields||{}, q=f.Quand?new Date(f.Quand):null;
     return {title:String(f.Title||"").trim(),type:f.TypeInter||"",start:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",statut:f.Statut||"Prévu",
       por:String(f.PorteursNoms||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean)}; })
     .filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
-  return true; }
+  PL="ok"; return true; }
+// la ligne « prestim » de « Cache appli » → PORTEURS ; rien n'est gardé sur le poste
+function lirePorteurs(ca){ PORTEURS=[];
+  if(ca.status!=="fulfilled"){ LISTE="illisible"; return; }
+  const it=ca.value.find(x=>norm((x.fields||{}).Title)==="prestim");
+  if(!it){ LISTE="absente"; return; }
+  try{ const f=it.fields, k=Object.keys(f).find(x=>/^json$/i.test(x)), L=JSON.parse(f[k]||"[]");
+    PORTEURS=(Array.isArray(L)?L:[]).filter(x=>Array.isArray(x)&&String(x[0]??"").trim()&&String(x[1]??"").trim()).map(x=>x.slice(0,3).map(v=>String(v??"").trim())); }
+  catch(e){ PORTEURS=[]; }
+  LISTE=PORTEURS.length?"ok":"illisible"; }
+// une seule porte pour la connexion : au démarrage (sans fenêtre) puis au bouton « Se connecter » ou « Réessayer »
+function demarrer(interactive){
+  return lire(interactive).catch(()=>{ PL="deconnecte"; LISTE="deconnecte"; PORTEURS=[]; }).then(()=>choisirJour(SELJ||DEPART,true)); }
 function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return d; };
-  LINES=[{title:"Rose DÉMO",type:"Mise en bière",start:at(1,8),lieu:"Behren",statut:"Prévu",por:["Philippe","Pierre"]},
-    {title:"Rose DÉMO",type:"Cérémonie",start:at(1,9.5),lieu:"Église Saint-Rémi, Forbach",statut:"Prévu",por:["Philippe","Pierre","Denis","Michel"]},
-    {title:"Lucie SPÉCIMEN",type:"Inhumation d'urne",start:at(1,14.5),lieu:"Stiring",statut:"Prévu",por:["Freddy"]},
-    {title:"Louis MODÈLE",type:"Cérémonie",start:at(2,14),lieu:"Église Saint-Blaise, Behren",statut:"Prévu",por:["Philippe","Pierre"]}]; }
+  LINES=[{title:"Rose DÉMO",type:"Mise en bière",start:at(1,8),lieu:"Behren",statut:"Prévu",por:["Jean","Paul"]},
+    {title:"Rose DÉMO",type:"Cérémonie",start:at(1,9.5),lieu:"Église Saint-Rémi, Forbach",statut:"Prévu",por:["Jean","Paul","Camille","Luc"]},
+    {title:"Lucie SPÉCIMEN",type:"Inhumation d'urne",start:at(1,14.5),lieu:"Stiring",statut:"Prévu",por:["Marc"]},
+    {title:"Louis MODÈLE",type:"Cérémonie",start:at(2,14),lieu:"Église Saint-Blaise, Behren",statut:"Prévu",por:["Jean","Paul"]}]; }
 
 // ===================== Jours =====================
 const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&l.statut!=="Fait").sort((a,b)=>a.start-b.start);
@@ -138,22 +159,32 @@ function jours(){ const L=[]; for(let i=0;i<8;i++){ const d=addJ(AUJ,i); if(i<2|
 function dessinerJours(){
   $("days").innerHTML=jours().map(d=>{ const i=Math.round((jour0(d)-jour0(AUJ))/864e5), n=duJour(d).filter(l=>l.por.length).length;
     return `<button data-j="${iso(d)}" class="${SELJ===iso(d)?"on":""}">${i===0?"Aujourd'hui":i===1?"Demain":NJ[d.getDay()]+" "+d.getDate()}${n?`<em>${n}</em>`:""}</button>`; }).join(""); }
-function choisirJour(j,auto){ SELJ=j; $("date").value=j; const d=new Date(j+"T12:00"), L=duJour(d), avec=L.filter(l=>l.por.length);
+function choisirJour(j,auto){ SELJ=j; $("date").value=j; const d=new Date(j+"T12:00"), L=duJour(d), avec=L.filter(l=>l.por.length), LOK=LISTE==="ok";
   dessinerJours();
-  if(!LINES.length&&!DEMO){ $("mis").innerHTML=""; }
-  else if(!L.length) $("mis").innerHTML=`<div class="info">Rien au Planning ce jour-là : cochez les porteurs à la main.</div>`;
-  else { const hors=new Set(); avec.forEach(l=>l.por.forEach(p=>{ if(!prestim(p)) hors.add(p); }));
+  if(PL==="deconnecte") $("mis").innerHTML=`<div class="info">Pas encore connecté sur ce poste. <button class="sec" id="cx">🔑 Se connecter</button> pour reprendre le Planning et afficher les porteurs.</div>`;
+  else if(PL==="erreur") $("mis").innerHTML=`<div class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button class="sec" id="cx">Réessayer</button></div>`;
+  else if(PL!=="ok") $("mis").innerHTML="";
+  else if(!L.length) $("mis").innerHTML=`<div class="info">Rien au Planning ce jour-là${LOK?" : cochez les porteurs à la main":""}.</div>`;
+  else { const hors=new Set(); if(LOK) avec.forEach(l=>l.por.forEach(p=>{ if(!prestim(p)) hors.add(p); }));
     $("mis").innerHTML=`<div class="mis">${L.map(l=>`<div><b>${esc(hTxt(l.start))} · ${esc(l.type)} · ${esc(l.title)}</b><span>${l.por.length?esc(l.por.join(", ")):"🔴 personne"}</span></div>`).join("")}</div>`
-      +(avec.length?`<div class="ok">✓ Repris du Planning : jour, heure et porteurs.</div>`:"")
+      +(avec.length?`<div class="ok">✓ Repris du Planning : ${LOK?"jour, heure et porteurs":"jour et heure"}.</div>`:"")
       +(hors.size?`<div class="info">Pas chez PRESTIM, donc pas dans le mail : ${esc([...hors].join(", "))}.</div>`:""); }
   if(avec.length){ $("heure").value=pad(avec[0].start.getHours())+":"+pad(avec[0].start.getMinutes());
-    if(!manuel||auto){ const s=[]; avec.forEach(l=>l.por.forEach(p=>{ const x=prestim(p); if(x&&!s.includes(nomPlein(x))) s.push(nomPlein(x)); })); choisis=s; } }
+    if(LOK&&(!manuel||auto)){ const s=[]; avec.forEach(l=>l.por.forEach(p=>{ const x=prestim(p); if(x&&!s.includes(nomPlein(x))) s.push(nomPlein(x)); })); choisis=s; } }
   else if(!manuel) choisis=[];
   dessinerListe(); maj(); }
 
 // ===================== Porteurs + mail (texte identique à la v11) =====================
-function dessinerListe(){ $("liste").innerHTML=PORTEURS.map((x,i)=>`<div class="p${choisis.includes(nomPlein(x))?" on":""}" data-i="${i}">${esc(x[0])}<small>${esc(x[1])}</small></div>`).join(""); }
-function tous(){ const a=$("autre").value.trim(); return a?choisis.concat([a]):choisis.slice(); }
+const QUI={attente:"Lecture des porteurs…",
+  deconnecte:"Les porteurs s'affichent une fois connecté (bouton « Se connecter » ci-dessus). Sinon, écrivez les noms ci-dessous, séparés par une virgule.",
+  absente:"La liste des porteurs de PRESTIM n'est pas encore rangée dans l'espace de l'agence. Écrivez les noms ci-dessous, séparés par une virgule.",
+  illisible:"⚠️ Liste des porteurs illisible pour l'instant. Écrivez les noms ci-dessous, séparés par une virgule."};
+function dessinerListe(){ const ok=LISTE==="ok";
+  $("liste").innerHTML=ok?PORTEURS.map((x,i)=>`<div class="p${choisis.includes(nomPlein(x))?" on":""}" data-i="${i}">${esc(x[0])}<small>${esc(x[1])}</small></div>`).join(""):"";
+  $("qInfo").textContent=ok?"":(QUI[LISTE]||"");
+  $("autre").placeholder=ok?"Autre porteur (Prénom NOM)":"Prénom NOM, Prénom NOM…"; }
+// les noms cochés + ceux écrits à la main (un seul, ou plusieurs séparés par une virgule)
+function tous(){ const a=$("autre").value.split(/[;,\n]/).map(x=>x.trim()).filter(Boolean); return choisis.concat(a.filter(x=>!choisis.includes(x))); }
 function contenu(){ const jour=new Date($("date").value+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"});
   const h=($("heure").value||"").replace(":","h");
   const sujet=(ENTEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs PF BURKHARD – "+jour;
@@ -167,6 +198,7 @@ function maj(){ const a=$("ouvrir"), ok=tous().length&&$("date").value&&$("heure
 
 $("liste").onclick=e=>{ const b=e.target.closest(".p"); if(!b) return; const n=nomPlein(PORTEURS[+b.dataset.i]), i=choisis.indexOf(n);
   if(i>=0) choisis.splice(i,1); else choisis.push(n); manuel=true; dessinerListe(); maj(); };
+$("mis").onclick=e=>{ if(e.target.closest("#cx")) demarrer(true); };
 $("days").onclick=e=>{ const b=e.target.closest("[data-j]"); if(b){ manuel=false; choisirJour(b.dataset.j,true); } };
 $("date").addEventListener("input",()=>{ if($("date").value){ manuel=false; choisirJour($("date").value,true); } });
 ["heure","autre"].forEach(id=>$(id).addEventListener("input",maj));
@@ -178,9 +210,7 @@ const H=new URLSearchParams(location.hash.slice(1)).get("jour");
 const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(addJ(AUJ,1));
 $("heure").value=pad(AUJ.getHours())+":"+pad(AUJ.getMinutes());   // comme la v11 si rien au Planning
 choisirJour(DEPART);
-lire(false).then(()=>choisirJour(DEPART,true)).catch(()=>{
-  $("mis").innerHTML=`<div class="info">Planning pas encore lu sur ce poste. <button class="sec" id="cx">🔑 Se connecter pour reprendre le Planning</button> ou cochez à la main.</div>`;
-  $("cx").onclick=()=>lire(true).then(()=>choisirJour(SELJ||DEPART,true)).catch(e=>{ $("mis").innerHTML=`<div class="info">⚠️ Planning illisible (${esc(e.message||e)}) : cochez à la main.</div>`; }); });
+demarrer(false);
 </script>
 <script src="lib/dossier-barre.js"></script>
 </body>
