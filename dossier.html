@@ -630,7 +630,8 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
    Elle sort toute remplie de l'Info de dossier envoyée : fiche-mission.html choisit seule I01, I02, I03… selon la situation.
    Le clic laisse une ligne « Fiche de mission sortie » au Journal (Etape FM) : la page la montre, « À faire » ne la réclame plus. */
 const FM_CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];   // les mêmes que le Planning
-function ficheURL(d){ if(!d.inf) return "";
+function ficheURL(d){ return "missions/"+(DEMO?"?demo=1":"")+"#defunt="+encodeURIComponent(nomDe(d)); }   // 16/12 : toutes les fiches passent par la page Fiches mission
+function ficheURLancienne(d){ if(!d.inf) return "";
   const i=Object.fromEntries(FM_CLES.map(([k,c])=>[k,d.inf[c]??""]));
   const de=t=>d.plan.filter(p=>p.type===t&&p.por&&p.por.length).sort((a,b)=>(b.quand||0)-(a.quand||0))[0], meb=de("Mise en bière"), cer=de("Cérémonie")||de("Inhumation")||meb;
   return "fiche-mission.html?v=4#"+encodeURIComponent(JSON.stringify({m:"meb",i,por:cer?cer.por.join(", "):"",porMeb:meb?meb.por.join(", "):""})); }   // 16/12 : la mise en bière seulement, en formulaire
@@ -647,10 +648,10 @@ async function noterFiche(d,o){ o=o||{}; const f={Title:(TEST?"SUPPRIMER TEST ":
     if(!r.ok) throw new Error(r.status); }
   catch(e){ const el=$("fmEt"); if(el) el.innerHTML=`<small class="run">La fiche est ouverte, mais elle n'a pas pu être notée dans le dossier : rechargez la page puis touchez de nouveau le bouton.</small>`; } }
 function blocFiche(d,S){
-  if(S.src!=="info"||!d.inf) return `<div class="fm"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><small>Après l'Info de dossier</small></span></div>`;
+  if(S.src!=="info"||!d.inf) return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche mission</b></span><em>Faire la fiche ›</em></a>`;
   const fd=ficheDe(d), q=fd&&new Date(fd.Quand), par=fd&&quiNom(fd.Par);
   const et=fd?`<small class="ok">✓ ${fd.Libelle&&/Word/.test(fd.Libelle)?"Téléchargée":"Imprimée"} le ${pad(q.getDate())}/${pad(q.getMonth()+1)} à ${q.getHours()} h ${pad(q.getMinutes())}${par?" par "+esc(par):""}</small>`:fd===false?`<small class="run">Pas encore imprimée</small>`:"";
-  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche de mise en bière</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
+  return `<a class="fm on" id="bFM" href="${esc(ficheURL(d))}" target="_blank" rel="noopener"><span class="fmE">🖨️</span><span><b>Fiche mission</b><span id="fmEt">${et}</span></span><em>${fd?"Rouvrir ›":"Faire la fiche ›"}</em></a>`; }
 function voirSait(d){ const S=sait(d), L=lignesSait(d,S), el=$("dSait");
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const par=quiNom(S.par);
@@ -676,7 +677,7 @@ function voirFiches(d,S){ const el=$("dFiches"); if(!el) return;
     return `<a class="fl" href="${esc(plan(p))}"><i>${sar?"🚐":ICOF[p.type]||"📅"}</i><span><b>${esc(nom)}</b><small>${esc(q)}</small></span><em>🖨️ Imprimer</em></a>`; };
   el.innerHTML=`<section class="card fiches" aria-label="Fiches de mission"><h2>🖨️ Fiches de mission</h2>`
     +(L.length?L.map(ligne).join(""):`<p class="rienF">Rien au Planning pour l'instant.</p>`)
-    +`<a class="sf" href="${esc(vers("planning/"))}">＋ Ajouter une mission au Planning ›</a></section>`;
+    +`<a class="sf" href="${esc(ficheURL(d))}">＋ Faire une fiche mission ›</a></section>`;
   el.hidden=false; }
 /* la fiche (autre onglet) dit quand elle est imprimée : on l'inscrit dans le dossier du défunt affiché */
 try{ new BroadcastChannel("pfb_fiche").onmessage=e=>{ const m=e.data||{}, d=CUR; if(m.t!=="imprimee"||!d) return;
