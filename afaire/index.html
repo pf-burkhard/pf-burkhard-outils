@@ -213,6 +213,7 @@ function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), co
 const exemples=()=>[retard("g","Louis ESSAI","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Jeanne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8)];
 
 // ===================== État =====================
+const VUS=new Set(JSON.parse(sessionStorage.getItem("pfb_afaire_vus")||"[]"));   /* « Ça traîne » ouverts dans le suivi pendant cette visite : la ligne est relue au retour */
 let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false;   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
 const TARD=new Set();   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
 const PB="pfb_pensebetes";
@@ -256,18 +257,19 @@ function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
-  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}">Ouvrir le suivi ›</a>`}
+  ${l.src==="appel"&&!l.tel?(l.url?`<a class="open" href="${esc(l.url)}">Le numéro est dans le dossier ›</a>`:`<div class="who">Le numéro est dans le dossier.</div>`):""}
+  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
    ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>
   ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
 function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
 const fs=n=>n+" "+(n>1?"faites":"faite");
-function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"");
+function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"");
   let ok="", h, p;
   if(ATT){ ok=`<div class="ok" style="color:#a1a1a6">⏳</div>`; h="Enregistrement en cours…"; p="Encore un instant."; }
   else if(ERR.length){ h="Une partie n'a pas pu être lue"; p=`(${ERR.join(", ")}) : la liste peut être incomplète. ${bilan}. Rechargez la page dans un instant ; si cela revient, vérifiez que ce poste est connecté avec contact@.`; }
-  else if(m){ h=bilan; p="Les cartes remises reviendront à la prochaine ouverture de la page."; }
+  else if(m||v){ h=bilan; p=m?"Les cartes remises reviendront à la prochaine ouverture de la page.":"Ce qui traîne se ferme dans le suivi : si la relance y est notée, la carte ne revient pas."; }
   else{ ok=`<div class="ok">✓</div>`; h="Tout est à jour"; p=FAITS?bilan+". Plus rien n'attend pour aujourd'hui.":"Plus rien n'attend pour aujourd'hui."; }
   return `<div class="card done">${ok}<h2>${esc(h)}</h2><p>${esc(p)}</p>
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
@@ -315,8 +317,9 @@ async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT
   ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
   dessiner();
   if(discret&&ok) return;
-  if(!discret||!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
+  if(!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
 document.addEventListener("click",e=>{
+  const u=e.target.closest("[data-vu]"); if(u){ VUS.add(u.dataset.vu); try{ sessionStorage.setItem("pfb_afaire_vus",JSON.stringify([...VUS])); }catch(x){} return; }
   const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
   const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
   if(e.target.closest("#tlB")){ OUV=!OUV; dessiner(); return; }
@@ -340,10 +343,11 @@ $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=me
   POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
 
 // ===================== Départ =====================
-async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=r; FAITS=0; ATT=0; TARD.clear(); dessiner(); }
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=DEMO?r.filter(l=>!VUS.has(l.k)):r; if(!DEMO){ VUS.clear(); try{ sessionStorage.removeItem("pfb_afaire_vus"); }catch(x){} } FAITS=0; ATT=0; TARD.clear(); dessiner(); }
 go();
 }
 </script>
-<script src="../lib/dossier-barre.js"></script>
+<script src="../lib/dossier-barre.js">window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });   /* retour du suivi : on relit les lignes */
+</script>
 </body>
 </html>
