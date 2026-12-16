@@ -84,7 +84,7 @@ a.scan:hover{background:#fafafc}
 <form class="porte" autocomplete="off" role="search"><label for="pq">Tapez le nom du défunt</label><span>Pour une nécro, un bon, une fiche : on part toujours du défunt. S'il existe déjà, il apparaît ; sinon, on le crée.</span>
 <input id="pq" type="search" placeholder="Prénom NOM, ex. Jean DUPONT" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><div id="pqR" hidden></div></form>
 <div class="fb" id="fb"></div>
-<div class="fb" id="ap"></div><!-- 📞 familles à appeler après les obsèques : une ligne, seulement s'il y en a -->
+<div class="fb" id="ap"><a href="afaire/"><i>👉</i><div><b>À faire aujourd'hui</b><span>une chose à la fois</span></div><em>›</em></a></div><!-- 👉 « À faire » : la seule porte des familles à rappeler ; toujours là, même poste non connecté -->
 <h2 class="hc">Dossiers en cours</h2>
 <div class="card" id="pqC"></div>
 <h2 class="hc">Pour toute l'agence</h2>
@@ -95,13 +95,12 @@ a.scan:hover{background:#fafafc}
 <a class="t" href="necro/"><i>📰</i><b>Nécro &amp; avis</b><span>Le texte pour le journal et l'avis. Le défunt se tape dedans.</span></a>
 <a class="t pt" href="porteurs.html" data-qui><i>👷</i><b>Déclarer les porteurs</b><span>À PRESTIM, jour et noms repris du Planning.</span></a>
 </div>
-<details class="plus"><summary>Plus <span>Encaissements, annuaire, bons, scans, appels</span></summary>
+<details class="plus"><summary>Plus <span>Encaissements, annuaire, bons, scans</span></summary>
 <nav class="pl">
 <a href="bons.html" data-qui><i>📨</i><b>Envoyer un bon</b><span>mieux : depuis la page du défunt</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>💶</i><b>Encaissements</b><span>ouvre l'Appli Suivi : touchez ensuite « Encaissements »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📒</i><b>Annuaire</b><span>ouvre l'Appli Suivi : touchez ensuite « Annuaire »</span><em>›</em></a>
 <a href="https://apps.powerapps.com/play/e/Default-4116a500-a5b1-4f83-8074-fb2462f505b4/a/c7937429-0c56-43c9-81e4-5321d996250b?tenantId=4116a500-a5b1-4f83-8074-fb2462f505b4"><i>📱</i><b>Appli Suivi BURKHARD</b><span>l'ancienne appli, pour tout le reste</span><em>›</em></a>
-<a href="appels/" data-qui><i>📞</i><b>À appeler</b><span id="nApp">les familles à rappeler après les obsèques</span><em>›</em></a>
 <a href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan">ranger un scan reçu</span><em>›</em></a>
 </nav></details>
 </main>
@@ -145,15 +144,15 @@ a.scan:hover{background:#fafafc}
 <script src="lib/porte-accueil.js"></script>
 <script src="lib/appels.js"></script>
 <script>
-/* « 📞 À appeler » : s'il reste des familles à appeler après les obsèques, une ligne le dit sous le grand bouton, et seulement dans ce cas ;
-   sinon rien ne prend de place (la page reste dans « Plus », avec son nombre). Mêmes lignes que la page appels/ (lib/appels.js).
-   Rien n'est lu si ce poste n'est pas déjà connecté à contact@ ; rien n'est affiché si une des deux sources n'a pas pu être lue. */
-(function(){ var box=document.getElementById("ap"), n=document.getElementById("nApp"); if(!box||!window.PFAPPELS) return;
+/* « 👉 À faire aujourd'hui » : LA porte des familles à rappeler (la page appels/ reste, mais n'est plus une porte de l'accueil).
+   La ligne est toujours là, écrite dans la page : « une chose à la fois », sans nombre. Si ce poste est déjà connecté à contact@
+   et que les deux sources (lib/appels.js) sont lues, le sous-titre dit en plus combien de familles attendent ;
+   si une source manque, on ne donne pas de nombre (jamais un faux compte). Icône neutre : le vert veut dire « fait ». */
+(function(){ var box=document.getElementById("ap"); if(!box||!window.PFAPPELS) return;
   var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
   function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
-    if(n) n.textContent=c?c+" à appeler":"personne à appeler";
-    box.innerHTML='<a href="afaire/'+suite+'"><i>✅</i><div><b>À faire aujourd\'hui</b><span>'+(c?c+(c>1?" familles":" famille")+' à appeler · '+esc(quoi.slice(0,2).join(" · ")):"une chose à la fois")+'</span></div><em>›</em></a>'; }
+    box.innerHTML='<a href="afaire/'+suite+'"><i>👉</i><div><b>À faire aujourd\'hui</b><span>'+(c?c+(c>1?" familles":" famille")+' à appeler · '+esc(quoi.slice(0,2).join(" · ")):"une chose à la fois")+'</span></div><em>›</em></a>'; }
   if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;

@@ -6,40 +6,50 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>À faire – Pompes Funèbres BURKHARD</title>
-<!-- 16/12/2026 (branche essai) : « À faire », besoin n° 1 de la carte des besoins (suivi des familles).
-     UNE chose à la fois : une grande carte, « C'est fait ✓ » / « Plus tard » / « Ouvrir », des points « 4 sur 9 »,
-     « Toute la liste » à un clic, et « Tout est à jour ✓ » à la fin. Personne ne saisit de tâche : les lignes naissent
-     des données qui existent déjà (comme Gather / Passare : l'évènement crée la tâche).
-       📞 Familles à rappeler  = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service.
-       🪨 Monument refermé     = tableau Keskastel « OF » : fermeture datée depuis moins de 21 jours → appeler la famille.
-       ⏳ Ça traîne un peu      = « Prochaine action » des 4 suivis (même règle que l'onglet « En retard » de suivi/).
-       📌 Pense-bêtes           = case « Ne pas oublier de… » (sur cet appareil pour l'instant ; liste partagée à créer).
-       📝 Dossiers à finir      = exemples seulement : la règle n'est pas encore tranchée (registre ❓).
-     « C'est fait ✓ » n'existe que là où un vrai geste s'enregistre (vert = fait ET vérifié). Pour un suivi, le bouton
-     ouvre le suivi au bon défunt : c'est là qu'on passe l'étape. « Plus tard » : la carte revient demain (cet appareil).
-     Jamais de rouge, aucun nom de personne affiché dans le compteur, aucun classement. Aucun fond sombre.
+<!-- 16/12/2026 (branche essai, 2e passe) : « À faire », besoin n° 1 de la carte des besoins (suivi des familles).
+     C'est LA porte des familles à rappeler : l'accueil y mène toujours (ligne « 👉 À faire aujourd'hui ») ; la page appels/
+     reste (onglet « Appelées », impression), elle n'est plus une porte de l'accueil.
+     UNE colonne, de haut en bas : les points « X sur N » (les choses du jour, sans nom) et une petite ligne
+     « Cette semaine : N familles appelées » (PFAPPELS.faits : appels réellement notés, 7 derniers jours) ;
+     la grande carte avec UN bouton bleu ; « Ensuite » (2 lignes au plus) ; une ligne repliée « Toute la liste (N) › » ;
+     une ligne discrète « 📌 Noter un pense-bête » qui déplie le champ. Personne ne saisit de tâche : les lignes naissent
+     des données qui existent déjà.
+       📞 Familles à rappeler = lib/appels.js (liste « Familles à prévenir » + tableau des urnes), déjà en service.
+                                 Les urnes ne viennent QUE d'ici (pas de double dans « Ça traîne »).
+       ⏳ Ça traîne un peu     = gravures, médaillons, marbrerie (Monuments, MonumentsAutres, OF) : exactement la règle
+                                 « en retard » de suivi/ (fonction table()), et page blanche : rien d'avant le 15/12/2026
+                                 18 h 24 quand la ligne a une date ; sans date, la ligne reste. « Ouvrir le suivi » : c'est
+                                 là qu'on fait la relance et qu'on passe l'étape.
+       📌 Pense-bêtes          = « Noter un pense-bête » (sur ce poste pour l'instant, et l'écran le dit).
+     Rien d'autre : pas de « Monument refermé » (la facture Keskastel crée déjà la ligne famille), pas de « Dossiers à
+     finir » ni d'« appel J+7 » (règles pas tranchées).
+     « Appelé ✓ » (réel) : le jeton Microsoft est demandé DANS le clic (fenêtre permise), puis 5 s pour annuler, puis
+     l'écriture (Excel / liste + Journal, lib/appels.js). Vert = fait ET enregistré.
+     « Plus tard » : la carte passe en fin de liste pour cette ouverture de la page, rien n'est gardé ; elle revient
+     au prochain chargement. Fin : « Tout est à jour ✓ » seulement si tout est fait et qu'aucune source n'a manqué ;
+     sinon « N faites · M remises à plus tard » sans ✓, ou « Une partie n'a pas pu être lue (…) ».
+     Jamais de rouge, aucun nom de personne dans le compteur, aucun classement, aucun pourcentage. Aucun fond sombre.
      ?demo = exemples inventés, rien n'est lu ni écrit. -->
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#ececf0;--blue:#0071e3;--green:#16a34a;--am:#8a5a00;--amb:#fff4e0}
 html,body{margin:0;background:#f5f5f7;color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
-body{padding:18px 22px 90px;max-width:1240px;margin:0 auto}
+body{padding:18px 22px 90px;max-width:860px;margin:0 auto}
 button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
 .eye{color:#86868b;font-weight:600;font-size:14px;margin:6px 0 2px}
 h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .sub{margin:6px 0 14px;color:var(--mute);font-size:18px}
 .demo{background:#fff8e1;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;margin-bottom:14px;font-size:15px}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
-.dots{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:4px 0 14px}
+.dots{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:4px 0 2px}
 .dots b{font-size:20px}.dots .d{display:flex;gap:7px;flex-wrap:wrap}
 .dots i{width:20px;height:20px;border-radius:50%;background:#e3e3e8;display:inline-block}
 .dots i.f{background:var(--green)}.dots i.c{background:#fff;border:3px solid var(--blue)}
 .dots i.a{background:#fff;border:3px solid var(--green)}   /* geste en cours d'enregistrement : pas encore vert */
-.dots i.r{background:#a1a1a6}   /* reporté à demain : gris, jamais vert */
+.dots i.r{background:#a1a1a6}   /* remis à plus tard : gris, jamais vert */
+.wk{margin:0 0 14px;color:var(--mute);font-size:16px}
 .loc{margin:14px 0 0;color:var(--mute);font-size:15px}
-.tous{display:none;margin:4px 4px 0;font-weight:700;font-size:17px;background:none;border:0;color:var(--blue);padding:12px 0;min-height:44px}
-.card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.card{background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.06);margin-top:12px}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tag{border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px;background:#f2f2f7;color:#3a3a3c}
 .tag.b{background:#eaf3ff;color:#0b4a8f}.tag.o{background:var(--amb);color:var(--am)}
@@ -57,30 +67,28 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 .ens{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin:26px 4px 10px}
 .row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:16px 20px;margin-bottom:10px;border:0;width:100%;text-align:left;font-size:18px}
 .row:hover{background:#fafafc}.row .ic{font-size:22px;width:28px;text-align:center}.row .t{flex:1}
-.row .t small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
 .chip{border-radius:9px;padding:4px 10px;font-weight:600;font-size:14px;background:#f2f2f7;color:#3a3a3c;white-space:nowrap}
-.chip.o{background:var(--amb);color:var(--am)}.chip.v{background:#ecfdf5;color:#166534}
-.side>section{background:#fff;border-radius:24px;padding:22px 24px;margin-bottom:18px}
-.side h3{margin:0 0 12px;font-size:18px}
-.side h4{margin:0 0 10px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.chip.o{background:var(--amb);color:var(--am)}
+.ligne{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:16px;padding:14px 20px;margin-top:14px;font-size:18px;font-weight:600;color:var(--blue);text-align:left;min-height:52px;list-style:none;cursor:pointer}
+.ligne::-webkit-details-marker{display:none}.ligne span{flex:1}.ligne em{font-style:normal;color:#c7c7cc;font-size:24px;transition:transform .2s}
+.ligne[aria-expanded=true] em,details[open]>.ligne em{transform:rotate(90deg)}
+#tlP{background:#fff;border-radius:16px;padding:6px 20px 10px;margin-top:6px}
+.pb>.ligne{color:var(--mute);font-weight:600;background:transparent;padding-left:4px}
+.pbIn{background:#fff;border-radius:16px;padding:18px 20px;margin-top:4px}
 #pbT{width:100%;border:2px solid #d2d2d7;border-radius:14px;padding:13px 14px;font-size:17px;background:#fff}
 #pbT:focus{border-color:var(--blue);outline:0}
-.pbW{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.pbW button,.pbW label{border:0;border-radius:11px;padding:10px 14px;font-weight:600;font-size:15.5px;background:#f2f2f7;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.pbW{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pbW button{border:0;border-radius:11px;padding:10px 14px;font-weight:600;font-size:15.5px;background:#f2f2f7;min-height:44px}
 .pbW button.on{background:#eaf3ff;color:#0b4a8f}
-.pbW input[type=date]{border:0;background:transparent;font-size:15px;width:9.5em}
+.pbW input[type=date]{border:2px solid #d2d2d7;border-radius:11px;padding:8px 10px;font-size:16px;min-height:44px;background:#fff}
 .pbOk{margin-top:10px;width:100%;border:0;background:var(--blue);color:#fff;border-radius:13px;padding:12px;font-weight:700;font-size:17px;min-height:48px}
 .pbOk:disabled{opacity:.4;cursor:default}
-.big{font-size:48px;font-weight:800;line-height:1}
-.big small{font-size:19px;color:var(--mute);font-weight:600;margin-left:6px}
-.bar{height:12px;border-radius:99px;background:#eef0f3;margin:14px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .5s}
 .note{color:var(--mute);font-size:15px;margin:0}
 .cat{display:flex;align-items:center;gap:10px;border:0;background:none;width:100%;padding:13px 2px;border-top:1px solid var(--line);font-size:17px;text-align:left;min-height:48px}
 .cat:first-of-type{border-top:0}.cat span{flex:1}.cat em{font-style:normal;font-weight:700;color:var(--mute)}
 .cat.on{color:var(--blue)}
-.list{margin-top:6px}
 .done{text-align:center;padding:46px 30px}
-.done .ok{font-size:64px;line-height:1;color:#a1a1a6}.done .ok.v{color:var(--green)}.done h2{font-size:38px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
+.done .ok{font-size:64px;line-height:1;color:var(--green)}.done h2{font-size:34px;margin:10px 0 6px}.done p{color:var(--mute);font-size:19px;margin:0 0 20px}
 .five{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .five a{background:#f2f2f7;border-radius:14px;padding:12px 18px;font-weight:600;text-decoration:none;color:var(--ink)}
 #undo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#fff;border:1px solid #d2d2d7;box-shadow:0 8px 30px rgba(0,0,0,.14);border-radius:14px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:14px;z-index:40;font-weight:600}
@@ -88,9 +96,8 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 #undo button{flex:none;min-height:44px;white-space:nowrap;border:0;background:#f2f2f7;border-radius:10px;padding:9px 14px;font-weight:700;color:var(--blue)}
 #msg:empty{display:none}
 .login{background:#fff;border-radius:24px;padding:30px;text-align:center}.login p{color:var(--mute)}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{order:2}.tous{display:block}}
 @media(max-width:600px){body{padding:12px 12px 90px}h1{font-size:34px}.card{padding:22px 20px;border-radius:24px}.card h2{font-size:27px}.card p{font-size:17px}
- .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.big{font-size:40px}}
+ .acts{gap:10px}.go{flex:1 1 100%;font-size:19px}.later{flex:1}.open{margin-left:0;flex:1;text-align:center}.done h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -100,33 +107,25 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <p class="sub">Une chose à la fois. Quand c'est fait, la suivante arrive.</p>
 <div id="demoBar"></div>
 <div id="msg" class="demo" role="alert"></div>
-<div class="wrap">
- <main id="main"><div class="card"><p>Chargement…</p></div></main>
- <aside class="side">
-  <section aria-labelledby="pbH">
-   <h3 id="pbH">📌 Ne pas oublier de…</h3>
-   <input id="pbT" type="text" maxlength="140" placeholder="ex. rapporter les clés de la chapelle" autocomplete="off" enterkeyhint="done">
-   <div class="pbW" id="pbW">
-    <button type="button" data-q="1" class="on">Demain</button>
-    <button type="button" data-q="7">Dans 1 semaine</button>
-    <label>📅 <input id="pbD" type="date" aria-label="Choisir le jour"></label>
-   </div>
-   <button class="pbOk" id="pbOk" disabled>Noter</button>
-   <p class="note" id="pbN" style="margin-top:8px">Il reviendra ici le jour venu. Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>
-  </section>
-  <section aria-labelledby="wkH">
-   <h4 id="wkH">Cette semaine, ensemble</h4>
-   <div class="big" id="wkN">0<small>réglées</small></div>
-   <div class="bar"><i id="wkB" style="width:0"></i></div>
-   <p class="note">Behren et Forbach comptent ensemble (sans ce qui est noté sur ce poste seulement).</p>
-  </section>
-  <section aria-labelledby="tlH">
-   <h4 id="tlH">Toute la liste</h4>
-   <div id="cats"></div>
-   <div class="list" id="catL"></div>
-  </section>
- </aside>
-</div>
+<main id="main"><div class="card"><p>Chargement…</p></div></main>
+<section id="tl" hidden>
+ <button class="ligne" id="tlB" aria-expanded="false" aria-controls="tlP"><span id="tlN">Toute la liste</span><em aria-hidden="true">›</em></button>
+ <div id="tlP" hidden><div id="cats"></div><div id="catL"></div></div>
+</section>
+<details class="pb" id="pbBox">
+ <summary class="ligne"><span>📌 Noter un pense-bête</span><em aria-hidden="true">›</em></summary>
+ <div class="pbIn">
+  <input id="pbT" type="text" maxlength="140" placeholder="ex. rapporter les clés de la chapelle" autocomplete="off" enterkeyhint="done" aria-label="Ne pas oublier de…">
+  <div class="pbW" id="pbW">
+   <button type="button" data-q="1" class="on">Demain</button>
+   <button type="button" data-q="7">Dans 1 semaine</button>
+   <button type="button" id="pbC">Choisir…</button>
+   <input id="pbD" type="date" aria-label="Choisir le jour" hidden>
+  </div>
+  <button class="pbOk" id="pbOk" disabled>Noter</button>
+  <p class="note" id="pbN" style="margin-top:8px">Noté sur ce poste : il reviendra ici le jour venu (l'autre agence ne le voit pas encore).</p>
+ </div>
+</details>
 <div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <script src="../lib/qui.js"></script>
 <script src="../lib/appels.js"></script>
@@ -136,7 +135,6 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
 const WB_GMU="01JXB5GZ63GBHOM3ZYNJGI26FKQ2CFPJ6H", WB_KES="01JXB5GZ4FSKASSNDHHFHYI33B3HAZW4NM";
 const DRIVE="https://graph.microsoft.com/v1.0/me/drive/items/";
-const LISTES="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/";
 const Q=new URLSearchParams(location.search), DEMO=Q.has("demo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S=v=>String(v===null||v===undefined?"":v).trim();
@@ -145,6 +143,8 @@ const suite=DEMO?"?demo":"";
 const jour=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const plusJ=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return jour(d); };
 const mem={ get(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+/* 2e passe : « Plus tard » et « C'est fait » ne sont plus gardés sur le poste ; on efface ce que la 1re version avait laissé */
+try{ localStorage.removeItem("pfb_afaire_plustard"); localStorage.removeItem("pfb_afaire_fait"); }catch(e){}
 
 // ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
 const REDIR=location.hostname==="nathanpetermann.github.io"?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
@@ -159,10 +159,9 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
   if(!interactive) throw new Error("pas connecté");
   const r=await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX}); if(r.account) app.setActiveAccount(r.account); return r.accessToken; }
 async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
-
 // ===================== Les lignes =====================
-/* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, quand(tri), age(jours), go:"fait"|"ouvrir", url, src} */
-const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["dos","📝","Dossiers à finir"],["pb","📌","Pense-bêtes"]];
+/* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, age(jours), go:"fait"|"ouvrir", url, src} */
+const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"]];
 const ROOT="../";
 const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
 const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
@@ -170,105 +169,135 @@ function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"f
   titre:"Appeler la famille de "+PN(l.defunt||l.nom),
   texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" ("+PFAPPELS.depuisTxt(l)+")":"")+". Un appel, et elle sait où on en est.",
   tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
-const SUIVIS={u:["⚱️","l'urne"],g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
+/* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
+const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
+const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
 function retard(t,nom,action,age){ const s=SUIVIS[t];
   return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
     texte:"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
     tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:"ouvrir",
     url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
-function refermes(nom,jours){ return {k:"m:"+nom,cat:"fam",ico:"🪨",src:"local",nom,titre:"Appeler la famille de "+nom,
-  texte:"Le monument est refermé"+(jours<=0?" aujourd'hui":jours===1?" depuis hier":" depuis "+jours+" jours")+". On leur dit qu'ils peuvent aller au cimetière.",
-  tags:[["b","📞 Famille à rappeler"],["","Monument refermé"]],age:jours,go:"fait",url:dossierUrl(nom)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
   return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",
     tags:[["","📌 Pense-bête"]],age:n,go:"fait",url:p.defunt?dossierUrl(p.defunt):""}; }
 
+/* ---------- « Ça traîne » : la règle « en retard » de suivi/, recopiée telle quelle (suivi/index.html, fonction table()) ----------
+   OF : fini = fermeture datée ou statut « terminé ». Autres : fini = statut « terminé », dernière étape de la liste nommée, ou étape « ✖ ».
+   En retard = pas fini ET « Prochaine action » (OF : « Où en est-on ? ») dit relancer / rappeler / délai / en retard,
+   statut sans « attente », action qui ne commence pas par 🟠.
+   Page blanche (comme lib/appels.js) : si la ligne a une date (commandée, envoyé, dernier contact, ouverture, concession),
+   la plus récente doit être du 15/12/2026 ou après ; sans aucune date, la ligne reste. */
+const nrm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const lab=s=>S(s).replace(/^[●○\s]+/,"").trim();
+const S_COUPE=PFAPPELS.serie(new Date(2026,11,15));
+const DATES=["commandée le","envoyé","dernier contact","ouverture","concession le"];
+function traine(ty,of,r,pas){ const h=r.values[0].map(x=>S(x).toLowerCase()), col=n=>h.indexOf(n);
+  const iD=col("défunt"), iE=col("étape"), iA=of?col("où en est-on ?"):col("prochaine action"), iS=col("statut")>=0?col("statut"):col("suivi"), iF=col("fermeture");
+  const iDt=h.map((x,i)=>DATES.some(p=>x.indexOf(p)===0)?i:-1).filter(i=>i>=0);
+  const dots=(pas||[]).filter(x=>x.indexOf("●")===0), out=[];
+  r.values.slice(1).forEach((v,i)=>{ const tx=(r.text||[])[i+1]||[], nom=S(v[iD]); if(!nom||/SUPPRIMER/i.test(nom)) return;
+    const etape=iE>=0?S(v[iE]):"", action=iA>=0?S(tx[iA]):"", statut=iS>=0?S(tx[iS]):"";
+    let done;
+    if(of) done=typeof v[iF]==="number"||/termin/i.test(statut);
+    else{ let c=dots.indexOf(etape); if(c<0) c=dots.findIndex(x=>nrm(lab(x))===nrm(lab(etape)));
+      done=/termin/i.test(statut)||c===dots.length-1&&c>=0||/^✖/.test(etape); }
+    const late=!done&&/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action);
+    if(!late) return;
+    const d=iDt.map(c=>v[c]).filter(x=>typeof x==="number"&&x>0);
+    if(d.length&&Math.max(...d)<S_COUPE) return;            // page blanche : d'avant le 15/12/2026
+    const m=/(\d+)\s*j/.exec(action); out.push(retard(ty,nom,action,m?+m[1]:1)); });
+  return out; }
+
 // exemples inventés (?demo) : aucun vrai nom, rien n'est lu ni écrit
-function exemples(){ return {
-  // ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
-  tra:[retard("g","Louis ESSAI","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Jeanne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8),retard("u","Paul MODÈLE","📞 Rappeler la famille (dernier appel il y a 35 j)",35)],
-  fam:[refermes("Henri EXEMPLE",2)],
-  dos:[{k:"d:1",cat:"dos",ico:"📝",src:"local",titre:"Finir le dossier de Louis EXEMPLE",texte:"Obsèques jeudi. Il manque : le porteur au Planning, le récap pour la famille.",tags:[["o","📝 Dossier à finir"],["","Avant les obsèques"]],age:1,go:"ouvrir",url:dossierUrl("Louis EXEMPLE")},
-       {k:"d:2",cat:"fam",ico:"💛",src:"local",nom:"Rose MODÈLE",titre:"Prendre des nouvelles de la famille de Rose MODÈLE",texte:"Les obsèques étaient il y a 7 jours. « Tout va bien ? Besoin d'aide ? Voilà où on en est. »",tags:[["b","📞 Appel de suivi"],["","7 jours après"]],age:0,go:"fait",url:dossierUrl("Rose MODÈLE")}],
-  semaine:23}; }
+// ⚠️ mêmes lignes que les exemples de suivi/ (onglet « En retard ») : sinon « Ouvrir le suivi » tombe sur une page vide
+const exemples=()=>[retard("g","Louis ESSAI","📞 Relancer JS Gravure (commandée il y a 40 j)",40),retard("k","Jeanne EXEMPLE","🔴 En retard de 8 j · relancer Keskastel",8)];
 
 // ===================== État =====================
-let L=[], FAITS=0, TOTAL=0, CAT="", PEND=null, SEM=0, ERR=[], ATT=0;   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
-const PLUS_TARD="pfb_afaire_plustard", PB="pfb_pensebetes", LOCFAIT="pfb_afaire_fait";
-const reportees=()=>{ const pt=mem.get(PLUS_TARD,{}), a=jour(); return Object.keys(pt).filter(k=>pt[k]>a).length; };   /* « Plus tard » d'aujourd'hui : pour demain */
-function filtrer(lignes){ const pt=mem.get(PLUS_TARD,{}), lf=mem.get(LOCFAIT,{}), auj=jour();
-  return lignes.filter(l=>!(pt[l.k]&&pt[l.k]>auj)&&!lf[l.k]); }
-function trier(a){ const rang={fam:0,tra:1,pb:2,dos:3}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
-/* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour 4) le dossier à finir */
+let L=[], FAITS=0, CAT="", PEND=null, SEMA=null, ERR=[], ATT=0, OUV=false;   /* ATT = gestes pas encore enregistrés (jamais verts avant) */
+const TARD=new Set();   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
+const PB="pfb_pensebetes";
+function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
+/* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour */
 function ordre(a){ const out=[], par={}; a.forEach(l=>(par[l.cat]=par[l.cat]||[]).push(l));
-  const tours=["fam","tra","pb","dos"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+  const tours=["fam","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+const vus=a=>{ const v={}; return a.filter(l=>v[l.k]?false:(v[l.k]=1)); };
+const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];   /* les « Plus tard » passent en fin de liste */
 
 async function charger(){
   const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
-  if(DEMO){ const r=await PFAPPELS.lire({demo:true}), e=exemples(); SEM=e.semaine;
-    return ordre(trier(filtrer([...deAppels(r.lignes),...e.fam,...e.tra,...e.dos,...pbs]))); }
+  if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
+    return ordre(trier(vus([...deAppels(r.lignes),...exemples(),...pbs]))); }
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
-  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes)); }catch(e){ ERR.push("familles"); }
-  const SRC=[["u",WB_GMU,"DossiersUrnes"],["g",WB_GMU,"DossiersGravures"],["m",WB_GMU,"DossiersMedaillons"],["k",WB_KES,"Monuments"],["k",WB_KES,"MonumentsAutres"],["k",WB_KES,"OF"]];
-  await Promise.all(SRC.map(async([ty,wb,tb])=>{ try{
-    const r=await gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t), h=r.values[0].map(x=>S(x).toLowerCase());
-    const iD=h.indexOf("défunt"), iA=tb==="OF"?h.indexOf("où en est-on ?"):h.indexOf("prochaine action"), iS=h.findIndex(x=>x.trim()==="statut"||x.trim()==="suivi"), iF=h.indexOf("fermeture");
-    r.values.slice(1).forEach((v,i)=>{ const tx=r.text[i+1]||[], nom=S(v[iD]); if(!nom||/SUPPRIMER/i.test(nom)) return;
-      const action=iA>=0?S(tx[iA]):"", statut=iS>=0?S(tx[iS]):"";
-      if(/relancer|rappeler|délai|en retard/i.test(action)&&!/attente/i.test(statut)&&!/^🟠/.test(action)&&!/termin/i.test(statut)){ const m=/(\d+)\s*j/.exec(action); out.push(retard(ty,nom,action,m?+m[1]:1)); }
-      if(tb==="OF"&&iF>=0&&typeof v[iF]==="number"){ const j=Math.round((Date.now()-(Date.UTC(1899,11,30)+v[iF]*864e5))/864e5); if(j>=0&&j<=21) out.push(refermes(nom,j)); } });
-  }catch(e){ if(ERR.indexOf("suivis")<0) ERR.push("suivis"); } }));
-  try{ const lun=new Date(); lun.setDate(lun.getDate()-((lun.getDay()+6)%7)); lun.setHours(0,0,0,0);
-    const j=await gx(LISTES+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Etat)&$filter=createdDateTime ge '"+lun.toISOString()+"'&$top=500",t);
-    SEM=(j.value||[]).filter(x=>x.fields&&x.fields.Etat==="Fait").length; }catch(e){}
-  const vus={}; return ordre(trier(filtrer(out.filter(l=>vus[l.k]?false:(vus[l.k]=1)))));
+  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
+    const eu=r.err&&r.err.urnes, el=r.err&&r.err.liste;
+    if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés");
+    SEMA=eu||el?null:semaineDe(r.lignes); }               // compte partiel = pas de compte
+  catch(e){ ERR.push("familles"); SEMA=null; }
+  const SRC=[["g",WB_GMU,"DossiersGravures","EtapesGravure"],["m",WB_GMU,"DossiersMedaillons","EtapesMedaillon"],
+             ["k",WB_KES,"Monuments","ChoixEtapeMonument"],["k",WB_KES,"MonumentsAutres","ChoixEtapeMonument"],["k",WB_KES,"OF",""]];
+  const NOMS={g:"gravures",m:"médaillons",k:"marbrerie"}, listes={};
+  const liste=(wb,n)=>listes[wb+n]||(listes[wb+n]=gx(DRIVE+wb+"/workbook/names/"+n+"/range?$select=values",t).then(j=>(j.values||[]).map(x=>S(x[0])).filter(Boolean)));
+  await Promise.all(SRC.map(async([ty,wb,tb,ln])=>{ try{
+    const [r,pas]=await Promise.all([gx(DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=values,text",t),ln?liste(wb,ln):null]);
+    out.push(...traine(ty,!ln,r,pas));
+  }catch(e){ if(ERR.indexOf(NOMS[ty])<0) ERR.push(NOMS[ty]); } }));
+  return ordre(trier(vus(out)));
 }
 
 // ===================== Dessin =====================
-/* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = reporté à demain · cerclé bleu = la carte du moment */
-function points(){ const r=reportees(), n=FAITS+r+L.length, v=FAITS-ATT; if(!n) return "";
-  const d=[]; for(let i=0;i<Math.min(n,14);i++) d.push(`<i class="${i<v?"f":i<FAITS?"a":i<FAITS+r?"r":i===FAITS+r?"c":""}"></i>`);
-  const txt=L.length?`${FAITS} sur ${n}`:`${FAITS} ${FAITS>1?"faites":"faite"}${r?` · ${r} pour demain`:""}`;
-  return `<div class="dots"><b>Aujourd'hui : ${txt}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`; }
+/* points : vert = fait ET enregistré · cerclé vert = en cours d'enregistrement · gris = remis à plus tard · cerclé bleu = la carte du moment */
+function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT; if(!n) return semaine();
+  const d=[]; for(let i=0;i<Math.min(n,14);i++){ const l=R[i-FAITS]; d.push(`<i class="${i<v?"f":i<FAITS?"a":TARD.has(l.k)?"r":i===FAITS?"c":""}"></i>`); }
+  return `<div class="dots"><b>Aujourd'hui : ${FAITS} sur ${n}</b><span class="d" aria-hidden="true">${d.join("")}</span></div>`+semaine(); }
+function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
+  return `<p class="wk">Cette semaine : ${SEMA?SEMA+(SEMA>1?" familles appelées":" famille appelée"):"aucune famille appelée pour l'instant"}</p>`; }
 function carte(l){ return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
-  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"||l.cat==="fam"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}">Ouvrir le suivi ›</a>`}
+  <div class="acts">${l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"Appelé ✓":"C'est fait ✓"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}">Ouvrir le suivi ›</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
    ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:""}</div>
-  ${l.go==="fait"&&l.src!=="appel"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
+  ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
-function chipDe(l){ return l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.cat==="dos"?`<span class="chip o">à finir</span>`:`<span class="chip">famille</span>`; }
-function fini(){ const r=reportees(), net=!r&&!ATT&&!ERR.length;   /* vert seulement si rien n'est reporté, en attente ni illisible */
-  const h=ERR.length?"Une partie n'a pas pu être lue":ATT?"Enregistrement en cours…":r?"Le reste est prévu pour demain":"Tout est à jour";
-  const p=ERR.length?"Rechargez la page dans un instant.":ATT?"Encore un instant.":r?`${FAITS} ${FAITS>1?"faites":"faite"} aujourd'hui · ${r} pour demain. Merci.`:"Plus rien n'attend pour aujourd'hui. Merci.";
-  return `<div class="card done"><div class="ok${net?" v":""}">${ATT?"⏳":"✓"}</div><h2>${h}</h2><p>${esc(p)}</p>
+function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:`<span class="chip">famille</span>`; }
+const fs=n=>n+" "+(n>1?"faites":"faite");
+function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"");
+  let ok="", h, p;
+  if(ATT){ ok=`<div class="ok" style="color:#a1a1a6">⏳</div>`; h="Enregistrement en cours…"; p="Encore un instant."; }
+  else if(ERR.length){ h="Une partie n'a pas pu être lue"; p=`(${ERR.join(", ")}) : la liste peut être incomplète. ${bilan}. Rechargez la page dans un instant ; si cela revient, vérifiez que ce poste est connecté avec contact@.`; }
+  else if(m){ h=bilan; p="Les cartes remises reviendront à la prochaine ouverture de la page."; }
+  else{ ok=`<div class="ok">✓</div>`; h="Tout est à jour"; p=FAITS?bilan+". Plus rien n'attend pour aujourd'hui.":"Plus rien n'attend pour aujourd'hui."; }
+  return `<div class="card done">${ok}<h2>${esc(h)}</h2><p>${esc(p)}</p>
   <h4 style="margin:0 0 10px;color:#6e6e73">Si vous avez 5 minutes</h4>
   <div class="five"><a href="${ROOT}scans.html${suite}">📎 Ranger un scan</a><a href="${ROOT}suivi/${suite}">📋 Regarder les suivis</a><a href="${ROOT}appels/${suite}">📞 Les appels de la semaine</a></div></div>`; }
 function dessiner(){
-  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue (${esc(ERR.join(", "))}). Le reste est juste.</div>`:"";
-  const cur=L[0];
-  $("main").innerHTML=points()+(cur?carte(cur)+(L.length>1?`<div class="ens">Ensuite</div>`+L.slice(1,3).map(l=>rangee(l,chipDe(l))).join("")+`<button class="tous" data-tous>Toute la liste (${L.length}) ↓</button>`:""):fini());
+  $("demoBar").innerHTML=DEMO?`<div class="demo">👀 Exemples inventés : rien n'est lu ni écrit.</div>`:ERR.length?`<div class="demo">Une partie n'a pas pu être lue : ${esc(ERR.join(", "))}. La liste peut être incomplète.</div>`:"";
+  const R=rang(), vis=R.filter(l=>!TARD.has(l.k)), cur=vis[0];
+  $("main").innerHTML=points()+(cur?carte(cur)+(vis.length>1?`<div class="ens">Ensuite</div>`+vis.slice(1,3).map(l=>rangee(l,chipDe(l))).join(""):""):fini());
+  $("tl").hidden=!L.length; $("tlN").textContent="Toute la liste ("+L.length+")";
+  $("tlB").setAttribute("aria-expanded",OUV?"true":"false"); $("tlP").hidden=!OUV;
   const n=c=>L.filter(l=>l.cat===c).length;
   $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
-  $("catL").innerHTML=CAT?(L.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")||`<p class="note">Rien ici.</p>`):"";
-  const ok=FAITS-ATT, rest=L.length+reportees();   /* la barre ne compte que le fait ; un « Plus tard » reste à faire */
-  $("wkN").innerHTML=(SEM+ok)+"<small>réglées"+(rest?" · encore "+rest:"")+"</small>";
-  const tot=SEM+ok+rest+ATT; $("wkB").style.width=(tot?Math.round(100*(SEM+ok)/tot):0)+"%"; }
-function connexion(){ $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
+  $("catL").innerHTML=CAT?(R.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")||`<p class="note">Rien ici.</p>`):""; }
+function connexion(){ $("tl").hidden=true; $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
   $("co").onclick=async()=>{ $("coE").textContent=""; $("co").disabled=true;
     try{ await token(["Files.ReadWrite","Sites.Read.All"],true); go(); }
     catch(e){ $("co").disabled=false; $("coE").textContent=/user_cancelled|popup_window|block/i.test(String(e&&(e.errorCode||e.message)))?"La fenêtre Microsoft s'est fermée ou a été bloquée. Réessayez, et autorisez la fenêtre si on vous le demande.":"Microsoft ne répond pas. Réessayez dans un instant."; } }; }
 
 // ===================== Gestes =====================
-function avant(k){ const i=L.findIndex(l=>l.k===k); if(i>0){ const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); } }
-function plusTard(k){ const pt=mem.get(PLUS_TARD,{}); pt[k]=plusJ(1); Object.keys(pt).forEach(x=>{ if(pt[x]<=jour()) delete pt[x]; }); mem.set(PLUS_TARD,pt);
-  L=L.filter(l=>l.k!==k); dessiner(); }
+function avant(k){ const i=L.findIndex(l=>l.k===k); if(i<0) return; TARD.delete(k); const [x]=L.splice(i,1); L.unshift(x); window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }
+function plusTard(k){ TARD.add(k); dessiner(); }   /* rien n'est gardé : la carte revient au prochain chargement */
 const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":"noté");
-function fait(k){ const l=L.find(x=>x.k===k); if(!l) return;
+async function fait(k,btn){ let l=L.find(x=>x.k===k); if(!l) return;
   if($("msg").dataset.k===k) $("msg").textContent="";   /* on refait le geste qui avait échoué */
+  /* réel : le jeton d'écriture est demandé ICI, dans le clic (la fenêtre Microsoft n'est pas bloquée), avant les 5 s */
+  if(l.src==="appel"&&!DEMO){ if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
+    try{ await token(PFAPPELS.SC.ecrire,true); }
+    catch(e){ if(btn){ btn.disabled=false; btn.textContent="Appelé ✓"; }
+      $("msg").textContent=(l.nom?l.nom+" : ":"")+"pas noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande."; $("msg").dataset.k=k; return; }
+    l=L.find(x=>x.k===k); if(!l) return; }
   if(PEND){ const p=PEND; clearInterval(p.t); PEND=null; ecrire(p.l,true); }   /* un 2e geste pendant les 5 s : le 1er s'enregistre d'abord, jamais ignoré */
   L=L.filter(x=>x.k!==k); FAITS++; ATT++; dessiner();
   let s=5; const t=()=>"✓ "+quoi(l)+" · "+s+" s pour annuler";
@@ -279,26 +308,28 @@ $("undoB").onclick=()=>{ if(!PEND) return; clearInterval(PEND.t); L.unshift(PEND
 async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT").textContent="⏳ Enregistrement…"; }
   let ok=true, msg="Enregistré.";
   try{
-    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=(r.ok?quoi(l):r.msg)+(DEMO?" (exemple, rien n'est écrit)":""); }
+    if(l.src==="appel"){ const r=await PFAPPELS.appele(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)}); ok=r.ok||r.deja; msg=(r.ok?quoi(l):r.msg)+(DEMO?" (exemple, rien n'est écrit)":"");
+      if(r.ok&&SEMA!==null) SEMA++; }
     else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
-    else { const lf=mem.get(LOCFAIT,{}); lf[l.k]=jour(); mem.set(LOCFAIT,lf); msg=DEMO?"Noté sur ce poste (exemple, rien n'est écrit).":"Noté sur ce poste seulement."; }
   }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
   ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
   dessiner();
   if(discret&&ok) return;
   if(!discret||!PEND){ $("undoB").hidden=true; $("undoT").textContent=(ok?"✅ ":"")+msg; $("undo").style.display="flex"; setTimeout(()=>{ if(!PEND) $("undo").style.display="none"; },2600); } }
 document.addEventListener("click",e=>{
-  const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait);
+  const f=e.target.closest("[data-fait]"); if(f) return fait(f.dataset.fait,f);
   const t=e.target.closest("[data-tard]"); if(t) return plusTard(t.dataset.tard);
-  if(e.target.closest("[data-tous]")) return $("tlH").scrollIntoView({behavior:"smooth",block:"start"});
+  if(e.target.closest("#tlB")){ OUV=!OUV; dessiner(); return; }
   const v=e.target.closest("[data-voir]"); if(v) return avant(v.dataset.voir);
   const c=e.target.closest("[data-cat]"); if(c){ CAT=CAT===c.dataset.cat?"":c.dataset.cat; dessiner(); } });
 
 // ===================== Pense-bêtes =====================
 let POUR=plusJ(1);
-$("pbW").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; POUR=plusJ(+b.dataset.q); $("pbD").value="";
-  [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x===b)); });
-$("pbD").addEventListener("change",()=>{ if($("pbD").value){ POUR=$("pbD").value; [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.remove("on")); } });
+const marque=b=>[...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x===b));
+$("pbW").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="pbC"){ $("pbD").hidden=false; marque(b); try{ $("pbD").focus(); $("pbD").showPicker&&$("pbD").showPicker(); }catch(x){} return; }
+  POUR=plusJ(+b.dataset.q); $("pbD").value=""; $("pbD").hidden=true; marque(b); });
+$("pbD").addEventListener("change",()=>{ if($("pbD").value) POUR=$("pbD").value; });
 $("pbT").addEventListener("input",()=>{ $("pbOk").disabled=!S($("pbT").value); });
 $("pbT").addEventListener("keydown",e=>{ if(e.key==="Enter"&&S($("pbT").value)) $("pbOk").click(); });
 $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=mem.get(PB,[]);
@@ -306,10 +337,10 @@ $("pbOk").onclick=()=>{ const txt=S($("pbT").value); if(!txt) return; const P=me
   const j=POUR.split("-").reverse().slice(0,2).join("/");
   $("pbN").textContent=POUR<=jour()?"✓ Noté sur ce poste. Il est dans la liste d'aujourd'hui.":"✓ Noté sur ce poste. Il reviendra ici le "+j+".";
   if(POUR<=jour()){ L.push(pense(P[P.length-1])); dessiner(); }
-  POUR=plusJ(1); $("pbD").value=""; [...$("pbW").querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x.dataset.q==="1")); };
+  POUR=plusJ(1); $("pbD").value=""; $("pbD").hidden=true; marque($("pbW").querySelector('[data-q="1"]')); };
 
 // ===================== Départ =====================
-async function go(){ const r=await charger(); if(r===null){ connexion(); return; } L=r; FAITS=0; ATT=0; dessiner(); }
+async function go(){ ERR=[]; const r=await charger(); if(r===null){ connexion(); return; } L=r; FAITS=0; ATT=0; TARD.clear(); dessiner(); }
 go();
 }
 </script>
