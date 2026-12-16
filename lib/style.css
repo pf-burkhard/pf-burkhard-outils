@@ -2,6 +2,7 @@
    Chargé par les 19 pages, juste avant lib/iphone.css (qui reste le dernier mot au téléphone).
    Tout est sous « @media screen » : l'impression A4 (fiche de mission, Planning, bons, avis, page du défunt) ne bouge pas.
    lib/style.js range chaque bouton dans une famille (data-pf) : principal (bleu plein), secondaire, navigation.
+   16/12/2026 : UN seul bleu plein par écran ; les autres deviennent « bleu très clair » (data-pf-clair).
    « :not(#pf):not(#pf_) » donne à ces règles la priorité sur les styles propres à chaque page, sans « !important » partout. */
 :root{
   --pf-fond:#f5f5f7; --pf-carte:#fff; --pf-encre:#1d1d1f; --pf-gris:#86868b; --pf-trait:#d2d2d7;
@@ -27,6 +28,9 @@
   [data-pf=p]:not(#pf):not(#pf_):hover{background:#0077ed!important}
   [data-pf=s]:not(#pf):not(#pf_){background:#fff!important;color:var(--pf-bleu)!important;border:1px solid var(--pf-trait)!important;box-shadow:none!important}
   [data-pf=s]:not(#pf):not(#pf_):hover{background:var(--pf-bleu-clair)!important}
+  /* 16/12 : les bleus pleins en trop (un seul par écran, lib/style.js) : bleu très clair, texte bleu */
+  [data-pf=s][data-pf-clair]:not(#pf):not(#pf_){background:var(--pf-bleu-clair)!important;color:var(--pf-bleu)!important;border-color:#cfe3fb!important}
+  [data-pf=s][data-pf-clair]:not(#pf):not(#pf_):hover{background:#e3eeff!important}
   /* le choix touché se voit (audit 16/12) */
   [data-pf=s][aria-pressed=true]:not(#pf):not(#pf_),[data-pf=s].on:not(#pf):not(#pf_),[data-pf=s].sel:not(#pf):not(#pf_){background:var(--pf-bleu-clair)!important;border-color:var(--pf-bleu)!important;font-weight:700!important}
   [data-pf=p][data-pf-rond]:not(#pf):not(#pf_),[data-pf=s][data-pf-rond]:not(#pf):not(#pf_){border-radius:980px!important}   /* pastilles de choix : restent rondes */
@@ -35,7 +39,8 @@
   :has(> [data-pf^=seg]):not(#pf):not(#pf_){background:#e9e9ee!important;border-radius:12px!important;border:0!important}
   [data-pf^=seg]:not(#pf):not(#pf_){background:transparent!important;color:var(--pf-encre)!important;border:0!important;border-radius:9px!important;
     font-family:var(--pf-police)!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important}
-  [data-pf=seg-on]:not(#pf):not(#pf_){background:var(--pf-bleu)!important;color:#fff!important}
+  /* 16/12 : le segment choisi = pastille blanche (comme iOS), plus d'aplat bleu */
+  [data-pf=seg-on]:not(#pf):not(#pf_){background:#fff!important;color:var(--pf-bleu)!important;font-weight:700!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
   /* Barre du haut : « ‹ Dossier » et « 🏠 Accueil », même place, même taille, même libellé */
   [data-pf=nav]:not(#pf):not(#pf_){display:inline-flex!important;align-items:center;gap:6px;min-height:var(--pf-bouton-h)!important;box-sizing:border-box;padding:0 14px!important;
     border-radius:var(--pf-rayon-bouton)!important;background:#fff!important;color:var(--pf-bleu)!important;border:1px solid var(--pf-trait)!important;

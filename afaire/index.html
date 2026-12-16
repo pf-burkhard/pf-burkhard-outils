@@ -180,13 +180,13 @@ function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"f
   tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
 /* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
 const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
-const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la marbrerie"]};
+const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la Marbrerie de Keskastel"]};
 /* 16/12/2026 (besoins 5-6, ⭐ A) : info = ce que le mail de relance reprend du tableau (cimetière, date, prestation…) ; f = le fournisseur
    à relancer (lib/relance.js : JS Gravure, Keskastel, DT Céramic, ou personne) → le bouton bleu devient « ✉️ Préparer la relance » */
-function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.PFRELANCE?PFRELANCE.fournisseur(t,{of:i.of,etape:i.etape,action}):null, fn=f?PFRELANCE.F[f].nom:"";
+function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.PFRELANCE?PFRELANCE.fournisseur(t,{of:i.of,etape:i.etape,action}):null, fn=f?(PFRELANCE.F[f].aff||PFRELANCE.F[f].nom):"";   /* 16/12 : « la Marbrerie de Keskastel » */
   return {k:"r:"+t+":"+nom,cat:"tra",ico:"⏳",src:"suivi",nom,t,f,of:!!i.of,cimetiere:i.cimetiere||"",depuis:i.depuis||"",prestation:i.prestation||"",objectif:i.objectif||"",
     titre:action.replace(/^[^\wÀ-ÿ]+/,"").replace(/^en retard de \d+\s*j\s*·\s*/i,"").replace(/^./,c=>c.toUpperCase())+" · "+nom,
-    texte:f?"Le suivi de "+s[1]+" attend "+fn+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part de contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
+    texte:f?"Le suivi de "+s[1]+" attend "+(fn===s[1]?"leur réponse":fn)+". "+(PFRELANCE.F[f].to?"Le mail de relance est déjà prêt : vous le regardez, puis il part de contact@.":"La relance se fait sur leur site : on l'ouvre, puis on la note ici."):"Le suivi de "+s[1]+" attend un geste. On l'ouvre, on fait la relance, on passe l'étape.",
     tags:[["o","⏳ Ça traîne un peu"],["",s[0]+" "+s[1].replace(/^l'|^la |^le /,"").replace(/^./,c=>c.toUpperCase())]],age,go:f?"relance":"ouvrir",
     url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+t+"&tab=late#defunt="+encodeURIComponent(nom)}; }
 /* 16/12/2026 : mission passée dont la fiche retour (papier des porteurs) n'est pas encore reportée (lib/retours.js) */
@@ -294,7 +294,7 @@ function points(){ const R=rang(), n=FAITS+R.length, v=FAITS-ATT-RESTE; if(!n) r
 function semaine(){ if(SEMA===null) return `<div style="height:12px"></div>`;
   return `<p class="wk">Cette semaine : ${SEMA?SEMA+(SEMA>1?" familles appelées":" famille appelée"):"aucune famille appelée pour l'instant"}</p>`; }
 function carteGrise(l){ return `<div class="card gris" aria-live="polite">
-  <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom)}</span></div>
+  <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom==="Keskastel"?"Marbrerie de Keskastel":PFRELANCE.F[l.f].nom)}</span></div>
   <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
   <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button></div></div>`; }
 function carte(l){ return `<div class="card" aria-live="polite">
