@@ -209,7 +209,7 @@ $("date").addEventListener("input",()=>{ if($("date").value){ manuel=false; choi
 $("ouvrir").addEventListener("click",()=>{ if(!$("ouvrir").getAttribute("href")||!window.PFJOURNAL||!$("date").value) return;
   const d=new Date($("date").value+"T12:00"), jj=pad(d.getDate())+"/"+pad(d.getMonth()+1), vus=new Set();
   duJour(d).filter(l=>l.por.length).forEach(l=>{ const k=norm(l.title); if(vus.has(k)) return; vus.add(k);
-    PFJOURNAL.noter({nom:l.title,etape:"PORT",libelle:"Porteurs déclarés à PRESTIM pour le "+jj+" (mail ouvert dans Outlook)",etat:"Info",motif:tous().length+" porteur"+(tous().length>1?"s":"")},{app:()=>app,unique:30}).catch(x=>console.warn("journal",x)); }); });
+    PFJOURNAL.noter({nom:l.title,etape:"PORT",libelle:"Déclaration des porteurs préparée pour le "+jj+" (mail PRESTIM ouvert dans Outlook)",etat:"Info"},{app:()=>app,unique:30}).catch(x=>console.warn("journal",x)); }); });
 
 // ===================== Démarrage =====================
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
