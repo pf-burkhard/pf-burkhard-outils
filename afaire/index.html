@@ -192,8 +192,8 @@ function retard(t,nom,action,age,info){ const s=SUIVIS[t], i=info||{}, f=window.
 /* 16/12/2026 : mission passée dont la fiche retour (papier des porteurs) n'est pas encore reportée (lib/retours.js) */
 function deRetour(m){ const n=Math.max(0,Math.round((Date.parse(jour()+"T12:00:00")-Date.parse(m.jour+"T12:00:00"))/864e5));
   return {k:"rm:"+m.k,cat:"tra",ico:"📋",src:"retour",nom:m.nom,titre:"Reporter la fiche retour · "+m.nom,
-    texte:"Mise en bière "+(n===1?"d'hier":"du "+PFRETOUR.jourTxt(m.jour))+". La fiche est dans la bannette ? On recopie les cases en une minute : scellés, famille, habits.",
-    tags:[["o","📋 Retour de mise en bière"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:n,go:"ouvrir",bouton:"Reporter la fiche ›",
+    texte:m.titre+" "+(n===1?"d'hier":"du "+PFRETOUR.jourTxt(m.jour))+". La fiche est revenue (le bas, plié) ? On recopie les cases en une minute : qui l'a faite, scellés, famille.",
+    tags:[["o","📋 Retour de mission"],["",m.por.length?"Équipe : "+m.por.join(", "):m.titre]],age:n,go:"ouvrir",bouton:"Reporter la fiche ›",
     url:ROOT+"retour/"+(suite?suite+"&":"?")+"m="+encodeURIComponent(m.k)}; }
 function pense(p){ const n=Math.round((Date.now()-Date.parse(p.pour+"T00:00:00"))/864e5);
   return {k:"p:"+p.id,cat:"pb",ico:"📌",src:"pense",p,titre:p.txt,texte:n>0?"Noté pour le "+p.pour.split("-").reverse().slice(0,2).join("/")+".":"Noté pour aujourd'hui.",

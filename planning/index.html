@@ -224,8 +224,8 @@ const jourFiche=d=>d?JOURS[d.getDay()].slice(0,3)+". "+pad(d.getDate())+"/"+pad(
 function fiche(l){   // {nom, url} : la fiche du dossier, choisie d'après l'Info de dossier ; sinon d'après le type de la ligne
   const f=infoDe(l.title), g=groupe(l), por=t=>{ const x=g.find(v=>v.type===t); return x?x.por.join("; "):""; };
   const url=o=>"../fiche-mission.html#"+encodeURIComponent(JSON.stringify(o)), hh=l.start&&!sansHeure(l)?hTxt(hDe(l.start)):"", jj=jourFiche(l.start);
-  if(URN.includes(l.type)) return {nom:"Inhumation d'urne",aide:"La fiche urne, avec le cimetière, l'heure et le porteur choisi.",
-    url:url({m:"urne",n:l.title,rdv:(l.agence||"Behren")+" · ",j:jj,cim:l.lieu||"",h:hh,empl:l.empl||"",tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
+  if(URN.includes(l.type)) return {nom:"Inhumation d'urne",aide:f?"La fiche urne, remplie depuis l'Info de dossier (cimetière, emplacement, téléphone) et le créneau.":"La fiche urne, avec le cimetière, l'heure et le porteur choisi.",
+    url:url(f?{m:"urne",i:Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""])),j:jj,h:hh,cim:l.lieu||"",por:l.por.join("; "),note:l.rem||""}:{m:"urne",n:l.title,rdv:(l.agence||"Behren")+" · ",j:jj,cim:l.lieu||"",h:hh,empl:l.empl||"",tel:l.contact||"",por:l.por.join("; "),note:l.rem||""})};
   if(estSarre(l)) return {nom:"Accompagnement Sarrebruck",aide:"La fiche de l'accompagnant, avec l'heure de crémation.",
     url:url(f?{m:"sarre",i:Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""])),acc:l.acc||""}:{m:"sarre",n:l.title,rdv:jj,creh:hh,acc:l.acc||"",tel:l.contact||""})};
   if(f){ const s=situation(f), i=Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""]));

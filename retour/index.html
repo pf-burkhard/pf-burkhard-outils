@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Retours de mission – Pompes Funèbres BURKHARD</title>
 <!-- 16/12/2026 (Nathan : « on n'a pas de retour de ce qui a été fait par les équipes », scellés, famille, habits).
-     Les porteurs ne touchent pas l'ordinateur : ils cochent une FICHE RETOUR papier sur place et la rendent au bureau.
-     Ici, au bureau : 1) imprimer les fiches retour des missions à venir (ou une fiche vierge), 2) reporter une fiche rendue
-     en 1 écran (même ordre que le papier) → 1 ligne au « Journal dossiers » (Etape RETOUR), visible sur la page du défunt,
-     3) la feuille du tableau de la semaine (une case « fiche rendue » par mission).
+     Les porteurs ne touchent pas l'ordinateur : le RETOUR est la moitié du bas de chaque fiche de mission (fiche-mission.html),
+     ils le cochent sur place, plient la feuille et la rendent au bureau. Ici, au bureau : reporter une fiche rendue
+     en 1 écran (même ordre que le papier) → 1 ligne au « Journal dossiers » (Etape RETOUR), visible sur la page du défunt ;
+     « Qui l'a faite » corrige l'équipe du Planning si elle a changé.
      Les règles et les questions sont dans ../lib/retours.js. ?demo : exemples, rien n'est écrit. ?test=… : lignes « SUPPRIMER TEST ». -->
 <style>
 *{box-sizing:border-box}
@@ -59,8 +59,6 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 .ok{margin:14px 0 0;padding:14px 18px;border-radius:14px;background:#e9f7ed;color:#187a33;font-size:17px;font-weight:600}
 .note{margin:18px 2px 0;color:#6e6e73;font-size:15px}
 .login{padding:28px;text-align:center}.login h2{margin:0 0 8px}
-#imp{display:none}
-@media print{@page{size:A4;margin:0}@page land{size:A4 landscape;margin:0}html,body{background:#fff}main,.pfHome{display:none!important}#imp{display:block}}
 @media (max-width:600px){main{padding:12px 14px 48px}h1{font-size:28px}.seg button{flex:1 1 100%}}
 </style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body>
@@ -70,12 +68,11 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 <small class="pfEye">Pompes Funèbres BURKHARD</small>
 
 <section id="vL">
- <h1>Retours de mise en bière</h1>
- <p class="s">Les porteurs cochent la fiche retour sur place et la posent dans la bannette. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
- <div class="act"><button class="btn p" id="bDemain">🖨️ Fiches retour de demain</button><button class="btn" id="bSem">🖨️ Feuille du tableau</button><button class="btn" id="bVierge">🖨️ Fiche vierge</button></div>
+ <h1>Retours de mission</h1>
+ <p class="s">Le retour est le bas de chaque fiche de mission&nbsp;: les porteurs le cochent sur place, plient la feuille et la rendent. Ici, on la reporte en une minute&nbsp;: elle s'inscrit dans le dossier du défunt.</p>
  <div class="alerte" id="zErr" hidden></div>
  <div id="zA"></div>
- <h2>À venir · fiches à imprimer avec la fiche de mission</h2>
+ <h2>À venir · le retour sort avec la fiche de mission</h2>
  <div class="card list" id="zV"></div>
  <details class="dej" id="dD"><summary>✓ Déjà reportés <span id="nD"></span></summary><div class="card list" id="zD"></div></details>
  <p class="note">Scellés (CGCT L. 2213-14 et R. 2213-45)&nbsp;: obligatoires pour toute crémation, posés devant un policier, un agent de police municipale ou le garde champêtre&nbsp;; pour un transport hors de la commune, nous fermons devant un membre de la famille, sinon devant la police. La fiche le rappelle aux porteurs.</p>
@@ -83,7 +80,6 @@ details.dej summary::-webkit-details-marker{display:none}details.dej summary spa
 
 <section id="vF" hidden></section>
 </main>
-<div id="imp"></div>
 
 <script src="../lib/retours.js"></script>
 <script>
@@ -119,16 +115,14 @@ function ligne(m,o){ o=o||{};
   const sc=m.cremation&&m.secs.includes("meb")?(m.demScel?`<span class="chip b">scellés demandés le ${dmy(m.demScel)}</span>`:`<span class="chip o">scellés : pas de demande vue</span>`):"";
   const sub=[R.jourTxt(m.jour)+(m.heure?" · "+m.heure:""),m.por.join(", ")||"équipe pas encore notée"].join(" · ");
   const fin=o.vue?`<span class="chip ${/⚠️/.test(m.retour.Libelle||"")?"o":"v"}">${/⚠️/.test(m.retour.Libelle||"")?"⚠️ à regarder":"✓ reporté"}</span>`
-    :o.imp?`<span class="btn s" data-imp="${esc(m.k)}">🖨️ Fiche retour</span>`:`<em>›</em>`;
+    :`<em>›</em>`;
   return `<button class="row" data-m="${esc(m.k)}"><div class="rn"><b>${esc(m.nom)}</b><span>${esc(m.titre)}</span><span>${esc(sub)}</span>${sc?`<span style="margin-top:4px">${sc}</span>`:""}${o.vue?`<span>${esc((m.retour.Libelle||"").replace(/^⚠️ /,"").replace(/^Retour de mission : /,""))}</span>`:""}</div>${fin}</button>`; }
 function dessiner(){
   const a=M.filter(m=>!m.retour&&m.jour<=auj&&(DEMO||m.jour>=R.DEBUT)), v=M.filter(m=>m.jour>auj), d=M.filter(m=>m.retour).reverse();
   $("zA").innerHTML=`<h2>${a.length?"⏳ À reporter · fiche rendue ?":"✓ Rien à reporter"}</h2>`+(a.length?`<div class="orange">${a.map(m=>ligne(m)).join("")}</div>`
-    :`<div class="card vide">Toutes les mises en bière passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
-  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mise en bière prévue au Planning pour les 7 prochains jours.</div>`;
+    :`<div class="card vide">Toutes les missions passées ont leur retour. Les nouvelles fiches arrivent dans la bannette.</div>`);
+  $("zV").innerHTML=v.length?v.map(m=>ligne(m,{imp:1})).join(""):`<div class="vide">Aucune mission prévue au Planning pour les 7 prochains jours.</div>`;
   $("nD").textContent=d.length?"("+d.length+")":""; $("zD").innerHTML=d.length?d.map(m=>ligne(m,{vue:1})).join(""):`<div class="vide">Aucun retour reporté pour l'instant.</div>`;
-  const dm=M.filter(m=>m.jour===plus(1)); $("bDemain").textContent="🖨️ Fiches retour de demain"+(dm.length?" ("+dm.length+")":"");
-  $("bDemain").disabled=!dm.length; $("bDemain").title=dm.length?"":"Aucune mission demain au Planning";
 }
 async function charger(interactive){
   try{ const r=await R.lire({demo:DEMO,test:TEST,de:plus(-14),a:plus(7),jeton:sc=>token(sc,interactive)}); M=r.missions;
@@ -138,14 +132,6 @@ async function charger(interactive){
     $("zErr").hidden=false; $("zErr").textContent="Le Planning n'a pas pu être lu ("+(e.message||e)+"). Rechargez la page ; si cela revient, vérifiez que ce poste est connecté avec contact@."; return false; } }
 function connexion(){ $("zA").innerHTML=`<div class="card login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste&nbsp;: ensuite les missions du Planning arrivent toutes seules.</p><button class="btn p" id="co">Se connecter</button></div>`;
   $("co").onclick=async()=>{ $("co").disabled=true; $("co").textContent="Un instant…"; if(!await charger(true)){ $("co").disabled=false; $("co").textContent="Se connecter"; } }; }
-
-// ---------- impression (A4, noir et blanc) ----------
-function imprimer(html){ $("imp").innerHTML=html; setTimeout(()=>{ window.print(); },60); }
-window.addEventListener("afterprint",()=>{ $("imp").innerHTML=""; });
-$("bVierge").onclick=()=>imprimer(R.papier(null));
-$("bDemain").onclick=()=>imprimer(M.filter(m=>m.jour===plus(1)).map(m=>R.papier(m)).join(""));
-$("bSem").onclick=()=>{ const d=new Date(), l=(d.getDay()+6)%7, a=new Date(d); a.setDate(d.getDate()-l); const b=new Date(a); b.setDate(a.getDate()+6);
-  const de=R.ymd(a), fi=R.ymd(b); imprimer(R.feuille(M.filter(m=>m.jour>=de&&m.jour<=fi),"semaine du "+a.getDate()+"/"+String(a.getMonth()+1).padStart(2,"0")+" au "+b.getDate()+"/"+String(b.getMonth()+1).padStart(2,"0"))); };
 
 // ---------- reporter une fiche (même ordre que le papier) ----------
 function ouvrir(k){ const m=M.find(x=>x.k===k); if(!m) return;
@@ -162,10 +148,11 @@ function ouvrir(k){ const m=M.find(x=>x.k===k); if(!m) return;
             <label for="qN" style="margin-top:12px">Nom (si écrit)</label><input id="qN" autocomplete="off"></div><p class="aide">${esc(q.aide||"")}</p>`:"")
         +(q.id==="scel"&&m.demScel?`<p class="aide">Demande à la mairie partie le ${dmy(m.demScel)}.</p>`:""))+`</div>`; });
   if(open) h+=`</div>`;
-  h+=`<div class="sec">Rempli par</div><div class="card"><div class="q"><span class="l">Qui a rempli la fiche ?</span><div class="seg" data-q="par">${m.por.map(p=>`<button type="button" aria-pressed="false" data-v="${esc(p)}">${esc(p)}</button>`).join("")}<button type="button" aria-pressed="false" data-v="Pas écrit">Pas écrit</button></div></div></div>
-    <div class="act" style="margin-top:18px"><button class="btn p" id="bOk">Enregistrer le retour</button><button class="btn" id="bImp1">🖨️ Réimprimer la fiche</button></div><div id="fMsg"></div>`;
+  h+=`<div class="sec">Qui l'a faite</div><div class="card"><div class="q"><span class="l">👷 Qui l'a faite ? <span style="font-weight:400;color:#6e6e73">(touchez chaque nom coché sur la fiche)</span></span><div class="seg multi" id="qPor">${m.por.map(p=>`<button type="button" aria-pressed="false" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+      <label for="qAut" style="margin-top:12px">Autres noms écrits sur la fiche (séparés par une virgule)</label><input id="qAut" autocomplete="off" placeholder="ex. : Paul, Marc"><p class="aide">C'est ce qui est enregistré : le Planning est corrigé tout seul si l'équipe a changé (PRESTIM part de là).</p></div></div>
+    <div class="act" style="margin-top:18px"><button class="btn p" id="bOk">Enregistrer le retour</button></div><div id="fMsg"></div>`;
   $("vF").innerHTML=h; $("vL").hidden=true; $("vF").hidden=false; $("bRet").hidden=false; window.scrollTo(0,0);
-  $("bImp1").onclick=()=>imprimer(R.papier(m)); $("bOk").onclick=enregistrer; }
+  $("bOk").onclick=enregistrer; }
 function voirRetour(m){ const f=m.retour;
   $("vF").innerHTML=`<div class="card rap"><b>${esc(m.nom)}</b><span>${esc(m.titre)} · ${esc(R.jourTxt(m.jour))}</span><span>Reporté le ${dmy(f.Quand)}${f.Par?" par "+esc(f.Par):""}</span></div>
     <div class="card"><div class="q"><span class="l">${esc(f.Libelle||"")}</span><p class="aide" style="font-size:16px;color:#1d1d1f">${esc(String(f.Motif||"").slice(13)).split(" · ").join("<br>")}</p></div></div>
@@ -176,18 +163,20 @@ $("bRet").onclick=fermer;
 async function enregistrer(){ const m=CUR; if(!m) return; const b=$("bOk");
   REP.note=($("qNote")||{}).value||""; REP.scelH=($("qH")||{}).value||""; REP.scelNom=($("qN")||{}).value||"";
   if(REP.scelH) REP.scelH=REP.scelH.replace(":"," h ");
+  REP.faitPar=[...document.querySelectorAll("#qPor button[aria-pressed=true]")].map(x=>x.dataset.p).concat((($("qAut")||{}).value||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean));
   if(!Object.keys(REP).some(k=>String(REP[k]||"").trim())){ $("fMsg").innerHTML=`<div class="alerte">Rien n'est coché : recopiez au moins une case de la fiche.</div>`; return; }
   b.disabled=true; b.textContent="⏳ Enregistrement…";
   try{ const r=await R.ecrire(m,REP,{demo:DEMO,test:TEST,qui:qui(),jeton:sc=>token(sc,true)}); const x=R.resume(m,REP);
     const reste=M.filter(y=>!y.retour&&y.jour<=auj&&(DEMO||y.jour>=R.DEBUT));
     $("fMsg").innerHTML=`<div class="ok">✅ Retour noté dans le dossier de ${esc(m.nom)}${DEMO?" (exemple, rien n'est écrit)":""}.</div>`
+      +(r.planning===true?`<div class="ok" style="background:#eaf3ff;color:#0058b0">👷 Planning corrigé : ${esc(REP.faitPar.join(", "))}.</div>`:r.planning===false?`<div class="alerte">Le Planning n'a pas pu être corrigé : changez l'équipe à la main dans le Planning.</div>`:"")
       +(x.alerte?`<div class="alerte">⚠️ Un point demande votre attention (case orange) : il est marqué « ⚠️ » dans le dossier.</div>`:"")
       +`<div class="act" style="margin-top:14px">${reste.length?`<button class="btn p" data-m="${esc(reste[0].k)}">Fiche suivante : ${esc(reste[0].nom)} ›</button>`:""}<button class="btn" id="bFin">‹ Tous les retours</button></div>`;
     b.hidden=true; $("bFin").onclick=fermer; }
   catch(e){ b.disabled=false; b.textContent="Enregistrer le retour";
     $("fMsg").innerHTML=`<div class="alerte">Pas enregistré (${esc(e.message||e)}). Réessayez ; si la fenêtre Microsoft s'ouvre, autorisez-la.</div>`; } }
 document.addEventListener("click",e=>{
-  const ip=e.target.closest("[data-imp]"); if(ip){ e.stopPropagation(); const m=M.find(x=>x.k===ip.dataset.imp); if(m) imprimer(R.papier(m)); return; }
+  const mp=e.target.closest("#qPor button"); if(mp){ mp.setAttribute("aria-pressed",mp.getAttribute("aria-pressed")==="true"?"false":"true"); return; }
   const s=e.target.closest(".seg button"); if(s){ const g=s.parentNode, k=g.dataset.q, on=s.getAttribute("aria-pressed")!=="true";
     g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false")); if(on) s.setAttribute("aria-pressed","true"); REP[k]=on?s.dataset.v:"";
     if(k==="scel"&&$("scDet")) $("scDet").hidden=REP.scel!=="Oui"; return; }
