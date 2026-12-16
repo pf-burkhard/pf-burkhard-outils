@@ -176,7 +176,7 @@ const STEPS=[
   sum:()=>reposTxt(),
   html:()=>`<label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Autre"])}
    ${d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`},
- {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH),
+ {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH)&&!(trOui()&&!d.tr)&&!(papOui()&&!d.pap),
   sum:()=>[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente":""].filter(Boolean).join(" · "),
   html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00">${hBtns("mebH")}</div></div>
    <label class="l">⚰️ Cercueil (tapez 3 lettres : tal, pal…)</label><div class="ac"><input class="t" data-k="cerc" data-list="CERC" value="${esc(d.cerc)}" placeholder="TALLYS"></div>
@@ -185,9 +185,9 @@ const STEPS=[
    ${d.pf==="Oui"?`<label class="l">🕐 La famille arrive à</label><input class="t" data-k="famA" data-h="1" value="${esc(d.famA)}" placeholder="14:00">`:""}
    <label class="l">👔 Habits</label>${seg("habits",LIEUX_HAB)}
    <label class="l">🚐 Réintégration après la mise en bière ?</label><div class="seg"><button type="button" class="b${trOui()?" on":""}" data-yn="tr" data-v="1">Oui</button><button type="button" class="b${d.tr==="Non"?" on":""}" data-yn="tr" data-v="0">Non</button></div>
-   ${trOui()?`<label class="l">Vers où ?</label><div class="ac"><input class="t" data-k="tr" data-list="LIEUX" value="${esc(d.tr)}" placeholder="église Saint-Rémi, Forbach…"></div>`:""}
+   ${trOui()?`<label class="l">Vers où ?${d.tr?"":` <span style="color:#8a4b00">à remplir</span>`}</label><div class="ac"><input class="t" data-k="tr" data-list="LIEUX" value="${esc(d.tr)}" placeholder="église Saint-Rémi, Forbach…"></div>`:""}
    <label class="l">📄 Papiers à faire ?</label><div class="seg"><button type="button" class="b${papOui()?" on":""}" data-yn="pap" data-v="1">Oui</button><button type="button" class="b${d.pap==="Non"?" on":""}" data-yn="pap" data-v="0">Non</button></div>
-   ${papOui()?`<label class="l">Où sont les papiers ?</label>${seg("pap",LIEUX_HAB)}`:""}
+   ${papOui()?`<label class="l">Où sont les papiers ?${d.pap?"":` <span style="color:#8a4b00">à choisir</span>`}</label>${seg("pap",LIEUX_HAB)}`:""}
    ${d._more||d.soins||d.habil||d.options.length||d.notes?`<label class="l">Soins de conservation</label>${seg("soins",["Oui","Non"])}<label class="l">Habillage</label>${seg("habil",["Oui","Non"])}
      <label class="l">À prévoir</label><div class="seg">${OPTS.map(o=>`<button type="button" class="b${d.options.includes(o)?" on":""}" data-opt="${o}">${o}</button>`).join("")}</div>
      <label class="l">Notes pour l'agence</label><textarea class="t" data-k="notes" placeholder="…">${esc(d.notes)}</textarea>`
@@ -281,7 +281,7 @@ function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTx
 
 // ===================== Saisie =====================
 function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); x.setDate(x.getDate()-1); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
-function setK(k,v,re){ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function setK(k,v,re){ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (Nathan) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 function refreshChips(){ document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); render(); window.scrollTo({top:0,behavior:"smooth"}); });
