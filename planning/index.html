@@ -637,11 +637,12 @@ function conseilles(K){ const f=K.f, c=[]; if(!f) return F==="sar"?["sar"]:F==="
 const dejaPose=(K,k)=>K.L.find(l=>k==="sta"?l.type==="Crémation"&&!estSarre(l):k==="sar"?estSarre(l):k==="inh"?l.type==="Inhumation":k==="urn"?URN.includes(l.type):false);
 function fichesDe(C){ const o=[]; if(C.has("amb")) o.push("amb"); if(C.has("cer")) o.push("i01"); else if(C.has("meb")) o.push("meb");
   if(!C.has("cer")){ if(C.has("sta")) o.push("i02"); if(C.has("inh")) o.push("inh"); } if(C.has("sar")) o.push("sarre"); if(C.has("urn")) o.push("urne"); return o; }
-function ouvrirMission(pre){ if(!PRET){ toast("Le planning n'est pas encore chargé",true); return; }
-  MI={nom:"",C:new Set(),ur:"Inhumation d'urne",v:{}}; const dlg=$("rdv");
-  dlg.innerHTML=`<h2>＋ Nouvelle mission</h2><input id="mN" autocomplete="off" aria-label="Défunt" value="${esc(pre||DEF||"")}"><div class="poS" id="mS"></div><div id="mQ"></div>
+/* 19 h 21 (Nathan) : un clic dans le calendrier ouvre la MÊME fenêtre, jour et heure déjà mis ; jamais d'inhumation au Planning (la case reste pour la fiche) */
+function ouvrirMission(pre,jour,heure){ if(!PRET){ toast("Le planning n'est pas encore chargé",true); return; }
+  MI={nom:"",C:new Set(),ur:"Inhumation d'urne",v:{},at:jour?{j:pad(jour.getDate())+"/"+pad(jour.getMonth()+1),h:heure==null?"":pad(Math.floor(heure))+":"+pad(Math.round((heure%1)*60))}:null}; const dlg=$("rdv");
+  dlg.innerHTML=`<h2>＋ Nouvelle mission${jour?` <span style="color:#0071e3;font-size:20px;font-weight:600">· ${JOURS[jour.getDay()]} ${jour.getDate()} ${MOIS[jour.getMonth()]}${heure!=null?" à "+hTxt(heure):""}</span>`:""}</h2><input id="mN" autocomplete="off" aria-label="Défunt" value="${esc(pre||DEF||"")}"><div class="poS" id="mS"></div><div id="mQ"></div>
    <div class="acts"><button type="button" data-m="non">Annuler</button><button type="button" class="pri" data-m="oui" id="mOk" hidden>🖨️ Faire la fiche de mission ›</button></div>`;
-  $("mN").addEventListener("input",()=>{ MI.nom=""; MI.C=new Set(); MI.v={}; chercherMi(); majMi(); });
+  $("mN").addEventListener("input",()=>{ MI.nom=""; MI.C=new Set(); MI.v={};  chercherMi(); majMi(); });
   dlg.showModal(); const P0=pre||DEF; if(P0){ MI.nom=P0; MI.C=new Set(conseilles(connu(P0)).filter(k=>choixPossibles(connu(P0)).includes(k))); } chercherMi(); majMi(); $("mN").focus(); }
 function chercherMi(){ const v=$("mN").value.trim(), m=norm(v).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...Object.values(INFO).map(f=>f.Title),...LINES.map(l=>l.title)])].filter(Boolean);
   if(MI.nom||!m.length){ $("mS").innerHTML=""; return; }
@@ -651,10 +652,10 @@ function chercherMi(){ const v=$("mN").value.trim(), m=norm(v).split(" ").filter
 function majMi(){ const z=$("mQ"), ok=$("mOk"); if(!MI.nom){ z.innerHTML=""; ok.hidden=true; return; }
   const K=connu(MI.nom), P=choixPossibles(K), st=conseilles(K);
   let h=`<div class="mQt">Quoi ?</div>`+MQ.filter(x=>P.includes(x[0])).map(([k,i,l,c,b])=>`<button type="button" class="mR no-pf${MI.C.has(k)?" on":""}" data-q="${k}" style="--c:#${c};--b:#${b}"><i>${i}</i><span>${esc(l)}</span>${st.includes(k)?"<em>⭐</em>":""}<s>${MI.C.has(k)?"✓":""}</s></button>`).join("");
-  const Q=["sta","sar","inh","urn"].filter(k=>MI.C.has(k));
+  const Q=["sta","sar","urn"].filter(k=>MI.C.has(k));
   if(Q.length){ h+=`<div class="mQt">Quand ?</div>`+Q.map(k=>{ const x=MQ.find(y=>y[0]===k), d=dejaPose(K,k), f=K.f||{}, V=MI.v[k]||(MI.v[k]={j:"",h:"",c:""});
     if(d) return `<div class="mW"><b>${x[1]} ${esc(x[2])}</b><span class="mOkL">✓ ${d.start?JOURS[d.start.getDay()].slice(0,3)+". "+d.start.getDate()+"/"+pad(d.start.getMonth()+1)+(sansHeure(d)?"":" · "+hTxt(hDe(d.start))):"au planning"}</span></div>`;
-    if(!V.init){ V.init=1; if(k==="sta"||k==="sar"){ V.j=String(f.CremaLe||"").replace(/\/\d{4}$/,""); V.h=String(f.CremaA||""); } if(k==="inh"){ V.j=String(f.InhumLe||"").replace(/\/\d{4}$/,""); V.h=String(f.InhumA||""); V.c=String(f.Cimetiere||""); } }
+    if(!V.init){ V.init=1; if(k==="sta"||k==="sar"){ V.j=String(f.CremaLe||"").replace(/\/\d{4}$/,""); V.h=String(f.CremaA||""); } if(MI.at&&!V.j){ V.j=MI.at.j; V.h=MI.at.h; } }
     return `<div class="mW"><b>${x[1]} ${esc(x[2])}</b>${k==="urn"?`<div class="rP">${URQ.map(([t,l])=>`<button type="button" data-ur="${esc(t)}" class="${MI.ur===t?"on":""}">${esc(l)}</button>`).join("")}</div>`:""}
      <div class="mG"><input data-v="${k}" data-c="j" inputmode="numeric" autocomplete="off" aria-label="Le jour" placeholder="📅" value="${esc(V.j)}"><input data-v="${k}" data-c="h" inputmode="numeric" autocomplete="off" aria-label="L'heure" placeholder="⏰" value="${esc(V.h)}">${k==="inh"||k==="urn"?`<input data-v="${k}" data-c="c" list="rCim2" autocomplete="off" aria-label="Cimetière" placeholder="🪦" value="${esc(V.c)}">`:""}</div></div>`; }).join("")
     +`<datalist id="rCim2">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`; }
@@ -671,7 +672,7 @@ $("rdv").addEventListener("click",async e=>{ if(!MI||RDV&&$("rN")) return; const
   if(!a) return; if(a.dataset.m==="non"){ MI=null; $("rdv").close(); return; }
   const K=connu(MI.nom), fi=fichesDe(MI.C); if(!fi.length) return; a.disabled=true;
   try{ let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(x){}
-    for(const k of ["sta","sar","inh","urn"].filter(k=>MI.C.has(k)&&!dejaPose(K,k))){ const V=MI.v[k]||{}, j=lireJ(V.j); if(!j) continue;
+    for(const k of ["sta","sar","urn"].filter(k=>MI.C.has(k)&&!dejaPose(K,k))){ const V=MI.v[k]||{}, j=lireJ(V.j); if(!j) continue;
       const h=heureSimple(String(V.h||"").replace(/:$/,"")); const quand=new Date(j); quand.setHours(h==null?0:Math.floor(h),h==null?0:Math.round((h%1)*60),0,0);
       const cim=String(V.c||"").trim(), lieu=k==="sta"?"Saint-Avold":k==="sar"?"Sarrebruck":window.PFCIM?PFCIM.commune(cim)||cim:cim;
       await poser({nom:MI.nom,type:k==="sta"||k==="sar"?"Crémation":k==="inh"?"Inhumation":MI.ur,quand,lieu,agence:ag,rem:""}); }
@@ -701,9 +702,9 @@ $("tabs").onclick=e=>{ const b=e.target.closest("button"); if(b){ F=b.dataset.f;
 $("und").onclick=e=>{ const mi=e.target.closest("[data-mi]"); if(mi){ ouvrirMission(mi.dataset.mi); return; } const b=e.target.closest("[data-id]"); if(b){ SEL=+b.dataset.id; SMS=false; dessiner(); } };
 $("ag").addEventListener("click",e=>{ const m=e.target.closest(".m"); if(m){ SEL=+m.dataset.id; SMS=false; dessiner(); return; }
   const c=e.target.closest(".col[data-j]"); if(!c||!PRET) return; const g=$("ag")._g, r=c.getBoundingClientRect();
-  const h=Math.max(g.H0,Math.min(g.H0+g.NH-.5,Math.floor((g.H0+(e.clientY-r.top)/r.height*g.NH)*2)/2)); ouvrirPose(g.J[+c.dataset.j],h); });
+  const h=Math.max(g.H0,Math.min(g.H0+g.NH-.5,Math.floor((g.H0+(e.clientY-r.top)/r.height*g.NH)*2)/2)); ouvrirMission(null,g.J[+c.dataset.j],h); });
 $("agL").addEventListener("click",e=>{ const m=e.target.closest(".m"); if(m){ SEL=+m.dataset.id; SMS=false; dessiner(); return; }
-  const b=e.target.closest(".aj"); if(b&&PRET){ const g=$("ag")._g; ouvrirPose(g.J[+b.dataset.j],9); } });
+  const b=e.target.closest(".aj"); if(b&&PRET){ const g=$("ag")._g; ouvrirMission(null,g.J[+b.dataset.j],null); } });
 $("ag").addEventListener("mousemove",e=>{ const c=e.target.closest(".col[data-j]"), g=$("ag")._g; document.querySelectorAll(".ghost").forEach(x=>x.style.display="none");
   if(!c||e.target.closest(".m")||!g) return; const r=c.getBoundingClientRect(), h=Math.max(g.H0,Math.min(g.H0+g.NH-.5,Math.floor((g.H0+(e.clientY-r.top)/r.height*g.NH)*2)/2)), x=c.querySelector(".ghost");
   x.style.display="flex"; x.style.top=`calc(${(h-g.H0)/g.NH*100}% + 2px)`; x.style.height=`calc(${1.5/g.NH*100}% - 4px)`; x.textContent="＋ "+hTxt(h); });
