@@ -575,7 +575,7 @@ function formulaire(){
     else { b.setAttribute("aria-pressed",String(on)); FD[k]=[...P.querySelectorAll("button[aria-pressed=true]")].map(x=>low(x.dataset.v)).join(";"); }
     if(k==="obs") $("fmF").dataset.obs=low(FD.obs);
     garder(); dessinerF(); });
-  const fin=quoi=>{ try{ new BroadcastChannel("pfb_fiche").postMessage({t:"imprimee",nom:FD.n||"",quoi,m:FM,fiche:MODELES[FM].nom,resume:[FD.j,FD.rdv&&"à "+FD.rdv,FD.repos,FD.porMeb&&"porteurs : "+FD.porMeb].filter(Boolean).join(" · ")}); }catch(x){}
+  const fin=quoi=>{ if(window.parent===window) try{ new BroadcastChannel("pfb_fiche").postMessage({t:"imprimee",nom:FD.n||"",quoi,m:FM,fiche:MODELES[FM].nom,resume:[FD.j,FD.rdv&&"à "+FD.rdv,FD.repos,FD.porMeb&&"porteurs : "+FD.porMeb].filter(Boolean).join(" · ")}); }catch(x){}
     try{ if(window.parent!==window) window.parent.postMessage({t:"pfb_fiche_imprimee",m:FM,fiche:MODELES[FM].nom,quoi,d:FD},location.origin); }catch(x){}   // page Fiches mission : Planning + dossier
     $("fMsg").textContent=quoi==="Word"?"✓ Word téléchargé.":D.form?"✓ Imprimé":"✓ Imprimé. Si la page du défunt est ouverte, c'est noté dans le dossier."; };
   $("fPrint").onclick=()=>{ window.print(); fin("papier"); };

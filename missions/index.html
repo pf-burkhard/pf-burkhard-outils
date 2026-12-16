@@ -28,7 +28,7 @@ body.plein .top{display:flex;align-items:center;gap:14px;height:60px;padding:0 2
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .menu .it{width:100%!important;text-align:left;font:inherit;background:#fff!important;border:1px solid #e5e5ea!important;color:#1d1d1f!important;min-height:0!important;box-shadow:none!important;border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer}.menu .it:hover{border-color:#0071e3!important}
 .it i{font-style:normal;font-size:26px;flex:none}.it b{display:block;font-size:17px}.it small{color:#86868b;font-size:13px}
-.it .cs{color:#0071e3;font-size:13px;font-weight:700}
+.it .cs{color:#0071e3;font-size:13px;font-weight:700}.it .fa{color:#166534;font-size:13px;font-weight:700}
 .it[disabled]{opacity:.45;cursor:not-allowed}
 .zone{flex:1;min-width:0}.vide{background:#e9e9ee;border-radius:20px;padding:80px 20px;text-align:center;color:#6e6e73;font-size:18px}
 iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:block}
@@ -86,9 +86,11 @@ let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, 
 async function charger(interactive){
   if(DEMO){ demo(); PRET=true; return; }
   const t=await token(SC_READ,interactive);
-  const [dos,inf,pl]=await Promise.all([tout(G+"Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut)&$top=999",t).catch(()=>[]),
+  const [dos,inf,pl,jou]=await Promise.all([tout(G+"Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut)&$top=999",t).catch(()=>[]),
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
-    tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[])]);
+    tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[]),
+    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Quand)&$top=999",t).catch(()=>[])]);
+  JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; });
@@ -98,7 +100,7 @@ function demo(){   // exemples inventés : rien n'est lu ni écrit
   DOS=[{id:1,Defunt:"Jeanne EXEMPLE",DateDeces:"2026-12-14",TypeObseques:"Crémation"},{id:2,Defunt:"Louis MODÈLE",DateDeces:"2026-12-13",TypeObseques:"Inhumation"},{id:3,Defunt:"Marc ESSAI",DateDeces:"2026-12-10"}];
   INFO={}; INFO[cle("Jeanne EXEMPLE")]={Title:"Jeanne EXEMPLE",Civilite:"Madame",Repos:"Behren",MEBDate:"17/12/2026",MEBHeure:"9h",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Martin, Behren",CeremonieLe:"17/12/2026",CeremonieA:"10h",Obseques:"Crémation",Crema:"Saint-Avold",CremaLe:"17/12/2026",CremaA:"14h",Cercueil:"TALLYS",Options:"fleurs;registre",Famille:"Paul EXEMPLE (fils)",FamilleTel:"06 00 00 00 00"};
   INFO[cle("Louis MODÈLE")]={Title:"Louis MODÈLE",Civilite:"Monsieur",Repos:"Forbach",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"14h",Obseques:"Inhumation",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"15h",MEBDate:"18/12/2026",MEBHeure:"13h"};
-  PLAN=[{id:7,Title:"Jeanne EXEMPLE",TypeInter:"Cérémonie",Quand:"2026-12-17T09:00:00Z",Lieu:"Église Saint-Martin, Behren",Statut:"Prévu"}]; }
+  PLAN=[{id:7,Title:"Jeanne EXEMPLE",TypeInter:"Cérémonie",Quand:"2026-12-17T09:00:00Z",Lieu:"Église Saint-Martin, Behren",Statut:"Prévu"}]; JOU=[{Title:"Louis MODÈLE",Etape:"FM",Motif:"Avant mise en bière",Quand:"2026-12-15T10:00:00Z"}]; }
 const tousNoms=()=>{ const m=new Map(); [...DOS.map(d=>d.Defunt||d.Title),...Object.values(INFO).map(f=>f.Title),...PLAN.map(p=>p.Title)].forEach(n=>{ if(n&&!m.has(cle(n))) m.set(cle(n),n); }); return [...m.values()].sort(); };
 function beauNom(s){ const w=String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").split(" ").filter(Boolean);
   let N=w.filter(x=>x.length>1&&x===x.toUpperCase()&&/\p{Lu}/u.test(x)), P=w.filter(x=>!N.includes(x));
@@ -132,10 +134,15 @@ const GROUPES=[["Le plus souvent",["i01","mbt","mbi"]],["Une mission",["amb","me
 function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.Ceremonie)==="oui", vide=k=>!String(f[k]??"").trim(), meb=!(vide("MEBDate")&&vide("MEBHeure")&&vide("Cercueil"));
   if(/cr[ée]m/i.test(f.Obseques||"")) return cer?"i01":meb?"mbt":"i02";
   if(/inhum/i.test(f.Obseques||"")) return cer?"i01":meb?"mbi":"inh"; return null; }
-let CUR=null;
+let CUR=null, JOU=[];
+// les fiches déjà sorties pour ce défunt (Journal « Fiche de mission sortie », Motif = nom de la fiche)
+const NOMF={amb:"Avant mise en bière",meb:"Mise en bière",i01:"Mise en bière + cérémonie",mbt:"Mise en bière + transfert crématorium",mbi:"Mise en bière + inhumation",inh:"Inhumation",i02:"Transfert crématorium",sarre:"Accompagnement crémation",urne:"Inhumation d'urne"};
+function faite(k){ if(!DEF) return null; const n=norm(NOMF[k]);
+  const l=JOU.filter(f=>cle(f.Title)===cle(DEF.nom)&&(norm(f.Motif)===n||(k==="meb"&&/^fiche de mise en biere/.test(norm(f.Libelle))))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand))[0];
+  if(!l) return null; const d=new Date(l.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1); }
 function menu(){ const c=conseil();
   const L=GROUPES.flatMap(g=>g[1]); if(c) L.sort((a,b)=>(b===c)-(a===c));
-  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${c===k?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
+  $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:c===k?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
   const d={m,form:1,...(i?{i}:{n:DEF.nom})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
@@ -186,7 +193,7 @@ let ENCOURS=false;
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
-  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{});
+  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
     E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a></div>`
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
