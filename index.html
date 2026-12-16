@@ -219,11 +219,11 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   // les missions posées au Planning par quelqu'un d'autre que ce poste
-  async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase().split(" ")[0]; }catch(e){}
+  async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
     var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques)&$top=999", P=[];
     while(u){ var j=await (await fetch(u,{headers:{Authorization:"Bearer "+t}})).json(); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
     return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
-        return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&!(moi&&par.indexOf(moi)===0)&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
+        return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
       .sort(function(x,y){ return Date.parse(y.createdDateTime)-Date.parse(x.createdDateTime); })
       .map(function(it){ return {k:"plan",id:"p-"+it.id,mod:it.createdDateTime,f:it.fields}; }); }catch(e){ return []; } }
   function go(){ (async function(){ try{
@@ -253,7 +253,7 @@ a.pr i.ac{background:none;padding:0;font-weight:500}
   function plan(it){ var f=it.f, d=new Date(f.Quand), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||""), ty=sar?"accompagnement Sarrebruck":String(f.TypeInter||"mission").toLowerCase();
     var h=isNaN(d)?"":JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):"");
     var nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""), q="defunt="+encodeURIComponent(nom)+"&type="+encodeURIComponent(f.TypeInter||"")+(f.Lieu?"&lieu="+encodeURIComponent(f.Lieu):"");
-    return '<div data-id="'+esc(it.id)+'"><i>📅</i><div><b>'+esc(f.SaisiPar||"Quelqu'un")+' a posé : '+esc(nom)+'</b><span>'+esc([ty,h,sar?"":f.Lieu].filter(Boolean).join(" · "))+(/À confirmer/.test(f.Remarques||"")?" · ⏳ à confirmer par la mairie":"")+'</span></div>'
+    return '<div data-id="'+esc(it.id)+'"><i>📅</i><div><b>'+esc(({"M. Burkhard":"Jean BURKHARD","Denis":"Denis LEROY","Nathan":"Nathan PETERMANN","Fabienne":"Fabienne RUBY"})[f.SaisiPar]||f.SaisiPar||"Quelqu'un")+' a posé : '+esc(nom)+'</b><span>'+esc([ty,h,sar?"":f.Lieu].filter(Boolean).join(" · "))+(/À confirmer/.test(f.Remarques||"")?" · ⏳ à confirmer par la mairie":"")+'</span></div>'
       +'<div class="ac"><a class="pr" href="missions/'+suiteQ()+'#'+q+'">🖨️ Faire la fiche</a><button data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">✓ Vu</button></div></div>'; }
   function montrer(L){ L=L.filter(function(it){ return vus[it.id]!==it.mod; });
     box.innerHTML=L.slice(0,4).map(function(it){ if(it.k==="plan") return plan(it); var f=it.f, i={}; CLES.forEach(function(k){ i[k[0]]=f[k[1]]==null?"":f[k[1]]; });

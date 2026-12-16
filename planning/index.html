@@ -21,6 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top #wk{font-size:19px;font-weight:700;min-width:190px;text-align:center}
 .sp{flex:1}.who{color:var(--mute);font-size:13.5px}
 .test{background:#fff7ed;color:#9a3412;border-radius:12px;padding:8px 14px;font-weight:700;margin-top:10px}
+.al[hidden]{display:none!important}
 .al{margin-top:12px;border-radius:14px;padding:11px 16px;font-weight:700;font-size:15.5px;background:#fff1f2;color:#9f1239}
 .al.ok{background:#ecfdf5;color:#166534}.al.no{background:#fff;color:var(--mute);font-weight:600}
 .vw{display:flex;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
@@ -151,7 +152,7 @@ body.attente .top .nb,body.attente .vw{display:none!important}
 </style>
 </head>
 <body>
-<div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Planning</h1><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button><button class="nb rdvB" id="rdvGo" title="Trouver une heure libre et réserver une inhumation">🪦 RDV d'inhumation</button>
+<div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button><button class="nb rdvB" id="rdvGo" title="Poser une mission : accompagnement Sarrebruck, urne, inhumation…">＋ Nouvelle mission</button>
   <span class="sp"></span><span class="who" id="who"></span><button class="nb" id="reload" title="Actualiser">⟳ Actualiser</button><button class="nb" id="print" title="Imprimer le planning de la semaine affichée (ou l'enregistrer en PDF)">🖨 Imprimer le planning</button></div>
 <div id="testBar"></div>
 <div id="pfAgenda"></div><!-- 📅 calendrier Outlook : la petite ligne « autoriser une fois » (lib/agenda.js) -->
@@ -204,7 +205,8 @@ const POSES={
   cer:{t:"⛪ Ajouter une cérémonie",l:["cer","inh","con"]},
   sar:{t:"🚐 Accompagnement Sarrebruck",l:["sar"]},
   urn:{t:"⚱️ Poser une urne",l:URNES},
-  meb:{t:"⚰️ Ajouter une mise en bière",l:["meb","sdc","tra"]}};
+  meb:{t:"⚰️ Ajouter une mise en bière",l:["meb","sdc","tra"]},
+  tra:{t:"🔥 Ajouter un transfert créma",l:["cre","tra"]}};
 const GROUPES={urne:{lab:"Urne",ico:"⚱️",l:URNES},plus:{lab:"Autre…",ico:"➕",l:["sdc","tra","con","aut"],m:MARBRE}};
 const SECOURS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // si la liste des porteurs de l'appli n'est pas lisible
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -262,7 +264,7 @@ function lieuTxt(l){ const L=(l.lieu||"").trim();
   if(l.type==="Crémation") return L||"Crémation";
   if(URN.includes(l.type)) return (l.type==="Inhumation d'urne"?"Urne":l.type)+(L?" · "+L:"");
   return l.type+(L?" · "+L:""); }
-const dansFiltre=l=>!F||(F==="cer"&&["Cérémonie","Convoi","Inhumation"].includes(l.type))||(F==="sar"&&estSarre(l))||(F==="urn"&&URN.includes(l.type))||(F==="meb"&&["Mise en bière","Sortie de corps","Transfert"].includes(l.type));
+const dansFiltre=l=>!F||(F==="tra"&&((l.type==="Crémation"&&!estSarre(l))||l.type==="Transfert"))||(F==="cer"&&["Cérémonie","Convoi","Inhumation"].includes(l.type))||(F==="sar"&&estSarre(l))||(F==="urn"&&URN.includes(l.type))||(F==="meb"&&["Mise en bière","Sortie de corps","Transfert"].includes(l.type));
 const visibles=()=>LINES.filter(l=>l.statut!=="Annulé"&&!suiteDe(l));
 const fin=l=>new Date(l.start.getTime()+duree(l)*3600e3);
 // qui est déjà pris pendant ce créneau (autre mission qui chevauche)
@@ -429,14 +431,15 @@ function dessiner(){
   const PA=[...new Set(QU.flatMap(x=>x.q.filter(n=>!estPrev(x.l,n))))];
   /* D1 (contrôle 16/12) : une mission « 👷 1 sur 2 » (porteurs incomplets) n'est jamais un vert */
   const MQ=LD.filter(l=>etat(l).c==="mid");
-  $("alert").className="al"+(KO.length?"":LD.length&&!PA.length&&!MQ.length?" ok":" no");
+  $("alert").className="al"+(KO.length?"":LD.length&&!PA.length&&!MQ.length?" ok":" no"); $("alert").hidden=!LD.length;   // 18 h 34 (Nathan) : « Demain : rien de prévu » n'apporte rien : on n'affiche pas
   $("alert").textContent=KO.length?"🔴 "+quand+" : il manque "+KO.slice(0,3).map(l=>(estSarre(l)?"l'accompagnant":"les porteurs")+" pour "+l.title+" ("+(estSarre(l)?"accompagnement Sarrebruck":l.type.toLowerCase())+(sansHeure(l)?"":", "+hTxt(hDe(l.start)))+")").join(" · ")+(KO.length>3?" · et "+(KO.length-3)+" autre"+(KO.length>4?"s":""):"")
     :MQ.length?"👷 "+quand+" : il manque encore des porteurs pour "+MQ.slice(0,3).map(l=>l.title+" ("+etat(l).t.replace(/^\S+\s/,"")+")").join(" · ")
     :LD.length?(PA.length?quand+" : "+PP+" personne"+(PP>1?"s":"")+" prévenue"+(PP>1?"s":"")+" sur "+PT+" · à prévenir : "+PA.slice(0,4).join(", ")+(PA.length>4?"…":"")
       :"✅ "+quand+" : tout le monde est prévenu ("+LD.length+" mission"+(LD.length>1?"s":"")+")"):quand+" : rien de prévu";
   // onglets
   const nSar=sem.filter(l=>estSarre(l)&&etat(l).ko).length;
-  $("tabs").innerHTML=[["","Tout"],["cer","⛪ Cérémonies"],["sar","🚐 Accompagnement Sarrebruck"+(nSar?` <em>${nSar}</em>`:"")],["urn","⚱️ Urnes"],["meb","⚰️ Mises en bière"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("");
+  /* 16/12 18 h 34 (Nathan) : dans l'ordre du dossier : mise en bière › cérémonie › accompagnement Sarrebruck › transfert créma › urne */
+  $("tabs").innerHTML=[["","Tout"],["meb","⚰️ Mises en bière"],["cer","⛪ Cérémonies"],["sar","🚐 Accompagnement Sarrebruck"+(nSar?` <em>${nSar}</em>`:"")],["tra","🔥 Transfert créma"],["urn","⚱️ Urnes"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("");
   $("legC").textContent="Un clic sur un créneau = "+(F==="urn"?"poser une urne":"ajouter au planning");
   // sans date
   const SD=V.filter(l=>!l.start&&l.statut==="Prévu"&&dansFiltre(l));
@@ -480,7 +483,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(sar?"Accompagnement Sarrebruck":l.type)}</span>
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
-   ${NOUV===l.id?`<div class="nouv" role="status"><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`
+   ${NOUV===l.id?`<div class="nouv no-pf" role="status"><a class="go" style="display:block;text-align:center;background:#0071e3;color:#fff;border-radius:14px;padding:16px;font-size:18px;font-weight:700" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`
      :FICHEV===l.id?`<div class="nouv" role="status"><b>La fiche de mission de ${esc(l.title)}</b><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a></div>`:""}
    ${aConf(l)?`<div class="acfB"><b>⏳ À confirmer par la mairie</b>Quand la mairie a dit oui :<br><button data-a="conf">✓ Confirmé par la mairie</button><button data-a="rdvch">Changer l'heure</button></div>`:""}
    ${famBloc(l)}
@@ -556,23 +559,23 @@ function majDispo(){ const T=POSE&&POSE.k&&TY[POSE.k]; if(!T) return; const h=he
    sur la carte, « ✓ Confirmé par la mairie » l'enlève. Rien n'est imposé : toutes les heures restent choisissables. */
 const RDVH=[9,9.5,10,10.5,11,14,14.5,15,15.5,16];
 // 16/12 18 h 23 (Nathan) : dire aussi ce que c'est (inhumation, urne, columbarium, dispersion) ; l'heure se tape simplement (11, 1115, 11h15, 11:15)
-const RDVT=[["Inhumation","🪦","Inhumation"],["Inhumation d'urne","⚱️","Urne en terre"],["Columbarium","⚱️","Columbarium"],["Dispersion","🍃","Dispersion"]];
+const RDVT=[["Sarrebruck","🚐","Accompagnement Sarrebruck"],["Inhumation","🪦","Inhumation"],["Inhumation d'urne","⚱️","Urne en terre"],["Columbarium","⚱️","Columbarium"],["Dispersion","🍃","Dispersion"]];
 function heureSimple(v){ const x=String(v||"").trim().replace(/\s/g,""); let m=x.match(/^(\d{1,2})(?:[h:.](\d{0,2}))?$/i)||x.match(/^(\d{1,2})(\d{2})$/);
   if(!m) return null; const h=+m[1], mi=+(m[2]||0); return h<24&&mi<60?h+mi/60:null; }
 let RDV=null;
 function ouvrirRdv(old){ if(!PRET){ toast("Le planning n'est pas encore chargé",true); return; }
   const auj=jour0(new Date()), J=[]; for(let i=1;J.length<6&&i<14;i++){ const d=addJ(auj,i); if(d.getDay()!==0) J.push(d); }
-  RDV={old:old||null,J,j:old&&old.start?jour0(old.start):J[0],h:null,pap:"",ty:old?old.type:"Inhumation"};
+  RDV={old:old||null,J,j:old&&old.start?jour0(old.start):J[0],h:null,pap:"",ty:old?old.type:(F==="sar"?"Sarrebruck":F==="urn"?"Inhumation d'urne":"Inhumation")};
   if(RDV.j&&!J.some(d=>memeJ(d,RDV.j))) J.unshift(RDV.j);
   const dlg=$("rdv");
-  dlg.innerHTML=`<h2>🪦 ${old?"Changer l'heure de l'inhumation":"Prendre un rendez-vous d'inhumation"}</h2><p class="s">Choisissez le jour : les heures en vert ont l'équipe libre. « Réserver » le pose au Planning, à confirmer par la mairie.</p>
+  dlg.innerHTML=`<h2>${old?"Changer l'heure":"＋ Nouvelle mission"}</h2><p class="s">Choisissez quoi, le défunt et le jour : les heures en vert ont l'équipe libre.</p>
    <label>🕊️ Défunt</label><input id="rN" autocomplete="off" placeholder="Tapez quelques lettres du nom" value="${esc(old?old.title:DEF||"")}"${old?" disabled":""}><div class="poS" id="rS"></div>
-   ${old?"":`<label>⚱️ Quoi ?</label><div class="rP" id="rT">${RDVT.map(([t,i,l])=>`<button type="button" data-ty="${esc(t)}" class="${t==="Inhumation"?"on":""}">${i} ${esc(l)}</button>`).join("")}</div>`}
-   <label>🪦 Cimetière</label><input id="rC" list="rCim" autocomplete="off" placeholder="Tapez 3 lettres : Beh…" value="${esc(old?old.lieu:"")}"${old?" disabled":""}><datalist id="rCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+   ${old?"":`<label>⚱️ Quoi ?</label><div class="rP" id="rT">${RDVT.map(([t,i,l])=>`<button type="button" data-ty="${esc(t)}" class="${t===RDV.ty?"on":""}">${i} ${esc(l)}</button>`).join("")}</div>`}
+   <div id="rCw"><label>🪦 Cimetière</label><input id="rC" list="rCim" autocomplete="off" placeholder="Tapez 3 lettres : Beh…" value="${esc(old?old.lieu:"")}"${old?" disabled":""}><datalist id="rCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
    <label>📅 Le jour</label><div class="rJ" id="rJ"></div>
    <label>⏰ L'heure <span style="font-weight:500;color:#6e6e73">· vert = 4 porteurs libres, rien d'autre en même temps</span></label><div class="rH" id="rH"></div>
    <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="color:#6e6e73;font-size:15px;white-space:nowrap">Une autre heure :</span><input id="rA" inputmode="numeric" autocomplete="off" placeholder="ex. 1115 ou 11h15" style="max-width:220px"></div>
-   ${old?"":`<label>Qui s'occupe des papiers ?</label><div class="rP" id="rP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div>`}
+   ${old?"":`<div id="rPw"><label>Qui s'occupe des papiers ?</label><div class="rP" id="rP">${PAPIERS.map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`}
    <div class="acts"><button type="button" data-a="non">Annuler</button><button type="button" class="pri" data-a="oui" id="rOk" disabled>Choisissez une heure</button></div>`;
   $("rN").addEventListener("input",()=>{ const m=norm($("rN").value).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...LINES.map(l=>l.title)])];
     const r=m.length?tous.filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,5):[];
@@ -589,9 +592,10 @@ function majRdv(){ if(!RDV) return; const R=RDV;
   $("rJ").innerHTML=R.J.map((d,i)=>`<button type="button" data-j="${i}" class="${memeJ(d,R.j)?"on":""}">${JOURS[d.getDay()].slice(0,3)}. ${d.getDate()}</button>`).join("");
   const hs=RDVH.includes(R.h)||R.h==null?RDVH:[...RDVH,R.h].sort((a,b)=>a-b);
   $("rH").innerHTML=hs.map(h=>{ const c=creneau(R.j,h,R.old); return `<button type="button" data-h="${h}" class="${R.h===h?"on":c.c}">${hTxt(h)}<small>${R.h===h?"choisi":esc(c.t)}</small></button>`; }).join("");
-  const ok=$("rOk"), nom=$("rN").value.trim(), cim=$("rC").value.trim();
+  const sar=R.ty==="Sarrebruck"; if($("rCw")) $("rCw").hidden=sar||!!R.old&&false; if($("rPw")) $("rPw").hidden=sar;
+  const ok=$("rOk"), nom=$("rN").value.trim(), cim=sar?"Sarrebruck":$("rC").value.trim();
   ok.disabled=R.h==null||!nom||!cim;
-  ok.textContent=R.h==null?"Choisissez une heure":!nom?"Il manque le défunt":!cim?"Il manque le cimetière":(R.old?"Déplacer à ":"Réserver "+(RDVT.find(x=>x[0]===R.ty)||[,,""])[2].toLowerCase()+" · ")+JOURS[R.j.getDay()].slice(0,3)+". "+R.j.getDate()+" à "+hTxt(R.h)+" · "+(window.PFCIM?PFCIM.commune(cim)||cim:cim); }
+  ok.textContent=R.h==null?"Choisissez une heure":!nom?"Il manque le défunt":!cim?"Il manque le cimetière":(R.old?"Déplacer à ":"Réserver "+(RDVT.find(x=>x[0]===R.ty)||[,,""])[2].toLowerCase()+" · ")+JOURS[R.j.getDay()].slice(0,3)+". "+R.j.getDate()+" à "+hTxt(R.h)+(sar?"":" · "+(window.PFCIM?PFCIM.commune(cim)||cim:cim)); }
 $("rdvGo").onclick=()=>ouvrirRdv(null);
 $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R) return; const j=e.target.closest("[data-j]"), h=e.target.closest("[data-h]"), pp=e.target.closest("[data-pap]"), n=e.target.closest("#rS [data-nom]"), a=e.target.closest("[data-a]");
   if(n){ $("rN").value=n.dataset.nom; $("rS").innerHTML=""; majRdv(); return; }
@@ -602,9 +606,9 @@ $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R) return; const j
   if(!a) return; if(a.dataset.a==="non"){ $("rdv").close(); return; }
   if(a.disabled) return; const quand=new Date(R.j); quand.setHours(Math.floor(R.h),Math.round((R.h%1)*60),0,0); a.disabled=true;
   try{ if(R.old){ const l=R.old; if(await ecrire(l,{Quand:quand.toISOString()},{start:quand})){ W=lundi(quand); dessiner(); toast("✅ Déplacé : "+l.title); $("rdv").close(); } else a.disabled=false; return; }
-    const cim=$("rC").value.trim(), lieu=window.PFCIM?PFCIM.commune(cim)||cim:cim;
+    const sar=R.ty==="Sarrebruck", cim=sar?"Sarrebruck":$("rC").value.trim(), lieu=sar?"Sarrebruck":window.PFCIM?PFCIM.commune(cim)||cim:cim;
     let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(x){}
-    await poser({nom:$("rN").value.trim(),type:R.ty||"Inhumation",quand,lieu,agence:ag,rem:[ACF,R.pap?"Papiers : "+R.pap:""].filter(Boolean).join(" · ")}); $("rdv").close(); }
+    await poser({nom:$("rN").value.trim(),type:sar?"Crémation":R.ty||"Inhumation",quand,lieu,agence:ag,rem:sar?"":[ACF,R.pap?"Papiers : "+R.pap:""].filter(Boolean).join(" · ")}); $("rdv").close(); }
   catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
 
 // ===================== Gestes =====================
