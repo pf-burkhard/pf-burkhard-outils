@@ -157,7 +157,7 @@ function i01(d){
   const cer={cols:G20,rows:[
     R(737,T(9,"CÉRÉMONIE",C),V(6,"RDV DÉPÔT",j2,{b:false,fill:CL}),V(5,"À",h2,{b:false,fill:CL})),
     R(737,V(20,"OBSÈQUES DE",d.n,{vs:32})),
-    R(1077,BIG(20,"LIEU DE REPOS",d.dep??(d.tr||d.repos),C)),
+    R(1077,BIG(20,"LIEU DE REPOS",d.dep??((/^non$/i.test(d.tr||"")?"":d.tr)||d.repos),C)),
     R(1020,BIG(14,autre?"CÉRÉMONIE À":"EN L’ÉGLISE DE",autre?d.egl:String(d.egl??"").replace(/^(l['’]\s*)?[ée]glise\s+(de\s+|d['’]\s*)?/i,""),C),BIG(6,"À",d.cer,C,36)),
     ...(()=>{ const cr=String(d.cre??"").trim()&&!String(d.cim??"").trim();       // 16/12 : crémation = pas de croix de remarque
       if(!REMPLI) return [R(396,CASES(10,DUO(d.dons,"Boîte à dons")),CASES(10,DUO(d.croix,"Croix de remarque")))];
@@ -328,7 +328,7 @@ const DEPOT="Behren · ";             // on complète l'heure du rendez-vous dan
 function depuisInfo(m,i,premiere){
   const t=k=>String(i[k]??"").trim(), oui=k=>low(i[k])==="oui", L=(...a)=>a.filter(Boolean).join("\n"), J=(...a)=>a.filter(Boolean).join(" · ");
   const n=[t("civ"),t("nom"),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
-  const repos=({behren:"Chambre funéraire de Behren",forbach:"Salon funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick",autre:""})[low(i.repos)]??t("repos");
+  const repos=({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick",autre:""})[low(i.repos)]??t("repos");
   const cr=/cr[ée]m/i.test(t("obs")), inhu=/inhum/i.test(t("obs"));
   const contact=J(t("fam"),t("tel"));
   const famille=oui("pf")?"Famille présente"+(t("famA")?" à "+heure(t("famA")):"")+(contact?" ("+contact+")":""):contact&&"Famille : "+contact;
