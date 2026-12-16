@@ -91,6 +91,10 @@ async function charger(interactive){
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Quand)&$top=999",t).catch(()=>[])]);
+  /* 16/12 18 h 41 (Nathan) : les prénoms des porteurs (Annuaire de l'appli, « Cache appli » › contacts, groupe Porteurs) pour les proposer dès qu'on tape */
+  tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ const c=ca.find(it=>norm((it.fields||{}).Title)==="contacts"); if(!c) return;
+    const k=Object.keys(c.fields).find(x=>/^json$/i.test(x)), L=JSON.parse(c.fields[k]||"[]").filter(x=>x&&x.g==="Porteurs"&&x.n).map(x=>String(x.n).trim().split(/\s+/)[0]);
+    if(L.length) PRENOMS=[...new Set(L)]; }).catch(()=>{});
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);   // 16/12 : défini AVANT d'être utilisé (sinon « Cannot access 'garde' before initialization » et faux « Se connecter »)
   JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
   DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
@@ -158,7 +162,7 @@ function conseil(){ const f=DEF&&DEF.info; if(!f) return null; const cer=norm(f.
 // toutes les fiches à faire pour ce défunt (⭐ sur chacune)
 function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   if(f&&/cr[ée]m/i.test(f.Obseques||"")&&norm(f.Ceremonie)!=="oui"&&(c==="meb"||(c==="i02"&&faite("meb")))) return ["meb","i02"]; return [c]; }
-let CUR=null, JOU=[], POR="", PLUSX=null;   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+let CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=["Philippe","Pierre","Michel","Freddy","Denis","Nathan"];   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (Nathan : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -180,10 +184,12 @@ function menu(){ const C=conseils();
   $("menu").innerHTML=L.map(k=>{ const [e,n,s]=FI[k]; return `<button type="button" class="it" data-m="${k}"${DEF?"":" disabled"}><i>${e}</i><div><b>${esc(n)}</b>${faite(k)?`<span class="fa">✓ Faite le ${faite(k)}</span>`:C.includes(k)?'<span class="cs">⭐ Conseillée</span>':`<small>${esc(s)}</small>`}</div></button>`; }).join(""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
-  const d={m,form:1,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Denis","Nathan"]:PRENOMS,...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques;
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
-  $("tN").textContent=DEF.nom; $("tF").textContent=FI[m][0]+" "+FI[m][1]; $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
+  $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (Nathan) : la bonne fiche par défaut, mais on peut la changer ici */
+  $("tF").innerHTML=`<select id="chF" class="no-pf" aria-label="Changer de fiche" style="font:600 16px -apple-system,Arial;padding:8px 12px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f">${GROUPES.flatMap(g=>g[1]).map(k=>`<option value="${k}"${k===m?" selected":""}>${FI[k][0]} ${esc(FI[k][1])}</option>`).join("")}</select>`;
+  $("chF").onchange=e=>ouvrir(e.target.value); $("etat").innerHTML=""; document.body.classList.add("plein"); scrollTo(0,0); }
 $("ret").onclick=()=>{ document.body.classList.remove("plein"); $("zone").innerHTML=""; CUR=null; };
 
 // ===================== À l'impression : Planning + dossier =====================

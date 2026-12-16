@@ -48,6 +48,7 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 #fmF input,#fmF textarea{width:100%;font:18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:14px 16px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#1d1d1f}
 #fmF textarea{min-height:110px;resize:vertical}#fmF input:focus,#fmF textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
 #fmF .fch{display:flex;flex-wrap:wrap;gap:8px}#fmF .fch button{font:600 16px Arial;padding:12px 16px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;cursor:pointer}
+#fmF .fSug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fmF .fSug[hidden]{display:none}#fmF .fSug button{font:600 15px Arial;padding:10px 14px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;cursor:pointer;text-align:left}#fmF .fSug button:hover{border-color:#0071e3;color:#0071e3}
 #fmF .fch button[aria-pressed=true]{background:#0071e3;border-color:#0071e3;color:#fff}
 #fmF label .dj{font-size:13px;color:#166534;font-weight:700;margin-left:6px}body.dansPage .bar{display:none}@media screen{html.dansPage,html.dansPage body{height:100%;overflow:hidden;margin:0}body.dansPage #fmBox{grid-template-columns:minmax(380px,520px) minmax(0,1fr);gap:0;padding:0;height:100vh}body.dansPage #fmF{position:static;top:auto;max-height:none;height:100vh;overflow:auto;border-radius:0;box-shadow:none;border-right:1px solid #e5e5ea;padding:18px 24px 40px}body.dansPage #out{height:100vh;overflow:auto;padding:24px 0}body.dansPage #out .page{zoom:.85}body.dansPage #fWord,body.dansPage #testBar{display:none!important}}html.dansPage a.pfHome:not(#a):not(#b),html.dansPage #pfRetour:not(#a),html.dansPage #pfdNav:not(#a),html.dansPage body>div[title^="Version d'essai"]{display:none!important}#fmF[data-obs=crémation] .fq[data-si=inh],#fmF[data-obs=inhumation] .fq[data-si=cre]{display:none}
 /* 16/12/2026 16 h 20 (Nathan : « le menu ne doit pas être autant à gauche, sinon ce qui est le plus centré c'est la fiche, et ils vont
@@ -111,7 +112,7 @@ body:has(.chooser){background:#f5f5f7}
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
-<script src="lib/fiche-word.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -515,10 +516,10 @@ const CHAMPS=[["Le défunt"],{k:"n",l:"Obsèques de",e:"🕯️",p:"Madame Prén
   {k:"tel",l:"Téléphone de la personne qui a le pouvoir",e:"📞"},{k:"tr",l:"Réintégration après la mise en bière ?",e:"🚐",ch1:["Non","Oui"],p:"Vers où ? ex. église Saint-Rémi, Forbach"},
   {k:"pap",l:"Papiers à faire ?",e:"📄",ch1:["Non","Oui"],p:"Où ? ex. À Forbach"},
   {k:"note",l:"À savoir",e:"✏️",txt:1,p:"Habits, consignes de la famille…"},
-  ["Qui y va"],{k:"porMeb",l:"Porteurs (séparés par une virgule)",e:"👷",p:"ex. Luc, Noé"}];
+  ["Qui y va"],{k:"porMeb",l:"Porteurs",e:"👷",p:"ex. Luc, Noé"}];
 /* 16/12/2026 14 h 24 (Nathan) : TOUTES les fiches se remplissent comme les bons crémas (page Fiches mission, missions/) :
    les cases à gauche, la fiche en forme à droite. Une liste de cases par fiche ; ch = cases à cocher (« Libellé|valeur »), one = un seul choix. */
-const H_=(k,l,e,p,o)=>({k,l,e,p,...(o||{})}), DEF_=H_("n","Obsèques de","🕯️","Madame Prénom NOM"), TEL_=H_("tel","Téléphone de la famille","📞",""), NOTE_=H_("note","À savoir","✏️","Consignes, habits, papiers…",{txt:1}), POR_=(k="por",l="Porteurs (séparés par une virgule)")=>H_(k,l,"👷","ex. Luc, Noé");
+const H_=(k,l,e,p,o)=>({k,l,e,p,...(o||{})}), DEF_=H_("n","Obsèques de","🕯️","Madame Prénom NOM"), TEL_=H_("tel","Téléphone de la famille","📞",""), NOTE_=H_("note","À savoir","✏️","Consignes, habits, papiers…",{txt:1}), POR_=(k="por",l="Porteurs")=>H_(k,l,"👷","ex. Luc, Noé");
 const FORMS={meb:CHAMPS,
   i01:[["Le défunt"],DEF_,H_("obs","Obsèques","⚱️","",{one:["Crémation","Inhumation"]}),
     ["La mise en bière · rendez-vous au dépôt"],H_("j","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 9 h 00",{demi:1}),
@@ -592,7 +593,59 @@ function formulaire(){
   $("fPrint").onclick=()=>{ window.print(); fin("papier"); };
   $("fPdf").onclick=()=>{ $("fMsg").textContent=D.form?"":"Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF »."; setTimeout(()=>{ window.print(); fin("PDF"); },300); };
   $("fWord").onclick=async()=>{ await word(); fin("Word"); };
-  $("fmF").dataset.obs=low(FD.obs); dessinerF(); }
+  aides(); $("fmF").dataset.obs=low(FD.obs); dessinerF(); }
+/* 16/12/2026 18 h 40 (Nathan) : taper vite. Date : « 17 » → 17/12/26 (Entrée garde, sinon on continue de taper le mois) ;
+   heure : « 9 » + Entrée → 9 h 00 ; lieux : on tape « Behren » ou « Marie » → la liste propose (chambres funéraires, hôpitaux, cimetières de l'Annuaire) ;
+   crématorium : Saint-Avold ou Sarrebruck d'un clic ; plus de « ex. … » dans les cases. */
+const LIEUX_MEB=["Chambre funéraire de Behren","Chambre funéraire de Forbach","Chambre funéraire d'Habsterdick",
+  "Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach","Chambre mortuaire de l'hôpital Lemire, Saint-Avold","Chambre mortuaire de SOS Santé (ex-Hospitalor), Saint-Avold",
+  "Chambre mortuaire de l'hôpital Robert-Pax, Sarreguemines","Chambre mortuaire du CHS, Sarreguemines","Chambre mortuaire de l'hôpital Mercy, Ars-Laquenexy",
+  "Chambre mortuaire de l'hôpital Bel-Air, Thionville","Chambre mortuaire de l'Hôpital Central (CHRU), Nancy","Chambre mortuaire des hôpitaux de Brabois (CHRU), Vandœuvre-lès-Nancy",
+  "Chambre mortuaire de Hautepierre (HUS), Strasbourg","Chambre mortuaire du Nouvel Hôpital Civil (HUS), Strasbourg","Chambre mortuaire de la Robertsau (HUS), Strasbourg"];
+function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const champ=k=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.k===k) return c; return null; };
+  F.querySelectorAll("input[placeholder^='ex.'],textarea[placeholder^='ex.']").forEach(i=>i.placeholder="");
+  const pose=(i,v)=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
+  // dates
+  const futur=(J,M)=>{ const a=new Date(), y=a.getFullYear(); let d=new Date(y,M-1,J); if(d<new Date(y,a.getMonth(),a.getDate()-60)) d=new Date(y+1,M-1,J); return d; };
+  const court=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getFullYear()).slice(2);
+  F.querySelectorAll("input[data-k]").forEach(i=>{ const c=champ(i.dataset.k); if(!c) return;
+    if(c.e==="📅"){ i.inputMode="numeric";
+      i.addEventListener("input",e=>{ if(!/^insert/.test(e.inputType||"")) return; let v=i.value;
+        if(/^\d{2}$/.test(v)&&+v>=1&&+v<=31){ const a=new Date(); let d=new Date(a.getFullYear(),a.getMonth(),+v); if(d<new Date(a.getFullYear(),a.getMonth(),a.getDate()-7)) d=new Date(a.getFullYear(),a.getMonth()+1,+v);
+          i.value=court(d); i.setSelectionRange(3,8); i.dispatchEvent(new Event("input",{bubbles:true})); return; }
+        let m=v.match(/^(\d{1,2})\/(\d{2})$/); if(m&&+m[2]>=1&&+m[2]<=12){ i.value=court(futur(+m[1],+m[2])); i.setSelectionRange(6,8); i.dispatchEvent(new Event("input",{bubbles:true})); return; }
+        m=v.match(/^(\d{2})(\d{2})$/); if(m){ i.value=m[1]+"/"+m[2]; i.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertText"})); } });
+      const fini=()=>{ const v=i.value.trim(); let m=v.match(/^(\d{1,2})$/); if(m&&+m[1]>=1&&+m[1]<=31){ const a=new Date(); pose(i,court(new Date(a.getFullYear(),a.getMonth(),+m[1]))); } };
+      i.addEventListener("blur",fini); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fini(); i.setSelectionRange(i.value.length,i.value.length); } }); }
+    if(c.e==="⏰"){ const fini=()=>{ const h=heure(i.value); if(h&&h!==i.value) pose(i,h); };
+      i.addEventListener("blur",fini); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fini(); } }); } });
+  // listes qui proposent dès qu'on tape
+  const liste=(i,L,fin)=>{ const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+    const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,8);
+      box.innerHTML=R.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join(""); box.hidden=!R.length||(R.length===1&&R[0]===i.value); };
+    i.addEventListener("focus",voir); i.addEventListener("input",voir);
+    i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; if(fin){ const v=fin(i.value); if(v!==i.value) pose(i,v); } },180));
+    box.addEventListener("mousedown",e=>e.preventDefault());
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; pose(i,b.dataset.s); box.hidden=true; i.blur(); }); };
+  ["repos","meb","lev","dep"].forEach(k=>{ const i=F.querySelector(`input[data-k="${k}"]`); if(i) liste(i,LIEUX_MEB); });
+  if(FM==="amb"){ const i=F.querySelector('input[data-k="tr"]'); if(i) liste(i,LIEUX_MEB); }
+  const C=window.PFCIM&&PFCIM.liste||[]; F.querySelectorAll('input[data-k="cim"]').forEach(i=>liste(i,C,v=>window.PFCIM?PFCIM.commune(v):v));
+  // crématorium : un clic
+  F.querySelectorAll('input[data-k="cre"]').forEach(i=>{ const d=document.createElement("div"); d.className="fch f2";
+    d.innerHTML=["Saint-Avold","Sarrebruck"].map(x=>`<button type="button" data-k2="cre" data-v="${x}">${x}</button>`).join(""); i.after(d); i.placeholder=""; }); 
+  // porteurs : « phi » → Philippe (prénoms seulement), plusieurs séparés par une virgule
+  const PN=(Array.isArray(D.pn)&&D.pn.length?D.pn:["Philippe","Pierre","Michel","Freddy","Denis","Nathan"]).map(String);
+  ["por","porMeb","acc"].forEach(k=>{ const i=F.querySelector(`input[data-k="${k}"]`); if(!i) return; i.placeholder="";
+    const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+    const morceaux=()=>i.value.split(",").map(x=>x.trim());
+    const voir=()=>{ const M=morceaux(), q=sans(M[M.length-1]), deja=M.slice(0,-1).map(sans);
+      const R=PN.filter(n=>!deja.includes(sans(n))&&(!q||sans(n).startsWith(q))&&sans(n)!==q);
+      box.innerHTML=R.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join(""); box.hidden=!R.length; };
+    i.addEventListener("focus",voir); i.addEventListener("input",voir); i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; pose(i,i.value.replace(/[,\s]+$/,"")); },180));
+    box.addEventListener("mousedown",e=>e.preventDefault());
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; const M=morceaux(); M[M.length-1]=b.dataset.s;
+      pose(i,M.filter(Boolean).join(", ")+(k==="acc"?"":", ")); i.focus(); voir(); }); }); }
 function garder(){ try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
 function dessinerF(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
   $("out").innerHTML=PAGES.map(hPage).join(""); fit(); $("info").textContent=MODELES[FM].nom+(FD.n?" · "+FD.n:"")+" : la fiche se remplit avec ce que vous tapez à gauche"; }
