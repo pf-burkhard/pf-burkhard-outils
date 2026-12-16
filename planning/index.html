@@ -517,11 +517,8 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
 function famBloc(l){ if(!window.PFRECAP||URN.includes(l.type)) return "";
   const nom=l.title.replace(/^SUPPRIMER TEST\s+/i,""), f=infoDe(l.title), lien=(r)=>`../info-dossier/${TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo":""}#defunt=${encodeURIComponent(nom)}${r?"&recap=1":""}`;
   if(!f) return "";   // 16/12 18 h 58 : pas d'annotation
-  const k={fam:f.Famille,repos:f.Repos,pf:f.PresenceFamille,famA:f.FamilleArrive,type:f.Obseques,cer:f.Ceremonie,cerL:f.CeremonieLieu,cerD:f.CeremonieLe,cerH:f.CeremonieA,crema:f.Crema,crD:f.CremaLe,crH:f.CremaA,cim:f.Cimetiere,inD:f.InhumLe,inH:f.InhumA,mebD:f.MEBDate,mebH:f.MEBHeure};
-  const e=JOU?PFRECAP.etat(JOU,k,x=>norm(x.Title)===norm(l.title)):null, mq=PFRECAP.manque(k);
-  const arr=k.type==="Crémation"&&PFRECAP.arrivee(k.crH)?`<small>Famille au crématorium à ${esc(PFRECAP.arrivee(k.crH))} (40 min avant)</small>`:"";
-  return `<div class="fam"><b>💌 Famille${f.Famille?" · "+esc(String(f.Famille).split(",")[0]):""}</b>${e?`<small class="${e.t==="envoye"?"ok":"re"}">${e.t==="envoye"?"✓ ":"🟠 "}${esc(PFRECAP.texte(e))}</small>`:""}${mq.length?`<small class="re">Il manque : ${esc(mq.join(", "))}</small>`:""}${arr}
-   <a href="${esc(lien(true))}" target="_blank" rel="noopener">${e&&e.t!=="pas"?"💌 Revoir le récap famille ›":"💌 Faire le récap famille ›"}</a></div>`; }
+  /* 16/12 19 h 17 (Nathan) : juste le lien, sans statut ni annotation */
+  return `<a class="go" href="${esc(lien(true))}" target="_blank" rel="noopener">💌 Récap famille ›</a>`; }
 
 // ===================== Ajouter sur un créneau (hors dossier) =====================
 /* 16/12/2026 (retour de Nathan) : la fenêtre suit le filtre actif. « Urnes » → seulement les types d'urne ;
