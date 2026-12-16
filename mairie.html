@@ -495,8 +495,8 @@ async function lireScansRecus(){
   for(const u of [GR+"me/mailFolders",GR+"me/mailFolders/inbox/childFolders"]){ const j=await gx("GET",u+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",t); if(j&&j.value&&j.value[0]){ f=j.value[0].id; break; } }
   if(!f){ SCR=od; return dessinerScR(); }
   const depuis=new Date(Date.now()-7*864e5).toISOString();
-  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories,isRead&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=12",t);
-  const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)&&PFSCANS.mailAMontrer(m)), out=[];
+  const j=await gx("GET",GR+"me/mailFolders/"+encodeURIComponent(f)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=id,receivedDateTime,categories,isRead&$expand=attachments($select=id,name,contentType,isInline)&$orderby=receivedDateTime desc&$top=100",t);   /* essai (copie jetable) : on lit large, on trie, PUIS on garde 12 : sinon 12 scans récents passés par le flux cachent un scan plus ancien pas encore rangé */
+  const L=(j.value||[]).filter(m=>!(m.categories||[]).some(c=>c===CAT_OK||c===CAT_NON)&&PFSCANS.mailAMontrer(m)).slice(0,12), out=[];
   for(const m of L){ const a={value:m.attachments||[]};
     (a.value||[]).filter(x=>!x.isInline&&/pdf/i.test((x.contentType||"")+" "+(x.name||""))).forEach(x=>out.push({id:m.id,att:x.id,recu:m.receivedDateTime,cats:m.categories||[]})); }
   SCR=od.slice(0,20).concat(out); dessinerScR(); }
