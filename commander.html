@@ -86,24 +86,12 @@ var PFBG=(function(){/* PFENVOI v2 */
  async function send(id){var a=acc();if(!a)throw new Error("pas connecté");var t=await app.acquireTokenSilent({scopes:["Mail.Send"],account:a});
   var r=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(id)+"/send",{method:"POST",headers:{Authorization:"Bearer "+t.accessToken}});if(!r.ok)throw new Error("Envoi "+r.status)}
  function xlDate(s){var d=s?new Date(s+"T12:00:00"):new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)}
- function ask(p){return new Promise(function(ok,ko){var e=function(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
-  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:99999;display:grid;place-items:center;padding:16px";
-  var to=TQ?TQ+" (TEST)":String(p.to||"").split(";").map(function(a){try{return decodeURIComponent(a.trim())}catch(_){return a.trim()}}).filter(Boolean).join(", ");
-  ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px;color:#1e2a3a;font:15px/1.45 -apple-system,Segoe UI,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)">'
-   +'<h3 style="margin:0 0 12px;font-size:20px">👀 Aperçu du mail</h3>'+(TQ?'<div style="background:#b00020;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:10px">🧪 MODE TEST : le mail part à '+e(TQ)+'</div>':'')
-   +'<div style="display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin-bottom:10px"><b style="color:#6b7280">De</b><span>'+e(BOX)+'</span><b style="color:#6b7280">À</b><span>'+e(to)+'</span><b style="color:#6b7280">Objet</b><input data-k="s" style="font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:9px" value="'+e(p.subject)+'"></div>'
-   +'<textarea data-k="b" style="width:100%;box-sizing:border-box;min-height:220px;font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:10px">'+e(p.text||"")+'</textarea>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+(p.attachments||[]).map(function(a){return '<span style="background:#f1eee6;border-radius:8px;padding:6px 10px;font-size:14px">📎 '+e(a.Name)+'</span>'}).join("")+'</div>'
-   +'<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px"><button type="button" data-a="no" style="font:inherit;font-size:17px;padding:14px;border-radius:12px;border:1px solid #ddd6c6;background:#fff;cursor:pointer">Annuler</button><button type="button" data-a="go" style="font:inherit;font-size:17px;font-weight:800;padding:14px;border-radius:12px;border:0;background:#0071e3;color:#fff;cursor:pointer">📨 Envoyer depuis contact@</button></div></div>';
-  document.body.appendChild(ov);
-  ov.addEventListener("click",function(ev){var b=ev.target.closest("button[data-a]");if(!b)return;var s=ov.querySelector('[data-k="s"]').value,t=ov.querySelector('[data-k="b"]').value;ov.remove();
-   if(b.dataset.a==="go")ok(Object.assign({},p,{subject:s,text:t,body:html(t)}));else ko(new Error("annulé"))})})}
  async function sendNow(p){var g=await draft(p);try{await send(g.id)}catch(x){console.warn("send",x);try{window.open(g.link,"_blank")}catch(_){}g.sent=false;return g}g.sent=true;return g}
  function show(w,link){if(w&&link){try{w.location.href=link;return}catch(x){}}if(link)window.open(link,"_blank")}
  function close(w){try{if(w)w.close()}catch(x){}}
  function b64(blob){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=ko;r.readAsDataURL(blob)})}
  function html(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}
- return {ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlAvance:xlAvance,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
+ return {box:BOX,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlAvance:xlAvance,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
 <script src="lib/dossiers-appli.js"></script><script src="lib/imprimer.js"></script><script src="lib/navigation.js"></script><script src="lib/qui.js" defer></script><script src="lib/journal.js"></script><script src="lib/tombe.js"></script>
@@ -171,7 +159,7 @@ var PFBG=(function(){/* PFENVOI v2 */
 <p id="msg" role="status"></p>
 </main>
 <div class="voile" id="dlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgX"></p><div class="pi"><button type="button" class="b" id="dNo">Annuler</button><button type="button" class="b p" id="dYes">Oui</button></div></div></div>
-<script src="lib/faits-defunt.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/faits-defunt.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/bon-joint.js"></script>
 <script>
 /* 22/12/2026 (maquette validée par l'agence à 7 h 19) : UNE page pour commander. On coche ✏️ gravure, 🖼️ médaillon, ⚱️ urne ;
    le défunt et la tombe ne se tapent qu'une fois. Remplace gravure.html, medaillon.html et urne.html (qui redirigent ici, ?c=g|m|u).
@@ -369,9 +357,16 @@ const ligne={
 function mail(){const d=defunt(),ci=cimetiere();return {to:CFG.graveurTo||"",subject:`JS Gravure – ${today()} – Gravure – ${[v("nom").toUpperCase(),cap(v("prenom"))].filter(Boolean).join(" ")}`,
   text:PFEQUIPE.salut("gravure")+"\n\n"+(colum()?`Ci-joint une commande de ${plaq().toLowerCase().replace(" – "," ")} pour ${d}, columbarium du cimetière de ${ci}.`:`Ci-joint une demande de gravure pour ${d}`+(ci?`, cimetière de ${ci}.`:"."))+"\n\nMerci beaucoup pour ta réactivité, comme toujours !"}}
 const attendre=async p=>{let n=0;while(!PFBG.ready&&n++<12)await new Promise(r=>setTimeout(r,250));return PFBG.ready};
+/* 23/12/2026 : avant l'envoi, le bon se voit et se corrige dans la fenêtre du mail (lib/bon-joint.js) */
+const joints=async()=>{const L=[{Name:nomBon()+".docx",ContentBytes:await PFBG.b64(buildDocx())}];if(photo)L.push({Name:`Photo – ${defunt()}.jpg`,ContentBytes:photo.du.split(",")[1]});return L};
+async function relireBon(){const m=mail(),av=tout,q=await PFJOINT.ouvrir({a:"JS Gravure",de:PFBG.box,to:DEMO?"personne (exemple)":PFBG.test||m.to.split(";").map(decodeURIComponent).join(", "),test:PFBG.test,sujet:m.subject,texte:m.text,
+   relire:()=>{const x=mail();return {sujet:x.subject,texte:x.text}},fichiers:joints,manque:()=>manques().map(x=>x[0]).join(", "),
+   modifier:{dans:$("f"),champs:()=>{tout=true;voirDef();return [$("gDef"),$("cTom"),$("cGra")]},fin:()=>{tout=av;voirDef()},
+    etat:()=>[photo,photoDossier,photoNeuve],remettre:([p,d,n])=>{if(p!==photo)setPhoto(p&&p.du,p&&p.w,p&&p.h,d);photoNeuve=n}}});
+  return {to:m.to,...q,body:PFBG.html(q.text)}}
 async function envoyer(){if(occupe)return false;const S=["g","m","u"].filter(k=>C[k]&&FAIT[k]!=="ok");if(!S.length){fin();return false}occupe=true;
- try{const n=nomSeul();
-  if(DEMO){if(S.includes("g")){try{await PFBG.ask({...mail(),attachments:[{Name:nomBon()+".docx"}].concat(photo?[{Name:"Photo de la tombe.jpg"}]:[])})}catch(_){say("Rien n'est parti.");return false}}S.forEach(k=>FAIT[k]="ok");fin();return false}
+ try{let n=nomSeul();
+  if(DEMO){if(S.includes("g")){try{await relireBon()}catch(_){say("Rien n'est parti.");return false}}S.forEach(k=>FAIT[k]="ok");fin();return false}
   if(!await attendre()){say("⏳ Microsoft ne répond pas encore : recliquez dans un instant, rien n'est perdu.",true);return false}
   if(!PFBG.acc()){say("🔑 Connexion à contact@ (une seule fois)…");PFBG.login((m,e)=>say(m,e));return false}
   /* déjà au suivi ? (un mail déjà parti ne repose pas la question) */
@@ -380,8 +375,10 @@ async function envoyer(){if(occupe)return false;const S=["g","m","u"].filter(k=>
   catch(x){console.warn("xl",x);say("⚠️ Le tableau de suivi ne répond pas : rien n'est parti. Recliquez dans 1 minute.",true);return false}
   if(deja.length&&!await demander("Déjà commandé",n+" est déjà au suivi : "+deja.map(k=>NOMT[k]).join(", ")+".","Commander encore")){say("Rien n'est parti : "+n+" est déjà au suivi.");return false}
   if(S.includes("g")&&!FAIT.g){
-   const att=[{Name:nomBon()+".docx",ContentBytes:await PFBG.b64(buildDocx())}];if(photo)att.push({Name:`Photo – ${defunt()}.jpg`,ContentBytes:photo.du.split(",")[1]});
-   say("");let q,g;try{q=await PFBG.ask({...mail(),attachments:att})}catch(_){say("Rien n'est parti, rien n'est noté.");return false}
+   say("");let q,g;try{q=await relireBon()}catch(_){say("Rien n'est parti, rien n'est noté.");return false}
+   if(nomSeul()!==n){n=nomSeul();let d;   /* le nom a été corrigé dans la fenêtre : même contrôle pour le nouveau nom */
+    try{d=await PFBG.xlHas(TB.g,n)||(nee()&&await PFBG.xlHas(TB.g,defunt()))}catch(x){console.warn("xl",x);say("⚠️ Le tableau de suivi ne répond pas : rien n'est parti. Recliquez dans 1 minute.",true);return false}
+    if(d&&!await demander("Déjà commandé",n+" est déjà au suivi : gravure.","Commander encore")){say("Rien n'est parti : "+n+" est déjà au suivi.");return false}}
    say("⏳ Envoi en cours…");
    try{g=await PFBG.draft(q)}catch(x){console.warn("Graph",x);say("⚠️ Le mail n'a pas pu être préparé : rien n'est parti. Recliquez dans un instant.",true);return false}
    try{await PFBG.send(g.id)}catch(x){console.warn("send",x);FAIT.g="outlook";toucher();try{window.open(g.link,"_blank")}catch(_){}
