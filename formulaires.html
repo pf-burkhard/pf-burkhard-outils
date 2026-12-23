@@ -72,24 +72,12 @@ var PFBG=(function(){/* PFENVOI v2 */
  async function send(id){var a=acc();if(!a)throw new Error("pas connecté");var t=await tok(["Mail.Send"],a);
   var r=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(id)+"/send",{method:"POST",headers:{Authorization:"Bearer "+t.accessToken}});if(!r.ok)throw new Error("Envoi "+r.status)}
  function xlDate(s){var d=s?new Date(s+"T12:00:00"):new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)}
- function ask(p){return new Promise(function(ok,ko){var e=function(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
-  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:99999;display:grid;place-items:center;padding:16px";
-  var to=TQ?TQ+" (TEST)":String(p.to||"").split(";").map(function(a){try{return decodeURIComponent(a.trim())}catch(_){return a.trim()}}).filter(Boolean).join(", ");
-  ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px;color:#1e2a3a;font:15px/1.45 -apple-system,Segoe UI,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)">'
-   +'<h3 style="margin:0 0 12px;font-size:20px">👀 Aperçu du mail</h3>'+(TQ?'<div style="background:#b00020;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:10px">🧪 MODE TEST : le mail part à '+e(TQ)+'</div>':'')
-   +'<div style="display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin-bottom:10px"><b style="color:#6b7280">De</b><span>'+e(BOX)+'</span><b style="color:#6b7280">À</b><span>'+e(to)+'</span><b style="color:#6b7280">Objet</b><input data-k="s" style="font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:9px" value="'+e(p.subject)+'"></div>'
-   +'<textarea data-k="b" style="width:100%;box-sizing:border-box;min-height:220px;font:inherit;border:1px solid #ddd6c6;border-radius:10px;padding:10px">'+e(p.text||"")+'</textarea>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+(p.attachments||[]).map(function(a){return '<span style="background:#f1eee6;border-radius:8px;padding:6px 10px;font-size:14px">📎 '+e(a.Name)+'</span>'}).join("")+'</div>'
-   +'<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px"><button type="button" data-a="no" style="font:inherit;font-size:17px;padding:14px;border-radius:12px;border:1px solid #ddd6c6;background:#fff;cursor:pointer">Annuler</button><button type="button" data-a="go" style="font:inherit;font-size:17px;font-weight:800;padding:14px;border-radius:12px;border:0;background:#0071e3;color:#fff;cursor:pointer">📨 Envoyer depuis contact@</button></div></div>';
-  document.body.appendChild(ov);
-  ov.addEventListener("click",function(ev){var b=ev.target.closest("button[data-a]");if(!b)return;var s=ov.querySelector('[data-k="s"]').value,t=ov.querySelector('[data-k="b"]').value;ov.remove();
-   if(b.dataset.a==="go")ok(Object.assign({},p,{subject:s,text:t,body:html(t)}));else ko(new Error("annulé"))})})}
  async function sendNow(p){var g=await draft(p);try{await send(g.id)}catch(x){console.warn("send",x);try{window.open(g.link,"_blank")}catch(_){}g.sent=false;return g}g.sent=true;return g}
  function show(w,link){if(w&&link){try{w.location.href=link;return}catch(x){}}if(link)window.open(link,"_blank")}
  function close(w){try{if(w)w.close()}catch(x){}}
  function b64(blob){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=ko;r.readAsDataURL(blob)})}
  function html(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}
- return {tok:tok,ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
+ return {box:BOX,tok:tok,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
 <link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/cimetieres.js"></script><script src="lib/gestes.js"></script><script src="lib/imprimer.js"></script><script src="lib/defunt-bloc.js" defer></script><script src="lib/nom-cherche.js"></script><script src="lib/sarrebruck.js"></script><script src="lib/fiche-bon.js"></script><style id="styleNecro">[hidden]{display:none!important}/* 15/12 : même allure que la page Nécro & avis (grand titre, cartes, plein écran) */
@@ -195,13 +183,17 @@ function goField(names){for(const n of names)for(const o of (fobj[n]||[])){const
 function body(f,n){if(f.body)return f.body.replace("{n}",n);
  return `Bonjour,\n\n${f.phrase.replace("{n}",n)}\nUne question ? Appelez-nous au ${f.id==="sbr"?"+33 3 87 87 00 21":"03 87 87 00 21"}.\n\nMerci beaucoup et belle journée !`}
 $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.toR){say("⚠️ Adresse de "+f.short+" introuvable : rien n'est parti.",true);return}
- const nom=val(f.nom),pre=val(f.prenom);const n=f.prenom.length?[nom.toUpperCase(),cap(pre)].filter(Boolean).join(" "):nom;
- if(!nom||(f.prenom.length&&!pre)){say("✋ Il manque le nom et le prénom du défunt : rien n'est parti.",true);goField(!nom?f.nom:f.prenom);return}
+ const qui=()=>{const nom=val(f.nom),pre=val(f.prenom);return {nom,pre,n:f.prenom.length?[nom.toUpperCase(),cap(pre)].filter(Boolean).join(" "):nom}};
+ const manque=()=>{const x=qui();return !x.nom||(f.prenom.length&&!x.pre)?"le nom et le prénom du défunt":""};
+ if(manque()){say("✋ Il manque le nom et le prénom du défunt : rien n'est parti.",true);goField(!qui().nom?f.nom:f.prenom);return}
  $("bSend").disabled=true;try{
   const d=new Date(),p=x=>String(x).padStart(2,"0"),day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
-  const bytes=await doc.saveDocument();const blob=new Blob([bytes],{type:"application/pdf"});
-  const fname=(f.short+" – "+f.type.split(" / ")[0]+" – "+n).replace(/[\\/:*?"<>|#%]/g," ")+".pdf";
-  let q;try{q=await PFBG.ask({to:f.to==="cfg"?f.toR:f.to,subject:f.short+" – "+day+" – "+f.type+" – "+n,text:body(f,n),attachments:[{Name:fname,ContentBytes:await PFBG.b64(blob)}]})}catch(_){say("Envoi annulé : rien n'est parti.");$("bSend").disabled=false;return}
+  /* 23/12/2026 : le bon se voit et se corrige dans la fenêtre du mail (lib/bon-joint.js) ; c'est ce PDF-là qui part et qui est rangé */
+  let blob,n;const to=f.to==="cfg"?f.toR:f.to,mail=()=>{n=qui().n;return {sujet:f.short+" – "+day+" – "+f.type+" – "+n,texte:body(f,n)}};
+  const fichiers=async()=>{n=qui().n;blob=new Blob([await doc.saveDocument()],{type:"application/pdf"});
+   return [{Name:(f.short+" – "+f.type.split(" / ")[0]+" – "+n).replace(/[\\/:*?"<>|#%]/g," ")+".pdf",ContentBytes:await PFBG.b64(blob)}]};
+  let q;try{q=await PFJOINT.ouvrir({a:f.short,de:PFBG.box,to:PFBG.test||to,test:PFBG.test,...mail(),relire:mail,fichiers,manque,modifier:PFFICHE.connu(f.id)?{champs:()=>[$("fiche")]}:null});q.to=to;q.body=PFBG.html(q.text)}
+  catch(_){say("Envoi annulé : rien n'est parti.");$("bSend").disabled=false;return}
   say("⏳ Envoi en cours…");const g=await PFBG.sendNow(q);
   let ar="";if(f.arch)try{await PFBG.save(PFBG.arch(f.arch,f.short+" – "+f.type.split(" / ")[0],n,"pdf"),blob);ar=" · 📁 copie rangée dans le dossier du défunt (OneDrive)"}catch(x){console.warn(x)}
   if(g.sent){ say((PFBG.test?"🧪 TEST : mail parti chez "+PFBG.test:"✅ Parti chez "+f.dest)+" avec le PDF joint"+ar+"."); if(window.PFGESTES&&f.g==="Marbrerie")PFGESTES.apresBon("bon "+f.short+" envoyé"); }
@@ -231,7 +223,7 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
 // démarrage
 (async()=>{for(let i=0;i<40&&!PFBG.ready;i++)await new Promise(r=>setTimeout(r,150));who();const f=PRE.f&&FORMS.find(x=>x.id===PRE.f);if(f)open(f.id)})();
 </script>
-<script src="lib/navigation.js"></script>
+<script src="lib/navigation.js"></script><script src="lib/bon-joint.js"></script>
 <script>/* 20/12 22 h 51 (règle de navigation unique) : Annuler · Enregistrer · Envoyer en bas, « C'est fait » puis la page du défunt.
    Le bon (PDF) se remplit dans la page ; « Envoyer » est le même envoi qu'avant (📨 Envoyer à …). */
 PFNAV.page({page:"crema",titre:"Bon crématorium",lien:"formulaires.html",sansPartage:true,zone:"main",

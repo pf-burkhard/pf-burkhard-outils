@@ -70,14 +70,6 @@ button.lnk{min-height:0;border:0;background:none;color:var(--mute);font-size:14p
 #ligne{font-size:13px;min-height:60px;font-family:ui-monospace,Menlo,monospace;display:none}
 .dlg{position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:9}
 .dlg.on{display:grid}
-.apx{position:fixed;inset:0;background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;z-index:50}.apx.on{display:grid}
-.apx .box{background:#fff;border-radius:16px;padding:22px 24px;max-width:760px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.apx h3{margin:0 0 12px;font-size:20px}.apx .meta{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:15px;margin-bottom:10px}
-.apx .meta b{color:var(--mute);font-weight:600}.apx input,.apx textarea{width:100%;font:inherit;font-size:15px;border:1px solid #ddd6c6;border-radius:10px;padding:10px}
-.apx textarea{min-height:220px;line-height:1.45}.apx .pj{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.apx .pj span{background:#f1eee6;border-radius:8px;padding:6px 10px;font-size:14px}
-.apx .row{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}.apx .row button{font-size:17px;padding:14px;border-radius:12px;cursor:pointer;border:1px solid #ddd6c6;background:#fff}
-.apx .row .go{background:#0071e3;color:#fff;border-color:#0071e3;font-weight:800}.apx .row .go:disabled{opacity:.5}
-.apx .test{background:#b00020;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;margin-bottom:10px;display:none}
 
 .dlg div{background:#fff;border-radius:12px;padding:22px;max-width:380px;width:100%}.dlg>div{box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .dlg p{margin:0 0 16px;font-weight:600}
@@ -140,7 +132,7 @@ var PFBG=(function(){
  function close(w){try{if(w)w.close()}catch(x){}}
  function b64(blob){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=ko;r.readAsDataURL(blob)})}
  function html(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}
- return {send:send,test:TQ,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
+ return {box:BOX,send:send,test:TQ,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
 <style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><style>#hReg,label.hbtn:has(#openDoc),#regNote{display:none!important}</style><link rel="stylesheet" href="lib/apple.css"><script src="lib/dossiers-appli.js"></script><script src="lib/cimetieres.js"></script><script src="lib/gestes.js"></script><script src="lib/imprimer.js"></script><link rel="stylesheet" href="lib/liste.css"><script src="lib/navigation.js"></script><script src="lib/liste.js" defer></script><script src="lib/qui.js" defer></script><script src="lib/defunt-auto.js" defer></script><script src="lib/defunt-bloc.js" defer></script><link rel="stylesheet" href="lib/nl2.css"><script src="lib/nl2.js" defer></script><style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
@@ -214,11 +206,6 @@ var PFBG=(function(){
 </div>
 <section class="reg" id="reg"><div class="box"><div class="top"><div><h2>🗂 Registre des bons</h2><p class="note" id="regInfo">Chargement…</p></div><div style="flex:1;max-width:340px"><label for="q">🔎 Rechercher un défunt</label><input id="q" placeholder="Nom, prénom ou cimetière"></div><button type="button" id="regX" style="min-height:44px">✕ Fermer</button></div>
 <table class="stack"><thead><tr><th>Défunt</th><th>Cimetière</th><th>Ouverture</th><th>Rempli par</th><th></th></tr></thead><tbody id="regList"></tbody></table></div></section>
-<div class="apx" id="apx"><div class="box"><h3>👀 Aperçu du mail</h3><div class="test" id="apxT"></div>
-<div class="meta"><b>De</b><span>contact@pf-burkhard.fr</span><b>À</b><span id="apxTo"></span><b>Objet</b><input id="apxSub"></div>
-<textarea id="apxBody"></textarea><div class="pj" id="apxPj"></div>
-<div class="row"><button type="button" id="apxNo">Annuler</button><button type="button" class="go" id="apxGo">📨 Envoyer depuis contact@</button></div>
-<p class="note" id="apxMsg" style="margin:10px 0 0"></p></div></div>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="row2"><button type="button" id="dNo">Annuler</button><button type="button" class="main" id="dYes">Oui</button></div></div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -424,25 +411,28 @@ async function mailEml(){render();const m=window.__km||{};const nom=defunt();
 function suiviData(){const p=pr(),o={defunt:(PFBG.test?"⚠️ SUPPRIMER - TEST – ":"")+defunt(),cim:v("cim"),presta:p?p.xl:"",date:v("dInt"),conc:urne()?"":v("conc"),rem:[v("obs"),v("emp")].filter(Boolean).join(" · "),par:v("par")};for(const k in QID)o[QID[k]]=o[k];return o}
 async function noteSuivi(nom){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
  await PFBG.save("6 - MARBRERIE/Marbrerie de KESKASTEL/Bons Keskastel/À noter (ne pas toucher)/"+d.toISOString().slice(0,10)+" – "+String(nom).replace(/[\\/:*?"<>|#%]/g," ")+" – "+Date.now().toString(36)+".json",new Blob([JSON.stringify(suiviData())],{type:"application/json"}));suiviOk=true;$("st1").classList.add("ok")}
+const DEMO=(()=>{try{return /[?&]demo/.test(location.search)||sessionStorage.getItem("pfb_demo")==="1"}catch(e){return false}})(),MARB="contact@lamarbreriedekeskastel.fr";
+/* 23/12/2026 : le bon se voit et se corrige dans la fenêtre du mail (lib/bon-joint.js) */
+const joints=async()=>{const nom=defunt(),L=[{Name:`Bon Keskastel – ${nom}.docx`,ContentBytes:await PFBG.b64(buildDocx())}];if(photo&&photo.du)L.push({Name:`Photo – ${nom}.jpg`,ContentBytes:photo.du.split(",")[1]});if(window.PFPLAN)L.push({Name:PFPLAN.name,ContentBytes:PFPLAN.b64});return L};
+const mail=()=>{render();const m=window.__km||{};return {sujet:m.sub||"",texte:m.body||""}};
+async function preparer(q){try{return await PFBG.draft({to:MARB,subject:q.subject,body:PFBG.html(q.text),attachments:q.attachments})}
+ catch(x){console.warn("Graph",x);x.dire=/pas connect|interaction|login/i.test(String(x))?"🔑 Reconnectez contact@ : fermez cette fenêtre et recliquez sur « Envoyer à la Marbrerie de Keskastel ».":"⚠️ Rien n'est parti (Outlook injoignable). Recliquez dans un instant.";throw x}}
 $("bMail").addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();/* PFENVOI v1 */
- if(!PFBG.app()){say("⏳ Connexion Microsoft en cours de chargement : recliquez dans 2 secondes.",true);return}
- if(!PFBG.acc()){PFBG.login(say);return}
- render();const m=window.__km||{},nom=defunt();
- $("apxTo").textContent=PFBG.test?PFBG.test+" (TEST)":"contact@lamarbreriedekeskastel.fr";$("apxT").style.display=PFBG.test?"block":"none";$("apxT").textContent=PFBG.test?"🧪 MODE TEST : le mail part à "+PFBG.test:"";
- $("apxSub").value=m.sub||"";$("apxBody").value=m.body||"";
- $("apxPj").innerHTML="<span>📝 Bon Keskastel – "+nom+".docx</span>"+(photo&&photo.du?"<span>📷 Photo – "+nom+".jpg</span>":"")+(window.PFPLAN?"<span>🗺️ "+PFPLAN.name+"</span>":"");
- $("apxMsg").textContent="";$("apxGo").disabled=false;$("apx").classList.add("on")},true);
-$("apxNo").addEventListener("click",()=>$("apx").classList.remove("on"));
-$("apxGo").addEventListener("click",async()=>{const b=$("apxGo");if(b.disabled)return;b.disabled=true;$("apxMsg").textContent="⏳ Envoi en cours…";
- const nom=defunt();let g;
- try{const att=[{Name:`Bon Keskastel – ${nom}.docx`,ContentBytes:await PFBG.b64(buildDocx())}];if(photo&&photo.du)att.push({Name:`Photo – ${nom}.jpg`,ContentBytes:photo.du.split(",")[1]});if(window.PFPLAN)att.push({Name:PFPLAN.name,ContentBytes:PFPLAN.b64});
-  g=await PFBG.draft({to:"contact@lamarbreriedekeskastel.fr",subject:$("apxSub").value,body:PFBG.html($("apxBody").value),attachments:att})}
- catch(x){console.warn("Graph",x);b.disabled=false;$("apxMsg").textContent=/pas connect|interaction|login/i.test(String(x))?"🔑 Reconnectez contact@ : fermez cette fenêtre et recliquez sur « Envoyer à la Marbrerie de Keskastel ».":"⚠️ Rien n'est parti (Outlook injoignable). Recliquez dans un instant.";return}
- let sv="";if(!suiviOk){try{await noteSuivi(nom);sv=" · 📊 noté au suivi Marbrerie de Keskastel (tableau + Planning)"}catch(x){console.warn("suivi",x);$("st1").style.display="";sv=" · ⚠️ suivi PAS noté : cliquez « 📊 Ajouter au suivi Keskastel »"}}
- try{await PFBG.send(g.id)}catch(x){console.warn("send",x);$("apx").classList.remove("on");try{window.open(g.link,"_blank")}catch(_){}
+ if(document.querySelector("dialog.pfj"))return;
+ if(!DEMO){if(!PFBG.app()){say("⏳ Connexion Microsoft en cours de chargement : recliquez dans 2 secondes.",true);return}
+  if(!PFBG.acc()){PFBG.login(say);return}}
+ let g,sv="",nom;
+ try{await PFJOINT.ouvrir({a:"la Marbrerie de Keskastel",de:PFBG.box,to:DEMO?"personne (exemple)":PFBG.test||MARB,test:PFBG.test,...mail(),relire:mail,fichiers:joints,manque:()=>checks().filter(x=>!x[1]).map(x=>x[0]).join(", "),
+   modifier:{dans:$("f"),champs:()=>[...$("f").querySelectorAll("fieldset")],etat:()=>photo,remettre:p=>{if(p!==photo)setPhoto(p&&p.du,p&&p.w,p&&p.h)}},
+   envoyer:async q=>{nom=defunt();if(DEMO)return;g=await preparer(q);
+    if(!suiviOk){try{await noteSuivi(nom);sv=" · 📊 noté au suivi Marbrerie de Keskastel (tableau + Planning)"}catch(x){console.warn("suivi",x);$("st1").style.display="";sv=" · ⚠️ suivi PAS noté : cliquez « 📊 Ajouter au suivi Keskastel »"}}
+    try{await PFBG.send(g.id)}catch(x){console.warn("send",x);g.garde=true}}})}
+ catch(_){say("Rien n'est parti.");return}
+ if(DEMO){say("Exemple : rien n'est parti.");return}
+ if(g.garde){try{window.open(g.link,"_blank")}catch(_){}
   say("📝 Envoi direct refusé : le mail est prêt dans Outlook (contact@ › Brouillons), bon joint. Cliquez Envoyer dedans."+sv,true);return}
- $("apx").classList.remove("on");await saveReg();let ar="";try{await PFBG.save(PFBG.arch("11 - APPLI BURKHARD/Bons de commande/Keskastel","Bon Keskastel",nom,"docx"),buildDocx());ar=" · 📁 bon rangé dans le OneDrive"}catch(x){console.warn("archive",x)}
- $("st2").classList.remove("go");$("st2").classList.add("ok");$("st3").classList.add("on");say("✅ Mail parti à la Marbrerie de Keskastel depuis contact@ (Éléments envoyés)"+ar+sv+".",/PAS/.test(sv));if(window.PFGESTES)PFGESTES.apresBon("bon Keskastel envoyé")});
+ await saveReg();let ar="";try{await PFBG.save(PFBG.arch("11 - APPLI BURKHARD/Bons de commande/Keskastel","Bon Keskastel",nom,"docx"),buildDocx());ar=" · 📁 bon rangé dans le OneDrive"}catch(x){console.warn("archive",x)}
+ $("st2").classList.remove("go");$("st2").classList.add("ok");$("st3").classList.add("on");say("✅ Mail parti à la Marbrerie de Keskastel depuis contact@ (Éléments envoyés)"+ar+sv+".",/PAS/.test(sv));if(window.PFGESTES)PFGESTES.apresBon("bon Keskastel envoyé")},true);
 $("bReset").addEventListener("click",()=>{delId=null;$("dlgTxt").textContent="Commencer un nouveau bon ? Le bon en cours reste dans le registre s'il a été enregistré.";$("dYes").textContent="Oui, nouveau bon";$("dlg").classList.add("on")});
 $("dNo").addEventListener("click",()=>$("dlg").classList.remove("on"));
 $("dYes").addEventListener("click",()=>{if(delId){const id=delId;delId=null;$("dlg").classList.remove("on");setLoc(loc().filter(r=>r.id!==id));rows=loc();if(curId===id)curId=null;renderReg();say("Bon retiré du registre.");return}
@@ -513,7 +503,7 @@ PFFAITS.page({nom:"Bon Keskastel",boutons:["bPrint","bMail","bLigne"],
   emp:{lire:"Emplacement",type:"texte",lib:"emplacement"},
   conc:{lire:"Concession",type:"choix",lib:"concession",depuis:function(v){return /nouv|oui/i.test(v)?"Oui":/exist|non/i.test(v)?"Non":""},vers:function(v){return v==="Oui"?"Nouvelle":v==="Non"?"Existante":""}}
  },apres:function(){try{window.dispatchEvent(new Event("pfb-render"))}catch(e){}}})})();</script>
-<script src="lib/saisie-partagee.js"></script>
+<script src="lib/saisie-partagee.js"></script><script src="lib/bon-joint.js"></script>
 <script src="lib/tombe.js"></script>
 <script>/* 21/12/2026 (l'agence : « l'appli reprend toutes les connaissances ») : la photo de la tombe est gardée UNE fois dans le dossier
    du défunt (lib/tombe.js, Défunts › NOM Prénom › Tombe.jpg) : rangée dès qu'on imprime ou envoie le bon, et reprise toute seule
