@@ -78,7 +78,7 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
-<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled>⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
+<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="La semaine de chacun, et le nombre de missions" disabled>📊 Qui a fait quoi</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
 
 <div id="testBar"></div>
 
@@ -206,6 +206,7 @@ function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h)
    [-18,10,"Alice DÉMO","Mise en bière","Behren","Jean, Luc"],[-17,14.5,"Alice DÉMO","Cérémonie",E,"Jean, Paul, Luc, Léo"],[-15,15,"Marie TEST","Inhumation d'urne","Stiring",""],[-12,10,"Yves ESSAI","Mise en bière","Behren","Paul, Jean"],[-11,14,"Yves ESSAI","Cérémonie",E,"Jean, Paul, Marc, Hugo"],
    [-9,11,"Odette MODÈLE","Crémation","Sarrebruck",""],[-6,14.5,"Odette MODÈLE","Mise en bière","Behren","Paul, Camille"],[-4,14.5,"Simon SPÉCIMEN","Cérémonie",E,"Jean, Paul, Luc, Marc"],[-2,10,"Agnès EXEMPLE","Mise en bière","Behren",""]]
    .forEach(([j,h,t,ty,li,po])=>LINES.push(mk(t,ty,at(j,h),li,po)));
+  [[-1,"Voitures","Camille, Léo","08:00"],[-2,"Déchetterie","Hugo","14:00"],[-2,"Démarches","Luc","08:00"],[-9,"Voitures","Léo","08:00"],[0,"Livraison de fleurs","Marc","08:00"]].forEach(([j,n,q,h])=>{ const l=taches(iso(addJ(AUJ,j))).find(x=>x.tache===n); l.q0=q; l.q=q.split(", "); l.h=l.h0=h; });
   unir(); reprendreBrouillon(); }
 
 // ===================== Jours et missions =====================
@@ -235,7 +236,7 @@ function gens(){ const L=PORTEURS.map(x=>({n:court(x),a:x[0],b:x[1]})), aj=(n,b)
   AJ.forEach(n=>aj(n,"")); EQUIPE.forEach(n=>aj(n,LISTE==="ok"?"équipe":"")); LINES.concat(toutesT()).forEach(l=>l.q.forEach(n=>aj(n,LISTE==="ok"?"équipe":""))); return L; }
 /* équilibre : la même personne = une seule clé, qu'elle soit écrite « Jean » ou « Jean DUPONT » */
 const cleP=n=>{ const x=prestim(n); return x?"p"+PORTEURS.indexOf(x):norm(n); };
-const nomP=k=>{ const x=/^p\d+$/.test(k)&&PORTEURS[+k.slice(1)]; if(x) return court(x); for(const l of LINES) for(const n of l.q) if(cleP(n)===k) return n; return k; };
+const nomP=k=>{ const x=/^p\d+$/.test(k)&&PORTEURS[+k.slice(1)]; if(x) return court(x); for(const l of LINES.concat(toutesT())) for(const n of l.q) if(cleP(n)===k) return n; return k; };
 const equilibre=()=>PFEQ.compter(LINES,{cle:cleP,tout:DEMO});
 function heuresT(l){ const h=l.h||hMise(l.jour), lib=HLIB||!HEURES.some(x=>x[0]===h);
   return `<div class="thr no-pf" role="group" aria-label="À partir de">${HEURES.map(([v,n])=>`<button type="button" class="no-pf${!lib&&v===h?" on":""}" data-h="${v}" aria-pressed="${!lib&&v===h}">${n}<small>${hAff(v)}</small></button>`).join("")}${lib?`<input type="text" id="hT" class="no-garde on" inputmode="numeric" autocomplete="off" aria-label="Autre heure" placeholder="10 h 30" value="${HLIB?"":esc(hAff(h))}">`:`<button type="button" class="no-pf" data-hlib>Autre heure</button>`}</div>`; }
@@ -362,9 +363,9 @@ async function envoyer(){
     +'<tr><td></td><td></td><td></td><td></td><td class="nd"><i></i>N <i></i>D</td><td></td></tr>'.repeat(10)+'<tr><td colspan="5" class="to">TOTAL</td><td></td></tr></table></div></div>';
   $("ptg").onclick=()=>{ let p=$("ptgP"); if(!p){ p=document.createElement("div"); p.id="ptgP"; document.body.appendChild(p); } p.innerHTML=feuille; window.print(); }; }
 
-// ===================== ⚖️ Équilibre =====================
+// ===================== 📊 Qui a fait quoi (semaine, puis équilibre) =====================
 // Lecture seule ; « Noter » ouvre l'écran « Qui l'a fait ? », le même que l'accueil et le Planning.
-$("eqB").onclick=()=>PFEQ.ouvrir({lignes:()=>LINES,gens:PORTEURS.map(x=>({k:cleP(court(x)),n:court(x)})),nom:nomP,cle:cleP,tout:DEMO,ferme:()=>dessiner(),
+$("eqB").onclick=()=>PFEQ.ouvrir({lignes:()=>LINES,taches:()=>TLU?toutesT().filter(l=>l.q.length).map(l=>({tache:l.tache,q:l.q,start:new Date(l.jour+"T"+(l.h||"00:00"))})):null,gens:PORTEURS.map(x=>({k:cleP(court(x)),n:court(x)})),nom:nomP,cle:cleP,tout:DEMO,ferme:()=>dessiner(),
   noter:(g,suite)=>PFAFAIT.ouvrir({nom:g[0].title,demo:DEMO,jeton:sc=>token(true,sc),gens:gens().map(x=>x.n),
     groupes:[g.map(l=>({_id:l.id,_l:l,Title:l.title,TypeInter:l.type,Lieu:l.lieu,Quand:l.start.toISOString(),Statut:l.statut,PorteursNoms:l.sar?"":l.q0,Accompagnant:l.sar?l.q0:""}))],
     change:P=>{ P.forEach(p=>{ const l=p._l; l.statut=p.Statut; l.q0=(l.sar?p.Accompagnant:p.PorteursNoms)||""; l.q=PFDEF.noms(l.q0); }); suite(); }})});
