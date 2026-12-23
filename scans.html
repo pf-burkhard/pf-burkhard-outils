@@ -18,9 +18,12 @@
      (lib/scans-source.js) : la page lit d'abord ce dossier (sans limite de jours), Ranger = renommer + déplacer, « Pas à garder » =
      déplacer dans Scans/Pas à garder. Les mails SCAN d'avant le flux restent lus comme avant. ⤢ = le scan en grand, toutes les pages.
      ?test=1 : range dans « Scans/⚠ SUPPRIMER - essais » et ne touche pas au mail. ?demo : exemples inventés, rien n'est lu.
+     24/12/2026 (l'agence : « qu'on puisse scanner et que ça se range tout seul ») : chaque scan est lu DANS l'ordinateur (lib/scan-lecture.js) :
+     le défunt et le papier sont déjà mis, il reste UN bouton pour tous, « ✓ Ranger », et « ↩ Annuler ». Coché d'avance seulement si c'est sûr :
+     nom tapé, un seul défunt de ce nom, décès récent. Sinon « À vérifier », pas coché. Jamais deviné, jamais rangé sans clic. Pas sur téléphone.
      Le nom voyage après le dièse vers « Écrire à la mairie ». Aucun fond sombre. -->
 <script src="lib/dossiers-appli.js"></script>
-<script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script>
+<script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script><script src="lib/scan-lecture.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
@@ -64,7 +67,7 @@ input:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pk{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:980px;padding:8px 14px;font-weight:600;min-height:42px;font-size:15.5px}
 .pk:hover{border-color:#0071e3}
-.pk.on{background:#0071e3;border-color:#0071e3;color:#fff}
+.pk.on{background:#eef5ff;border-color:#0071e3;color:#0071e3}
 .sug{display:grid;gap:6px;margin-top:6px}
 .sug button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:12px;padding:9px 13px;min-height:44px;color:#1d1d1f}
 .sug button:hover{border-color:#0071e3;background:#f5faff}
@@ -89,6 +92,10 @@ input:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
 .coche{position:absolute;left:8px;top:8px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:980px;padding:4px 10px 4px 6px;font-size:13.5px;font-weight:700;color:#0071e3;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:pointer}
 .coche input{width:20px;height:20px;accent-color:#0071e3;margin:0}
 .scan.sel{box-shadow:0 0 0 3px #0071e3,0 4px 16px rgba(0,0,0,.06)}
+.scan.pret{grid-template-columns:auto 70px 1fr auto;align-items:center;gap:16px;padding:12px 18px;margin:0 0 10px}.scan.pret.sel{outline:0;border-color:transparent;box-shadow:none}.scan.pret .pv{width:70px;height:92px}.scan.pret .pv .loupe{display:none}.scan.pret>input{width:26px;height:26px;margin:0;accent-color:#0071e3;cursor:pointer}
+.prT b{display:block;font-size:19px}.prT span{display:block;color:#424245}
+.gr{margin:22px 4px 10px;font-size:17px;font-weight:700;color:#6e6e73}.gr:first-child{margin-top:4px}
+#msg .lien{margin-left:10px;font-size:16px;min-height:44px}
 #lot{position:sticky;top:8px;z-index:50;background:#fff;border:2px solid #0071e3;border-radius:20px;padding:14px 18px;margin:0 0 14px;box-shadow:0 10px 30px rgba(0,113,227,.18)}
 #lot .l1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #lot .l1 b{font-size:19px}
@@ -186,9 +193,12 @@ async function dossierScan(t){
   return null; }
 async function lireScans(){
   if(DEMO){ const h=new Date(); const il=m=>new Date(h.getTime()-m*60000).toISOString();
-    SCANS=[{id:"d1",att:"a",nom:"doc01714320261215094729.pdf",recu:il(12),pages:1,demo:["ACTE DE DÉCÈS","Jeanne EXEMPLE"]},
-           {id:"d2",att:"a",nom:"doc01714420261215101102.pdf",recu:il(55),pages:2,demo:["POUVOIR","Louis ESSAI"]},
-           {id:"d3",att:"a",nom:"doc01714520261214163015.pdf",recu:il(60*20),pages:1,demo:["DÉCLARATION DE DÉCÈS","Marie MODÈLE"]}]; return; }
+    const f=(id,nom,min,titre,qui,lu)=>({id,att:"a",nom,recu:il(min),nb:1,demo:[titre,qui],lira:{n:1,nonLues:[],alertes:[],autre:null,qui:null,papiers:[],...lu}}), J={prenom:"Jeanne",nom:"EXEMPLE"}, M={prenom:"Marie",nom:"MODÈLE"};
+    SCANS=[f("d1","doc0171_001.jpg",12,"DÉCLARATION DE DÉCÈS","Jeanne EXEMPLE",{qui:J,tape:true,papiers:["Déclaration de décès"]}),
+           f("d2","doc0171_002.jpg",12,"DEMANDE DE CRÉMATION","Jeanne EXEMPLE",{qui:J,tape:true,papiers:["Demande de crémation"]}),
+           f("d3","doc0171_003.jpg",12,"POUVOIR","écrit à la main",{papiers:["Pouvoir"]}),
+           f("d4","doc0172_001.jpg",55,"DEMANDE D'INHUMATION","Marie MODÈLE",{qui:M,tape:true,papiers:["Demande d'inhumation"]}),
+           f("d5","doc0173_001.jpg",60*20,"CERTIFICAT DE DÉCÈS","écrit à la main",{papiers:["Certificat de décès"]})]; return; }
   let od=[]; OD_ERR=null; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false),{images:true}); }catch(e){ console.warn("scans OneDrive",e); OD_ERR=e; }
   const t=await token(["Mail.ReadWrite"],false);
   const f=await dossierScan(t); const depuis=new Date(Date.now()-JOURS*864e5).toISOString();
@@ -212,9 +222,35 @@ async function lireDefunts(){
   DEFUNTS=PFDOS.mix(reg,appli).filter(d=>d&&d.nom&&!/SUPPRIMER/i.test(d.nom+" "+(d.prenom||""))); }
 
 // ===================== Dessin =====================
-const E={}, CHK=new Set(); let LOT={q:""};   // état par scan : {d:{prenom,nom}, type, autre, fait}
+const E={}, CHK=new Set(); let LOT={q:""};   // état par scan : {d:{prenom,nom}, type, autre, fait, lu (lecture faite), aVoir (à vérifier), ouvert (les choix affichés), main (déjà touché à la main)}
+/* ---------- 24/12/2026 : la lecture, dans cet ordinateur ---------- */
+const PETIT=matchMedia("(max-width:760px)"); let LECT=null;   // {n, sur} pendant la lecture
+const memeN=(a,b)=>cle(a.nom)+"|"+cle(a.prenom)===cle(b.nom)+"|"+cle(b.prenom);
+function appliquer(s,r){ const e=E[k(s)]||(E[k(s)]={}); if(e.lu||e.fait) return; e.lu=true; if(e.main) return;
+  const P=r.papiers||[]; if(!e.type&&!e.autre){ if(P.length===1&&TYPES.includes(P[0])) e.type=P[0]; else e.autre=P.slice(0,3).join(" + "); }
+  if(!r.qui||e.d) return; const M=DEFUNTS.filter(d=>d.prenom&&PFLECTURE.meme(r.qui,d)).filter((d,i,L)=>L.findIndex(x=>memeN(x,d))===i);
+  if(M.length>1){ e.sug=M.slice(0,4); return; }                 // deux défunts du même nom : on demande
+  if(!M.length&&!r.tape) return;
+  const d=M[0]||r.qui; e.d={prenom:d.prenom,nom:d.nom};
+  const vieux=d.dd&&Date.now()-Date.parse(d.dd)>120*864e5;
+  e.aVoir=!r.tape||!M.length||!!r.autre||!!vieux||!P.length||!!(r.nonLues||[]).length; }
+/* les pages d'un même passage au scanner (doc…_001, _002…) : une page sans nom lisible suit les autres, à vérifier */
+function paquets(){ const G={}; SCANS.forEach(s=>{ const m=/^(?:\d{4}-\d\d-\d\d \d\dh\d\d – )?(.*?)[_-]\d{2,4}\.[a-z]+$/i.exec(s.nom||""), q=m&&String(s.recu).slice(0,10)+m[1]; if(m) (G[q]=G[q]||[]).push(s); });
+  Object.values(G).forEach(L=>{ const N=L.map(s=>E[k(s)]).filter(e=>e&&e.d&&!e.fait); if(!N.length||!N.every(e=>memeN(e.d,N[0].d))) return;
+    L.forEach(s=>{ const e=E[k(s)]; if(e&&e.lu&&!e.d&&!e.main&&!e.fait&&!e.sug){ e.d={...N[0].d}; e.aVoir=true; } }); }); }
+async function lireTout(){ if(PETIT.matches||!window.PFLECTURE||LECT) return; const L=SCANS.filter(s=>!(E[k(s)]||{}).lu&&!(E[k(s)]||{}).fait).slice(0,40); if(!L.length) return;
+  const cl=s=>s.id+(s.src==="od"?"":"|"+s.att); LECT={n:0,sur:L.length};
+  if(!DEMO) PFLECTURE.garder(SCANS.map(cl));
+  for(const s of L){ LECT.n++; resume();
+    try{ let r; if(s.demo){ await new Promise(ok=>setTimeout(ok,350)); r=s.lira; }
+      else{ r=PFLECTURE.dejaLu(cl(s)); if(!r||r.tape===undefined) r=await PFLECTURE.lire(cl(s),()=>octets(s),DEFUNTS); }
+      appliquer(s,r); }
+    catch(x){ console.warn("lecture",x); (E[k(s)]||(E[k(s)]={})).lu=true; } }
+  LECT=null; paquets(); SCANS.forEach(s=>{ const e=E[k(s)]; if(e&&e.d&&!e.aVoir&&!e.main&&!e.fait) CHK.add(k(s)); });
+  /* on ne change pas la page sous les doigts : si on est en train de taper, c'est affiché juste après */
+  const a=document.activeElement; if(a&&a.matches&&a.matches('#liste input[type=text],#lot input[type=text]')&&a.value) a.addEventListener("blur",()=>setTimeout(dessiner,250),{once:true}); else dessiner(); }
 function resume(){ const reste=SCANS.filter(s=>!(E[k(s)]||{}).fait).length, r=$("resume"); r.hidden=false;
-  r.innerHTML="<b>"+(OD_ERR?"⚠️ Liste incomplète : le OneDrive n'a pas pu être lu":reste?(reste+" scan"+(reste>1?"s":"")+" à ranger"):"✅ Tout est rangé")+"</b><span>"+(SCANS.some(s=>s.src==="od")?"Tous les scans en attente":"Scans des "+JOURS+" derniers jours")+"</span>"
+  r.innerHTML="<b>"+(OD_ERR?"⚠️ Liste incomplète : le OneDrive n'a pas pu être lu":reste?(reste+" scan"+(reste>1?"s":"")+" à ranger"):"✅ Tout est rangé")+"</b><span>"+(LECT?"Lecture "+LECT.n+" sur "+LECT.sur+"…":SCANS.some(s=>s.src==="od")?"Tous les scans en attente":"Scans des "+JOURS+" derniers jours")+"</span>"
    +(JOURS<60?'<button class="lien" id="plus">Voir aussi les plus anciens ›</button>':"");
   const p=$("plus"); if(p) p.onclick=()=>{ JOURS=JOURS<30?30:60; charger(false); }; }
 const k=s=>s.id+"|"+s.att;
@@ -222,19 +258,26 @@ function papier(s){ return '<div class="papier"><b>'+esc(s.demo[0])+'</b><i></i>
 function dessiner(){
   resume(); const box=$("liste");
   if(!SCANS.length){ box.innerHTML=OD_ERR?'<div class="vide"><b>⚠️ Les scans déposés dans le OneDrive n\'ont pas pu être lus</b>Rechargez la page. Si le message revient, les scans sont toujours dans Outlook, dossier SCAN.</div>':'<div class="vide"><b>Rien à ranger 🎉</b>Les prochains scans arriveront ici tout seuls.</div>'; return; }
-  box.innerHTML=SCANS.map((s,i)=>{ const e=E[k(s)]||(E[k(s)]={});
+  const pretD=e=>e.lu&&e.d&&!e.ouvert&&!e.fait, groupe=s=>{ const e=E[k(s)]||(E[k(s)]={}); return e.fait?3:pretD(e)?(e.aVoir?1:0):2; }, TITRES=["Prêts à ranger","À vérifier","À compléter","Rangés"];
+  const ORD=SCANS.map((s,i)=>[s,i]).sort((a,b)=>groupe(a[0])-groupe(b[0])||a[1]-b[1]), multi=new Set(ORD.map(x=>groupe(x[0]))).size>1; let avant=-1;
+  box.innerHTML=ORD.map(([s,i])=>{ const e=E[k(s)], gp=groupe(s), h=(multi||gp===1)&&gp!==avant?'<h2 class="gr">'+TITRES[gp]+'</h2>':""; avant=gp; return h+carte(s,i,e,pretD(e)); }).join("");
+  lot(); apercus(); }
+function carte(s,i,e,pretL){
     if(e.fait) return '<section class="scan ok" data-i="'+i+'"><div class="pv" data-z="'+i+'">'+(s.demo?papier(s):'<span>PDF</span>')+'</div><div class="okl">'
-      +(e.fait==="non"?'<b>Mis de côté : pas à garder</b><span>'+(s.src==="od"?"Gardé dans le OneDrive, dossier « Scans › Pas à garder ».":"Le mail reste dans Outlook (dossier SCAN).")+'</span>'
+      +(e.fait==="non"?'<b>Mis de côté : pas à garder</b><span>'+(s.src==="od"?"Gardé dans le OneDrive, dossier « Scans › Pas à garder ».":"Le mail reste dans Outlook (dossier SCAN).")+'</span>'+(defaisable(s)?'<div><button class="lien" data-a="defaire">↩ Annuler</button></div>':"")
       :'<b>✅ Rangé</b><span>'+esc(e.chemin.split("/").slice(-1)[0])+'</span><div>'
         +(e.url?'<a class="lien" href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir le fichier ›</a>':"")
+        +(defaisable(s)?'<button class="lien" data-a="defaire">↩ Annuler</button>':"")
         +'<a class="lien" href="mairie.html#defunt='+encodeURIComponent(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'">🏛️ Écrire à la mairie ›</a></div>')
       +'</div></section>';
+    if(pretL) return '<section class="scan pret'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><input type="checkbox" data-a="coche" aria-label="Ranger ce scan"'+(CHK.has(k(s))?" checked":"")+'><div class="pv" data-z="'+i+'" title="Agrandir">'+(s.demo?papier(s):'<span>…</span>')+'</div>'
+      +'<div class="prT"><b>'+esc(e.type||e.autre||"Scan")+'</b><span>'+esc(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'</span>'+'</div><button class="b" data-a="ouvrir">Changer</button></section>';
     const pret=!!e.d;
     return '<section class="scan'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><div class="pv" data-z="'+i+'" title="Agrandir"><label class="coche" data-a="cocheL"><input type="checkbox" data-a="coche"'+(CHK.has(k(s))?" checked":"")+'>Cocher</label>'+(s.demo?papier(s):'<span>Chargement…</span>')+'<span class="loupe">🔍 Agrandir</span></div><div>'
-      +'<p class="qd">Scanné <b>'+quand(s.recu)+'</b>'+(s.pages?" · "+s.pages+" page"+(s.pages>1?"s":""):"")+'</p>'
+      +'<p class="qd">Scanné <b>'+quand(s.recu)+'</b>'+(s.nb?" · "+s.nb+" page"+(s.nb>1?"s":""):"")+'</p>'
       +'<div class="q">1 · C\'EST POUR QUI ?</div>'
       +(e.d?'<div class="choisi">🕊️ '+esc(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'<button class="lien" data-a="chg">Changer</button></div>'
-        :'<div class="pills" style="margin-bottom:8px">'+RECENTS.map((d,j)=>'<button class="pk" data-a="rec" data-j="'+j+'">'+esc(cap(d.prenom)+" "+String(d.nom).toUpperCase())+'</button>').join("")+'</div>'
+        :'<div class="pills" style="margin-bottom:8px">'+(e.sug?e.sug.map(d=>'<button class="pk" data-a="pick" data-n="'+esc(d.nom)+'" data-p="'+esc(d.prenom)+'">'+esc(cap(d.prenom)+" "+String(d.nom).toUpperCase())+(d.dd?' · '+esc(d.dd.split("-").reverse().join("/")):"")+'</button>').join(""):"")+RECENTS.map((d,j)=>'<button class="pk" data-a="rec" data-j="'+j+'">'+esc(cap(d.prenom)+" "+String(d.nom).toUpperCase())+'</button>').join("")+'</div>'
          +'<input type="text" data-a="q" autocomplete="off" placeholder="Tapez 3 lettres du nom du défunt…" aria-label="Nom du défunt"><div class="sug"></div>')
       +'<div class="q">2 · QU\'EST-CE QUE C\'EST ?</div><div class="pills">'
       +TYPES.map(t=>'<button class="pk'+(e.type===t?" on":"")+'" data-a="type" data-t="'+esc(t)+'">'+esc(t)+'</button>').join("")
@@ -242,10 +285,16 @@ function dessiner(){
       +'<input type="text" data-a="autreTxt" style="margin-top:8px" placeholder="✏️ Ou tapez-le vous-même (facultatif)" value="'+esc(e.autre||"")+'">'
       +'<div class="fin"><div class="nom">'+(pret?'Sera rangé dans : <b>'+esc(ou(chemin(s.recu,e.type||e.autre,e.d)))+'</b>':"Choisissez le défunt (ce que c'est : facultatif).")+'</div>'
       +'<button class="lien" data-a="non">Pas à garder</button><button class="b go" data-a="ranger"'+(pret?"":" disabled")+'>✓ Ranger</button></div>'
-      +'</div></section>'; }).join("");
-  lot(); apercus(); }
-async function apercus(){ for(const [i,s] of SCANS.entries()){ if(s.demo) continue; const pv=document.querySelector('.scan[data-i="'+i+'"] .pv'); if(!pv) continue;
-    try{ const b=await octets(s); const {c,n}=await rendre(b,1,380); s.pages=n; const sp=pv.querySelector("span:not(.loupe)"); if(sp) sp.replaceWith(c); else pv.prepend(c);
+      +'</div></section>'; }
+/* ↩ Annuler : le fichier revient dans « À ranger », sous son nom d'origine (scans du OneDrive seulement ; une copie faite d'un mail reste) */
+const defaisable=s=>DEMO||s.src==="od"&&!TEST&&!!(E[k(s)]||{}).it;
+async function defaire(L){ let ok=0, ko=""; for(const s of L){ const e=E[k(s)]; if(!e.fait||!defaisable(s)) continue;
+    try{ if(!DEMO){ const it=await PFSCANS.deplacer({id:e.it.id,etag:e.it.eTag||""},PFSCANS.A_RANGER+"/"+s.nom,await token(["Files.ReadWrite"],true)); s.etag=it&&it.eTag||""; if(it&&it.name) s.nom=it.name; }
+      e.fait=""; e.it=null; e.ouvert=false; ok++; }catch(x){ console.warn("annuler",x); ko=String(x&&x.message||x).slice(0,70); } }
+  L.forEach(s=>CHK.delete(k(s))); dessiner(); dire(ko?"⚠️ "+(L.length-ok)+" scan"+(L.length-ok>1?"s":"")+" n'"+(L.length-ok>1?"ont":"a")+" pas pu revenir ("+esc(ko)+").":(DEMO?"Exemple : ":"")+(ok>1?"Les "+ok+" scans sont revenus.":"Le scan est revenu."),!!ko); }
+async function apercus(){ for(const [i,s] of SCANS.entries()){ if(s.demo) continue; if(s.cv){ const p=document.querySelector('.scan[data-i="'+i+'"] .pv span:not(.loupe)'); if(p) p.replaceWith(s.cv); continue; } const pv=document.querySelector('.scan[data-i="'+i+'"] .pv'); if(!pv) continue;
+    try{ const b=await octets(s); const {c,n}=await rendre(b,1,380); s.nb=n; s.cv=c;   /* 24/12 : surtout pas s.pages (réservé aux scans en plusieurs images, lib/scans-source.js) : « Ranger » échouait */
+      const sp=pv.querySelector("span:not(.loupe)"); if(sp) sp.replaceWith(c); else pv.prepend(c);
       const qd=document.querySelector('.scan[data-i="'+i+'"] .qd'); if(qd&&!/page/.test(qd.textContent)) qd.insertAdjacentHTML("beforeend"," · "+n+" page"+(n>1?"s":"")); }
     catch(e){ console.warn(e); const sp=pv.querySelector("span:not(.loupe)"); if(sp) sp.textContent="Aperçu indisponible"; } } }
 
@@ -254,6 +303,8 @@ const memeD=L=>{ const d=L.map(s=>E[k(s)].d); return d.every(x=>x&&d[0]&&cle(x.n
 function lot(){ const L=SCANS.filter(s=>CHK.has(k(s))&&!(E[k(s)]||{}).fait), box=$("lot");
   if(!L.length){ box.hidden=true; CHK.clear(); return; } box.hidden=false;
   const sansType=L.filter(s=>{ const e=E[k(s)]; return !(e.type||(e.autre||"").trim()); }).length, sansDef=L.filter(s=>!E[k(s)].d).length;
+  /* tout est déjà mis : une ligne, un bouton */
+  if(!sansDef&&!LOT.detail&&!LOT.chg&&L.every(s=>E[k(s)].lu&&!E[k(s)].ouvert)){ box.innerHTML='<div class="l1"><b>'+L.length+' scan'+(L.length>1?"s prêts":" prêt")+'</b><button class="lien" data-a="aucun">Décocher</button><button class="b go" data-a="rangerLot">✓ Ranger '+(L.length>1?"les "+L.length:"ce scan")+'</button></div>'; return; }
   box.innerHTML='<div class="l1"><b>'+L.length+' scan'+(L.length>1?"s":"")+' coché'+(L.length>1?"s":"")+'</b><button class="lien" data-a="tout">Tout cocher</button><button class="lien" data-a="aucun">Décocher</button>'
    +'<button class="b go" data-a="rangerLot"'+(sansDef?" disabled":"")+'>✓ Ranger les '+L.length+'</button></div>'
    +'<div class="q" style="margin-top:10px">C\'EST POUR QUI ? (pour tous les cochés)</div>'
@@ -271,18 +322,19 @@ $("lot").addEventListener("click",async ev=>{ const b=ev.target.closest("[data-a
   if(a==="tout"){ SCANS.forEach(s=>{ if(!(E[k(s)]||{}).fait) CHK.add(k(s)); }); return dessiner(); }
   if(a==="aucun"){ CHK.clear(); return dessiner(); }
   if(a==="lotChg"){ LOT.chg=true; return lot(); }
-  if(a==="lotRec"||a==="lotPick"){ const d=a==="lotRec"?RECENTS[+b.dataset.j]:{nom:b.dataset.n,prenom:b.dataset.p}; LOT.q=""; LOT.chg=false; L.forEach(s=>{ E[k(s)].d={prenom:d.prenom||"",nom:d.nom||""}; }); return choisir(L[0],d); }
+  if(a==="lotRec"||a==="lotPick"){ const d=a==="lotRec"?RECENTS[+b.dataset.j]:{nom:b.dataset.n,prenom:b.dataset.p}; LOT.q=""; LOT.chg=false; L.forEach(s=>{ const e=E[k(s)]; e.d={prenom:d.prenom||"",nom:d.nom||""}; e.main=true; e.aVoir=false; e.sug=null; }); return choisir(L[0],d); }
   if(a==="lotType"){ L.forEach(s=>{ const e=E[k(s)]; e.type=b.dataset.t; e.autreOn=false; e.autre=""; }); return dessiner(); }
   if(a==="rangerLot"){ b.disabled=true; let ok=0; for(const s of L){ const bt=document.querySelector('.scan[data-i="'+SCANS.indexOf(s)+'"] [data-a="ranger"]')||b; await ranger(s,bt,true); if(E[k(s)].fait) ok++; }
-    CHK.clear(); dessiner(); dire((DEMO?"Exemple : ":TEST?"🧪 Essai : ":"✅ ")+ok+" scan"+(ok>1?"s":"")+" rangé"+(ok>1?"s":"")+(ok<L.length?" ; "+(L.length-ok)+" n'ont pas pu l'être (ils restent dans la liste).":".")); } });
+    CHK.clear(); dessiner(); DERNIER=L.filter(s=>E[k(s)].fait&&defaisable(s)); const r=L.length-ok; dire((!ok?"⚠️ ":DEMO?"Exemple : ":TEST?"🧪 Essai : ":"✅ ")+(ok?ok+" scan"+(ok>1?"s":"")+" rangé"+(ok>1?"s":"")+(r?" ; ":"."):"")+(r?r+(r>1?" n'ont pas pu être rangés : ils restent":" n'a pas pu être rangé : il reste")+" dans la liste.":"")+(DERNIER.length?'<button class="lien" data-a="defaireLot">↩ Annuler</button>':""),!ok); scrollTo({top:0,behavior:"smooth"}); } });
+let DERNIER=[]; $("msg").addEventListener("click",e=>{ const b=e.target.closest('[data-a="defaireLot"]'); if(!b) return; b.disabled=true; const L=DERNIER; DERNIER=[]; defaire(L); });
 
 // ===================== Gestes =====================
 const sc=el=>{ const x=el.closest(".scan"); return x?SCANS[+x.dataset.i]:null; };
-function choisir(s,d){ const e=E[k(s)]; e.d={prenom:d.prenom||"",nom:d.nom||""};
+function choisir(s,d){ const e=E[k(s)]; e.main=true; e.aVoir=false; e.sug=null; e.d={prenom:d.prenom||"",nom:d.nom||""};
   RECENTS=[e.d].concat(RECENTS.filter(x=>cle(x.nom)+"|"+cle(x.prenom)!==cle(e.d.nom)+"|"+cle(e.d.prenom))).slice(0,5);
   if(!DEMO){ try{ localStorage.setItem("burkhard-scans-defunts",JSON.stringify(RECENTS)); }catch(x){} } dessiner(); }
 $("liste").addEventListener("input",ev=>{ const el=ev.target, s=sc(el); if(!s) return; const e=E[k(s)];
-  if(el.dataset.a==="autreTxt"){ e.autre=el.value; if(e.autre.trim()&&e.type){ e.type=""; el.closest(".scan").querySelectorAll('.pk[data-a="type"].on').forEach(x=>x.classList.remove("on")); }
+  e.main=true; if(el.dataset.a==="autreTxt"){ e.autre=el.value; if(e.autre.trim()&&e.type){ e.type=""; el.closest(".scan").querySelectorAll('.pk[data-a="type"].on').forEach(x=>x.classList.remove("on")); }
     const pret=!!e.d, sec=el.closest(".scan"); sec.querySelector(".go").disabled=!pret;
     sec.querySelector(".nom").innerHTML=pret?'Sera rangé dans : <b>'+esc(ou(chemin(s.recu,e.type||e.autre,e.d)))+'</b>':"Choisissez le défunt (ce que c'est : facultatif)."; return; }
   if(el.dataset.a!=="q") return; const q=cle(el.value), box=el.nextElementSibling;
@@ -296,17 +348,19 @@ $("liste").addEventListener("click",async ev=>{ const b=ev.target.closest("[data
   if(b.dataset.a==="cocheL") return;
   if(b.dataset.z!=null&&!b.dataset.a){ return zoom(s); }
   const a=b.dataset.a;
+  if(a==="ouvrir"){ e.ouvert=true; e.main=true; CHK.delete(k(s)); return dessiner(); }
+  if(a==="defaire"){ b.disabled=true; return defaire([s]); }
   if(a==="rec") return choisir(s,RECENTS[+b.dataset.j]);
   if(a==="pick") return choisir(s,{nom:b.dataset.n,prenom:b.dataset.p});
   if(a==="chg"){ e.d=null; dessiner(); const i=document.querySelector('.scan[data-i="'+SCANS.indexOf(s)+'"] input[data-a="q"]'); if(i) i.focus(); return; }
-  if(a==="type"){ e.type=e.type===b.dataset.t?"":b.dataset.t; e.autreOn=false; e.autre=""; return dessiner(); }
+  if(a==="type"){ e.main=true; e.type=e.type===b.dataset.t?"":b.dataset.t; e.autreOn=false; e.autre=""; return dessiner(); }
   if(a==="autre"){ e.type=""; e.autreOn=true; dessiner(); const i=document.querySelector('.scan[data-i="'+SCANS.indexOf(s)+'"] input[data-a="autreTxt"]'); if(i) i.focus(); return; }
   if(a==="non") return marquer(s,"non",b);
   if(a==="ranger") return ranger(s,b); });
 async function marquer(s,quoi,b){ const e=E[k(s)];
   if(DEMO||TEST){ e.fait="non"; dessiner(); dire(DEMO?"Exemple : rien n'a été touché.":"🧪 Essai : le mail n'a pas été touché."); return; }
   b.disabled=true;
-  if(s.src==="od"){ try{ await PFSCANS.deCote(s,await token(["Files.ReadWrite"],true)); e.fait="non"; dessiner(); }
+  if(s.src==="od"){ try{ e.it=await PFSCANS.deCote(s,await token(["Files.ReadWrite"],true)); e.fait="non"; dessiner(); }
     catch(x){ b.disabled=false; dire("⚠️ Pas pu mettre de côté ("+esc(String(x&&x.message||x).slice(0,70))+").",true); } return; }
   try{ const t=await token(["Mail.ReadWrite"],true); await gx("PATCH",GR+"me/messages/"+encodeURIComponent(s.id),t,{categories:Array.from(new Set((s.cats||[]).concat(CAT_NON)))}); e.fait="non"; dessiner(); }
   catch(x){ b.disabled=false; dire("⚠️ Pas pu mettre de côté ("+esc(String(x&&x.message||x).slice(0,70))+").",true); } }
@@ -314,7 +368,7 @@ async function ranger(s,b,silence){ const e=E[k(s)], type=(e.type||e.autre||"").
   const ch=chemin(s.recu,type,e.d,s.ext); b.disabled=true; b.textContent="Rangement…";
   if(DEMO){ e.fait="ok"; e.chemin=ch; e.url=""; if(silence) return; dessiner(); dire("Exemple : rien n'a été rangé (mode démonstration)."); return; }
   if(s.src==="od"&&!TEST){ try{ const it=await PFSCANS.deplacer(s,ch,await token(["Files.ReadWrite"],true));
-      e.fait="ok"; e.chemin=it&&it.name?ch.replace(/[^/]+$/,it.name):ch; e.url=it&&it.webUrl||""; if(silence) return; dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ».":"✅ Rangé dans le dossier du défunt.")); }
+      e.fait="ok"; e.it=it; e.chemin=it&&it.name?ch.replace(/[^/]+$/,it.name):ch; e.url=it&&it.webUrl||""; if(silence) return; dessiner(); dire((TEST?"🧪 Essai : rangé dans « ⚠ SUPPRIMER - essais ».":"✅ Rangé dans le dossier du défunt.")); }
     catch(x){ if(silence){ console.warn(x); return; } if(x&&x.dejaRange){ b.textContent="Déjà rangé"; dire("ℹ️ Ce scan vient d'être rangé depuis un autre poste : il n'a pas été rangé une deuxième fois."); return; } b.disabled=false; b.textContent="✓ Ranger"; dire("⚠️ Pas pu ranger ("+esc(String(x&&x.message||x).slice(0,80))+") : rien n'a bougé.",true); } return; }
   try{ const by=await octets(s); const t=await token(["Files.ReadWrite"],true); const u=GR+"me/drive/root:/"+ch.split("/").map(encodeURIComponent).join("/");
     let it;
@@ -343,7 +397,7 @@ async function charger(interactive){
   try{ if(!DEMO&&interactive){ await token(["Mail.ReadWrite"],true); await token(["Files.ReadWrite"],true); } await lireScans(); quiSuisJe(); dire(""); }
   catch(e){ console.warn("scans",e); quiSuisJe(); dire("⚠️ Les scans n'ont pas pu être lus ("+esc(String(e&&e.message||e).slice(0,70))+").",true); return; }
   try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
-  dessiner(); }
+  dessiner(); lireTout(); }
 $("bLogin").addEventListener("click",()=>charger(true));
 if(TEST){ $("essai").hidden=false; $("essai").textContent="🧪 Mode essai : les scans sont rangés dans « Scans/⚠ SUPPRIMER - essais » et les mails ne sont pas touchés."; }
 if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : rien n'est lu, rien n'est rangé."; }
