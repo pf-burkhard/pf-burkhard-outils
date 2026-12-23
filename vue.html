@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<script>/* promenade en exemples (?demo) : elle continue d'une page à l'autre, comme dans lib/qui.js */(function(){try{var q=new URLSearchParams(location.search);if(q.has("demo"))sessionStorage.setItem("pfb_demo","1");else if(sessionStorage.getItem("pfb_demo")==="1"&&!q.has("test")){q.set("demo","1");location.replace(location.pathname+"?"+q.toString()+location.hash);}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue d'ensemble – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- 23/12/2026 (l'agence, maquette validée le même jour, carte « Ta vue d'ensemble ») : la page de ceux qui dirigent, à part de l'accueil.
+     3 choses au premier regard : sa journée, ce qui coince (« À reprendre »), les 2 agences. Le détail en touchant.
+     L'accueil de l'équipe ne change pas : seul le lien « Vue d'ensemble › » s'y ajoute, chez les personnes qui y ont droit.
+
+     QUI L'OUVRE : lib/verrou.js, avec le compte Microsoft de la personne (pas celui de l'agence). Les comptes autorisés sont chez Microsoft.
+     CE QU'ELLE LIT : les mêmes listes que l'accueil, avec le compte de l'agence. Elle n'écrit RIEN à l'ouverture. Elle n'écrit qu'au toucher :
+       « ✋ Je m'en occupe » (liste « Cache appli », lib/plus-tard.js) et « Passer à Behren » (un mot au Journal, lib/mots.js). Les deux s'annulent.
+     « À REPRENDRE » : les lignes de l'accueil quand elles n'avancent plus. La règle est dans lib/coince.js. Les listes sont lues dans #boites (caché),
+       par les mêmes fichiers que l'accueil : le bouton bleu ouvre la même fenêtre ou la même page.
+     JAMAIS ICI : un euro, un compte ou un classement par personne, un nom hiérarchique. On suit le dossier, pas la personne.
+     #chiffres : la place des cartes de chiffres (compta, stock), plus tard. Elles se liront avec PFVERROU.jeton(), dans un espace à part.
+     ?demo : exemples inventés, rien n'est lu ni écrit (?demo&acces=2 : la 2e personne autorisée). -->
+<style>
+/* tout est limité à « main » : les fenêtres des autres fichiers (« Corriger », « Vérifier la facture ») gardent leur propre style */
+:root{color-scheme:light;--encre:#1d2b4a;--gris:#596377;--trait:#e6e8ee;--bleu:#0071e3;--bleuT:#0062c4;--bleuC:#e8f1fd;--vert:#1a7a38;--vertC:#e6f6eb;--vertV:#34c759;--amb:#8a4b00;--ambC:#fff1dc;--ambV:#ff9f0a;--rou:#b3000f;--rouC:#fdebec;--ombre:0 1px 2px rgba(29,43,74,.05),0 6px 22px rgba(29,43,74,.06)}
+*{box-sizing:border-box}main *{min-width:0}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+[hidden]{display:none!important}
+main a{color:inherit;text-decoration:none}main button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;margin:0}
+main ul{list-style:none;margin:0;padding:0}main p,main h1,main h2,main h3{margin:0}
+main a:focus-visible,main button:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px;border-radius:12px}main h1:focus{outline:0}
+main .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px}
+main .hd .q{font-weight:600;color:var(--gris);text-align:right}
+main .ret{display:inline-flex;align-items:center;min-height:44px;padding:0;font-weight:600;color:var(--bleuT);font-size:16.5px}
+main .tt{margin:2px 2px 18px}main .sous{color:var(--gris);font-size:16.5px;margin-top:5px}
+main .c{background:#fff;border-radius:20px;box-shadow:var(--ombre)}
+main .grille{display:flex;flex-direction:column;gap:14px}
+main .ent{animation:ent .22s ease both}@keyframes ent{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){main .ent{animation:none}}
+main .p{display:inline-block;border-radius:20px;padding:3px 11px;font-size:15px;font-weight:600;white-space:nowrap;background:#eef0f4;color:var(--gris)}
+main .p.v{background:var(--vertC);color:var(--vert)}main .p.a{background:var(--ambC);color:var(--amb)}
+main .ct{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* ma journée */
+main .jour{padding:20px;background:linear-gradient(165deg,#e3eefd,#fff 62%);display:flex;flex-direction:column}
+main .pro{display:flex;gap:16px;align-items:flex-start;margin-top:16px}
+main .pro .h{flex:none;font-size:42px;font-weight:700;letter-spacing:-.035em;line-height:1;color:var(--encre);white-space:nowrap}main .pro .h small{display:block;font-size:15px;font-weight:600;letter-spacing:0;color:var(--bleuT);margin:0 0 5px}
+main .pro b{display:block;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre)}main .pro div>small{display:block;font-size:15px;color:var(--gris);margin:3px 0 8px}
+main .dem{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(29,43,74,.09);font-size:16px;font-weight:600;color:var(--encre)}main .dem+.dem{margin-top:10px}main .dem small{display:block;font-size:15px;font-weight:400;color:var(--gris)}main .dem .p{flex:none}
+main .pro+.dem{margin-top:18px}
+main .lig{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:auto;padding:12px 0 0;text-align:left;font-size:16px;font-weight:600;color:var(--bleuT)}
+main .ch{flex:none;width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:#8b94a7;font-size:22px;line-height:1;transition:transform .18s}main [aria-expanded=true] .ch{transform:rotate(90deg)}
+main .bg a{display:flex;gap:10px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid var(--trait);font-size:16px}main .bg i{flex:none;width:24px;text-align:center;font-style:normal}
+main .rien{padding:18px 0 6px;font-size:17px;font-weight:600;color:var(--vert)}main .rien small{display:block;font-weight:400;font-size:15px;color:var(--gris);margin-top:2px}
+main .pb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0 6px;font-size:16px;font-weight:600;color:var(--amb)}
+/* à reprendre */
+main .rep,main .liste{overflow:clip}main .lb:focus-visible{outline-offset:-3px;border-radius:14px}
+main .rep{padding:20px 0 6px}main .rep>.ct{padding:0 20px 10px}main .rep .rien,main .rep .pb,main .liste .rien,main .liste .pb{padding:20px;border-top:1px solid var(--trait)}
+main .l{border-top:1px solid var(--trait)}
+main .lb{display:flex;align-items:center;gap:13px;width:100%;padding:13px 18px 13px 20px;text-align:left;min-height:72px}
+main button.lb:hover,main a.lb:hover{background:#fafbfd}
+main .ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--ambC)}
+main .l.urg .ic{background:var(--rouC)}main .l.pris .ic{background:var(--vertC)}
+main .tx{flex:1;display:block}
+main .nm{display:block;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre)}main .nm b{font-weight:inherit;margin-right:4px}main .nm em{font-style:normal;font-weight:500;font-size:15px;color:var(--gris);white-space:nowrap}
+main .qu{display:block;font-size:16px;line-height:1.35;color:var(--amb);font-weight:500;margin-top:2px}main .l.urg .qu{color:var(--rou)}main .l.pris .qu,main .qu.ok{color:var(--vert)!important}
+main .dt{display:block;font-size:15px;line-height:1.35;color:var(--gris);margin-top:2px}
+main .ac{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 16px 79px}
+main .k{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:13px;font-weight:600;font-size:16px;background:var(--bleuC);color:var(--bleuT);white-space:nowrap}
+main .k:hover{background:#dbe9fc}main .k.d{background:#eef0f4;color:var(--encre)}main .k.d:hover{background:#e4e7ee}main .k.pl{background:var(--bleu);color:#fff}main .k.pl:hover{background:#0a7cf0}main .k:disabled{opacity:.5;cursor:progress}
+/* les 2 agences */
+main .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+main .ag{padding:18px;display:flex;flex-direction:column;gap:3px}main .ag:hover{box-shadow:0 1px 2px rgba(29,43,74,.06),0 10px 28px rgba(29,43,74,.11)}
+main .ag .n{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--encre);margin-top:8px}main .ag small{font-size:15px;color:var(--gris)}
+main .pas{display:flex;gap:3px;margin:12px 0 8px;min-height:8px}main .pas i{flex:1;height:8px;border-radius:8px;background:#d5d9e3}main .pas i.v{background:var(--vertV)}main .pas i.a{background:var(--ambV)}
+main .sans{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;min-height:48px;padding:0 18px;font-size:16px;font-weight:600;color:var(--bleuT)}
+/* une agence */
+main .liste{padding:4px 0}main .liste .l:first-child{border-top:0}
+main .gt{margin:22px 6px 10px}main .suite{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}main .suite .p{display:inline-flex;align-items:center;min-height:44px;font-size:16px;padding:0 15px}
+main .bas{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 0}
+main .a4{margin-top:14px;background:#fff;border:1px solid #cfd3dc;border-radius:4px;padding:26px 24px 34px;max-width:620px;box-shadow:0 10px 30px rgba(29,43,74,.12);color:#111}
+main .a4 .ct{border-bottom:1.5px solid #111;padding-bottom:10px}main .a4 .ct b{font-size:22px}main .a4 .ct span{font-size:16px}
+main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13px 0;border-bottom:1px solid #c9ccd4;font-size:17px;line-height:1.35}main .a4 li:before{content:"";width:18px;height:18px;border:1.5px solid #111;border-radius:3px;margin-top:2px}main .a4 li b{display:block}
+@media(min-width:860px){
+ main{padding:26px 28px 70px}
+ main .grille{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+ main .jour{padding:24px}main .pro .h{font-size:52px}main .pro b{font-size:19px}
+ main .rep{padding:24px 0 6px}main .rep>.ct{padding:0 24px 12px}main .rep .lb{padding-left:24px}main .rep .ac{padding-left:83px}main .rep .rien,main .rep .pb{padding:22px 24px}
+ main .duo{grid-column:1/-1;gap:20px}main .ag{padding:22px}main .ag .n{font-size:46px}
+ main #chiffres{grid-column:1/-1}
+ main .liste .lb{padding:16px 24px}
+ main .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}main .det .a4{margin-top:0}
+}
+@media(max-width:600px){main .ac{padding-left:20px}}
+@media print{@page{size:A4;margin:16mm}html,body{background:#fff}main{max-width:none;padding:0}main>*:not(#vue),main #vue .hd,main #vue .tt,main .det>*:not(.a4){display:none!important}main .det{display:block}main .a4{max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}main .a4 .ct b{font-size:26pt}main .a4 .ct span{font-size:14pt}main .a4 li{font-size:14pt;padding:5mm 0;break-inside:avoid;grid-template-columns:7mm 1fr}main .a4 li:before{width:5.5mm;height:5.5mm}}
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<body>
+<main class="no-pf">
+<section id="verrou"></section>
+<div id="vue" hidden><header id="tete"></header>
+<div class="grille" id="grille"><section class="c jour" id="zJour"></section><section class="c rep" id="zRep"></section><section class="duo" id="zDuo"></section><section id="chiffres" hidden></section></div>
+<div id="zAgence" hidden></div></div>
+<!-- les listes de l'accueil, lues par les mêmes fichiers ; jamais montrées ici -->
+<div id="boites" hidden><div class="fb" id="fbObs"></div><div class="fb" id="fbMai"></div><div class="fb" id="fbSbr"></div><div class="fb" id="fbOub"></div><div class="fb" id="fbFam"></div><div class="fb" id="fbRap"></div><div class="fb" id="fp"></div></div>
+</main>
+<script>/* les listes préviennent la page qu'elles ont changé (sur l'accueil, c'est lib/a-faire-jeu.js) */
+window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change")); },aZeroter:function(){ return []; }};</script>
+<script src="lib/transmis.js"></script><script src="lib/navigation.js"></script><script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><script src="lib/appels.js"></script><script src="lib/etat-lecture.js"></script><script src="lib/encaissements.js"></script><script src="lib/rappels.js"></script><script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/prevenir-familles.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/epreuve.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mail-refuse.js"></script><script src="lib/sarrebruck.js"></script><script src="lib/plus-tard.js"></script><script src="lib/coince.js"></script><script src="lib/verrou.js"></script>
+<script>
+(function(){
+ "use strict";
+ var Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test")?(Q.get("test")||"1"):"", SUITE=DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"";
+ var G="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/", AGENCES=["Behren","Forbach"], JOURS=7;
+ var $=function(i){ return document.getElementById(i); }, S=function(v){ return String(v==null?"":v).replace(/\s+/g," ").trim(); };
+ var esc=function(x){ return S(x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+ var bas=function(v){ return S(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }, maj=function(t){ return t.charAt(0).toUpperCase()+t.slice(1); }, N=function(v){ return PFOBS.norm(v); };
+ var sansTest=function(n){ return S(n).replace(/^SUPPRIMER TEST\s+/i,""); }, s=function(n){ return n>1?"s":""; };
+ var JS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+ var jour0=function(n,d){ var x=d?new Date(d):new Date(); x.setHours(0,0,0,0); x.setDate(x.getDate()+(n||0)); return x; }, dans=function(d){ return Math.round((jour0(0,d)-jour0(0))/864e5); };
+ var aH=function(d){ return !!(d.getHours()||d.getMinutes()); }, hh=function(d){ return d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""); };
+ var leN=function(d){ return (d.getDate()===1?"1er":d.getDate())+" "+MS[d.getMonth()]; }, leJour=function(d){ return JS[d.getDay()]+" "+leN(d); }, jourMot=function(d){ var n=dans(d); return n===0?"aujourd'hui":n===1?"demain":n===-1?"hier":n>1&&n<7?JS[d.getDay()]:leJour(d); };
+ var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
+ var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
+
+ var QUI=null, D=null, DOS=null, LU={obs:"",dos:""}, V={ouv:null,bouge:false,a4:false}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
+
+ /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
+ var APP=null;
+ function appli(){ return APP=APP||(async function(){ var a=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}}); if(a.initialize) await a.initialize(); return a; })(); }
+ async function jeton(sc){ var app=await appli(), a=app.getAllAccounts()[0]; if(!a) throw new Error("appareil pas relié à l'agence");
+  try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+  catch(e){ if(!/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }   /* une fenêtre Microsoft seulement au toucher */
+ async function dossiers(){ if(DEMO){ DOS=exemples.dossiers(); LU.dos="ok"; dessiner(); return; }
+  try{ var t=await jeton(["Sites.Read.All"]), L=[], u=G+"Dossiers/items?$select=id,createdDateTime&$expand=fields($select=Title,Defunt,Agence,Urne,Gravure,Medaillon)&$top=999";
+   while(u){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error("Dossiers "+r.status); var j=await r.json(); L=L.concat(j.value||[]); u=j["@odata.nextLink"]; }
+   DOS=L.map(function(it){ return Object.assign({cree:it.createdDateTime},it.fields||{}); }).filter(function(f){ return TEST?/SUPPRIMER/i.test(S(f.Defunt||f.Title)):!/SUPPRIMER/i.test(S(f.Defunt||f.Title)); }); LU.dos="ok"; }
+  catch(e){ console.warn("dossiers",e); LU.dos="ko"; } dessiner(); }
+ async function familles(){ var b=$("fp"); if(DEMO){ b.innerHTML=PFPREVENIR.lignes(exemples.familles(),SUITE); window.PFFAITS=exemples.faits; return; }
+  try{ b.innerHTML=PFPREVENIR.lignes(await PFPREVENIR.lire({test:!!TEST,jeton:jeton}),SUITE); PFLU.ok("fp"); }catch(e){ console.warn("familles à prévenir",e); PFLU.ko("fp"); } dessiner(); }
+ function brancher(){ var o=function(id,plus){ return Object.assign({box:$(id),demo:DEMO,test:TEST,jeton:jeton,qui:QUI.k},plus); }, M;
+  if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]);
+  new MutationObserver(dessiner).observe($("boites"),{childList:true,subtree:true,characterData:true}); document.addEventListener("vue-change",dessiner);
+  M=[PFOBS.monter(o("fbObs",{plus:exemples.planning,lu:function(d){ if(d){ D=d; LU.t=Date.now(); } LU.obs=d?"ok":"ko"; dessiner(); }})),PFRAPPELS.monter(o("fbRap",{lecture:true})),PFOUBLI.monter(o("fbOub")),PFMAIRIE.monter(o("fbMai",{veille:true})),PFMAILSFAM.monter(o("fbFam",{test:!!TEST})),PFSBR.monter(o("fbSbr"))];
+  familles(); dossiers(); DERNIERE=Date.now();
+  RELIRE=function(){ DERNIERE=Date.now(); M.forEach(function(m){ if(m&&m.charger) m.charger(); }); familles(); dossiers(); };
+  var fenetre=function(){ return document.querySelector("#pfmf,#pfou,#pfsb,#pfqf,#pfpt,dialog[open]"); };
+  if(!DEMO){ setInterval(function(){ if(document.visibilityState==="visible"&&!fenetre()) RELIRE(); },180000);
+   document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&Date.now()-DERNIERE>60000&&!fenetre()) RELIRE(); }); }
+  setTimeout(dessiner,46000); setInterval(dessiner,60000); }   /* l'heure avance : une mission passée, une vérification trop ancienne */
+
+ /* ---------- les défunts : nom et agence ---------- */
+ var CONNUS={};
+ function connaitre(){ var M={}, add=function(nom,ag){ nom=sansTest(nom); var c=N(nom); if(!c) return; var x=M[c]=M[c]||{c:c,nom:nom,ag:""}; if(!x.ag&&/^(behren|forbach)$/i.test(S(ag))) x.ag=maj(bas(ag)); };
+  if(D) D.plan.forEach(function(f){ add(f.Title,f.Agence); }); (DOS||[]).forEach(function(f){ add(f.Defunt||f.Title,f.Agence); }); if(D) D.info.forEach(function(f){ add(f.Title,f.Agence); }); CONNUS=M; }
+ /* le défunt d'une ligne de l'accueil : celui dont tous les mots du nom y sont, sinon « Prénom NOM » lu dans le titre */
+ function defunt(x){ var t=x.dataset.def||S((x.querySelector("b")||{}).textContent), m=N(t).split(" "), c=Object.keys(CONNUS).filter(function(c){ return c.split(" ").every(function(w){ return m.indexOf(w)>=0; }); }).sort(function(a,b){ return b.length-a.length; })[0];
+  if(c) return CONNUS[c]; var r=/((?:[A-ZÀ-Þ][a-zà-ÿ'’-]+[ -])+[A-ZÀ-Þ][A-ZÀ-Þ'’-]+(?: [A-ZÀ-Þ][A-ZÀ-Þ'’-]+)*)/.exec(t); return r?{c:N(r[1]),nom:r[1],ag:""}:null; }
+ var CLE=/^(Cérémonie|Convoi|Crémation|Inhumation)$/, valide=function(f){ return !/annul/i.test(S(f.Statut)); }, faite=function(f){ return f.Statut==="Fait"||PFDEF.office(f); }, date=function(f){ var q=f.Quand?new Date(f.Quand):null; return q&&!isNaN(q)?q:null; };
+ var de=function(L,c){ return L.filter(function(f){ return N(f.Title)===c; }); }, plan=function(c){ return de(D.plan,c).filter(valide); };
+ function etat(c){ return PFOBS.etat(de(D.info,c).pop()||{},plan(c),de(D.jou,c)); }
+
+ /* ---------- les obsèques des 7 prochains jours ---------- */
+ function obseques(){ var vus={}, a=jour0(0), fin=jour0(JOURS), out=[], X={}; if(!D) return out;
+  coince().forEach(function(l){ if(l.d&&/^(mail|nom|heure|mairie)$/.test(l.r.type)&&!X[l.d.c]) X[l.d.c]=l.r.type; });   /* ce qui coince pour ce défunt, pris ou passé : pas « prête » pour autant */
+  D.plan.concat(D.info).forEach(function(f){ var c=N(f.Title); if(!c||vus[c]) return; vus[c]=1;
+   var P=plan(c).filter(function(p){ return CLE.test(p.TypeInter)&&date(p); }), L=P.map(function(p){ return {q:date(p),ty:p.TypeInter==="Convoi"?"Cérémonie":p.TypeInter,f:p}; });
+   if(!L.length){ var i=de(D.info,c).pop()||{}; [["CeremonieLe","CeremonieA","Cérémonie"],["CremaLe","CremaA","Crémation"],["InhumLe","InhumA","Inhumation"]].forEach(function(x){ var q=PFOBS.pJ(i[x[0]]); if(!q) return; var h=/^(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(S(i[x[1]])); q=new Date(q); q.setHours(h?+h[1]:0,h?+(h[2]||0):0,0,0); L.push({q:q,ty:x[2]}); }); }
+   L.sort(function(u,v){ return u.q-v.q; }); var p=L.filter(function(x){ return x.q>=a&&x.q<fin; })[0]; if(!p) return;
+   var E=etat(c), x=X[c], n=dans(p.q), passe=L.every(function(x){ return aH(x.q)?+x.q<Date.now():x.q<a; }), fait=P.length>0&&P.every(faite);
+   out.push({c:c,nom:sansTest(f.Title),ag:(CONNUS[c]||{}).ag||"",q:p.q,ty:p.ty,st:fait?"f":passe?"q":x?"a":!E.C.manques.length?"v":n<=2?"a":"g",manque:x?QUOI[x]:PFOBS.resume(E.C.manques),tout:x?QUOI[x]:"Il manque : "+E.C.manques.map(function(m){ return /porteurs/.test(m)?"porteurs":/accompagnant/.test(m)?"accompagnant":m.replace(/\s*\?$/,""); }).filter(function(m,i,T){ return T.indexOf(m)===i; }).join(", ")}); });
+  return out.sort(function(u,v){ return u.q-v.q; }); }
+ var ETATS={f:["v","✓ Faite"],q:["","C'est fait ?"],v:["v","✓ Prête"],a:["a","À finir"],g:["","En préparation"]};
+
+ /* ---------- ma journée (ou celle des 2 agences, pour qui ne fait pas de missions) ---------- */
+ var UTILE={"Mise en bière":["sor","meb","scel"],"Sortie de corps":["sor"],"Cérémonie":["cer","fam"],"Convoi":["cer","fam"],"Crémation":["cre","bon","fam"],"Inhumation":["inh","mar","fam"]};
+ function missions(){ var moi=bas(PFEQUIPE.ecrit(QUI.k)), a=jour0(0), fin=jour0(2), G={}, L=[];
+  D.plan.forEach(function(f){ var q=date(f), c=N(f.Title); if(!q||!c||q<a||q>=fin||!valide(f)) return; if(QUI.porte?!PFDEF.qui(f).some(function(n){ return bas(PFEQUIPE.ecrit(n))===moi; }):!CLE.test(f.TypeInter)) return;
+   /* cérémonie puis inhumation (ou crémation) du même jour = une seule mission */
+   var k=c+"|"+q.toDateString()+"|"+(CLE.test(f.TypeInter)?"o":L.length), m=G[k]; if(!m){ m=G[k]={c:c,nom:sansTest(f.Title),L:[]}; L.push(m); } m.L.push(f); });
+  return L.map(function(m){ m.L.sort(function(u,v){ return date(u)-date(v); }); m.q=date(m.L[0]); m.fin=date(m.L[m.L.length-1]); m.lieu=S(m.L[0].Lieu); m.faite=m.L.every(faite); m.quoi=m.L.map(function(f,i){ var t=f.TypeInter==="Convoi"?"Cérémonie":f.TypeInter; return i?t.toLowerCase():t; }).filter(function(t,i,T){ return T.indexOf(t)===i; }).join(" et ");
+   m.passee=!m.faite&&aH(m.fin)&&+m.fin<Date.now()-36e5; m.auj=m.q<jour0(1);
+   var ids=[].concat.apply([],m.L.map(function(f){ return UTILE[f.TypeInter]||[]; })); m.manque=ids.length?etat(m.c).C.L.filter(function(x){ return !x.ok&&(ids.indexOf(x.id)>=0||x.id==="typ"); }):null; return m; }).sort(function(u,v){ return u.q-v.q; }); }
+ var pret=function(m){ return !m.manque?"":m.manque.length?'<span class="p a">Pas prêt</span>':'<span class="p v">Tout est prêt</span>'; };
+ function jour(){ var h='<div class="ct"><h2>'+(QUI.porte?"Ma journée":"Prochaines obsèques")+'</h2>', M, B, n;
+  if(!D) return h+'</div>'+(LU.obs==="ko"?PANNE("Microsoft ne répond pas"):'<p class="rien" style="color:var(--gris)">Lecture du Planning…</p>');
+  M=missions(); n=M.filter(function(m){ return m.auj&&m.faite; }).length; h+=(n?'<span class="p v">✓ '+n+' faite'+s(n)+'</span>':'')+'</div>'; if(LU.obs==="ko") h+=PANNE("Pas relu depuis "+hh(new Date(LU.t)));
+  var R=M.filter(function(m){ return !m.faite&&!m.passee; }), P=M.filter(function(m){ return m.passee; }), un=R[0], autres=R.slice(1,4);
+  if(un) h+='<a class="pro" href="'+page(un.nom,un.manque&&un.manque.length?"&obs=1":"")+'"><span class="h">'+(un.auj?"":"<small>Demain</small>")+(aH(un.q)?hh(un.q):"—")+'</span><div><b>'+esc(un.quoi)+'</b><b>'+esc(un.nom)+'</b>'+(un.lieu?'<small>'+esc(un.lieu)+'</small>':'<small></small>')+pret(un)+'</div></a>';
+  else h+='<p class="rien">'+(n||P.length?"✓ C'est tout pour aujourd'hui":QUI.porte?"Rien à votre nom aujourd'hui":"Pas d'obsèques aujourd'hui")+'<small>'+(QUI.porte?"Rien à votre nom demain non plus.":"Ni demain.")+'</small></p>';
+  h+=P.map(function(m){ return '<a class="dem" href="planning/'+SUITE+'#defunt='+encodeURIComponent(m.nom)+'&qui=1"><span><small>'+hh(m.q)+' : '+esc(m.quoi.toLowerCase())+'</small>'+esc(m.nom)+'</span><span class="p a">C\'est fait ?</span></a>'; }).join("");
+  h+=autres.map(function(m){ return '<a class="dem" href="'+page(m.nom,m.manque&&m.manque.length?"&obs=1":"")+'"><span><small>'+(m.auj?"":"Demain"+(aH(m.q)?", ":" : "))+(aH(m.q)?hh(m.q)+" : ":"")+esc(m.quoi.toLowerCase())+'</small>'+esc(m.nom)+'</span>'+pret(m)+'</a>'; }).join("");
+  if(R.length>4) h+='<a class="lig" href="planning/'+SUITE+'"><span>Encore '+(R.length-4)+' au Planning</span><span class="ch" aria-hidden="true">›</span></a>';
+  B=bouge(); if(B.length) h+='<button type="button" class="lig" data-k="bouge" data-a="bouge" aria-expanded="'+V.bouge+'"><span>'+B.length+' chose'+s(B.length)+(B.length>1?" ont":" a")+' bougé '+(new Date().getHours()<12?"ce matin":"aujourd'hui")+'</span><span class="ch" aria-hidden="true">›</span></button>'
+   +(V.bouge?'<ul class="bg">'+B.slice(0,12).map(function(b){ return '<li><a href="'+page(b.nom)+'"><i aria-hidden="true">'+b.i+'</i><span>'+esc(b.t)+'</span></a></li>'; }).join("")+'</ul>':'');
+  return h; }
+ /* ce qui a bougé aujourd'hui, d'après le Journal et les dossiers créés : quoi et pour qui, jamais par qui */
+ function bouge(){ var a=jour0(0), I=[[/mairie|autoris/i,"🏛️"],[/m[ée]daillon/i,"🖼️"],[/gravure/i,"🪦"],[/urne/i,"⚱️"],[/cr[ée]mation|cr[ée]matorium/i,"🔥"],[/mail|r[ée]cap|famille/i,"💌"],[/mise en bi|porteur|sortie/i,"⚰️"]];
+  return (DOS||[]).filter(function(f){ return f.cree&&new Date(f.cree)>=a; }).map(function(f){ var n=sansTest(f.Defunt||f.Title); return {i:"🆕",nom:n,t:"Nouveau dossier"+(f.Agence?" à "+S(f.Agence):"")+" : "+n}; })
+   .concat((window.PFFAITS||[]).map(function(x){ var i=I.filter(function(y){ return y[0].test(x.quoi); })[0]; return {i:i?i[1]:"✓",nom:x.nom,t:x.quoi+" : "+x.nom}; })); }
+
+ /* ---------- à reprendre ---------- */
+ var QUOI={mail:"Le mail à la famille n'est jamais arrivé",nom:"Nom faux au crématorium",heure:"L'heure a changé, la famille n'est pas reprévenue",mairie:"Papier de la mairie manquant",port:"Pas déclarés",enc:"Crémation pas refacturée"};
+ var ICO={mail:"📭",nom:"✏️",heure:"⏰",mairie:"🏛️",port:"👷",enc:"🧾",appel:"📞"};
+ /* le mot reçu par l'agence : ce qu'il y a à faire, sans reproche */
+ var MOT={mail:"mail à la famille jamais arrivé, l'adresse est à vérifier",nom:"nom faux au crématorium, la correction est à envoyer",heure:"l'heure a changé, la famille est à prévenir",mairie:"papier de la mairie manquant, il est à demander",enc:"crémation à vérifier sur la facture",appel:"famille injoignable par téléphone, essayer autrement"};
+ function coince(){ var T=PFRAPPELS.tard()||{}, L=[]; [].forEach.call($("boites").children,function(b){ [].forEach.call(b.children,function(x){
+   if(x.tagName!=="DIV"||x.classList.contains("rapZero")||x.dataset.info!=null||PFNAV.lieu.faite(x)) return; var r=PFCOINCE.raison(x,b), k; if(!r) return;
+   k=PFPLUS.cle(x,b); L.push({k:k,x:x,b:b,r:r,e:T[k]||{},d:r.type==="port"?null:defunt(x),pris:PFCOINCE.pris(x,b)}); }); });
+  return L.sort(function(a,b){ return PFCOINCE.rang(a.r)-PFCOINCE.rang(b.r); }); }
+ function reprendre(){ return coince().filter(function(l){ var q=l.e.moi&&l.e.moi[QUI.k]; return !(q&&Date.parse(q)>Date.now())&&!(l.e.passe&&Date.parse(l.e.passe.q)>Date.now()); }); }
+ var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.d?maj(S(t.replace(l.d.nom,"").replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
+ function suite(c){ if(!D) return ""; var L=plan(c).filter(date).sort(function(a,b){ return date(a)-date(b); }), V=L.filter(function(f){ return date(f)>=new Date(); }), p=V.filter(function(f){ return CLE.test(f.TypeInter); })[0]||V[0], d=L.filter(function(f){ return CLE.test(f.TypeInter); }).pop();
+  return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+S(p.Lieu):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
+ function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(su?" : ":"")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=l.x.querySelector(".ac .pr"), occ=OCC[l.k]?" disabled":"", h;
+  var nom=l.d?l.d.nom:t==="port"?S(su.replace(/\s*pas déclarés.*$/i,"")):su, det=[l.d&&suite(l.d.c),rt?maj(S(rt[2].replace(/^\s*·\s*/,""))):(t==="mail"?"Objet : ":"")+S((l.x.querySelector("div:not(.ac) span")||{}).textContent)].filter(Boolean);
+  if(!l.d&&t!=="port") qu=QUOI[t]||(rt?rt[1]:l.r.txt);
+  h='<li class="l '+(l.pris?"pris":l.r.urgent?"urg":"")+'"><button type="button" class="lb" data-k="l|'+esc(l.k)+'" data-a="ouvre" data-l="'+esc(l.k)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+(ICO[t]||S((l.x.querySelector("i")||{}).textContent)||"⏳")+'</span><span class="tx"><span class="nm"><b>'+esc(nom)+'</b>'+(l.d&&l.d.ag?'<em>'+esc(l.d.ag)+'</em>':'')+'</span>'
+   +'<span class="qu">'+(l.pris?(l.pris.par===QUI.k?"✋ C'est pour moi, l'équipe le voit":"✋ "+esc(PFEQUIPE.dit(l.pris.par))+" s'en occupe"):esc(qu))+'</span>'+(P&&!l.pris?'<span class="dt">Passé à '+esc(P.a)+" "+esc(jourMot(new Date(P.le)))+', toujours pas réglé</span>':'')
+   +(o?(l.pris?'<span class="dt">'+esc(qu)+'</span>':'')+det.map(function(x){ return '<span class="dt">'+esc(x)+'</span>'; }).join(""):"")+'</span><span class="ch" aria-hidden="true">›</span></button>';
+  if(o){ var lien=B&&B.getAttribute("href"), mot=S(B&&B.textContent).replace(/^[^\wÀ-ÿ]+/,""), ici=lien&&lien!=="#", cible=l.d?(l.d.ag?[l.d.ag]:AGENCES):[];
+   h+='<div class="ac">'+(B?'<a class="k pl" data-k="fait" data-tache '+(ici?'href="'+esc(lien)+'"':'href="#" role="button" data-a="fait" data-l="'+esc(l.k)+'"')+'>'+esc(mot)+' ›</a>':'')
+    +(l.pris&&l.pris.par===QUI.k?'<button type="button" class="k d" data-k="pr" data-a="lache" data-l="'+esc(l.k)+'"'+occ+'>Finalement non</button>':'<button type="button" class="k" data-k="pr" data-a="prend" data-l="'+esc(l.k)+'"'+occ+'>✋ Je m\'en occupe</button>')
+    +(MOT[t]||t==="report"?cible:[]).map(function(a){ return '<button type="button" class="k d" data-k="pa'+a+'" data-a="passe" data-v="'+a+'" data-l="'+esc(l.k)+'"'+occ+'>Passer à '+a+'</button>'; }).join("")+'</div>'; }
+  return h+'</li>'; }
+ function rep(){ var L=reprendre(), v=PFCOINCE.verifie(), T=PFRAPPELS.tard()||{}, att=!v&&Date.now()-DEP<45e3, passes=Object.keys(T).some(function(k){ return T[k].passe&&Date.parse(T[k].passe.q)>Date.now(); });
+  if(V.ouv===null&&L.length&&(v||!att)) V.ouv=L[0].k;   /* la première est ouverte : on voit tout de suite ce qu'on peut faire */
+  return '<div class="ct"><h2>À reprendre</h2>'+(L.length?'<span class="p">'+L.length+'</span>':'')+'</div>'+(L.length?'<ul>'+L.map(ligne).join("")+'</ul>':'')
+   +(att?'<p class="rien" style="color:var(--gris)">Vérification en cours…</p>':!v?PANNE("Vérification incomplète"):L.length?'':'<p class="rien">✓ Rien à reprendre'+(passes?'<small>Ce que vous avez passé revient ici si ça n\'avance pas.</small>':'')+'</p>'); }
+ var PANNE=function(t){ return '<div class="pb"><span>⚠️ '+t+'</span><button type="button" class="k d" data-k="re" data-a="relire">Réessayer</button></div>'; };
+
+ /* ---------- les 2 agences ---------- */
+ function duo(O){ if(!D) return AGENCES.map(function(a){ return '<div class="c ag"><h2>'+a+'</h2>'+(LU.obs==="ko"?'<small>⚠️ Pas pu lire</small>':'<small>Lecture…</small>')+'</div>'; }).join("");
+  var sans=O.filter(function(x){ return !x.ag; }); return AGENCES.map(function(a){ var L=O.filter(function(x){ return x.ag===a; }), n=L.filter(function(x){ return x.st==="a"; }).length, g=L.filter(function(x){ return x.st==="g"; }).length;
+   return '<a class="c ag" data-k="ag'+a+'" data-a="agence" href="#agence='+a+'"><h2>'+a+'</h2><span class="n">'+L.length+'</span><small>obsèques dans les 7 jours</small><span class="pas" aria-hidden="true">'+L.map(function(x){ return '<i class="'+(x.st==="v"||x.st==="f"?"v":x.st==="a"?"a":"")+'"></i>'; }).join("")+'</span><small>'+(n?n+" à finir":!L.length?"Rien de prévu":g?g+" en préparation":"✓ Tout est prêt")+'</small></a>'; }).join("")
+   +(sans.length?'<a class="c sans" data-k="agsans" data-a="agence" href="#agence=sans"><span>'+sans.length+' sans agence notée</span><span class="ch" aria-hidden="true">›</span></a>':''); }
+ function agence(a,O){ var sans=a==="sans", L=O.filter(function(x){ return sans?!x.ag:x.ag===a; }), h, AP=[["Urne","⚱️","urne","u"],["Gravure","🪦","gravure","g"],["Medaillon","🖼️","médaillon","m"]];
+  if(!D) return LU.obs==="ko"?'<section class="c liste">'+PANNE("Microsoft ne répond pas")+'</section>':'<section class="c liste"><p class="rien" style="color:var(--gris)">Lecture du Planning…</p></section>';
+  h='<section class="c liste">'+(L.length?'<ul>'+L.map(function(x){ var e=ETATS[x.st]; return '<li class="l"><a class="lb" href="'+(x.st==="q"?"planning/"+SUITE+"#defunt="+encodeURIComponent(x.nom)+"&qui=1":page(x.nom,x.st==="a"||x.st==="g"?"&obs=1":""))+'"><span class="tx"><span class="nm">'+esc(x.nom)+'</span><span class="dt">'+esc(maj(quandMot(x.q)))+' · '+x.ty.toLowerCase()+'</span>'+(x.st==="a"&&x.manque?'<span class="qu">'+esc(maj(x.manque))+'</span>':'')+'</span><span class="p '+e[0]+'">'+e[1]+'</span></a></li>'; }).join("")+'</ul>':'<p class="rien" style="color:var(--gris)">Rien de prévu dans les 7 jours</p>')+'</section>';
+  if(sans) return h;
+  var C=AP.map(function(x){ var n=(DOS||[]).filter(function(f){ return maj(bas(f.Agence))===a&&/en cours|⏳/i.test(S(f[x[0]])); }).length; return n?'<a class="p" href="suivi/'+(SUITE?SUITE+"&":"?")+'t='+x[3]+'">'+x[1]+" "+n+" "+x[2]+s(n)+' ›</a>':""; }).join("");
+  h+='<h2 class="gt">Après les obsèques</h2><section class="c suite">'+(C||(LU.dos==="ko"?'<span>⚠️ Pas pu lire les dossiers</span>':DOS?'<span class="p v">✓ Rien en cours</span>':'<span class="p">Lecture…</span>'))+'</section>';
+  h+='<div class="bas">'+(V.a4?'<button type="button" class="k pl" data-k="imp" data-a="imprimer">🖨️ Imprimer</button><button type="button" class="k d" data-k="a4" data-a="a4">Refermer la feuille</button>':'<button type="button" class="k" data-k="a4" data-a="a4">🖨️ La feuille pour en parler</button>')+'</div>';
+  return '<div class="'+(V.a4?"det":"")+'"><div>'+h+'</div>'+(V.a4?feuille(a,L):"")+'</div>'; }
+ /* la feuille à cocher : les dossiers de l'agence, jamais une personne */
+ function feuille(a,L){ var F=[], vu={}, add=function(n,t,q){ var c=N(n), x=vu[c]; if(!x) F.push(x=vu[c]={n:n,q:"",T:[]}); if(q) x.q=q; if(x.T.indexOf(t)<0) x.T.push(t); };
+  reprendre().forEach(function(l){ if(l.d&&l.d.ag===a) add(l.d.nom,QUOI[l.r.type]||(l.r.type==="report"?sujet(l)+l.r.txt.replace(/^Repoussé \d+ fois/,"").replace(/^( depuis)/,",$1"):l.r.txt)); });
+  L.forEach(function(x){ if(x.st==="a") add(x.nom,x.tout,x.ty+" "+quandMot(x.q)); else if(x.st==="q") add(x.nom,"À noter comme faite",x.ty+" "+quandMot(x.q)); });
+  return '<div class="a4 ent"><div class="ct"><b>'+a+'</b><span>'+maj(leJour(new Date()))+'</span></div>'+(F.length?'<ul>'+F.map(function(x){ return '<li><div><b>'+esc(x.n)+'</b>'+(x.q?esc(x.q)+'<br>':'')+x.T.map(esc).join("<br>")+'</div></li>'; }).join("")+'</ul>':'<p style="padding:16px 0">Rien à régler aujourd\'hui.</p>')+'</div>'; }
+
+ /* ---------- affichage ---------- */
+ function typo(r){ var w=document.createTreeWalker(r,4), n; while(n=w.nextNode()){ var t=n.nodeValue, u=t.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|jours?|fois|appels?)\b/g,"$1\u00a0$2").replace(/\u00a0h (\d)/g,"\u00a0h\u00a0$1"); if(u!==t) n.nodeValue=u; } }
+ function mettre(el,h){ if(el._h===h) return; el._h=h; var a=document.activeElement, k=a&&el.contains(a)?a.getAttribute("data-k"):""; el.innerHTML=h; typo(el); if(k){ var e=[].filter.call(el.querySelectorAll("[data-k]"),function(x){ return x.getAttribute("data-k")===k; })[0]; if(e) e.focus({preventScroll:true}); } }
+ function ou(){ var a=new URLSearchParams(location.hash.slice(1)).get("agence"); return AGENCES.concat("sans").indexOf(a)>=0?a:""; }
+ var prevu=0; function dessiner(){ if(!prevu&&QUI) prevu=setTimeout(function(){ prevu=0; rendre(); },30); }
+ function rendre(){ var a=ou(), O; connaitre(); O=obseques();
+  mettre($("tete"),'<div class="hd">'+(a?'<a class="ret" data-k="ret" data-a="retour" href="vue.html'+SUITE+'">‹ Vue d\'ensemble</a>':'<a class="ret" data-k="ret" href="./'+SUITE+'">‹ Accueil</a>')+'<span class="q">🔒 '+esc(QUI.n)+'</span></div><div class="tt"><h1 tabindex="-1">'+(a==="sans"?"Sans agence notée":a||"Vue d'ensemble")+'</h1><p class="sous">'+(a?"Les obsèques des 7 prochains jours":maj(leJour(new Date())))+'</p></div>');
+  $("grille").hidden=!!a; $("zAgence").hidden=!a;
+  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); } }
+ function change(){ V.a4=false; $("zAgence")._h=null; rendre(); scrollTo(0,0); var h=$("tete").querySelector("h1"); if(h) h.focus({preventScroll:true}); }
+ addEventListener("hashchange",change);
+
+ /* ---------- au toucher ---------- */
+ var dire=function(t){ if(window.PFCONFIRME&&PFCONFIRME.toast) PFCONFIRME.toast(t); };
+ async function agir(k,fn){ if(OCC[k]) return; OCC[k]=1; rendre(); try{ await fn(); }catch(e){ console.warn("vue",e); dire("⚠️ Pas noté : "+PFLU.dire(e)); } delete OCC[k]; rendre(); }   /* un double clic ne compte qu'une fois */
+ async function passer(l,a){ var t=l.r.type, r=await PFMOTS.envoyer((TEST?"SUPPRIMER TEST ":"")+l.d.nom,0,maj(MOT[t]||"toujours à faire : "+sujet(l).toLowerCase()),{jeton:jeton,pour:a,par:QUI.k}), id=r&&r.f&&r.f._id, reprendreMot=async function(){ if(id) await PFJOURNAL.changer(id,{Etat:"Annulé"},{jeton:jeton}); }, d;
+  try{ d=await PFPLUS.noter(l.k,function(e){ delete e.pris; e.passe={par:QUI.k,le:new Date().toISOString(),a:a,q:PFPLUS.matin(1).toISOString()}; }); }catch(e){ await reprendreMot(); throw e; }
+  V.ouv=""; PFPLUS.annulable("✓ Passé à "+a,async function(){ await reprendreMot(); await d(); V.ouv=l.k; rendre(); }); }
+ $("vue").addEventListener("click",function(ev){ var b=ev.target.closest("[data-a]"); if(!b||b.disabled||ev.metaKey||ev.ctrlKey) return; var a=b.dataset.a, k=b.dataset.l, l=k!=null?reprendre().filter(function(x){ return x.k===k; })[0]:null;
+  if(a==="agence"){ DEDANS=true; return; }
+  if(b.tagName==="A") ev.preventDefault();
+  if(a==="retour"){ if(DEDANS) history.back(); else { history.replaceState(null,"",location.pathname+location.search); change(); } return; }
+  if(a==="bouge") V.bouge=!V.bouge; else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4;
+  else if(a==="imprimer"){ window.print(); return; }
+  else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
+  else if(!l) return;
+  else if(a==="fait"){ var o=l.x.querySelector(".ac .pr"); if(o) o.click(); return; }   /* la même fenêtre que sur l'accueil */
+  else if(a==="prend"){ agir(k,async function(){ PFPLUS.annulable("✓ L'équipe le voit",await PFPLUS.noter(k,function(e){ e.pris={par:QUI.k,le:new Date().toISOString()}; })); }); return; }
+  else if(a==="lache"){ agir(k,async function(){ PFPLUS.annulable("✓ C'est retiré",await PFPLUS.noter(k,function(e){ delete e.pris; })); }); return; }
+  else if(a==="passe"){ agir(k,function(){ return passer(l,b.dataset.v); }); return; }
+  rendre(); });
+ /* lib/navigation.js : au retour d'un dossier, la page est comme on l'avait laissée */
+ window.PFLIEU={etat:function(){ return {ouv:V.ouv,bouge:V.bouge}; },poser:function(e){ V.ouv=e.ouv; V.bouge=!!e.bouge; if(QUI) rendre(); },nom:function(){ var a=ou(); return a&&a!=="sans"?a:"Vue d'ensemble"; }};
+
+ /* ---------- exemples inventés (?demo) : les mêmes défunts que l'accueil, rien n'est lu ni écrit ---------- */
+ var exemples=(function(){
+  var j=function(n,h,m){ var x=jour0(n); x.setHours(h,m||0,0,0); return x; }, jm=function(x){ return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")+"/"+x.getFullYear(); };
+  var AG={Behren:["Jean DUPONT","Luc EXEMPLE","Lucie EXEMPLE","Claire MODÈLE","Lucie SPÉCIMEN","Henri MOREAU"],Forbach:["Paul MODÈLE","Hélène MODÈLE","Jeanne EXEMPLE","Jeanne MODÈLE","Anne EXEMPLE","Émile MODÈLE"]};
+  var COURS={"Lucie SPÉCIMEN":["Urne","Gravure"],"Henri MOREAU":["Urne"],"Émile MODÈLE":["Urne"],"Anne EXEMPLE":["Gravure","Medaillon"]};
+  function planning(d){ var h=new Date().getHours(), m=h<13?15:h<17?h+2:15, P=[], I=[], J=[];
+   /* n = [nom, ce que dit l'Info de dossier, les lignes du Planning, ce qui est noté au Journal] */
+   var pose=function(nom,info,L,jou){ I.push(Object.assign({Title:nom,Notes:"Avant mise en bière : Non",PresenceFamille:"Oui",Repos:"Behren"},info)); L.forEach(function(x){ P.push({Title:nom,TypeInter:x[0],Quand:x[1].toISOString(),Lieu:x[2],Statut:x[4]||"Prévu",PorteursNoms:x[3]||"",Accompagnant:x[0]==="Crémation"?x[3]||"":""}); }); (jou||[]).forEach(function(x){ J.push({Title:nom,Etape:x[0],Libelle:x[1],Etat:"Fait",Quand:j(-1,10).toISOString()}); }); };
+   var crema=function(q,ou,b){ return {Ceremonie:"Non",Obseques:"Crémation",Crema:ou,CremaLe:jm(q),CremaA:q.getHours()+":"+String(q.getMinutes()).padStart(2,"0"),MEBDate:jm(b),MEBHeure:b.getHours()+":00"}; };
+   var pret=[["N2","Bon du crématorium envoyé"],["MAI","Scellés demandés à la mairie"],["N0","Récap envoyé à la famille"]], q, b;
+   q=j(2,10,30); b=j(0,m); pose("Luc EXEMPLE",crema(q,"Sarrebruck",b),[["Mise en bière",b,"Chambre funéraire de Behren","Sacha, Alex",h<17?"":"Fait"],["Crémation",q,"Sarrebruck"]],pret.concat([["OBS","Obsèques : pas de photo"],["OBS","Obsèques : avis en vitrine"]]));
+   q=j(1,14); b=j(0,9); pose("Paul MODÈLE",crema(q,"Sarrebruck",b),[["Crémation",q,"Sarrebruck","Sacha"]],[pret[1],pret[2]]);
+   q=j(2,12); b=j(1,11); pose("Lucie EXEMPLE",crema(q,"Sarrebruck",b),[["Mise en bière",b,"Chambre funéraire de Behren","Alex, Sam"],["Crémation",q,"Sarrebruck"]],pret);
+   q=j(3,15); b=j(0,8,30); pose("Claire MODÈLE",crema(q,"Sarrebruck",b),[["Mise en bière",b,"Chambre funéraire de Behren","Sacha, Sam",h>9?"Fait":""],["Crémation",q,"Sarrebruck"]],pret);
+   q=j(3,10,30); b=j(2,16); pose("Jeanne EXEMPLE",crema(q,"Saint-Avold",b),[["Mise en bière",b,"Forbach","Alex, Hugo"],["Transfert",b,"Saint-Avold","Alex, Hugo"],["Crémation",q,"Saint-Avold","Alex"]],[pret[1]]);
+   q=j(6,14); b=j(5,10); pose("Jeanne MODÈLE",crema(q,"Sarrebruck",b),[["Mise en bière",b,"Forbach","Alex, Sam"],["Crémation",q,"Sarrebruck"]],pret);
+   q=j(1,9,30); b=j(0,11); pose("Hélène MODÈLE",{Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(q),CeremonieA:"9:30",Obseques:"Inhumation",Cimetiere:"Forbach",InhumLe:jm(q),MEBDate:jm(b),MEBHeure:"11:00",Repos:"Forbach"},[["Mise en bière",b,"Forbach","Alex, Hugo","Fait"],["Cérémonie",q,"église Saint-Rémi · Forbach","Jean, Paul, Camille, Luc"],["Inhumation",j(1,10,30),"Forbach","Jean, Paul, Camille, Luc"]],[["N4","Marbrier prévenu"],pret[2],["OBS","Obsèques : photo posée"],["OBS","Obsèques : avis en vitrine"]]);
+   q=j(-4,14); P.push({Title:"Émile MODÈLE",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Sarrebruck",Statut:"Fait"}); q=j(-7,14); P.push({Title:"Henri MOREAU",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Saint-Avold",Statut:"Fait"}); P.push({Title:"Lucie SPÉCIMEN",TypeInter:"Columbarium",Quand:j(10,10).toISOString(),Lieu:"Forbach",Statut:"Prévu"});
+   return {info:d.info.concat(I),plan:d.plan.concat(P),jou:d.jou.concat(J),gens:d.gens}; }
+  return {planning:planning,
+   dossiers:function(){ return [].concat.apply([],AGENCES.map(function(a){ return AG[a].map(function(n){ var f={Defunt:n,Agence:a,cree:(n==="Jeanne MODÈLE"?new Date():j(-9,10)).toISOString()}; (COURS[n]||[]).forEach(function(c){ f[c]="⏳ En cours"; }); return f; }); })); },
+   familles:function(){ return [{nom:"Paul MODÈLE",quand:j(1,14),lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:j(3,10,30),lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]; },
+   faits:[{nom:"Claire MODÈLE",quoi:"Mise en bière faite"},{nom:"Claire MODÈLE",quoi:"Photo posée sur le cercueil"},{nom:"Henri LAMBERT",quoi:"Porteurs déclarés"},{nom:"Jeanne MOREAU",quoi:"Bon de commande envoyé"}]}; })();
+ PFVERROU.ouvrir({box:$("verrou"),accueil:"./"+SUITE,ouvert:function(p){ QUI=p; DEP=Date.now(); $("vue").hidden=false; brancher(); rendre(); }});
+})();
+</script>
+</body>
+</html>

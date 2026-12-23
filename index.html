@@ -19,6 +19,8 @@ main{max-width:940px;margin:0 auto;padding:30px 20px 46px}
 small.m{display:block;color:#86868b;font-weight:600;font-size:14px;letter-spacing:.02em}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 h1{margin:2px 0 22px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.jr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 22px}.jr h1{margin:0}
+#vueL{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-size:17px;font-weight:600;color:#0066cc}#vueL[hidden]{display:none}@media(max-width:700px){.jr{display:block}#vueL{display:flex;width:max-content;margin:-4px 0 -12px}}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:4px solid rgba(0,113,227,.4);outline-offset:3px}
 .go{display:flex;align-items:center;gap:20px;background:#0071e3;color:#fff;border-radius:24px;padding:26px 30px;box-shadow:0 10px 30px rgba(0,113,227,.25)}
@@ -99,7 +101,7 @@ a.scan:hover{background:#fafafc}
 @media(max-width:700px){main{padding:20px 14px 36px}h1{font-size:30px}.grid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:dense}.grid>div.t{grid-column:1/-1}.t.pt{grid-column:1/-1;display:flex;align-items:center;gap:12px}.t.pt b{margin-top:0}.t{padding:16px}.t b{font-size:19px;margin-top:6px}.t i{font-size:30px}.grid>a.t span{font-size:14px;margin-top:2px}#pqC a.pr,#pqA a.pr,.pqL a.pr{display:grid;grid-template-columns:1fr auto;gap:2px 10px}#pqC a.pr span,#pqA a.pr span,.pqL a.pr span{grid-column:1;min-width:0}#pqC a.pr em,#pqA a.pr em,.pqL a.pr em{grid-column:2;grid-row:1/3;align-self:center}.porte{padding:16px}.porte label{font-size:19px}p.jour{margin:-14px 0 16px;font-size:16px}.go{padding:20px;gap:14px}.go b{font-size:22px}.go em{display:none}.t{min-height:0}}
 /* 16/12/2026 : sur ordinateur, l'accueil prend toute la largeur (2 colonnes : le dossier à gauche, l'agence à droite) */
 @media(min-width:1180px){main{max-width:1360px;padding:34px 40px 50px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:36px;align-items:start}
- main>.hd,main>h1,main>#demoBar{grid-column:1/-1}.colB>h2.hc:first-child{margin-top:0}.colB .grid{margin-top:8px}}
+ main>.hd,main>.jr,main>#demoBar{grid-column:1/-1}.colB>h2.hc:first-child{margin-top:0}.colB .grid{margin-top:8px}}
 /* 16/12 13 h 50 (l'agence : « à gauche, 3 couleurs, un peu lourd à l'œil ») : même blanc que la colonne de droite, une seule couleur d'accent (le bleu) */
 .porte{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}.porte input{border-color:#d2d2d7}.porte .pqI{display:none!important}.porte label{margin-bottom:12px}.porte>span{padding-left:0}
 .fb>div,.fb>a{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}.fb>a:hover{background:#f5f5f7!important}
@@ -257,7 +259,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 <body>
 <main>
 <div class="hd"><small class="m">Pompes Funèbres BURKHARD</small><span data-qui-chip></span></div>
-<h1 id="jour">Aujourd'hui</h1><!-- 21/12 (l'agence, chasse aux mots) : la date seule, sans « Bonjour » -->
+<div class="jr"><h1 id="jour">Aujourd'hui</h1><a id="vueL" class="no-pf" href="vue.html" hidden>Vue d'ensemble&nbsp;›</a></div><!-- 21/12 (l'agence, chasse aux mots) : la date seule, sans « Bonjour » -->
 <div id="demoBar"></div>
 <!-- 16/12/2026 18 h 17 (l'agence, maquette « accueil regroupé » validée sur carte) : en haut tout le quotidien d'un coup d'œil
      (le défunt + 6 tuiles), en bas la liste des obsèques en cours et « Plus » (Encaissements y rejoint Statistiques, Scans, Annuaire). -->
@@ -343,6 +345,11 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
   document.head.appendChild(s); })();
 </script>
 <script src="lib/inscrire-dossier.js"></script><!-- un dossier créé est inscrit dans « Dossiers » (16/12/2026) -->
+<script>/* 23/12/2026 (l'agence) : « Vue d'ensemble › » pour les comptes qui l'ouvrent (lib/equipe.js). Ce n'est qu'un raccourci : la page, elle, s'ouvre avec leur compte Microsoft (lib/verrou.js) */
+(function(){ var a=document.getElementById("vueL"), q=new URLSearchParams(location.search); if(!a||!window.PFEQUIPE||!PFEQUIPE.acces) return;
+  a.href="vue.html"+(q.has("demo")?"?demo=1":q.has("test")?"?test="+encodeURIComponent(q.get("test")||"1"):"");
+  function voir(){ var k=""; try{ k=localStorage.getItem("pfb_par")||""; }catch(e){} a.hidden=!PFEQUIPE.acces(k); }
+  voir(); document.addEventListener("pfequipe",voir); document.addEventListener("pfqui",voir); })();</script>
 <script>/* la date du jour, en titre */(function(){ var e=document.getElementById("jour"); if(!e) return; try{ var t=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); e.textContent=t.charAt(0).toUpperCase()+t.slice(1); }catch(x){} })();</script>
 <script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/liste-gardee.js"></script><script src="lib/porte-accueil.js"></script><script src="lib/dossier-defunt.js"></script><script src="lib/photo-defunt.js"></script><!-- 📷 16/12 : la photo du défunt à côté de son nom -->
@@ -497,16 +504,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
    dans l'Info de dossier : l'équipe relit et clique « Envoyer ». La ligne s'en va toute seule quand c'est envoyé. Rien n'est lu si le poste n'est pas connecté. */
 (function(){ var box=document.getElementById("fp"); if(!box||!window.PFPREVENIR) return;
   var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
-  var JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."], MC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function h(q){ return q.getHours()+" h"+(q.getMinutes()?" "+String(q.getMinutes()).padStart(2,"0"):""); }
-  function montrer(L){ var A=PFPREVENIR.aFaire(L);
-    box.innerHTML=A.map(function(x){ var rap=x.recap&&x.demain&&!x.rappel, q=x.quand;
-      var quand=(x.demain?"demain":JC[q.getDay()]+" "+q.getDate()+" "+MC[q.getMonth()])+" à "+h(q)+(x.lieu?" · "+x.lieu:"");
-      var lien="info-dossier/"+suite+"#defunt="+encodeURIComponent(x.nom)+(rap?"&rappel=1":"&recap=1");
-      return '<div data-cle="'+esc((rap?"rappel:":"recap:")+x.nom+"|"+q.toISOString())+'" data-lim="'+q.toISOString()+'"><i>'+(rap?"🔔":"💌")+'</i><div><b>'+esc(x.nom)+' : '+(rap?"rappel de demain à envoyer":x.renvoyer?"l'heure a changé, récap à renvoyer":"récap pas encore envoyé")+'</b><span>Crémation '+esc(quand)+'</span></div>'
-        +'<div class="ac"><a class="pr" href="'+esc(lien)+'">'+(rap?"🔔 Envoyer le rappel":x.renvoyer?"💌 Renvoyer le récap":"💌 Envoyer le récap")+'</a>'
-        +'<button type="button" data-fin data-nom="Famille déjà prévenue" data-prev="'+esc(x.nom)+'" data-jour="'+PFPREVENIR.jma(q)+'"'+(rap?' data-rap':'')+'>Famille déjà prévenue</button></div></div>'; }).join(""); }
+  function montrer(L){ box.innerHTML=PFPREVENIR.lignes(L,suite); }
   /* 23/12 : dite de vive voix : même ligne au Journal que « ✓ Prévenue » de la page du défunt, la ligne part pour toute l'équipe */
   var APP=null;
   async function jeton(sc){ var a=APP&&APP.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
