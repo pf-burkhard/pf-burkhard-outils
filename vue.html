@@ -262,7 +262,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  /* ---------- au toucher ---------- */
  var dire=function(t){ if(window.PFCONFIRME&&PFCONFIRME.toast) PFCONFIRME.toast(t); };
  async function agir(k,fn){ if(OCC[k]) return; OCC[k]=1; rendre(); try{ await fn(); }catch(e){ console.warn("vue",e); dire("⚠️ Pas noté : "+PFLU.dire(e)); } delete OCC[k]; rendre(); }   /* un double clic ne compte qu'une fois */
- async function passer(l,a){ var t=l.r.type, r=await PFMOTS.envoyer((TEST?"SUPPRIMER TEST ":"")+l.d.nom,0,maj(MOT[t]||"toujours à faire : "+sujet(l).toLowerCase()),{jeton:jeton,pour:a,par:QUI.k}), id=r&&r.f&&r.f._id, reprendreMot=async function(){ if(id) await PFJOURNAL.changer(id,{Etat:"Annulé"},{jeton:jeton}); }, d;
+ async function passer(l,a){ var t=l.r.type, r=await PFMOTS.envoyer((TEST?"SUPPRIMER TEST ":"")+l.d.nom,0,maj(MOT[t]||"toujours à faire : "+sujet(l).toLowerCase()),{jeton:jeton,pour:a,par:QUI.k,haut:1}), id=r&&r.f&&r.f._id, reprendreMot=async function(){ if(id) await PFJOURNAL.changer(id,{Etat:"Annulé"},{jeton:jeton}); }, d;
   try{ d=await PFPLUS.noter(l.k,function(e){ delete e.pris; e.passe={par:QUI.k,le:new Date().toISOString(),a:a,q:PFPLUS.matin(1).toISOString()}; }); }catch(e){ await reprendreMot(); throw e; }
   V.ouv=""; PFPLUS.annulable("✓ Passé à "+a,async function(){ await reprendreMot(); await d(); V.ouv=l.k; rendre(); }); }
  $("vue").addEventListener("click",function(ev){ var b=ev.target.closest("[data-a]"); if(!b||b.disabled||ev.metaKey||ev.ctrlKey) return; var a=b.dataset.a, k=b.dataset.l, l=k!=null?reprendre().filter(function(x){ return x.k===k; })[0]:null;
