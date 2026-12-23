@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="fr"><head><script>if(window.parent!==window)document.documentElement.classList.add("dansPage")</script>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de mission · PF BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- Fiches de mission PF BURKHARD (copie des Word I01 / I02, unités Word : twips et demi-points).
+     Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
+       m = un modèle : i01 | i02 | mbt (I03) | mbi (I04) | inh (I05) | urne | amb | sarre | semaine
+       m = "auto" + i = l'Info de dossier de l'appli : la page choisit la ou les fiches de la situation
+       por / porMeb / acc (au même niveau que m et i) = porteurs (cérémonie), porteurs de la mise en bière et accompagnant choisis dans le Planning
+           (crémation ou inhumation, avec ou sans cérémonie, Sarrebruck ou Saint-Avold…) et les remplit.
+     « ⬇️ Word » : le Word de la situation, déjà rempli, à partir du modèle modeles/base.docx (on ajoute les porteurs, on imprime).
+     Chaque fiche est décrite UNE fois (plus bas) : la même description sert à l'écran et au Word (lib/fiche-word.js).
+     Rien n'est enregistré : la page ne fait qu'afficher, télécharger et imprimer. -->
+<style>
+@page{size:A4 portrait;margin:0}
+@page land{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e4;font-family:Arial,Helvetica,sans-serif;color:#000}
+.bar{position:sticky;top:0;background:rgba(245,245,247,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#1d1d1f;border-bottom:1px solid #d2d2d7;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:2;flex-wrap:wrap}
+.bar button{font:600 15px Arial;padding:8px 18px;border-radius:18px;border:1px solid #0071e3;background:#0071e3;color:#fff;cursor:pointer}
+.bar button.sec{background:#fff;color:#0071e3}
+.bar button:disabled{opacity:.6;cursor:default}
+.bar span{opacity:.85}
+.bar select{font:14px Arial;padding:6px 10px;border-radius:14px;border:0;max-width:340px}
+.page{width:595.3pt;height:841.9pt;background:#fff;margin:16px auto;padding:14.15pt 28.35pt;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
+.page.l{width:841.9pt;height:595.3pt;page:land;padding:22pt 28pt}
+table{border-collapse:collapse;table-layout:fixed}
+td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overflow:hidden;line-height:normal}
+.lab{font-weight:700;white-space:nowrap}
+.val,.fit{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.T{font-weight:700;color:#fff}td:has(>svg.barre){position:relative}svg.barre{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ck .fit{white-space:pre}
+.nt{vertical-align:middle}
+.note{white-space:pre-wrap;overflow:hidden;margin-top:2pt;overflow-wrap:anywhere}
+.P{font-size:12pt;font-weight:700;text-align:center}
+.pn{white-space:nowrap}
+.pn .ed{display:inline-block;width:calc(100% - 22pt);overflow:hidden;white-space:nowrap;vertical-align:middle}
+.pn .cb{float:right;font-size:14pt;line-height:1.05}
+.plie{height:11pt;line-height:11pt;font-size:7.5pt;color:#555;text-align:center;white-space:nowrap;overflow:hidden;font-weight:700;letter-spacing:.04em}
+/* formulaire de la fiche de mise en bière (comme les bons crémas) : grandes cases à gauche, la feuille à droite */
+#fmBox{display:grid;grid-template-columns:minmax(320px,520px) minmax(0,1fr);gap:24px;align-items:start;padding:18px 24px 60px}
+#fmF{background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:flex;flex-wrap:wrap;gap:0 14px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+#fmF h3{flex:1 1 100%;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#86868b;margin:18px 0 6px}
+#fmF .fq{flex:1 1 100%;margin:6px 0}#fmF .fq.demi{flex:1 1 calc(50% - 14px)}#fmF .fq.tiers{flex:1 1 calc(33% - 14px)}
+#fmF label{display:block;font-weight:700;font-size:16px;margin:0 0 6px;color:#1d1d1f}
+#fmF input,#fmF textarea{width:100%;font:18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:14px 16px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#1d1d1f}
+#fmF textarea{min-height:110px;resize:vertical}#fmF input:focus,#fmF textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0071e3}
+#fmF .fch{display:flex;flex-wrap:wrap;gap:8px}#fmF .fch button{font:600 16px Arial;padding:12px 16px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;cursor:pointer}
+#fmF .fSug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fmF .fSug[hidden]{display:none}#fmF .fSug button{font:600 15px Arial;padding:10px 14px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;cursor:pointer;text-align:left}#fmF .fSug button:hover{border-color:#0071e3;color:#0071e3}
+#fmF .fch button[aria-pressed=true]{background:#0071e3;border-color:#0071e3;color:#fff}
+#fmF label .dj{font-size:13px;color:#166534;font-weight:700;margin-left:6px}body.dansPage .bar{display:none}@media screen{html.dansPage,html.dansPage body{height:100%;overflow:hidden;margin:0}body.dansPage #fmBox{grid-template-columns:minmax(380px,520px) minmax(0,1fr);gap:0;padding:0;height:100vh}body.dansPage #fmF{position:static;top:auto;max-height:none;height:100vh;overflow:auto;border-radius:0;box-shadow:none;border-right:1px solid #e5e5ea;padding:18px 24px 40px}body.dansPage #out{height:100vh;overflow:auto;padding:24px 0}body.dansPage #out .page{zoom:.85}body.dansPage #fWord,body.dansPage #testBar{display:none!important}}html.dansPage a.pfHome:not(#a):not(#b),html.dansPage #pfRetour:not(#a),html.dansPage #pfdNav:not(#a),html.dansPage body>div[title^="Version d'essai"]{display:none!important}#fmF[data-obs=crémation] .fq[data-si=inh],#fmF[data-obs=inhumation] .fq[data-si=cre]{display:none}
+/* 16/12/2026 16 h 20 (l'agence : « le menu ne doit pas être autant à gauche, sinon ce qui est le plus centré c'est la fiche, et ils vont
+   écrire directement dedans ») : dans la page Fiches mission, les CASES restent à gauche et prennent la place ; la fiche n'est qu'un aperçu,
+   plus petit, à droite, titré « Aperçu », qu'on ne peut pas toucher. */
+@media screen{body.dansPage #fmBox{grid-template-columns:minmax(0,1fr) 470px}
+body.dansPage #fmF{border-right:0;padding:26px 40px 60px;background:#fff}
+body.dansPage #out{position:relative;background:#f5f5f7;border-left:1px solid #e5e5ea;padding:78px 18px 24px}
+body.dansPage #out::before{content:"Aperçu";position:absolute;top:22px;left:24px;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d1d1f}
+body.dansPage #out::after{content:"Il se remplit tout seul avec les cases";position:absolute;top:52px;left:24px;font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#86868b}
+body.dansPage #out .page{zoom:.52;pointer-events:none;user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.08);margin:0 auto 14px}
+body.dansPage #out [contenteditable]:hover{background:none}}
+#fmF [hidden]{display:none!important}#fmF .f1+input{margin-top:8px}#fmF .f2{margin-top:6px}#fmF .f2 button{font-size:14px;padding:8px 12px}
+#fmF .fmI{flex:1 1 100%;color:#6e6e73;font-size:15px;margin:4px 0}
+#fmF .fmAct{flex:1 1 100%;display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#fmF .fmAct button{font:600 17px Arial;padding:14px 20px;border-radius:14px;border:1.5px solid #0071e3;background:#fff;color:#0071e3;cursor:pointer}#fmF .fmAct button.p{background:#0071e3;color:#fff}
+#fmBox #out .page{margin:0 auto}
+@media screen and (max-width:900px){#fmBox{grid-template-columns:1fr;padding:10px}#fmF{position:static;max-height:none}}
+
+/* 16/12 19 h 35 : la fiche une étape à la fois (ETAPES) */
+#fmF .etBar{flex:1 1 100%;display:flex;gap:10px;margin:0 0 18px}
+#fmF .etBar button{flex:1;display:flex;align-items:center;gap:10px;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:14px 16px;border-radius:16px;border:1.5px solid #e5e5ea;background:#fff;color:#6e6e73;cursor:pointer;text-align:left}
+#fmF .etBar i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#f5f5f7;flex:none}
+#fmF .etBar .on{border-color:#0071e3;color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.10)}#fmF .etBar .on i{background:#0071e3;color:#fff}
+#fmF .etBar .ok{color:#166534;background:#f0fdf4;border-color:#bbf7d0}#fmF .etBar .ok i{background:#16a34a;color:#fff}
+#fmF .etS{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 16px}
+#fmF .etS .fq.tiers{flex:1 1 calc(33% - 16px);min-width:200px}#fmF .etS .fq.demi{flex:1 1 calc(50% - 16px);min-width:240px}
+#fmF .mk{font-weight:800;margin-left:4px}#fmF .mk.v{color:#16a34a}#fmF .mk.o{color:#c2410c}
+#fmF .fq.manque input:not([hidden]),#fmF .fq.manque textarea:not([hidden]){border-color:#fb923c;background:#fff7ed}
+#fmF .etNav{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+#fmF .etNav button{font:700 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;border:0;cursor:pointer;border-radius:16px}
+#fmF .etP{background:none;color:#0071e3;padding:10px 4px}#fmF .etG{margin-left:auto;background:#0071e3;color:#fff;padding:16px 30px}#fmF .etG.off{background:#d2d2d7}
+#fmF .fmAct button{font-size:19px;padding:16px 26px}
+body.dansPage #fmF{align-content:flex-start;align-items:flex-start}#fmF .etNav button:focus-visible,#fmF .etBar button:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+@media screen{body.qm #fmF{display:block;padding:40px 56px 60px}
+body.qm #qz{max-width:760px}
+body.qm .qc small{display:block;font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#0071e3;margin-bottom:8px}
+body.qm #qz .qc h2{font:700 34px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d1d1f;margin:0 0 26px}
+body.qm .qBs{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+body.qm .qB{font:600 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f5f5f7;color:#1d1d1f;border:2px solid #e5e5ea;border-radius:18px;padding:18px 28px;cursor:pointer;min-width:120px}
+body.qm .qB:hover{border-color:#0071e3}body.qm .qB.on{background:#e8f2fd;border-color:#0071e3;color:#0071e3}
+body.qm .qL{display:block;font:600 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d1d1f;margin:10px 0 8px}
+body.qm .qI{display:block;width:100%;box-sizing:border-box;font:500 26px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:18px 20px;border:2px solid #d2d2d7;border-radius:16px;background:#fff;color:#1d1d1f;margin:0 0 16px}
+body.qm .qI:focus{outline:0;border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.15)}body.qm .qTa{min-height:120px;font-size:22px}
+body.qm #qz .fSug{display:flex;flex-direction:column;gap:2px;border:1px solid #e5e5ea;border-radius:14px;margin:-8px 0 16px;overflow:hidden;max-height:360px;overflow-y:auto}
+body.qm #qz .fSug[hidden]{display:none}
+body.qm #qz .fSug button{font:500 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-align:left;background:#fff;border:0;padding:14px 18px;cursor:pointer;color:#1d1d1f}
+body.qm #qz .fSug button:hover{background:#e8f2fd}
+body.qm .qN{display:flex;align-items:center;margin-top:28px}
+body.qm .qP{font:600 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:none;border:0;color:#0071e3;cursor:pointer;padding:12px 4px}
+body.qm .qG{font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin-left:auto;background:#0071e3;color:#fff;border:0;border-radius:18px;padding:18px 36px;cursor:pointer}
+body.qm .qG.off{background:#d2d2d7;cursor:default}
+body.qm .qCs{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:22px;border-top:1px solid #e5e5ea}
+body.qm .qC{font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#ecfdf3;color:#166534;border:1px solid #bbf7d0;border-radius:999px;padding:8px 14px;cursor:pointer}
+body.qm .qC.qA{cursor:default}
+body.qm #qz .qF h2{font:700 40px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d1d1f;margin:0 0 18px}
+body.qm .qX{font:600 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:16px;padding:16px 20px;margin-bottom:10px}
+body.qm #qEnd{max-width:760px;margin-top:28px}body.qm #qEnd .fmAct{display:flex;gap:12px;flex-wrap:wrap}
+body.qm .qV{display:flex;gap:12px;margin-top:14px}body.qm .qV .qG{margin-left:0}body.qm .qV .qG.sec{background:#fff;color:#0071e3;border:2px solid #0071e3}
+body.qm #qz button:focus-visible,body.qm #qEnd button:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}body.qm #qz button:focus:not(:focus-visible){outline:0}
+body.qm #qTr{position:fixed;top:0;right:0;width:470px;box-sizing:border-box;background:#f5f5f7;border-left:1px solid #e5e5ea;padding:22px 24px 12px;z-index:5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body.qm #qTr .qT{display:flex;flex-direction:column;gap:6px}
+body.qm #qTr .qT span{display:flex;align-items:center;gap:12px;font:600 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#86868b;padding:6px 12px;border-radius:12px}
+body.qm #qTr .qT i{font-style:normal;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:#e5e5ea;color:#86868b}
+body.qm #qTr .qT span.ok{color:#166534}body.qm #qTr .qT span.ok i{background:#34c759;color:#fff}
+body.qm #qTr .qT span.on{color:#0071e3;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}body.qm #qTr .qT span.on i{background:#0071e3;color:#fff}
+body.qm #out{padding-top:var(--qtrh,240px)!important}body.qm #out::before,body.qm #out::after{display:none}}
+body.qm .qc{border-left:8px solid var(--mc,#0071e3);padding-left:26px;margin-left:-34px}
+body.qm #qz .qSub{font:500 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#6e6e73;margin:-14px 0 30px}
+body.qm #qz .qQ{margin:0 0 30px;border-radius:16px;transition:box-shadow .3s}body.qm #qz .qQ.qFl{box-shadow:0 0 0 4px #fed7aa}
+body.qm #qz .qQ h3{display:flex;align-items:center;gap:12px;font:700 21px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d1d1f;margin:0 0 12px;text-transform:none;letter-spacing:normal;padding:0;border:0;background:none}
+#fmF #qz #qzT{font-size:34px!important;line-height:1.2!important;color:#1d1d1f;margin:0 0 22px}body.qm #qz .qc>small{font-size:16px;font-weight:700}
+body.qm #qz .qQ h3 em{font-style:normal;font-size:14px;font-weight:700;border-radius:99px;padding:3px 10px}
+body.qm #qz .qQ h3 em.m{background:#fff4e5;color:#b45309}body.qm #qz .qQ h3 em.k{background:#dcfce7;color:#166534}body.qm #qz .qQ h3 em.f{background:#f5f5f7;color:#86868b}
+body.qm #qz .qQ .qB{font-size:19px;padding:14px 24px;min-width:0}body.qm #qz .qQ .qI{font-size:21px;padding:15px 18px}body.qm #qz .qQ .qTa{min-height:96px}
+body.qm #qz .qN{border-top:1px solid #e5e5ea;padding-top:24px}body.qm #qz .qG.off{background:#e9e9ee;color:#6e6e73;cursor:pointer}
+body.qm #qTr .qT button{display:flex;align-items:center;gap:12px;font:600 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#86868b;padding:6px 12px;border-radius:12px;border:0;background:none;cursor:pointer;text-align:left}
+body.qm #qTr .qT button i{font-style:normal;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:var(--mcl);color:var(--mc);flex:none}
+body.qm #qTr .qT button small{margin-left:auto;font-size:13px;font-weight:600;color:#86868b}
+body.qm #qTr .qT button.on{color:var(--mc);background:var(--mcl)}body.qm #qTr .qT button.on i,body.qm #qTr .qT button.ok i{background:var(--mc);color:#fff}
+body.qm #qTr .qT button.ok{color:var(--mc)}body.qm #qTr .qT button:hover{background:#fff}
+body.qm #qz .qc small{color:var(--mc,#0071e3)}
+body.qm #qz .qDef{background:#f5f5f7;border-radius:14px;padding:12px 16px;font-size:16px;color:#1d1d1f;margin:-6px 0 18px}body.qm #qz .qDef button{font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:none;border:0;color:#0071e3;cursor:pointer;padding:0 0 0 4px}body.qm #qz .qDef small{display:block;color:#86868b;font-size:14px;margin-top:4px}body.qm #qz .qDef .qDok{background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;margin:8px 8px 0 0}body.qm #qz .qB.on{background:var(--mcl,#e8f2fd);border-color:var(--mc,#0071e3);color:var(--mc,#0071e3)}body.qm #qz .qB:hover{border-color:var(--mc,#0071e3)}
+body.qm #qz .qI:focus{border-color:var(--mc,#0071e3);box-shadow:0 0 0 4px var(--mcl,rgba(0,113,227,.15))}
+body.qm #qTr .qT span i{background:var(--mcl);color:var(--mc)}
+body.qm #qTr .qT span.on{color:var(--mc);background:var(--mcl);box-shadow:none}body.qm #qTr .qT span.on i{background:var(--mc);color:#fff}
+body.qm #qTr .qT span.ok{color:var(--mc)}body.qm #qTr .qT span.ok i{background:var(--mc);color:#fff}
+body.qm #qTr .qT span:not([style]).on{color:#0071e3;background:#e8f2fd}body.qm #qTr .qT span:not([style]).on i{background:#0071e3}
+/* 21/12 : téléphone et tablette étroite : les questions d'abord, l'aperçu dessous (avant, l'aperçu prenait tout l'écran et cachait les questions) */
+@media screen and (max-width:900px){
+html.dansPage,html.dansPage body.qm{height:auto;overflow:visible}html.dansPage body.qm{display:flex;flex-direction:column}
+body.dansPage.qm #fmBox{display:block;height:auto;order:2}
+body.dansPage.qm #fmF{height:auto;overflow:visible;padding:20px 16px 28px}
+body.dansPage.qm #out{height:auto;border-left:0;border-top:1px solid #e5e5ea;padding:18px 10px 120px!important}
+body.dansPage.qm #out .page{zoom:var(--apz,.45)}
+body.qm #qTr{position:sticky;top:0;order:1;width:auto;border-left:0;border-bottom:1px solid #e5e5ea;padding:8px 10px}
+body.qm #qTr .qT{flex-direction:row;overflow-x:auto;gap:6px}
+body.qm #qTr .qT button,body.qm #qTr .qT span{flex:none;font-size:15px;gap:8px;padding:6px 10px;white-space:nowrap}body.qm #qTr .qT button small{display:none}
+body.qm .qc{border-left-width:5px;margin-left:0;padding-left:14px}
+#fmF #qz #qzT{font-size:26px!important}body.qm #qz .qSub{font-size:16px;margin:-10px 0 22px}
+body.qm #qz .qQ h3{font-size:19px;flex-wrap:wrap;gap:6px 10px}body.qm #qz .qQ .qB{font-size:17px;padding:12px 16px}body.qm .qBs{gap:8px}
+body.qm .qG{font-size:18px;padding:15px 22px}body.qm #qz .qN{gap:10px}body.qm .qP{font-size:17px}
+body.qm #qEnd .fmAct button{flex:1 1 auto;font-size:17px;padding:14px 16px}
+body.qm .qV{flex-wrap:wrap}body.qm .qV .qG{flex:1 1 100%;order:-1}body.qm .qV .qG.sec{order:0}
+}
+@media print{#qTr{display:none!important}}
+@media print{#fmF{display:none}#fmBox{display:block;padding:0}}
+.cut{height:11pt;line-height:11pt;font-size:7pt;color:#888;text-align:center;white-space:nowrap;overflow:hidden}
+.cb{cursor:pointer;font-family:"MS Gothic","Segoe UI Symbol","Apple Symbols","DejaVu Sans",Arial,sans-serif}
+[contenteditable]{outline:none;min-height:1em}
+[contenteditable]:hover{background:rgba(243,194,107,.25)}
+[contenteditable]:focus{background:rgba(243,194,107,.35)}
+.wk td{font-size:11pt;border-width:.5pt;vertical-align:top;line-height:1.08;padding:1.5pt 4pt 0}
+.wk .h{font-weight:700;font-size:9pt;text-align:center;vertical-align:middle}
+.wk .it{font-size:13pt;line-height:1.25;margin-bottom:4pt;white-space:nowrap;overflow:hidden}
+.wk.plein .it{white-space:normal;overflow:visible;font-size:12.5pt;line-height:1.3;margin-bottom:7pt;padding-bottom:5pt;border-bottom:.5pt solid #999}.wk.plein .it b{font-size:14pt}
+/* 16/12 12 h (l'agence : « la semaine, qu'elle sorte avec les couleurs ») : mêmes couleurs que le Planning, imprimées */
+.wk .it[class*=" c-"]{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:4pt;padding:3pt 4pt;border-left:4pt solid #999;border-bottom:0!important}
+.wk .it.c-me{background:#f5f3ff;border-left-color:#7c3aed}.wk .it.c-ce{background:#fef9c3;border-left-color:#ca8a04}.wk .it.c-in{background:#eef2ff;border-left-color:#4f46e5}
+.wk .it.c-sa{background:#fff7ed;border-left-color:#ea580c}.wk .it.c-ur{background:#ecfdf5;border-left-color:#059669}
+.wk .it.c-sb{background:#e0f2fe;border-left-color:#0284c7;font-weight:700}   /* 16/12 : planning seul = colonnes pleine page, texte à la ligne */
+.sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
+/* 16/12/2026 19 h 45-19 h 51 (l'agence, photo de la fiche M. X. imprimée : les fonds de couleur ne sortaient pas, titres délavés ;
+   puis « il faut mettre de la couleur dans les fiches qu'ils reçoivent ») : on FORCE l'impression des couleurs et des fonds
+   (sans dépendre de la case « Graphiques d'arrière-plan » de Chrome) et les traits sont plus épais, en noir. */
+@media print{.page,.page *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.page table:not(.wk) td{border:1.5pt solid #000!important}.page table:not(.wk) td.T{border-width:2pt!important}}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}#out .page:last-child{break-after:auto}[contenteditable]:hover,[contenteditable]:focus{background:none}}
+/* Version iPhone (16/12/2026) : écran de téléphone seulement, l'impression A4 ne change pas.
+   La barre passe en colonne (boutons au pouce) ; la fiche A4 est réduite à la largeur de l'écran (--ipz, calculé plus bas),
+   on l'agrandit avec deux doigts pour lire un détail. */
+@media screen and (min-width:601px){body.sarJ .bar{padding-left:170px}}   /* 21/12 : feuille de la journée, le bouton 🏠 Accueil (posé à part) cachait 🖨️ Imprimer */
+body.sarJ #bPrint{order:2;margin-left:auto}
+@media screen and (max-width:600px){
+.bar{padding:8px 10px;gap:8px}
+.bar button,.bar select{min-height:44px;font-size:16px;flex:1 1 auto}
+.bar select{max-width:100%;width:100%;border:1px solid #d2d2d7}
+.bar span{font-size:15px}
+.page{zoom:var(--ipz,.5);margin:10px auto}
+.page.l{zoom:var(--ipzl,.35)}
+.pfHome:not(#ip){position:static!important;margin:8px 10px;min-height:44px;display:inline-flex!important;align-items:center;font-size:15px!important}
+}
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head><body class="fiche-a4">
+<a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
+<div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
+<div id="out"></div>
+<script src="lib/articles.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/retours.js"></script>
+<script>
+// ---------- données
+let D={};
+try{ D=JSON.parse(decodeURIComponent(location.hash.slice(1)||"{}"))||{}; }catch(e){ D={}; }
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const low=s=>String(s??"").trim().toLowerCase();
+const tw=t=>(t/20)+"pt";          // twips -> points
+const hp=h=>(h/2)+"pt";            // demi-points Word -> points
+
+// ---------- briques d'une fiche (unités Word). Une fiche = {tbls:[{cols, rows:[{h, cells}]}], demi}
+const G20=Array(20).fill(538);
+const GI02=[2155,539,1077,1077,539,1077,539,1077,2693];
+const R=(h,...cells)=>({h,cells});
+const T=(span,txt,fill,sz=44)=>({t:"T",span,txt,fill,sz});                                              // titre blanc sur fond de couleur
+/* 21/12/2026 12 h 59 (l'agence) : sur le papier, seulement l'essentiel. « Mardi 22 » suffit : ni mois ni année (ils le savent).
+   Le mois revient seulement si la date est à plus de 25 jours (jamais de doute). « 14 h 00 » → « 14 h » (comme au Planning). */
+const JSEM=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function papier(v,maj){ let s=String(v??""); if(!s.trim()) return s;
+  s=s.replace(/(^|[^\d\/A-Za-zÀ-ÿ])(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim)\.?\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d\/])/gi,(t,a,J,M,A)=>{
+    const now=new Date(); let x=A?new Date(A.length<3?2000+ +A:+A,M-1,+J):new Date(now.getFullYear(),M-1,+J);
+    if(!A&&x<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) x=new Date(now.getFullYear()+1,M-1,+J);
+    if(x.getMonth()!==M-1||x.getDate()!==+J) return t;
+    return a+JSEM[x.getDay()]+" "+x.getDate()+(Math.abs(x-now)>25*864e5?"/"+String(M).padStart(2,"0"):""); });
+  s=s.replace(/\b(\d{1,2}) h 00\b/g,"$1 h");
+  return maj?s.replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/,m=>m.charAt(0).toUpperCase()+m.slice(1)):s; }
+const V=(span,lab,val,o={})=>({t:"V",span,lab,val:papier(val,1),ls:15,vs:28,col:"000000",lc:"555555",b:true,...o});   // étiquette + valeur modifiable
+const BIG=(span,lab,val,C,vs=44)=>V(span,lab,val,{ls:20,vs,col:C,lc:C});                                 // la même en grand, couleur de la fiche
+const N=(span,val)=>({t:"N",span,val:papier(val)});
+/* 21/12/2026 13 h 19 (l'agence : « Obsèques de, cercueil, capiton, emblème : pas besoin, ils le savent, on a juste à l'écrire ») :
+   ces étiquettes ne s'impriment que sur une case à remplir à la main (fiche vierge ou case vide). Scellés, présence famille : gardées. */
+/* 21/12 13 h 32 (l'agence : « quand il y a des mots genre pas de capiton, c'est long, on met juste non ») : la réponse « non » s'écrit « Non » ;
+   l'étiquette (petite, en haut de la case) reste alors pour dire de quoi on parle. Une vraie valeur (TALLYS) : pas d'étiquette. */
+const NONV=v=>/^(non|aucun|aucune|sans\b.*|pas de .*)$/i.test(String(v??"").trim());
+const LB=(lab,val)=>REMPLI&&String(val??"").trim()&&!NONV(val)?"":lab;
+const SANS=(v,txt)=>NONV(v)?"Non":v;   // bouton « Pas de capiton / d'emblème » → « Sans capiton »                                                          // note sur plusieurs lignes
+const CASES=(span,parts,jc)=>({t:"C",span,parts,jc});                                                    // cases à cocher + textes
+const K=(on,txt)=>[{on:!!on,sz:24},{x:" "+txt,sz:20}];
+const DUO=(v,txt,a="Oui",b="Non",s=18,c=22)=>[{x:txt+"   ",sz:s},{on:low(v)===low(a),sz:c},{x:" "+a+"    ",sz:s},{on:low(v)===low(b),sz:c},{x:" "+b,sz:s}];
+const SUITE=(...g)=>g.flatMap((x,i)=>i?[{x:"    ",sz:20},...x]:x);
+const opt=(d,k)=>(";"+low(d.opt).replace(/[,|]/g,";")+";").includes(";"+k+";");
+// l'agence 16/12 11 h 32 : réintégration (transport après mise en bière) et papiers = Oui / Non + où.
+// Colonnes de l'Info de dossier : TransportApresMEB = « Non » ou la destination ; Papiers = « Non » ou le lieu (À Forbach…).
+const creN=v=>String(v??"").trim().replace(/^cr[ée]matorium\s+(de\s+|d['’]\s*)?/i,"");   // « Crématorium de Saint-Avold » → « Saint-Avold » (le libellé dit déjà crématorium)
+const estNon=v=>/^\s*non\b/i.test(String(v??""));
+// 20/12 (l'agence) : pas de ligne « concession » sur les fiches, sauf l'avertissement quand elle est nouvelle
+const nouvC=i=>low(i&&i.conc)==="nouvelle"?"⚠️ Attention nouvelle concession : prendre la croix de remarque.":"";
+const sansOui=v=>String(v??"").trim().replace(/^oui\b\s*[,:·→-]?\s*/i,"");
+function trTxt(v){ const s=String(v??"").trim(); if(!s) return ""; if(estNon(s)) return "Non"; const o=sansOui(s); return o?"Oui → "+o:"Oui"; }
+function papTxt(v){ const s=String(v??"").trim(); if(!s) return ""; if(estNon(s)) return "Papiers à faire : Non"; const o=sansOui(s); return "Papiers à faire : Oui"+(o?", "+o.charAt(0).toLowerCase()+o.slice(1):""); }
+// 16/12 (l'agence) : UNE couleur par mission, la même partout (Planning, liste des fiches, papier) : [foncé, clair]
+const COUL={amb:["4B5563","E5E7EB"],meb:["6D28D9","EDE9FE"],cer:["A16207","FEF3C7"],inh:["3730A3","E0E7FF"],tra:["C2410C","FFEDD5"],sarre:["0369A1","E0F2FE"],urne:["047857","D1FAE5"]};
+// 16/12 (l'agence) : sur une fiche remplie, n'apparaît QUE ce qui est coché ; une fiche vierge garde toutes ses cases
+let REMPLI=!!(D.i||String(D.n??"").trim()||D.form);   // D.form : la page Fiches mission (cases à gauche) = toujours « remplie »
+const COCHE=(d,l)=>REMPLI?l.filter(k=>opt(d,low(k))):l;                      // l = libellés ; renvoie ceux à imprimer
+const PRENDRE=(d,l,lab="À prendre :")=>{ const c=COCHE(d,l); return c.length?[{x:lab+"   ",sz:20},...SUITE(...c.map(k=>K(REMPLI||opt(d,low(k))||k==="Fleurs",k)))]:null; };
+const noms=d=>String(d.por??"").split(/[;,]/).map(s=>s.trim()).filter(Boolean);
+// 21/12/2026 12 h 59 (l'agence) : plus le mot « PORTEURS » (ni « ACCOMPAGNANT ») sur les fiches : juste les cases avec les noms
+function POR(s2,s3,fill,col,P,lignes){
+  const r=[];
+  for(let i=0;i<lignes;i++) r.push(R(396,{t:"PN",span:s2,val:P[i*2]||"",col,on:false},{t:"PN",span:s3,val:P[i*2+1]||"",col,on:false}));
+  return r;
+}
+
+// règle du 15/12 : le dépôt est toujours Behren, on ne l'écrit pas. RDV DÉPÔT = le jour, À = l'heure (on la complète).
+function depot(rdv,j){ const r=String(rdv??"").replace(/^\s*(behren|forbach)\s*(·|-)?\s*/i,"").trim(), jj=String(j??"").trim();
+  return /\d{1,2}\s*[\/.]\s*\d{1,2}/.test(r)?[r,jj]:[jj,r]; }          // [jour, heure]
+// ---------- I01 : mise en bière (haut) + cérémonie (bas), copie du Word
+function i01(d){
+  const [B,BL]=COUL.meb,[C,CL]=COUL.cer,P=noms(d),PM=d.porMeb==null?P:noms({por:d.porMeb});   // porMeb = porteurs de la mise en bière (calendrier ; vide = à écrire à la main) ; absent = les mêmes
+  const autre=/salle|cr[ée]mato|fun[ée]rarium|chambre fun|cimeti[èe]re|domicile|civil/i.test(d.egl||"");   // pas une église : le titre de la case s'adapte
+  const [j1,h1]=depot(d.rdv,d.j), [j2,h2]=depot(d.rdv2,d.j2);
+  const meb={cols:G20,rows:[
+    R(737,T(9,"MISE EN BIÈRE",B),V(6,"RDV DÉPÔT",j1,{b:false,fill:BL}),V(5,"",h1,{b:false,fill:BL})),
+    R(737,V(14,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1}),V(6,LB("OBSÈQUES",d.obs),String(d.obs??"").toUpperCase(),{vs:30,col:B})),   // 16/12 : crémation ou inhumation, visible dès la mise en bière
+    R(907,BIG(20,"LIEU DE REPOS",d.repos,B)),
+    R(1020,BIG(7,LB("CERCUEIL",d.cerc),d.cerc,B),BIG(6,LB("CAPITON",d.cap),SANS(d.cap),B),BIG(7,LB("EMBLÈME",d.emb),SANS(EMB(d.emb)),B)),
+    ...(()=>{ const c=PRENDRE(d,["Fleurs","Photo","Bijoux","Tenture","Registre"]); return c?[R(453,CASES(20,c,"left"))]:[]; })(),
+    R(850,V(7,"PRÉSENCE FAMILLE",d.pf,{vs:30}),V(6,"SCELLÉS",d.sc),V(7,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
+    // 21/12 12 h 59 (l'agence : « toutes les choses inutiles, les supprimer ») : pas de transport = pas de grande case « Non » ; la place va à « À savoir »
+    ...(REMPLI&&estNon(d.tr)?[]:[R(850,BIG(20,"TRANSPORT APRÈS MISE EN BIÈRE",trTxt(d.tr),B))]),
+    R(1871+(REMPLI&&estNon(d.tr)?850:0),N(20,[papTxt(d.pap),d.note].filter(Boolean).join("\n"))),
+    ...POR(10,10,BL,B,PM,1)]};
+  const cer={cols:G20,rows:[
+    R(737,T(9,"CÉRÉMONIE",C),V(6,"RDV DÉPÔT",j2,{b:false,fill:CL}),V(5,"",h2,{b:false,fill:CL})),
+    R(737,V(20,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1})),
+    R(1077,BIG(20,"LIEU DE REPOS",d.dep??((!estNon(d.tr)&&sansOui(d.tr))||d.repos),C)),
+    R(1020,BIG(14,autre?"CÉRÉMONIE À":"EN L’ÉGLISE DE",autre?d.egl:String(d.egl??"").replace(/^(l['’]\s*)?[ée]glise\s+(de\s+|d['’]\s*)?/i,""),C),BIG(6,"",d.cer,C,36)),
+    ...(()=>{ const cr=String(d.cre??"").trim()&&!String(d.cim??"").trim();       // 16/12 : crémation = pas de croix de remarque
+      if(!REMPLI) return [R(396,CASES(10,DUO(d.dons,"Boîte à dons")),CASES(10,DUO(d.croix,"Croix de remarque")))];
+      const l=[low(d.dons)==="oui"&&"Boîte à dons",!cr&&low(d.croix)==="oui"&&"Croix de remarque"].filter(Boolean);
+      return l.length?[R(396,CASES(20,SUITE(...l.map(k=>K(true,k))),"left"))]:[]; })(),
+    // 16/12 (l'agence) : on n'imprime que la ligne utile (inhumation OU crémation) ; la place gagnée va à la note
+    /* 21/12 13 h 40 (l'agence) : crémation à Saint-Avold ou un autre jour = le corps revient à Behren après la cérémonie. Pas de crématorium,
+       pas d'heure de crémation (inutile aux porteurs ce jour-là) : une seule ligne « Retour après la cérémonie : Chambre funéraire de Behren ». */
+    ...(String(d.apres??"").trim()?[R(963,BIG(20,"RETOUR APRÈS LA CÉRÉMONIE",d.apres,C))]:[...(String(d.cre??"").trim()&&!String(d.cim??"").trim()?[]:[R(963,BIG(String(d.inh??"").trim()&&REMPLI?14:20,"INHUMATION",String(d.cim??"").trim()?"Au cimetière de "+String(d.cim).replace(/^cimeti[èe]re\s+(de\s+|d['’]\s*)?/i,"")+(String(d.par??"").trim()?" par "+String(d.par).trim():""):"",C),...(String(d.inh??"").trim()&&REMPLI?[BIG(6,"",d.inh,C,36)]:[]))]),   // 20/12 : une seule ligne, le marbrier compris
+    ...(String(d.cim??"").trim()&&!String(d.cre??"").trim()?[]:[R(963,BIG(20,"CRÉMATORIUM DE",d.cre,C))])]),
+    R(1077+(REMPLI&&!(low(d.dons)==="oui"||(String(d.cim??"").trim()&&low(d.croix)==="oui"))?396:0)+(String(d.apres??"").trim()||(String(d.cre??"").trim()&&!String(d.cim??"").trim())||(String(d.cim??"").trim()&&!String(d.cre??"").trim())?963:0),N(20,d.note2)),
+    ...POR(10,10,CL,C,P,2)]};
+  return {tbls:[meb,cer]};
+}
+// MEB seule (16/12, l'agence : « seulement la mise en bière pour l'instant ») : la moitié haute de l'I01, telle quelle, + son retour en bas
+const mebSeule=d=>({demi:true,tbls:[i01(d).tbls[0]]});
+// ---------- I02 : crémation (règle l'agence 15/12) : le corps est déjà au crématorium, le dépôt est toujours Behren.
+// RDV dépôt (jour + heure), crématorium + heure, famille (40 min avant seulement à Sarrebruck), à prendre, une remarque, porteur.
+// 20/12 21 h 21 (l'agence) : la famille vient 40 min avant, SEULEMENT au crématorium de Sarrebruck (partout pareil)
+/* 21/12/2026 (l'agence) : à CHAQUE crémation (Sarrebruck ET Saint-Avold) on note seulement « Recueil de la famille : Oui / Non ».
+   Jamais d'heure à taper : le recueil = 40 min avant la mise en flamme. Pas de recueil = pas de discours ; un discours = l'accompagnant appelle la famille.
+   Anciennes fiches : « Avec / Sans » valent « Oui / Non ». */
+const recNon=v=>/^(non|sans)$/i.test(String(v??"").trim()), recOui=v=>/^(oui|avec)$/i.test(String(v??"").trim());
+const DISC_TXT="Discours : appeler la famille avant.";
+const moins40=h=>{ const m=String(h??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); if(!m) return ""; const t=+m[1]*60+ +(m[2]||0)-40; return t<0?"":Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); };
+function moins30(h){ const m=String(h??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); if(!m) return "";
+  let t=+m[1]*60+ +(m[2]||0)-30; if(t<0) return ""; return Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); }
+function i02(d){   // 20/12 (l'agence) : lieu de repos, jour + heure du transfert, destination, à prendre, recueil famille oui/non + heure, mise en flamme
+  const [O,OL]=COUL.tra, date=s=>/\d{1,2}\s*[\/.]\s*\d{1,2}/.test(s);
+  const r=String(d.rdv??"").replace(/^\s*(behren|forbach)\s*(·|-)?\s*/i,"").trim();     // « Behren · » n'est plus écrit
+  const jr=d.jour??(date(r)?r:d.j), hr=d.hd??(date(r)?d.j:r);   // 21/12 : recueil = 40 min avant, Sarrebruck ET Saint-Avold (une ancienne heure tapée reste)
+  return {demi:true,tbls:[{cols:GI02,rows:[
+    R(737,T(4,"TRANSFERT CRÉMATORIUM",O,26),V(3,"TRANSFERT LE",jr,{fill:OL}),V(2,"SUR PLACE AVANT",hr,{fill:OL})),   // 21/12 16 h 14 : date et heure lisibles
+    R(737,V(9,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1})),
+    R(1020,BIG(9,"LIEU DE REPOS",String(d.repos??"").trim()||"Chambre funéraire de Behren",O)),
+    R(1020,BIG(7,"CRÉMATORIUM DE",d.cre,O),V(2,"TÉL FAMILLE",d.tel,{vs:22,b:false})),
+    R(1020,BIG(3,"CRÉMATION LE",String(d.crJ??"").trim()||jr,O,30),BIG(4,"RECUEIL FAMILLE",recH(d.recF,d.creh,d.famh)||(REMPLI?"":""),O,30),BIG(2,"MISE EN FLAMME",d.creh,O,30)),   // 21/12 13 h 19 : date, recueil, flamme
+    ...(()=>{ const c=PRENDRE(d,["Urne","Fleurs","Photo","Dossier"]); return c?[R(453,CASES(9,c,"left"))]:[]; })(),
+    R(1248+(PRENDRE(d,["Urne","Fleurs","Photo","Dossier"])?0:453),N(9,d.note)),
+    ...POR(5,4,OL,O,noms(d),1)]}]};
+}
+// ---------- les autres fiches : même gabarit que l'I02 (demi-A4). nbPor = lignes de porteurs (2 noms par ligne)
+function demi(d,titre,C,CL,L,cases,nbPor=1){
+  const [rj,rh]=L.rdvLab?[d.rdv,d.j]:depot(d.rdv,d.j);
+  const rows=[R(737,T(4,titre,C,titre.length>18?30:44),V(4,L.rdvLab||"RDV DÉPÔT",rj,{b:false,fill:CL}),V(1,"",rh,{b:false,fill:CL})),
+              R(737,V(9,LB(L.nLab||"OBSÈQUES DE",d.n),d.n,{vs:32,nom:1}))];
+  for(const [l1,k1,l2,k2,petit] of L.big) rows.push(!l2?R(1020,BIG(9,l1,d[k1],C)):petit==="moitie"?R(1020,BIG(5,l1,d[k1],C),BIG(4,l2,d[k2],C)):R(1020,BIG(7,l1,d[k1],C),petit?V(2,l2,d[k2]):BIG(2,l2,d[k2],C,36)));
+  const vide=!cases||!cases.some(x=>x&&"on" in x);                          // 16/12 : plus de ligne de cases vide
+  rows.push(...(vide?[]:[R(453,CASES(9,cases,"left"))]),R(2664-396*nbPor+(vide?453:0),N(9,d.note)),...POR(5,4,CL,C,noms(d),nbPor));
+  return {demi:true,tbls:[{cols:GI02,rows}]};
+}
+const POUVOIR=d=>DUO(d.pouvoir,"Pouvoir signé","Oui","Non",20,24), CONC=d=>DUO(d.conc,"Concession","Existante","Nouvelle",20,24);
+const CROIX=d=>K(low(d.croix)==="oui"||opt(d,"croix"),"Croix de remarque");
+const KS=(d,...l)=>SUITE(...l.filter(([on])=>!REMPLI||on).map(([on,t])=>K(on,t)));     // cases d'une fiche : seulement les cochées si elle est remplie
+const ON=(d,k)=>opt(d,k);
+// I03 : crémation sans cérémonie
+/* 21/12/2026 13 h 19 (l'agence) : pour une crémation, TOUJOURS dans cet ordre : la date, l'heure du recueil de la famille,
+   l'heure de mise en flamme. Pas de recueil → « pas de recueil ». Recueil = 40 min avant la mise en flamme (règle du 20/12). */
+function recH(recF,creh,tape){ return recNon(recF)?"Non":recOui(recF)||String(tape??"").trim()?(String(tape??"").trim()||moins40(creh)||"Oui"):""; }
+function cremLigne(j,recF,creh){ const r=recH(recF,creh), h=heure(creh);
+  return [("Crémation "+(String(j??"").trim()||"")).trim(),r&&(r==="Non"?"sans recueil":"recueil "+r),h&&"mise en flamme "+h].filter(Boolean).join(" · ")+"."; }
+const mbt=d=>demi({...d,note:[cremLigne(d.crJ,d.recF,d.creh),String(d.note??"").trim()].filter(Boolean).join("\n")},"MISE EN BIÈRE + TRANSFERT",...COUL.tra,{rdvLab:"MISE EN BIÈRE",nLab:"DÉFUNT",big:[["MISE EN BIÈRE À","meb","FAMILLE","h"],["TRANSFERT DIRECT AU CRÉMATORIUM DE","cre","MISE EN FLAMME","creh"]]},
+  REMPLI?KS(d,[ON(d,"famille"),"Famille présente"],[ON(d,"scelles"),"Scellés"],[ON(d,"urne"),"Urne"]):SUITE(K(opt(d,"famille"),"Famille présente"),K(opt(d,"scelles"),"Scellés"),K(opt(d,"urne"),"Urne"),POUVOIR(d)));
+// 20/12 (l'agence) : « Inhumation au cimetière de X par Memoria » sur une seule ligne ; la croix de remarque seulement si nouvelle concession
+const auCim=d=>{ const c=String(d.cim??"").trim().replace(/^cimeti[èe]re\s+(de\s+|d['’]\s*)?/i,""), p=String(d.par??"").trim(); return c?"Au cimetière de "+c+(p?" par "+p:""):""; };
+const nouvCD=d=>low(d.conc)==="nouvelle"||ON(d,"croix")||low(d.croix)==="oui";
+// I04 : inhumation sans cérémonie (4 porteurs)
+const mbi=d=>demi({...d,cimT:auCim(d)},"MISE EN BIÈRE + INHUMATION",...COUL.inh,{rdvLab:"MISE EN BIÈRE",nLab:"DÉFUNT",big:[["MISE EN BIÈRE À","meb","FAMILLE","h"],["INHUMATION DIRECTE","cimT","","inh"]]},
+  REMPLI?KS(d,[ON(d,"famille"),"Famille présente"],[ON(d,"scelles"),"Scellés"],...(nouvCD(d)?[[1,"Croix de remarque"]]:[])):SUITE(K(opt(d,"famille"),"Famille présente"),K(opt(d,"scelles"),"Scellés")),2);
+// I05 : inhumation seule, sans mise en bière ni cérémonie ce jour-là (4 porteurs)
+const inh=d=>demi({...d,cimT:auCim(d)},"INHUMATION",...COUL.inh,{big:[["DÉPART DE","dep","TÉL POUVOIR","tel",1],["INHUMATION","cimT","","inh"]]},
+  REMPLI?KS(d,[ON(d,"famille"),"Famille présente"],[ON(d,"fleurs"),"Fleurs"],...(nouvCD(d)?[[1,"Croix de remarque"]]:[])):SUITE(K(opt(d,"famille"),"Famille présente"),K(opt(d,"fleurs"),"Fleurs")),2);
+// 16/12 (l'agence : « des fiches de mission pertinentes ») : sur le terrain seulement ; mairie et marbrier = le bureau (suivi des urnes)
+const urne=d=>demi(d,"INHUMATION D'URNE",...COUL.urne,{big:[["CIMETIÈRE DE","cim","","h"],["EMPLACEMENT","empl","TÉL FAMILLE","tel",1]]},
+  REMPLI?(PRENDRE(d,["Urne","Fleurs","Plaque","Famille"])||[]).map(x=>x.x==="Famille"||x.x===" Famille"?{...x,x:" Famille présente"}:x):[{x:"À prendre :   ",sz:20},...SUITE(K(opt(d,"urne"),"Urne"),K(opt(d,"fleurs"),"Fleurs"),K(opt(d,"plaque"),"Plaque")),{x:"        ",sz:20},...K(opt(d,"famille"),"Famille présente")]);
+const amb=d=>demi(d,"AVANT MISE EN BIÈRE",...COUL.amb,{nLab:"DÉFUNT",big:[["LEVÉE DU CORPS À","lev"],["VERS","tr"],["HABITS","hab","PAPIERS","pap","moitie"]]},   // 20/12 (l'agence)
+  REMPLI?KS(d,[ON(d,"bijoux"),"Bijoux notés"],[ON(d,"soins"),"Soins prévus"]):SUITE(K(opt(d,"bijoux"),"Bijoux notés"),K(opt(d,"soins"),"Soins prévus"),POUVOIR(d)));
+// 16/12 13 h 14 (l'agence) : ACCOMPAGNEMENT CRÉMATION. Au crématorium (Sarrebruck), personne ne s'occupe des familles :
+// on les reçoit au parking, on les mène à la salle de recueillement (petit fond musical). L'heure qui compte = la MISE EN FLAMME ;
+// le recueil de la famille est TOUJOURS 40 min avant (l'agence 20/12 21 h 21) (seule heure calculée, voulue par l'agence). Jamais d'urne à Sarrebruck.
+const sarre=d=>{ const HB=d._hb??1020, [C,CL]=COUL.sarre, sans=recNon(d.recF), rec=sans?"":String(d.rec??"").trim()||moins40(d.creh), disc=!sans&&low(d.discours)==="oui";   // 21/12 : plus jamais le jour à la place de l'heure (« à lun. 21/12 »)
+  const c=REMPLI?KS(d,[ON(d,"photo"),"Photo"],[ON(d,"dossier"),"Dossier"],[disc,"Discours"]):SUITE(K(0,"Photo"),K(0,"Dossier"),DUO(d.discours,"Discours","Oui","Non",20,24));
+  const rows=[R(737,T(9,"ACCOMPAGNEMENT CRÉMATION",C,26)),   // 21/12 13 h 19 (l'agence) : la date va avec la crémation (date, recueil, flamme)
+    R(737,V(9,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1})),
+    R(HB,BIG(7,"CRÉMATORIUM DE","Sarrebruck",C),V(2,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
+    R(HB,BIG(3,"CRÉMATION LE",d.rdv,C,30),BIG(4,"RECUEIL FAMILLE",sans?"Non":rec||(REMPLI&&recOui(d.recF)?"Oui":""),C,30),BIG(2,"MISE EN FLAMME",d.creh,C,30))];   // 21/12 (l'agence) : plus de case « Famille (nom, lien) »
+  const vide=!c.some(x=>x&&"on" in x);
+  if(!vide) rows.push(R(453,CASES(9,c.length?[{x:"À prendre :   ",sz:20},...c]:c,"left")));
+  rows.push(R(Math.max(d._hMin??900,(d._h??7900)-hT({rows})-396-11),N(9,(()=>{ const t=[disc?DISC_TXT:"",String(d.note??"").trim()].filter(Boolean).join(d._hb?" ":"\n"); return t; })())));   // 21/12 (l'agence) : un discours = l'accompagnant appelle la famille   // _h : 7900 = demi-feuille ; tiers (feuille de la journée) : _h, _hb plus bas, note sur une ligne
+  rows.push(...POR(5,4,CL,C,noms({por:d.acc}),1));   // 20/12 : l'accompagnant en bas ; 21/12 11 h 24 (l'agence) : en petit, comme les porteurs (moins d'encre)
+  return {demi:true,tbls:[{cols:GI02,rows}]}; };
+
+
+// ---------- RETOUR (16/12/2026, l'agence) : la moitié du bas de chaque demi-fiche. Les porteurs cochent sur place,
+// la feuille se plie en deux (le retour derrière la mission, même place au tableau qu'avant) et revient au bureau,
+// où on la reporte dans l'appli (page Retours de mission). Questions = lib/retours.js (les mêmes qu'à l'écran de report).
+// Remplace le refus du 09/12 « bande RETOUR sur la fiche » (registre).
+// 16/12 10 h 10-10 h 12 (l'agence) : SIMPLE, là où les retours manquent le plus : mises en bière et urnes. Fiche du haut inchangée ;
+// qui l'a faite et famille présente sont déjà en haut. Questions = lib/retours.js (les mêmes qu'à l'écran de report).
+/* 21/12/2026 13 h 26 (l'agence : « le truc avec les retours, je pense pas que ce soit pertinent, on va supprimer les retours ») :
+   plus aucune fiche retour (remplace la feuille pliée du 16/12). La place va aux fiches : le maximum par A4. */
+const RSEC={};
+const DEMI_H=7900;                                       // une moitié d'A4 (twips), pli au milieu de la feuille
+const hT=t=>t.rows.reduce((a,r)=>a+r.h,0);
+function retourTbl(m,d,C,CL){
+  const cr=["mbt","i02","sarre"].includes(m)||(m==="i01"&&(/cr[ée]m/i.test(String(D.i&&D.i.obs||""))||!!String(d.cre??"").trim()));
+  const G=(t,sz=28)=>({x:t,sz}), B=txt=>[{on:false,sz:34},{x:" "+txt,sz:28}], esp=G("      ");
+  const choix=l=>l.flatMap((c,i)=>[...(i?[esp]:[]),...B(c)]);
+  const titre=m==="urne"?"RETOUR D'URNE":RSEC[m].includes("meb")?"MISE EN BIÈRE DE":"DÉFUNT";
+  const rows=[R(737,T(4,"RETOUR",C,44),V(5,titre==="RETOUR D'URNE"?"DÉFUNT":titre,d.n,{vs:30}))];
+  for(const q of PFRETOUR.questions({secs:RSEC[m],cremation:cr})){
+    if(q.txt) continue;
+    if(q.multi){   // 16/12 13 h 14 (l'agence) : chaque chose posée = Oui / Non ; sur une fiche remplie, seulement ce qui était à prendre (+ avis de vitrine)
+      const ch=REMPLI?q.ch.filter(k=>k==="Avis de vitrine"||opt(d,low(k))):q.ch, L=[]; for(let i=0;i<ch.length;i+=2) L.push(ch.slice(i,i+2));
+      const on=k=>[G(k+"   ",28),...B("Oui"),G("   "),...B("Non")];
+      L.forEach((l,i)=>rows.push(R(907,{t:"PL",span:1,fill:CL,col:C,txt:i?"":q.lab.toUpperCase(),vm:L.length>1?(i?"suite":"debut"):undefined,n:L.length},
+        CASES(8,[esp,...l.flatMap((k,n)=>[...(n?[G("          ")]:[]),...on(k)])],"left")))); continue; }
+    rows.push(R(q.heure?1077:907,CASES(9,[G(q.lab+"    ",30),...choix(q.ch),...(q.heure?[G("        à ______ h ______")]:[])],"left")));
+  }
+  // 16/12 13 h 14 (l'agence) : plus de case « Un souci ? »
+  return {cols:GI02,rows};
+}
+// demi-fiches (I02, I03, I04, urne, Sarrebruck) : le retour prend la moitié du bas. I01 : la mise en bière garde sa moitié du haut + le retour en bas,
+// la cérémonie sort sur sa propre demi-feuille (comme quand on découpait l'I01 en deux).
+function avecRetour(p,m,d){
+  if(!RSEC[m]||!window.PFRETOUR) return [p];
+  const t=p.tbls[0], C=t.rows[0].cells[0].fill, CL=(t.rows[0].cells.find(c=>c.fill&&c.t==="V")||{}).fill||"EEEEEE";
+  const nr=t.rows.find(r=>r.cells.some(c=>c.t==="N")), plus=DEMI_H-hT(t);
+  if(nr&&plus>0) nr.h+=plus;                              // la note de la mission prend la place libre : le pli tombe au milieu
+  const out=[{demi:true,plie:true,tbls:[t,retourTbl(m,d,C,CL)]}];
+  if(p.tbls[1]) out.push({demi:true,tbls:p.tbls.slice(1)});
+  return out;
+}
+
+const MODELES={
+  // 16/12 (l'agence) : noms parlants + emoji + couleur, plus de codes à l'écran, dans l'ordre du dossier (code = nom du fichier Word)
+  amb:{code:"Avant mise en bière",nom:"Avant mise en bière",e:"🚑",c:"amb",d:"Aller chercher le défunt",f:amb},
+  meb:{code:"Mise en bière",nom:"Mise en bière",e:"⚰️",c:"meb",d:"Avec le retour à plier",f:mebSeule},
+  i01:{code:"I01",nom:"Mise en bière + cérémonie",e:"⚰️ ⛪",c:"cer",d:"Une saisie, deux feuilles",f:i01},
+  mbt:{code:"I03",nom:"Mise en bière + transfert crématorium",e:"⚰️ 🚐",c:"tra",d:"Sans cérémonie",f:mbt},
+  mbi:{code:"I04",nom:"Mise en bière + inhumation",e:"⚰️ 🪦",c:"inh",d:"Sans cérémonie",f:mbi},
+  inh:{code:"I05",nom:"Inhumation",e:"🪦",c:"inh",d:"Le corps est déjà en bière",f:inh},
+  i02:{code:"I02",nom:"Transfert crématorium",e:"🚐",c:"tra",d:"Saint-Avold : on emmène le défunt",f:i02},
+  sarre:{code:"Accompagnement crémation",nom:"Accompagnement crémation",e:"🔥",c:"sarre",d:"Sarrebruck : on reçoit la famille",f:sarre},
+  urne:{code:"Urne",nom:"Inhumation d'urne",e:"⚱️",c:"urne",d:"Au cimetière ou au columbarium",f:urne},
+  semaine:{code:"Semaine",nom:"Tableau de la semaine",e:"🗓️",c:"amb",d:"À afficher le lundi"}
+};
+
+// ---------- quelle(s) fiche(s) pour quelle situation (règles validées les 11 et 13/12)
+const SITU={
+  "cr-sb":{t:"🔥 Crémation · cérémonie · Sarrebruck",f:["i01","sarre"],d:"Le corps est déposé à Sarrebruck juste après la cérémonie ; on y accompagne la famille."},
+  "cr-sa":{t:"🔥 Crémation · cérémonie · Saint-Avold",f:["i01","i02"],d:"Le transport au crématorium se fait plus tard."},
+  "cr-cc":{t:"🔥 Crémation · cérémonie au crématorium",f:["i01"],d:"Tout se passe au crématorium."},
+  "cr-dir":{t:"🔥 Crémation · sans cérémonie",f:["meb","i02"],d:"Mise en bière, puis transfert au crématorium un autre jour."},
+  "cr-tr":{t:"🔥 Crémation · transport seul",f:["i02"],d:"Ni mise en bière ni cérémonie à prévoir."},
+  "in-cer":{t:"🪦 Inhumation · cérémonie",f:["i01"],d:"Mise en bière, cérémonie puis inhumation."},
+  "in-dir":{t:"🪦 Inhumation · sans cérémonie",f:["meb","inh"],d:"Mise en bière, puis inhumation."},
+  "in-seul":{t:"🪦 Inhumation simple",f:["inh"],d:"Ni mise en bière ni cérémonie à prévoir."},
+  "?":{t:"❓ Crémation ou inhumation : pas encore choisi",f:["i01"],d:"Choisissez la situation dans la liste."}
+};
+function situation(i){
+  const cer=low(i.cer)==="oui", vide=k=>!String(i[k]??"").trim(), meb=!(vide("mebLe")&&vide("mebA")&&vide("cerc"));
+  if(/cr[ée]m/i.test(i.obs||"")) return cer?(/cr[ée]mato/i.test(i.cerLieu||"")?"cr-cc":/sarre|saar/i.test(i.crema||"")?"cr-sb":"cr-sa"):(meb?"cr-dir":"cr-tr");
+  if(/inhum/i.test(i.obs||"")) return cer?"in-cer":meb?"in-dir":"in-seul";
+  return "?";
+}
+
+// ---------- l'Info de dossier de l'appli → les cases de chaque fiche
+/* 21/12/2026 16 h 14 (l'agence) : Saint-Avold, le corps doit être au crématorium 2 HEURES AVANT LE RECUEIL de la famille (recueil 11 h 50 → avant 9 h 50).
+   Sans recueil : 2 h avant la mise en flamme (proposé, à confirmer). Calculé tout seul ; une heure tapée dans l'Info de dossier gagne. */
+const DATEV=s=>/^\s*(?:[a-zé]+\.?\s+)?\d{1,2}\s*([\/.\-]\s*\d{1,2}|(?:er)?\s+[a-zéû]{3,})/i.test(String(s??"")), HEUREV=s=>/^\s*\d{1,2}\s*(?:[h:.]\s*\d{0,2})?\s*$/i.test(String(s??""));
+/* 21/12 16 h 14 (l'agence : « si elle n'est pas direct après la cérémonie, le corps doit revenir à Behren ») : crémation le même jour,
+   au plus 3 h après la cérémonie = on y va directement (pas de retour à Behren) */
+function directApres(cj,ch,rj,rh){ const n=x=>{ const m=String(x??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); return m?+m[1]*60+ +(m[2]||0):null; }, a=n(ch), b=n(rh);
+  return !!cj&&!!rj&&jour(cj)===jour(rj)&&a!=null&&b!=null&&b>=a&&b-a<=180; }
+function avantCrema(fl,rec){ const m=String(fl??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); if(!m) return ""; let t=+m[1]*60+ +(m[2]||0)-(recNon(rec)?0:40)-120;
+  return t<0?"":Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); }
+function jour(s){                    // "15/12" ou "15/12/2026" → "mar. 15/12/2026"
+  s=String(s??"").trim(); if(!s) return "";
+  /* 21/12 (l'agence : « mardi 21 » imprimé pour une famille, alors que le 21/12/2026 est un lundi) : un jour de la semaine déjà écrit
+     (« mar. 21/12 », venu d'un brouillon gardé) n'est jamais cru : on l'enlève et on le recalcule d'après la date. */
+  s=s.replace(/^(lun|mar|mer|jeu|ven|sam|dim)[a-zé]*\.?\s+(?=\d)/i,"");
+  let m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/), d;
+  if(m){ const J=+m[1], Mo=+m[2]-1, auj=new Date();
+    d=m[3]?new Date(m[3].length<3?2000+ +m[3]:+m[3],Mo,J):[-1,0,1].map(k=>new Date(auj.getFullYear()+k,Mo,J)).sort((a,b)=>Math.abs(a-auj)-Math.abs(b-auj))[0];
+    if(d.getMonth()!==Mo||d.getDate()!==J) return s; }
+  else if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))) d=new Date(+m[1],+m[2]-1,+m[3]);
+  /* 21/12 16 h 14 (fiche réelle : « 23 Décembre », « Jeudi 31 décembre ») : une date écrite en toutes lettres est lue aussi */
+  else if((m=s.replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+/i,"").match(/^(\d{1,2})(?:er)?\s+(janv|f[ée]v|mars|avr|mai|juin|juil|ao[ûu]|sept|oct|nov|d[ée]c)[a-zéû]*\.?(?:\s+(\d{4}))?$/i))){
+    const Mo=["janv","fév","mars","avr","mai","juin","juil","aoû","sept","oct","nov","déc"].findIndex(x=>low(m[2]).replace("fev","fév").replace("aou","aoû").replace("dec","déc").startsWith(x)), J=+m[1], auj=new Date();
+    if(Mo<0) return s; d=m[3]?new Date(+m[3],Mo,J):[-1,0,1].map(k=>new Date(auj.getFullYear()+k,Mo,J)).sort((a,b)=>Math.abs(a-auj)-Math.abs(b-auj))[0]; }
+  else return s;
+  return d.toLocaleDateString("fr-FR",{weekday:"short"})+" "+String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();   // 20/12 (l'agence) : JJ/MM/AAAA partout
+}
+function heure(s){                   // "14:30", "14h30", "1430", "14 h" → "14 h 30"
+  s=String(s??"").trim(); if(!s) return "";
+  const m=s.match(/^(\d{1,2})\s*(?:[:hH.]\s*(\d{1,2})?)?$/)||s.match(/^(\d{2})(\d{2})$/);
+  if(!m||+m[1]>23||+(m[2]||0)>59) return s;
+  return +m[1]+" h "+String(m[2]||"0").padStart(2,"0");
+}
+// 16/12 : l'Info de dossier donne « CRZ 270 NN · Croix avec Christ… » ; au tableau, les porteurs lisent le NOM (la référence AVA rétrécissait tout)
+const EMB=s=>{ const a=window.PFART&&PFART.trouve(PFART.EMB,s); return window.PFART?PFART.ref(a||s):String(s??"").trim(); };   // 21/12 (l'agence) : l'emblème par sa référence (« CR 296 »)
+const EMBL=s=>(window.PFART&&PFART.trouve(PFART.EMB,s))||String(s??"").trim();   // à la saisie : le libellé complet (« CRZ 105 · Croix avec Christ ZAMAK ») ; sur la fiche : EMB() = la référence seule
+const DEPOT="Behren · ";             // on complète l'heure du rendez-vous dans Word
+function depuisInfo(m,i,premiere){
+  const t=k=>String(i[k]??"").trim(), oui=k=>low(i[k])==="oui", L=(...a)=>a.filter(Boolean).join("\n"), J=(...a)=>a.filter(Boolean).join(" · ");
+  const n=[t("civ"),t("nom"),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
+  const repos=({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick",autre:""})[low(i.repos)]??t("repos");
+  const cr=/cr[ée]m/i.test(t("obs")), inhu=/inhum/i.test(t("obs"));
+  const contact=J(t("fam"),t("tel"));
+  const famille=oui("pf")?"Famille présente"+(t("famA")?" à "+heure(t("famA")):"")+(contact?" ("+contact+")":""):contact&&"Famille : "+contact;
+  const soins=J(oui("soins")&&"Soins de conservation",oui("habil")?"Habillage"+(t("habits")?" (habits : "+t("habits")+")":""):t("habits")&&"Habits : "+t("habits"));
+  const cercueil=J(t("cerc")&&"Cercueil : "+t("cerc"),t("cap")&&"Capiton : "+t("cap"),t("emb")&&"Emblème : "+EMB(t("emb")));
+  const prevoir=low(i.opt).split(";").filter(Boolean).join(", ");
+  const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
+  // i.pap, i.emp, i.mar = colonnes Papiers, Emplacement, Marbrier de l'Info de dossier ; i.trLe / i.trA = transfert vers Saint-Avold.
+  // Les notes peuvent aussi les porter, une par ligne : « Transfert Saint-Avold : JJ/MM/AAAA 15h00 », « Papiers : … », « Emplacement : … », « Marbrier : … »
+  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA) : (.+)$/;   // 21/12 (l'agence) : « Avant mise en bière : … » (Info de dossier) n'est pas une remarque, jamais imprimé
+  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
+  const recI=cr?(recNon(X["Recueil de la famille"]||t("rec"))?"Non":recOui(X["Recueil de la famille"]||t("rec"))?"Oui":""):"";   // 21/12 : Info de dossier « Recueil de la famille : Oui|Non »
+  const trf=(X["Transfert Saint-Avold"]||"").match(/^(\S+)(?:\s+(.+))?$/)||[], trLe=t("trLe")||trf[1]||"", trA=t("trA")||trf[2]||"";
+  const transfert=cr&&trLe&&"Transfert au crématorium : "+jour(trLe)+(trA?" à "+heure(trA):"");
+  const pap=t("pap")||X.Papiers, emp=t("emp")||X.Emplacement, mar=t("mar")||X.Marbrier;
+  const habits=J(soins,pap&&papTxt(pap)), habits1=soins, tombe=J(emp&&"Emplacement : "+emp);   // 20/12 (l'agence) : pas de ligne marbrier, il est dans « Au cimetière de X par … »
+  const notes=premiere&&libres, depart=(!estNon(t("tr"))&&sansOui(t("tr")))||repos,   // 16/12 : « Non » (pas de réintégration) n'est pas un lieu
+   hMeb=heure(t("mebA"));
+  const autreJour=(a,b,txt)=>t(a)&&jour(t(a))!==jour(t(b))&&txt+jour(t(a));
+  const base={n,pap:"",obs:cr?"Crémation":inhu?"Inhumation":"",tel:t("tel"),por:String(D.por??""),porMeb:D.porMeb==null?null:String(D.porMeb),opt:low(i.opt),croix:inhu?low(i.croix):"",conc:low(i.conc),cim:inhu?t("cim"):"",cre:cr?creN(t("crema")):"",creh:cr?heure(t("crA")):"",crJ:cr?jour(t("crLe")):"",inh:heure(t("inA"))};
+  const cases=(...k)=>k.filter(Boolean).join(";");
+  const retourI=!directApres(t("cerLe"),t("cerA"),t("crLe"),t("crA"))&&(/avold/i.test(t("crema"))||(!!t("crLe")&&!!t("cerLe")&&jour(t("crLe"))!==jour(t("cerLe"))));   // après la cérémonie, retour à la chambre funéraire de Behren
+  switch(m){
+    case "i01": return {...base,rdv:hMeb||DEPOT,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:EMBL(t("emb")),pap:pap||"",opt:cases(low(i.opt).replace(/^;|;$/g,""),"fleurs"),
+      pf:low(i.pf)==="non"?"Non":oui("pf")||t("famA")?heure(t("famA"))||"Oui":"",sc:"",tr:t("tr"),   // 16/12 : une heure de famille = famille présente, sauf si « Non » (contrôle 14 h 21 : heure restée après Oui → Non)
+      note:L(!hMeb&&"",habits1,notes),   // 21/12 13 h 32 (l'agence) : l'heure est dans sa case, plus en remarque   // 21/12 (l'agence) : plus de ligne « Famille : … » sur la fiche de mise en bière
+      rdv2:(t("cerA")&&hFmt(hNum(t("cerA"))-60))||DEPOT,j2:jour(t("cerLe")),dep:depart,egl:t("cerLieu"),cer:heure(t("cerA")),dons:low(i.dons),par:mar||"",
+      cre:cr?creN(t("crema")):"",
+      crJ:cr?jour(t("crLe")):"",crH:cr?heure(t("crA")):"",crF:recI,   // 20/12 (cas M. X.) : la crémation va aussi au Planning (3e élément), sans s'afficher sur la fiche
+      ...(cr&&retourI?{cre:"",apres:"Chambre funéraire de Behren"}:{}),   // 21/12 13 h 40 (l'agence) : le corps revient à Behren, rien sur la crémation
+      note2:inhu?L(autreJour("inLe","cerLe","Inhumation le "),nouvC(i),tombe)
+        :cr&&retourI?"":L((t("crLe")||t("crA"))&&cremLigne(jour(t("crLe")),recI,t("crA")),transfert,urne)};
+    case "meb": return {...base,rdv:hMeb,j:jour(t("mebLe")),repos,cerc:t("cerc"),cap:t("cap"),emb:EMBL(t("emb")),porMeb:String(D.porMeb??D.por??""),pap:pap||"",opt:cases(low(i.opt).replace(/^;|;$/g,""),"fleurs"),
+      pf:oui("pf")?(t("famA")?heure(t("famA")):"Oui"):low(i.pf)==="non"?"Non":"",sc:/cr[ée]m/i.test(t("obs"))?"À poser":"",tr:t("tr"),note:L(habits1,notes)};   // 21/12 (l'agence) : plus de ligne « Famille : … »
+    case "i02": return {...base,jour:jour(DATEV(trLe)?trLe:t("crLe")),hd:HEUREV(trA)?heure(trA):avantCrema(t("crA"),recI),repos:cr&&t("cerLe")?"Chambre funéraire de Behren":depart,recF:recI,famh:"",opt:cases(t("urne")&&"urne"),note:L(urne,notes)};   // 20/12 : après une cérémonie, le corps est revenu à Behren
+    case "mbt": return {...base,recF:recI,rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:oui("pf")?heure(t("famA"))||hMeb:"",opt:cases(oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
+      note:L(famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,urne,transfert,t("tr")&&"Réintégration après mise en bière : "+trTxt(t("tr")),notes)};
+    case "mbi": return {...base,par:mar||"",rdv:jour(t("mebLe")),j:hMeb,meb:repos,h:oui("pf")?heure(t("famA"))||hMeb:"",opt:cases(oui("pf")&&"famille",low(i.conc)==="nouvelle"&&"croix"),
+      note:L(nouvC(i),famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,autreJour("inLe","mebLe","Inhumation le "),tombe,t("tr")&&"Réintégration après mise en bière : "+trTxt(t("tr")),notes)};
+    case "inh": return {...base,par:mar||"",rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille",low(i.conc)==="nouvelle"&&"croix"),note:L(nouvC(i),t("fam")&&"Famille : "+t("fam"),cercueil,tombe,notes)};
+    case "urne": return {...base,rdv:DEPOT,j:String(D.j??"")||jour(t("inLe")),cim:String(D.cim??"").trim()||t("cim"),h:String(D.h??"")||heure(t("inA")),empl:emp||"",   // D.j / D.h / D.cim = le créneau posé au Planning
+      opt:cases("urne",oui("pf")&&"famille"),note:L(urne,cr&&t("crema")&&"Urne venant du crématorium de "+t("crema"),t("fam")&&"Famille : "+t("fam"),mar&&"Marbrier : "+mar,String(D.note??"").trim(),notes)};
+    case "amb": return {...base,rdv:DEPOT,j:"",lev:"",tr:repos,hab:t("habits"),pap:pap&&!estNon(pap)?sansOui(pap):"",opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
+    case "sarre": return {...base,recF:recI,rdv:jour(t("crLe")),rec:"",j:"",acc:String(D.acc??""),cre:"Sarrebruck",opt:low(i.opt),discours:"",note:L(notes)};
+  }
+  return base;
+}
+
+// ---------- description → écran
+let ZONES=[], PAGES=[], LISTE=[], BASE=null;
+const Z=o=>ZONES.push(o)-1;
+/* 21/12 13 h 40 (l'agence : « quand on met pas de capiton, pas d'emblème, un trait qui barre la case en travers, quelque chose de simple ») :
+   une réponse « Non » (capiton, emblème, recueil, présence famille…) = la case barrée d'un trait, son étiquette en petit, rien à lire. */
+const barre=c=>REMPLI&&!!c.lab&&NONV(c.val);
+const BARRE=`<svg class="barre" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="3" y1="94" x2="97" y2="6" stroke="#000" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+function hCell(c,r){
+  const sp=`colspan="${c.span}"`, ed=`contenteditable="true" spellcheck="false"`;
+  switch(c.t){
+    /* 21/12 13 h 40 (l'agence : « toute la barre en bleu, ça mange beaucoup d'encre ; toujours garder les bons codes couleurs ») :
+       le titre s'écrit EN COULEUR sur fond blanc (plus d'aplat). Le Word garde son modèle. */
+    case "T": return `<td ${sp} class="T" style="background:#fff;color:#${c.fill}"><div class="fit" data-z="${Z(c)}" data-sz="${c.sz}">${esc(c.txt)}</div></td>`;
+    case "V": return `<td ${sp}${c.fill?` style="background:#${c.fill}"`:""}><div class="lab" style="font-size:${hp(c.ls)};color:#${c.lc}">${c.lab?esc(c.lab):"&nbsp;"}</div>`+
+      `<div class="val" data-z="${Z(c)}" data-sz="${c.vs}" ${ed} style="color:#${c.col};font-weight:${c.b?700:400}">${barre(c)?"&#8203;":esc(c.val)||"&#8203;"}</div>${barre(c)?BARRE:""}</td>`;
+    case "C": return `<td ${sp} class="ck"><div class="fit" data-z="${Z(c)}" data-sz="20"${c.jc?"":``}>`+c.parts.map(p=>"x" in p?`<span style="font-size:${p.sz/20}em">${esc(p.x)}</span>`:
+      `<span class="cb" data-zc="${Z(p)}" style="font-size:${p.sz/20}em${p.col?`;color:#${p.col}`:""}" title="Cliquer pour cocher">${p.on?"☒":"☐"}</span>`).join("")+`</div></td>`;
+    case "N": return `<td ${sp} class="nt"><div class="note" data-z="${Z(c)}" data-sz="28" ${ed} style="max-height:${tw(r.h-110)}">${esc(c.val)}</div></td>`;
+    case "PL": return c.n>1&&c.vm==="suite"?"":`<td ${sp}${c.n>1?` rowspan="${c.n}"`:""} class="P" style="background:#${c.fill};color:#${c.col}">${esc(c.txt)}</td>`;
+    case "PN": { const z=Z(c); return `<td ${sp} class="pn"><span class="ed" data-z="${z}" data-sz="24" ${ed}>${esc(c.val)||"&#8203;"}</span><span class="cb" data-zc="${z}" style="color:#${c.col}" title="Cliquer pour cocher">${c.on?"☒":"☐"}</span></td>`; }
+  }
+  return "";
+}
+function hTbl(t){
+  const tot=t.cols.reduce((a,b)=>a+b,0);
+  return `<table style="width:${tw(10773)}"><colgroup>${t.cols.map(c=>`<col style="width:${tw(c*10773/tot)}">`).join("")}</colgroup>`+
+    t.rows.map(r=>`<tr style="height:${tw(r.h)}">${r.cells.map(c=>hCell(c,r)).join("")}</tr>`).join("")+`</table>`;
+}
+const CUT=n=>`<div class="cut">✂${" -".repeat(n)}</div>`;
+const PLI=`<div class="plie">${"- ".repeat(18)}PLIER ICI : le retour se replie derrière la mission${" -".repeat(18)}</div>`;
+const hPage=p=>`<div class="page">${p.tbls.map(hTbl).join(p.plie?PLI:CUT(55))}${p.demi&&!p.plie?CUT(56):""}</div>`;
+// ajuste chaque texte à sa case (rétrécit si ça dépasse, revient à la taille du Word sinon)
+function fit(){
+  document.querySelectorAll("#out [data-sz]").forEach(el=>{
+    let s=+el.dataset.sz/2, n=0; el.style.fontSize=s+"pt";
+    const trop=el.classList.contains("note")?()=>el.scrollHeight>el.clientHeight+1:()=>el.scrollWidth>el.clientWidth+1;
+    while(trop()&&n<40){ s*=0.95; el.style.fontSize=s+"pt"; n++; }
+  });
+  document.querySelectorAll(".wk td div.it").forEach(el=>{
+    let s=parseFloat(getComputedStyle(el).fontSize), n=0;
+    while(el.scrollWidth>el.clientWidth+1&&n<40){ s*=0.95; el.style.fontSize=s+"px"; n++; }
+  });
+}
+// reprend ce qui a été modifié à l'écran (textes, cases, tailles) avant de fabriquer le Word
+function lire(){
+  document.querySelectorAll("#out [data-zc]").forEach(el=>{ ZONES[+el.dataset.zc].on=el.textContent.trim()==="☒"; });
+  document.querySelectorAll("#out [data-z]").forEach(el=>{
+    const o=ZONES[+el.dataset.z];
+    if(el.isContentEditable&&!(barre(o)&&!el.innerText.replace(/[\u200B\s]/g,""))) o.val=el.innerText.replace(/[\u200B\r]/g,"").replace(/\u00A0/g," ").replace(/\n+$/,"");
+    o.fs=parseFloat(el.style.fontSize)/(+el.dataset.sz/2);
+  });
+}
+
+// ---------- 6 : tableau papier de la semaine (A4 paysage, impression seulement)
+const g=k=>esc(D[k]??""), box="☐", cb=on=>`<span class="cb" title="Cliquer pour cocher">${on?"☒":box}</span>`;
+function semaine(){
+  const tx=v=>typeof v==="object"&&v!==null?(v.Value??v.v??""):v;          // l'appli envoie [{Value:…}]
+  const J=(D.jours||[]).map(j=>({t:j.t,it:(j.it||[]).map(v=>({s:tx(v),c:v&&typeof v==="object"&&v.c||"",i:v&&typeof v==="object"&&v.i||""}))}));   // 16/12 (l'agence) : c = couleur du Planning (me, ce, in, sa, sb, ur)
+  (D.listes||[]).forEach(l=>{l.c=typeof l.c==="string"?l.c.split("|"):(l.c||["",""]);l.r=(l.r||[]).map(r=>Array.isArray(r)?r:[r.a??"",r.b??""]);});   // [{t:"LUNDI 14", it:["10 h Crémation Sarrebruck · MODÈLE Paul · un porteur", …]}]
+  const L=D.listes||[];  // [{t:"FAMILLES À RAPPELER", c:["Famille","Pour"], r:[["EXEMPLE","monument"],…]}]
+  let h=`<div class="page l"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid #000;padding-bottom:4pt">
+    <div style="font-size:17pt;font-weight:700">PF BURKHARD · ${g("titre")}</div><div style="font-size:9pt">Imprimé le ${g("imp")} · cocher ${box} quand c'est fait</div></div>`;
+  const seul=!L.length, hEx=i=>seul?esc(i).replace(/^(\d{1,2} h(?: \d{2})?)/,"<b>$1</b>"):esc(i);   // planning seul (bouton « Imprimer le planning ») : toute la page
+  h+=`<table class="wk${seul?" plein":""}" style="width:100%;margin-top:10pt"><tr style="height:${seul?24:18}pt">${J.map(j=>`<td class="h"${seul?' style="font-size:12pt"':""}>${esc(j.t)}</td>`).join("")}</tr>
+      <tr style="height:${seul?480:175}pt">${J.map(j=>`<td contenteditable="false">${(j.it||[]).map(i=>`<div class="it${i.c?" c-"+i.c:""}">${cb(false)} <span contenteditable="true">${i.i?esc(i.i)+" ":""}${hEx(i.s)}</span></div>`).join("")}</td>`).join("")}</tr></table>`;
+  h+=`<div style="display:flex;gap:10pt">`+L.map(l=>{
+      const rows=[...(l.r||[])]; while(rows.length<10) rows.push(["",""]);
+      return `<div style="flex:1"><div class="sub">${esc(l.t)}</div><table class="wk" style="width:100%"><colgroup><col style="width:18pt"><col><col style="width:38%"></colgroup>
+        <tr style="height:16pt"><td class="h">✓</td><td class="h" style="text-align:left">${esc(l.c[0])}</td><td class="h" style="text-align:left">${esc(l.c[1])}</td></tr>`+
+        rows.slice(0,10).map(r=>`<tr style="height:22pt"><td style="text-align:center;vertical-align:middle">${cb(false)}</td><td contenteditable="true" style="font-size:12pt;vertical-align:middle;white-space:nowrap">${esc(r[0])}</td><td contenteditable="true" style="font-size:12pt;vertical-align:middle;white-space:nowrap">${esc(r[1])}</td></tr>`).join("")+`</table></div>`;
+    }).join("")+`</div></div>`;
+  return h;
+}
+
+// ---------- affichage : v = "s:<situation>" (plusieurs fiches possibles) ou "m:<modèle>"
+const $=id=>document.getElementById(id), sel=document.createElement("select");
+const AIDE="cliquez dans une case pour la modifier, sur ☐ pour cocher";
+function choisir(v){
+  const [type,k]=v.split(":"), s=type==="s"?SITU[k]:null;
+  LISTE=s?s.f:[k]; ZONES=[];
+  if(k==="semaine"&&!s){ PAGES=[]; $("out").innerHTML=semaine(); }
+  else { const ret=$("cRet").checked; PAGES=LISTE.flatMap((m,n)=>{ const d=D.i?depuisInfo(m,D.i,n===0):D, p=MODELES[m].f(d); return ret?avecRetour(p,m,d):[p]; });
+    $("out").innerHTML=PAGES.map(hPage).join(""); }
+  fit();
+  $("bWord").style.display=PAGES.length?"":"none";
+  $("info").textContent=s?`${LISTE.length>1?LISTE.length+" fiches":"1 fiche"} (${LISTE.map(m=>MODELES[m].nom).join(" + ")}) · ${s.d} · ${AIDE}`:(PAGES.length?"":"A4 paysage · ")+AIDE;
+  sel.style.display=""; sel.value=v; $("lRet").style.display=LISTE.some(m=>RSEC[m])?"":"none";
+}
+async function word(){
+  const b=$("bWord"); b.disabled=true;
+  try{
+    lire();
+    if(!BASE){ const r=await fetch("modeles/base.docx"); if(!r.ok) throw new Error("modèle introuvable"); BASE=await r.arrayBuffer(); }
+    const z=ZONES.find(o=>o.t==="V"&&estNom(o)), qui=String(z&&z.val||"").replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim();
+    FicheWord.telecharger(FicheWord.docx(PAGES,BASE),`Fiche de mission - ${qui||"vierge"} - ${LISTE.map(m=>MODELES[m].code).join(" + ")}.docx`);
+    $("info").textContent="✓ Word téléchargé : ouvrez-le, ajoutez les porteurs, imprimez.";
+  }catch(e){ $("info").textContent="⚠️ Le Word n'a pas pu être préparé ("+e.message+"). Réessayez, ou utilisez Imprimer."; }
+  b.disabled=false;
+}
+sel.innerHTML=(D.i?`<optgroup label="D'après l'Info de dossier">${Object.entries(SITU).filter(([k])=>k!=="?").map(([k,s])=>`<option value="s:${k}">${s.t} → ${s.f.map(m=>MODELES[m].nom).join(" + ")}</option>`).join("")}</optgroup>`:"")+
+  `<optgroup label="Une seule fiche">${Object.entries(MODELES).map(([k,m])=>`<option value="m:${k}">${m.e} ${m.nom}</option>`).join("")}</optgroup>`;
+sel.onchange=()=>choisir(sel.value);
+document.querySelector(".bar").insertBefore(sel,$("info"));
+$("bWord").onclick=word; $("bPrint").onclick=()=>window.print();
+$("cRet").onchange=()=>{ if(sel.value) choisir(sel.value); };
+document.addEventListener("click",e=>{const c=e.target.closest(".cb"); if(c) c.textContent=c.textContent.trim()==="☐"?"☒":"☐";});
+const NOM=/^(OBSÈQUES DE|DÉFUNT)$/, estNom=o=>!!o&&(!!o.nom||NOM.test(o.lab||""));      // le nom tapé dans une fiche se recopie dans les autres (haut et bas de l'I01, I02…)
+document.addEventListener("input",e=>{
+  const el=e.target.closest?e.target.closest(".val[data-z]"):null, o=el&&ZONES[+el.dataset.z];
+  if(o&&estNom(o)&&D.m!=="sarreJour"&&D.m!=="jour") document.querySelectorAll("#out .val[data-z]").forEach(x=>{ if(x!==el&&estNom(ZONES[+x.dataset.z])) x.textContent=el.textContent; });   // 21/12 : feuille de la journée = un nom par défunt, on ne recopie pas
+  fit();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.isContentEditable&&!e.target.classList.contains("note")){ e.preventDefault(); e.target.blur(); } });
+document.addEventListener("paste",e=>{ if(e.target.isContentEditable){ e.preventDefault(); document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text")); } });
+window.addEventListener("hashchange",()=>location.reload());
+// pour la page Info de dossier (bon de travail par mail) : le Word de la situation, sans le télécharger
+window.FICHES={docx:async()=>{ lire(); if(!BASE){ const r=await fetch("modeles/base.docx"); if(!r.ok) throw new Error("modèle introuvable"); BASE=await r.arrayBuffer(); } return FicheWord.docx(PAGES,BASE); },
+  codes:()=>LISTE.map(m=>MODELES[m].code).join(" + ")};
+/* ---------- 16/12/2026 (l'agence) : la fiche de mise en bière se REMPLIT COMME LES BONS CRÉMAS
+   Un formulaire à grandes cases à gauche, la feuille à droite qui se remplit toute seule (papier, PDF, Word).
+   Ce qui est tapé est gardé sur ce poste au fur et à mesure (rouvrir = on retrouve) ; à l'impression, la page du défunt
+   (si elle est ouverte) l'inscrit dans le dossier (« Fiche de mise en bière imprimée », Journal FM). */
+const CHAMPS=[["Le défunt"],{k:"n",l:"Obsèques de",e:"🕯️",p:"Madame Prénom NOM"},
+  ["Mise en bière"],{k:"j",l:"Le jour",e:"📅",p:"",tiers:1},{k:"rdv",l:"À quelle heure",e:"⏰",p:"",tiers:1},{k:"repos",l:"Lieu de repos",e:"🕊️",p:"",tiers:1},
+  {k:"cerc",l:"Cercueil",e:"⚰️",tiers:1,ref:"CERC"},{k:"cap",l:"Capiton",tiers:1,ref:"CAP"},{k:"emb",l:"Emblème",tiers:1,ref:"EMB"},
+  {k:"opt",l:"À prendre",e:"🧺",ch:["Fleurs","Photo","Bijoux","Tenture","Registre"],rien:1},
+  {k:"pf",l:"Présence famille",e:"👪",ch1:["Non","Oui"],h1:1,req:1,tiers:1},{k:"sc",l:"Scellés",e:"🔒",ch1:["Non","Oui"],p:"Police à prévoir",req:1,tiers:1},{k:"tel",l:"Tél pouvoir",e:"📞",tiers:1},
+  {k:"tr",l:"Transfert après mise en bière",e:"🚐",ch1:["Non","Oui"],req:1,demi:1},{k:"pap",l:"Papiers à faire",e:"📄",ch1:["Non","Oui"],demi:1},
+  {k:"note",l:"À savoir",e:"✏️",txt:1,rien:1},
+  ["Porteurs"],{k:"porMeb",l:"Porteurs",e:"👷",p:""}];
+/* 16/12/2026 14 h 24 (l'agence) : TOUTES les fiches se remplissent comme les bons crémas (page Fiches mission, missions/) :
+   les cases à gauche, la fiche en forme à droite. Une liste de cases par fiche ; ch = cases à cocher (« Libellé|valeur »), one = un seul choix. */
+const H_=(k,l,e,p,o)=>({k,l,e,p,...(o||{})}), DEF_=H_("n","Obsèques de","🕯️","Madame Prénom NOM"), TEL_=H_("tel","Téléphone de la famille","📞",""), NOTE_=H_("note","À savoir","✏️","Consignes, habits, papiers…",{txt:1}), POR_=(k="por",l="Porteurs")=>H_(k,l,"👷","ex. Luc, Noé");
+const FORMS={meb:CHAMPS,
+  i01:[["Le défunt"],DEF_,H_("obs","Obsèques","⚱️","",{one:["Crémation","Inhumation"]}),
+    ["Mise en bière"],H_("j","Le jour","📅","",{tiers:1}),H_("rdv","À quelle heure","⏰","",{tiers:1}),H_("repos","Lieu de repos","🕊️","",{tiers:1}),
+    H_("cerc","Cercueil","⚰️","",{tiers:1,ref:"CERC"}),H_("cap","Capiton","","",{tiers:1,ref:"CAP"}),H_("emb","Emblème","","",{tiers:1,ref:"EMB"}),
+    H_("opt","À prendre","🧺","",{ch:["Fleurs","Photo","Bijoux","Tenture","Registre"],rien:1}),
+    H_("pf","Présence famille","👪","",{ch1:["Non","Oui"],h1:1,req:1,tiers:1}),H_("sc","Scellés","🔒","Police à prévoir",{ch1:["Non","Oui"],req:1,tiers:1}),H_("tel","Tél pouvoir","📞","",{tiers:1}),
+    H_("tr","Transfert après mise en bière","🚐","",{ch1:["Non","Oui"],req:1,demi:1}),H_("note","À savoir","✏️","",{txt:1,rien:1,demi:1}),
+    ["Cérémonie"],H_("j2","Le jour","📅","",{tiers:1}),H_("rdv2","À quelle heure","⏰","",{tiers:1}),H_("dep","Lieu de repos","🕊️","",{tiers:1,auto:1}),
+    H_("egl","En l'église de","⛪","",{demi:1}),H_("cer","À quelle heure","⏰","",{demi:1}),
+    H_("dons","Boîte à dons","🎁","",{one:["Oui","Non"],demi:1}),H_("croix","Croix de remarque","✝️","",{one:["Oui","Non"],demi:1,si:"inh"}),
+    H_("cim","Inhumation au cimetière de","🪦","",{demi:1,si:"inh"}),H_("par","Par (qui ouvre le caveau)","","ex. Memoria",{demi:1,si:"inh"}),H_("cre","Crémation à","🔥","Sarrebruck ou Saint-Avold : la date va dans « À savoir »",{si:"cre"}),
+    H_("note2","À savoir","✏️","",{txt:1,rien:1}),
+    ["Porteurs"],POR_("porMeb","Porteurs de la mise en bière"),POR_("por","Porteurs de la cérémonie")],
+  i02:[["Le défunt"],DEF_,["Le transfert"],H_("repos","Lieu de repos","🕊️","Chambre funéraire de Behren",{ch2:["Chambre funéraire de Behren","Chambre funéraire de Forbach","Chambre funéraire d'Habsterdick"]}),H_("jour","Le jour","📅","",{demi:1}),H_("hd","Sur place au crématorium avant","⏰","se calcule seul : 2 h avant le recueil",{demi:1}),
+    ["Le crématorium"],H_("cre","Crématorium de","🔥","Saint-Avold",{demi:1}),H_("crJ","Le jour de la crémation","📅","vide = le jour du transfert",{demi:1}),H_("creh","Mise en flamme","⏰","ex. 14 h 00",{demi:1}),
+    H_("recF","Recueil de la famille","👪","l'heure se calcule toute seule : 40 min avant la mise en flamme",{one:["Oui","Non"],demi:1}),H_("tel","Téléphone de la famille","📞","",{demi:1}),
+    H_("opt","À prendre","🧺","",{ch:["Urne","Fleurs","Photo","Dossier"]}),NOTE_,["Qui y va"],POR_()],
+  mbt:[["Le défunt"],DEF_,["La mise en bière"],H_("rdv","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("j","À quelle heure","⏰","ex. 8 h 30",{demi:1}),
+    H_("meb","Mise en bière à","🕊️","ex. Chambre funéraire de Behren",{demi:1}),H_("h","Famille présente à","⏰","seulement si la famille vient",{demi:1}),
+    ["Le transfert au crématorium"],H_("cre","Crématorium de","🔥","Saint-Avold",{demi:1}),H_("creh","Crémation à","⏰","ex. 11 h 00",{demi:1}),
+    H_("recF","Recueil de la famille au crématorium","👪","l'heure se calcule toute seule : 40 min avant",{one:["Oui","Non"]}),
+    H_("opt","À cocher","☑️","",{ch:["Famille présente|famille","Scellés|scelles","Urne|urne"]}),NOTE_,["Qui y va"],POR_()],
+  mbi:[["Le défunt"],DEF_,["La mise en bière"],H_("rdv","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("j","À quelle heure","⏰","ex. 8 h 30",{demi:1}),
+    H_("meb","Mise en bière à","🕊️","ex. Chambre funéraire de Behren",{demi:1}),H_("h","Famille présente à","⏰","seulement si la famille vient",{demi:1}),
+    ["L'inhumation"],H_("cim","Cimetière de","🪦","ex. Forbach",{demi:1}),H_("inh","Inhumation à","⏰","ex. 10 h 30",{demi:1}),H_("par","Par","🛠️","ex. Memoria",{demi:1}),H_("conc","Concession","📜","",{one:["Existante","Nouvelle"],demi:1}),
+    H_("opt","À cocher","☑️","",{ch:["Famille présente|famille","Scellés|scelles"]}),NOTE_,["Qui y va"],POR_()],
+  inh:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 9 h 30",{demi:1}),
+    ["L'inhumation"],H_("dep","Départ de","🕊️","ex. Chambre funéraire de Behren",{demi:1}),TEL_,H_("cim","Cimetière de","🪦","ex. Forbach",{demi:1}),H_("inh","Inhumation à","⏰","ex. 10 h 30",{demi:1}),H_("par","Par","🛠️","ex. Memoria",{demi:1}),H_("conc","Concession","📜","",{one:["Existante","Nouvelle"],demi:1}),
+    H_("opt","À cocher","☑️","",{ch:["Famille présente|famille","Fleurs|fleurs"]}),NOTE_,["Qui y va"],POR_()],
+  urne:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. lun. 21/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 13 h 30",{demi:1}),
+    ["Au cimetière"],H_("cim","Cimetière de","⚱️","ex. Behren",{demi:1}),H_("h","À quelle heure","⏰","ex. 14 h 00",{demi:1}),H_("empl","Emplacement","📍","ex. allée 3, n° 12",{demi:1}),H_("tel","Téléphone de la famille","📞","",{demi:1}),
+    H_("opt","À prendre","🧺","",{ch:["Urne","Fleurs","Plaque","Famille"]}),NOTE_,["Qui y va"],POR_()],
+  amb:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. mer. 16/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 15 h 00",{demi:1}),
+    ["La levée du corps"],H_("lev","Levée du corps à","🏠","ex. Hôpital de Forbach",{demi:1}),H_("tr","Vers","🕊️","ex. Chambre funéraire de Behren",{demi:1}),
+    H_("hab","Où sont les habits ?","👔","ex. À Forbach",{demi:1,ch2:["À Forbach","À Behren","Au lieu de repos","Chez la famille"]}),H_("pap","Où sont les papiers ?","📄","ex. À Behren",{demi:1,ch2:["À Forbach","À Behren","Au lieu de repos","Chez la famille"]}),
+    H_("opt","À cocher","☑️","",{ch:["Bijoux notés|bijoux","Soins prévus|soins"]}),NOTE_,["Qui y va"],POR_()],
+  sarre:[["Le défunt"],DEF_,["Le rendez-vous"],H_("rdv","Le jour","📅","ex. ven. 18/12/2026",{demi:1}),   // 21/12 (l'agence) : le jour seul
+    ["Le crématorium de Sarrebruck"],H_("creh","Mise en flamme","⏰","ex. 12 h 00",{demi:1}),H_("recF","Recueil de la famille","👪","l'heure se calcule toute seule : 40 min avant la mise en flamme",{one:["Oui","Non"],demi:1}),
+    H_("tel","Téléphone de la personne qui a le pouvoir","📞",""),
+    H_("opt","À prendre","🧺","",{ch:["Photo|photo","Dossier|dossier"]}),H_("discours","Discours","🎤","oui = l'accompagnant prend contact avec la famille",{one:["Oui","Non"],si:"rec"}),H_("note","À savoir / à faire","✏️","Consignes pour l'accompagnant…",{txt:1}),["Qui y va"],H_("acc","Accompagnant","🚐","ex. Alix")]};
+let FD=null, FM="meb";
+const PASDE={cap:"Pas de capiton",emb:"Pas d'emblème"};   // 21/12 13 h 19 (l'agence) : un bouton quand il n'y en a pas
+/* 21/12/2026 12 h 59 (l'agence : « les dates se rentrent partout de la même façon ») : les mêmes puces que l'Info de dossier
+   (Aujourd'hui, Demain, mer. 23…) sous chaque date ; on peut toujours taper la date à la main. */
+function PUCES(k,v,mode){ if(!window.PFMASK||!PFMASK.jours) return ""; const cur=jour(v);
+  return `<div class="${mode==="s"?"qBs":"fch f2"}">${PFMASK.jours().map(o=>{ const j=jour(o.v);
+    return mode==="s"?`<button type="button" class="qB${cur===j?" on":""}" data-s="${esc(j)}">${esc(o.l)}</button>`:`<button type="button" data-k2="${k}" data-v="${esc(j)}" aria-pressed="${cur===j}">${esc(o.l)}</button>`; }).join("")}</div>`; }
+const FKEY=()=>"pfb_fiche_"+FM+"_"+low(FD&&FD.n||"vierge").replace(/\s+/g," ");
+const chV=x=>{ const [a,b]=String(x).split("|"); return [a,low(b||a)]; };
+function formulaire(){
+  const box=document.createElement("div"); box.id="fmBox"; $("out").parentNode.insertBefore(box,$("out")); box.innerHTML=`<form id="fmF" autocomplete="off"></form>`; box.appendChild($("out"));
+  document.body.classList.add("avecForm");
+  const v=k=>esc(FD[k]??"");
+  const CH2=c=>`<input id="f_${c.k}" data-k="${c.k}" value="${v(c.k)}" placeholder="${esc(c.p||"")}"><div class="fch f2">${c.ch2.map(x=>`<button type="button" data-k2="${c.k}" data-v="${esc(x)}">${esc(x.replace(/^Chambre funéraire (de |d')/,""))}</button>`).join("")}</div>`;
+  $("fmF").innerHTML=(D.form?"":`<p class="fmI">Remplissez les cases : la fiche à côté se met en forme toute seule. Laissez vide ce qui ne sert pas.</p>`)+(FORMS[FM]||CHAMPS).map(c=>Array.isArray(c)?`<h3>${esc(c[0])}</h3>`:
+    `<div class="fq${c.demi?" demi":c.tiers?" tiers":""}"${c.si?` data-si="${c.si}"`:""}><label for="f_${c.k}">${c.e?c.e+" ":""}${esc(c.l)}</label>`+
+    (c.ch1?`<div class="fch f1" data-k1="${c.k}">${c.ch1.map(x=>`<button type="button" data-o="${x}" aria-pressed="${x==="Non"?estNon(FD[c.k]):!!String(FD[c.k]??"").trim()&&!estNon(FD[c.k])}">${x}</button>`).join("")}</div>`
+       +`<input id="f_${c.k}" data-k1t="${c.k}" value="${esc(estNon(FD[c.k])?"":sansOui(FD[c.k]))}" placeholder="${esc(c.p||"")}"${String(FD[c.k]??"").trim()&&!estNon(FD[c.k])?"":" hidden"}>`
+     :c.ch2?CH2(c)
+     :c.ch?`<div class="fch" data-k="${c.k}">${(c.rien?[...c.ch,"Rien|rien"]:c.ch).map(x=>{ const [l,v]=chV(x); return `<button type="button" data-v="${esc(v)}" aria-pressed="${opt(FD,v)}">${esc(l)}</button>`; }).join("")}</div>`
+     :c.one?`<div class="fch one" data-k="${c.k}">${c.one.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${low(FD[c.k])===low(x)}">${esc(x)}</button>`).join("")}</div>`
+     :c.txt?(c.rien&&ETAPES?`<div class="fch fR" data-kr="${c.k}"><button type="button" aria-pressed="${!!FD["_r"+c.k]&&!String(FD[c.k]??"").trim()}">Rien</button><button type="button" data-o="1" aria-pressed="${!!String(FD[c.k]??"").trim()}">Oui</button></div>`:"")+`<textarea id="f_${c.k}" data-k="${c.k}" placeholder="${esc(c.p||"")}"${c.rien&&ETAPES&&!String(FD[c.k]??"").trim()?" hidden":""}>${v(c.k)}</textarea>`
+     :`<input id="f_${c.k}" data-k="${c.k}" value="${v(c.k)}" placeholder="${esc(c.p||"")}">`+(c.e==="📅"?PUCES(c.k,FD[c.k],"k2"):PASDE[c.k]?`<div class="fch f2"><button type="button" data-k2="${c.k}" data-v="Aucun" aria-pressed="${/^aucun$/i.test(String(FD[c.k]??"").trim())}">${PASDE[c.k]}</button></div>`:""))+`</div>`).join("")
+    +`<div class="fmAct"><button type="button" class="p" id="fPrint">🖨️ Imprimer</button><button type="button" id="fWord">⬇️ Word</button></div><p class="fmI" id="fMsg">${D.form?"":"Ce que vous tapez est gardé sur ce poste : vous pouvez fermer et revenir."}</p>`;
+  const champF=k=>(FORMS[FM]||CHAMPS).find(c=>!Array.isArray(c)&&c.k===k)||null;   // 21/12 : manquait (utilisé par oui1 et « Il manque »)
+  const oui1=(k,txt)=>{ const t=String(txt??"").trim(), c=champF(k); FD[k]=c&&c.h1?(t?"Oui · "+t:"Oui"):t||"Oui"; };
+  $("fmF").addEventListener("input",e=>{ const k1=e.target.dataset.k1t; if(k1){ oui1(k1,e.target.value); garder(); dessinerF(); return; } const k=e.target.dataset.k; if(!k) return; FD[k]=e.target.value; if(k==="hd") FD._hdMain=!!e.target.value.trim(); if(k==="dep") FD._depMain=!!e.target.value.trim(); if(k==="rec") FD._recMain=e.target.value.trim()?1:0;
+    garder(); dessinerF(); if(FM==="sarre"&&k!=="rec"&&$("f_rec")) $("f_rec").value=FD.rec??""; });
+  $("fmF").addEventListener("click",e=>{ const o=e.target.closest(".f1 button");
+    if(o){ const k=o.parentNode.dataset.k1, inp=$("f_"+k); o.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===o?"true":"false"));
+      if(o.dataset.o==="Non"){ FD[k]="Non"; inp.hidden=true; } else { oui1(k,inp.value); inp.hidden=false; inp.focus(); } garder(); dessinerF(); return; }
+    const r=e.target.closest(".fR button");
+    if(r){ const k=r.parentNode.dataset.kr, ta=$("f_"+k); r.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===r?"true":"false"));
+      if(r.dataset.o){ FD["_r"+k]=0; ta.hidden=false; ta.focus(); } else { FD["_r"+k]=1; FD[k]=""; ta.value=""; ta.hidden=true; } garder(); dessinerF(); return; }
+    const q=e.target.closest(".f2 button");
+    if(q){ const k=q.dataset.k2; FD[k]=q.dataset.v; $("f_"+k).value=q.dataset.v; garder(); dessinerF(); return; }
+    const b=e.target.closest(".fch:not(.f1):not(.f2) button"); if(!b) return; const P=b.parentNode, k=P.dataset.k, on=b.getAttribute("aria-pressed")!=="true";
+    if(P.classList.contains("one")){ P.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed",String(on)); FD[k]=on?b.dataset.v:""; }
+    else { b.setAttribute("aria-pressed",String(on)); if(on) P.querySelectorAll("button").forEach(x=>{ if(x!==b&&(b.dataset.v==="rien"||x.dataset.v==="rien")) x.setAttribute("aria-pressed","false"); });   // « Rien » ne va avec rien d'autre
+      FD[k]=[...P.querySelectorAll("button[aria-pressed=true]")].map(x=>low(x.dataset.v)).join(";"); }
+    if(k==="obs") $("fmF").dataset.obs=low(FD.obs);
+    garder(); dessinerF(); if(FM==="sarre"&&$("f_rec")) $("f_rec").value=FD.rec??""; });
+  const fin=quoi=>{ if(window.parent===window) try{ new BroadcastChannel("pfb_fiche").postMessage({t:"imprimee",nom:FD.n||"",quoi,m:FM,fiche:MODELES[FM].nom,resume:[FD.j,FD.rdv&&"à "+FD.rdv,FD.repos,FD.porMeb&&"porteurs : "+FD.porMeb].filter(Boolean).join(" · ")}); }catch(x){}
+    try{ if(window.parent!==window) window.parent.postMessage({t:"pfb_fiche_imprimee",m:FM,fiche:MODELES[FM].nom,quoi,d:FD},location.origin); }catch(x){}   // page Fiches mission : Planning + dossier
+    try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){}
+    $("fMsg").textContent=quoi==="Word"?"✓ Word téléchargé.":D.form?"✓ Imprimé":"✓ Imprimé. Si la page du défunt est ouverte, c'est noté dans le dossier."; };
+  /* 21/12 (l'agence, carte « Bloquer ce qui part ou s'imprime ») : Enregistrer marche toujours ; la fiche ne s'imprime pas
+     (ni Word, ni PDF) tant qu'il manque le jour, l'heure ou le lieu de l'étape : « Il manque : … » + lien vers la case. */
+  const REQ={meb:["j","rdv","repos"],i01:["j","rdv","repos","egl","cer"],mbt:["rdv","j","cre","creh"],mbi:["rdv","j","cim","inh"],inh:["j","rdv","cim"],urne:["j","rdv","cim"],amb:["j","rdv","lev"],sarre:["rdv","creh"],i02:["jour","hd","cre"]};
+  const manqueImp=()=>(REQ[FM]||[]).filter(k=>champF(k)&&!String(FD[k]??"").trim());
+  const LBL=k=>({j:["mbt","mbi"].includes(FM)?"l'heure du rendez-vous":"le jour",rdv:["mbt","mbi","sarre"].includes(FM)?"le jour":"l'heure",repos:"le lieu de repos",egl:"l'église",cer:"l'heure de la cérémonie",cre:"le crématorium",creh:"l'heure de mise en flamme",cim:"le cimetière",inh:"l'heure de l'inhumation",lev:"le lieu de la levée du corps",jour:"le jour",hd:"l'heure"})[k]||champF(k).l;
+  const bloque=()=>{ const M=manqueImp(); if(!M.length) return false;
+    $("fMsg").innerHTML=`<span style="color:#b25000;font-weight:600">Il manque : ${M.map(k=>`<a href="#" data-manq="${k}" style="color:#0071e3">${esc(LBL(k))}</a>`).join(" · ")}</span><br><span style="color:#6e6e73">Complétez pour imprimer. Ce que vous avez tapé est gardé.</span>`;
+    $("fMsg").querySelectorAll("[data-manq]").forEach(a=>a.onclick=ev=>{ ev.preventDefault(); const k=a.dataset.manq; if(ETAPES){ const q=specs().find(x=>x.k===k); if(q){ QM.s=q.s; QM.all=q.s; QM.fin=false; rendre(); setTimeout(()=>{ const el=document.querySelector(`#qz [data-q="${k}"]`); if(el){ el.scrollIntoView({block:"center",behavior:"smooth"}); const i=el.querySelector("input,textarea"); if(i) setTimeout(()=>i.focus({preventScroll:true}),300); } },60); return; } }
+      const f=$("f_"+k); if(f){ f.hidden=false; f.scrollIntoView({block:"center",behavior:"smooth"}); setTimeout(()=>f.focus(),300); } });
+    return true; };
+  $("fPrint").onclick=()=>{ if(bloque()) return; window.print(); fin("papier"); };
+  if($("fPdf")) $("fPdf").onclick=()=>{ if(bloque()) return; $("fMsg").textContent=D.form?"":"Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF »."; setTimeout(()=>{ window.print(); fin("PDF"); },300); };
+  $("fWord").onclick=async()=>{ if(bloque()) return; await word(); fin("Word"); };
+  aides(); $("fmF").dataset.obs=low(FD.obs); if(ETAPES) questions(); dessinerF(); }
+/* 16/12/2026 18 h 40 (l'agence) : taper vite. Date : « 17 » → 17/12/26 (Entrée garde, sinon on continue de taper le mois) ;
+   heure : « 9 » + Entrée → 9 h 00 ; lieux : on tape « Behren » ou « Marie » → la liste propose (chambres funéraires, hôpitaux, cimetières de l'Annuaire) ;
+   crématorium : Saint-Avold ou Sarrebruck d'un clic ; plus de « ex. … » dans les cases. */
+const LIEUX_MEB=["Chambre funéraire de Behren","Chambre funéraire de Forbach","Chambre funéraire d'Habsterdick",
+  "Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach","Chambre mortuaire de l'hôpital Lemire, Saint-Avold","Chambre mortuaire de SOS Santé (ex-Hospitalor), Saint-Avold",
+  "Chambre mortuaire de l'hôpital Robert-Pax, Sarreguemines","Chambre mortuaire du CHS, Sarreguemines","Chambre mortuaire de l'hôpital Mercy, Ars-Laquenexy",
+  "Chambre mortuaire de l'hôpital Bel-Air, Thionville","Chambre mortuaire de l'Hôpital Central (CHRU), Nancy","Chambre mortuaire des hôpitaux de Brabois (CHRU), Vandœuvre-lès-Nancy",
+  "Chambre mortuaire de Hautepierre (HUS), Strasbourg","Chambre mortuaire du Nouvel Hôpital Civil (HUS), Strasbourg","Chambre mortuaire de la Robertsau (HUS), Strasbourg"];
+function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const champ=k=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.k===k) return c; return null; };
+  F.querySelectorAll("input[placeholder^='ex.'],textarea[placeholder^='ex.']").forEach(i=>i.placeholder="");
+  const pose=(i,v)=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
+  // dates et heures : lib/saisie-rapide.js (21 10 → 21/10, 10 30 → 10:30 → « 10 h 30 »)
+  F.querySelectorAll("input[data-k1t]").forEach(i=>{ const c=champ(i.dataset.k1t); if(c&&c.h1&&window.PFMASK) PFMASK.heure(i,heure); });
+  F.querySelectorAll("input[data-k]").forEach(i=>{ const c=champ(i.dataset.k); if(!c||!window.PFMASK) return;
+    if(c.e==="📅") PFMASK.date(i,jour); if(c.e==="⏰") PFMASK.heure(i,heure); });
+  // listes qui proposent dès qu'on tape
+  const liste=(i,L,fin)=>{ const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+    const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,8);
+      box.innerHTML=R.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join(""); box.hidden=!R.length||(R.length===1&&R[0]===i.value); };
+    i.addEventListener("focus",voir); i.addEventListener("input",voir);
+    i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; if(fin){ const v=fin(i.value); if(v!==i.value) pose(i,v); } },180));
+    box.addEventListener("mousedown",e=>e.preventDefault());
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; pose(i,b.dataset.s); box.hidden=true; i.blur(); }); };
+  ["repos","meb","lev","dep"].forEach(k=>{ const i=F.querySelector(`input[data-k="${k}"]`); if(i) liste(i,LIEUX_MEB); });
+  if(FM==="amb"){ const i=F.querySelector('input[data-k="tr"]'); if(i) liste(i,LIEUX_MEB); }
+  const C=window.PFCIM&&PFCIM.liste||[]; F.querySelectorAll('input[data-k="cim"]').forEach(i=>liste(i,C,v=>window.PFCIM?PFCIM.commune(v):v));
+  // crématorium : un clic
+  F.querySelectorAll('input[data-k="cre"]').forEach(i=>{ const d=document.createElement("div"); d.className="fch f2";
+    d.innerHTML=["Saint-Avold","Sarrebruck"].map(x=>`<button type="button" data-k2="cre" data-v="${x}">${x}</button>`).join(""); i.after(d); i.placeholder=""; }); 
+  // porteurs : « phi » → un porteur (prénoms seulement), plusieurs séparés par une virgule
+  const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(x=>PFEQUIPE.ecrit(x)))];
+  ["por","porMeb","acc"].forEach(k=>{ const i=F.querySelector(`input[data-k="${k}"]`); if(!i) return; i.placeholder="";
+    const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+    const morceaux=()=>i.value.split(",").map(x=>x.trim());
+    const voir=()=>{ const M=morceaux(), q=sans(M[M.length-1]), deja=M.slice(0,-1).map(sans);
+      const R=PN.filter(n=>!deja.includes(sans(n))&&(!q||sans(n).startsWith(q))&&sans(n)!==q);
+      box.innerHTML=R.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join(""); box.hidden=!R.length; };
+    i.addEventListener("focus",voir); i.addEventListener("input",voir); i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; pose(i,i.value.replace(/[,\s]+$/,"")); },180));
+    box.addEventListener("mousedown",e=>e.preventDefault());
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; const M=morceaux(); M[M.length-1]=b.dataset.s;
+      pose(i,M.filter(Boolean).join(", ")+", "); i.focus(); voir(); }); }); }   // 21/12 : plusieurs accompagnants possibles
+/* ---------- 16/12/2026 19 h 50-19 h 51 (l'agence, après l'essai M. X. : « c'est trop lourd, il faut que ce soit fait par étapes »)
+   Mise en bière et Mise en bière + cérémonie, dans la page Fiches mission : on ne pose QUE les questions qui manquent, UNE à la fois, en grand ;
+   ce qu'on sait déjà est repris (pastilles vertes, un clic pour le changer) ; à droite, toujours les étapes et la fiche qui se remplit.
+   Règles de l'agence : toutes les cases de sa fiche I01 ; Inhumation / Crémation écrit sur la fiche ; téléphone du pouvoir obligatoire ;
+   scellés = « Scellés funéraires » ou « Police » (+ l'heure) ; RDV de la cérémonie = 1 h avant la cérémonie, tout seul ; églises de l'Annuaire ;
+   crémation : crématorium, jour, heure, famille présente = 40 min avant ; Saint-Avold ou crémation un autre jour = retour à la chambre funéraire
+   de Behren après la cérémonie et fiche Transfert ensuite ; l'heure du RDV de la mise en bière et les porteurs peuvent attendre ;
+   à la fin : Imprimer, puis « Enregistrer › Dossier » qui valide (Planning + dossier) et revient sur la page du défunt. */
+/* 20/12/2026 21 h 32 (l'agence, carte C + « une page par une, seulement ce qui manque ») : TOUTES les fiches se remplissent une page par étape,
+   et chaque page ne montre que ce qui manque ; ce qui est déjà connu n'est pas affiché (il est dans l'aperçu), une étape complète est sautée. */
+const ETAPES=!!D.form&&!!FORMS[D.m];
+const QM={k:null,fin:false,known:null};
+/* 21/12/2026 (l'agence : « dès qu'on fait une fiche de mission, attribuer une personne ; pour le crématorium par défaut un porteur,
+   mais on peut en mettre d'autres ») : « Qui y va ? » = les mêmes pastilles que le Planning, plusieurs personnes possibles.
+   La personne par défaut est un réglage par type de fiche (⭐, lib/defauts.js), jamais un nom écrit ici ; elle est cochée à l'ouverture. */
+const DK=()=>FM==="sarre"?"acc":FM==="meb"||FM==="i01"?"porMeb":"por";
+const PNL=()=>[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(x=>PFEQUIPE.ecrit(x)))];
+const lesNoms=v=>String(v??"").split(/[;,]/).map(x=>x.trim()).filter(Boolean);
+function porBloc(q,v){ const on=lesNoms(v), S=sansA, edit=QM.defE&&q.k===DK(), def=Array.isArray(D.def)?D.def:[], L=PNL();
+  [...on,...def].forEach(n=>{ if(!L.some(x=>S(x)===S(n))) L.push(n); });
+  const estD=n=>(edit?QM.defL:def).some(x=>S(x)===S(n));
+  let b=`<div class="qBs">${L.map(n=>{ const a=edit?estD(n):on.some(x=>S(x)===S(n));
+    return `<button type="button" class="qB${a?" on":""}" ${edit?"data-pd":"data-p"}="${esc(n)}">${edit?(a?"⭐ ":"☆ "):a?"✓ ":""}${esc(n)}${!edit&&estD(n)?" ⭐":""}</button>`; }).join("")}</div>`;
+  if(q.k!==DK()||window.parent===window) return b;   // le réglage s'enregistre par la page Fiches mission (connectée)
+  if(edit) return b+`<div class="qDef">⭐ Touchez les personnes à proposer par défaut pour « ${esc(MODELES[FM].nom)} ».<br><button type="button" class="qDok" data-defok="1">Enregistrer le réglage</button><button type="button" data-defx="1">Annuler</button></div>`;
+  return b+`<div class="qDef">${def.length?`⭐ Par défaut pour « ${esc(MODELES[FM].nom)} » : <b>${esc(def.join(", "))}</b> ·<button type="button" data-defc="1">Changer</button>`:`<button type="button" data-defc="1" style="padding:0">⭐ Choisir qui est proposé par défaut</button>`}${QM.defMsg?`<small>${esc(QM.defMsg)}</small>`:""}</div>`; }
+window.addEventListener("message",e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_defaut_ok") return;
+  if(e.data.ok){ D.def=e.data.noms||[]; QM.defMsg="✓ Réglage enregistré : la prochaine fiche « "+MODELES[FM].nom+" » "+(D.def.length?"proposera "+D.def.join(", ")+".":"ne proposera personne."); }
+  else QM.defMsg="⚠️ Réglage pas enregistré : "+(e.data.err||"réessayez");
+  if(document.getElementById("qz")&&!QM.fin) rendre(); });
+let EGLISES=[];
+fetch("necro/index.html",{cache:"force-cache"}).then(r=>r.text()).then(t=>{ const m=t.match(/const ANNU=(\[.*?\]);\n/); if(!m) return;
+  EGLISES=JSON.parse(m[1]).filter(a=>a.e==="⛪").map(a=>String(a.l).replace(/^./,c=>c.toUpperCase())+(a.c?", "+a.c:"")); }).catch(()=>{});
+const hNum=s=>{ const m=String(s??"").match(/(\d{1,2})\s*(?:h|:|\.)?\s*(\d{2})?/i); return m&&+m[1]<24?+m[1]*60+ +(m[2]||0):null; };
+const hFmt=n=>n==null||n<0?"":Math.floor(n/60)+" h "+String(n%60).padStart(2,"0");
+const crCas=()=>low(FD.obs)==="crémation", inCas=()=>low(FD.obs)==="inhumation";
+// après la cérémonie, le corps retourne à Behren : crémation à Saint-Avold, ou crémation un autre jour que la cérémonie
+const retourBehren=()=>FM==="i01"&&crCas()&&!directApres(FD.j2,FD.cer,FD.crD,FD.crH)&&(/avold/i.test(FD.crema||"")||(!!FD.crD&&!!FD.j2&&jour(FD.crD)!==jour(FD.j2)));
+/* Les autres fiches : les questions viennent de leur formulaire (FORMS), une étape par titre */
+const TXTQ={jour:"Quel jour, le transfert ?",hd:"Le transfert à quelle heure ?",cre:"Quel crématorium ?",creh:"La mise en flamme à quelle heure ?",recF:"Recueil de la famille ?",famh:"Le recueil de la famille à quelle heure ?",
+  rec:"Le recueil à quelle heure ?",fam:"La famille (nom, lien) ?",note:"À savoir ?",por:"Qui y va ?",acc:"Qui accompagne ?",discours:"Un discours ?",
+  lev:"Levée du corps où ?",hab:"Où sont les habits ?",pap:"Où sont les papiers ?",cim:"Quel cimetière ?",inh:"L'inhumation à quelle heure ?",par:"Par qui ?",conc:"La concession ?",
+  empl:"L'emplacement ?",dep:"Départ de quel lieu ?",meb:"La mise en bière où ?",repos:"Lieu de repos ?"};
+const OPTQ=new Set(["por","porMeb","acc","rdvh","rec","famh","h"]);   // 21/12 : « rdv » n'est plus facultatif (jour ou heure de l'étape : sans lui, la fiche ne s'imprime pas)
+function specsForm(){ const S=[]; let sec="";
+  for(const c of FORMS[FM]||[]){ if(Array.isArray(c)){ sec=c[0]; continue; } if(sec==="Le défunt"||c.k==="n"||c.auto) continue;
+    if(c.si==="inh"&&!inCas()||c.si==="cre"&&!crCas()) continue;
+    if((c.k==="rec"||c.k==="famh")&&!recOui(FD.recF)) continue;   // l'heure du recueil seulement si la famille vient
+    if(c.si==="rec"&&recNon(FD.recF)) continue;   // 21/12 (l'agence) : pas de recueil = pas de discours
+    const t=/^le jour$/i.test(c.l)?"Quel jour ?":/^à quelle heure$/i.test(c.l)?"À quelle heure ?":TXTQ[c.k]&&!/heure|jour/i.test(c.l)?TXTQ[c.k]:c.l.replace(/\s*:$/,"")+(/\?$/.test(c.l)?"":" ?"), q={k:c.k,s:sec,t,e:c.e||""};
+    if(c.one) Object.assign(q,{ty:"one",o:c.one});
+    else if(c.ch) Object.assign(q,{ty:"multi",o:(c.rien?[...c.ch,"Rien|rien"]:c.ch).map(chV),opt:!c.rien});
+    else if(c.ch1) Object.assign(q,{ty:c.h1?"ouiH":"ouiL"});
+    else if(c.txt) q.ty="note";
+    else if(c.ref) Object.assign(q,{ty:"ref",L:()=>PFART[c.ref]});
+    else if(["por","porMeb","acc"].includes(c.k)) q.ty="por";
+    else if(c.e==="📅") q.ty="date";
+    else if(c.e==="⏰") q.ty="heure";
+    else if(c.k==="tel") q.ty="tel";
+    else if(c.k==="cre") Object.assign(q,{ty:"one",o:["Saint-Avold","Sarrebruck"]});
+    else if(c.k==="cim") Object.assign(q,{ty:"liste",L:()=>window.PFCIM?PFCIM.liste:[]});
+    else if(c.ch2||["repos","meb","lev","dep","tr"].includes(c.k)) Object.assign(q,{ty:"liste",L:()=>[...new Set([...(c.ch2||[]),...LIEUX_MEB])],vite:c.ch2||null});
+    else if(c.k==="par") Object.assign(q,{ty:"texte",sug:["Memoria"]});   // 20/12 : « … par Memoria » le plus souvent
+    else q.ty="texte";
+    if(OPTQ.has(c.k)||/seulement si|vide =/i.test(c.p||"")) q.opt=1;
+    S.push(q); }
+  return S; }
+function specs(){ if(FM!=="i01"&&FM!=="meb") return specsForm(); const i01=FM==="i01", S=[
+  {k:"obs",s:"Mise en bière",t:"Inhumation ou crémation ?",ty:"one",o:["Inhumation","Crémation"]},
+  {k:"j",s:"Mise en bière",t:"Quel jour, la mise en bière ?",ty:"date"},
+  {k:"rdv",s:"Mise en bière",t:"RDV au dépôt à quelle heure ?",ty:"heure",opt:1,sug:["8:00","8:30","9:00","13:30","14:00"]},
+  {k:"repos",s:"Mise en bière",t:"Lieu de repos ?",ty:"liste",L:()=>LIEUX_MEB},
+  {k:"cerc",s:"Mise en bière",t:"Quel cercueil ?",ty:"ref",L:()=>PFART.CERC},
+  {k:"cap",s:"Mise en bière",t:"Quel capiton ?",ty:"ref",L:()=>[...PFART.CAP,"Aucun"]},
+  {k:"emb",s:"Mise en bière",t:"Quel emblème ?",ty:"ref",L:()=>PFART.EMB},
+  {k:"opt",s:"Mise en bière",t:"À prendre ?",ty:"multi",o:["Fleurs","Photo","Bijoux","Tenture","Registre"]},
+  {k:"pf",s:"Mise en bière",t:"La famille est présente à la mise en bière ?",ty:"ouiH"},
+  {k:"sc",s:"Mise en bière",t:"Scellés ?",ty:"scelles"},
+  {k:"tel",s:"Mise en bière",t:"Téléphone de la personne qui a le pouvoir ?",ty:"tel"},
+  {k:"tr",s:"Mise en bière",t:"Transfert après la mise en bière ?",ty:"ouiL"},
+  {k:"note",s:"Mise en bière",t:"À savoir pour la mise en bière ?",ty:"note"}];
+  if(i01){ S.push({k:"j2",s:"Cérémonie",t:"Quel jour, la cérémonie ?",ty:"date"},
+    {k:"egl",s:"Cérémonie",t:"Quelle église ?",ty:"liste",L:()=>EGLISES},
+    {k:"cer",s:"Cérémonie",t:"La cérémonie à quelle heure ?",ty:"heure",sug:["10:00","10:30","14:00","14:30","15:00"]},
+    {k:"dons",s:"Cérémonie",t:"Boîte à dons ?",ty:"one",o:["Oui","Non"]});
+    if(inCas()) S.push({k:"croix",s:"Cérémonie",t:"Croix de remarque ?",ty:"one",o:["Oui","Non"]},
+      {k:"cim",s:"Cérémonie",t:"Inhumation au cimetière de ?",ty:"liste",L:()=>window.PFCIM?PFCIM.liste:[]},
+      {k:"par",s:"Cérémonie",t:"Le caveau est ouvert par ?",ty:"texte",opt:1});
+    S.push({k:"note2",s:"Cérémonie",t:"À savoir pour la cérémonie ?",ty:"note"});
+    if(crCas()) S.push({k:"crema",s:"Crémation",t:"Quel crématorium ?",ty:"one",o:["Saint-Avold","Sarrebruck"]},
+      {k:"crD",s:"Crémation",t:"Quel jour, la crémation ?",ty:"date"},
+      {k:"crH",s:"Crémation",t:"La crémation à quelle heure ?",ty:"heure",sug:["9:00","10:00","11:00","14:00","15:00"]},
+      {k:"crF",s:"Crémation",t:"Recueil de la famille au crématorium ?",ty:"one",o:["Oui","Non"]});
+ }
+  S.push({k:"porMeb",s:"Porteurs",t:i01?"Porteurs de la mise en bière ?":"Porteurs ?",ty:"por",opt:1});
+  if(i01) S.push({k:"por",s:"Porteurs",t:"Porteurs de la cérémonie ?",ty:"por",opt:1});
+  return S; }
+const val=k=>String(FD[k]??"").trim();
+function repond(q){ const v=val(q.k); if(q.opt) return true; if(q.ty==="multi") return !!v;
+  if(q.ty==="ouiH") return /^non/i.test(v)||(/^oui/i.test(v)&&!!sansOui(v))||(!!v&&!/^oui$/i.test(v));
+  if(q.ty==="ouiL") return estNon(v)||(!!v&&!/^oui$/i.test(v));
+  if(q.ty==="scelles") return /^scellés fun/i.test(v)||/^pas besoin/i.test(v)||/^police/i.test(v);   // 20/12 : police = texte libre (« à prévoir »)
+  if(q.ty==="note") return !!v||!!FD["_r"+q.k];
+  if(q.ty==="ref") return !!refDe(q,v);   // cercueil, capiton, emblème : seulement nos articles
+  return !!v; }
+const sansA=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const refDe=(q,v)=>{ const Q=sansA(v); return Q?(window.PFART?PFART.trouve(q.L(),v):q.L().find(y=>sansA(y)===Q||sansA(String(y).replace(/^.*·\s*/,""))===Q))||null:null; };   // 21/12 : aussi « CR 296 » seul et les noms AVA (PFART.ALIAS)
+function montre(q){ const v=val(q.k);
+  if(q.ty==="note") return v?v.split("\n")[0]:"Rien à savoir";
+  if(q.ty==="multi") return [...new Set(v.split(";").map(x=>x.trim().toLowerCase()).filter(Boolean))].map(x=>x==="rien"?"Rien à prendre":x.charAt(0).toUpperCase()+x.slice(1)).join(", ");
+  if(q.ty==="ouiH") return estNon(v)?"Famille : non":"Famille : "+(sansOui(v)||"oui");
+  if(q.ty==="ouiL") return estNon(v)?"Transfert : non":"Transfert → "+sansOui(v);
+  if(q.ty==="date") return jour(v); if(q.ty==="heure") return heure(v);
+  if(q.ty==="one"&&q.k==="dons") return "Boîte à dons : "+low(v); if(q.ty==="one"&&q.k==="croix") return "Croix de remarque : "+low(v);
+  if(q.ty==="one"&&q.k==="crF") return "Recueil de la famille : "+low(v);
+  return v; }
+// ce qui se déduit tout seul (jamais demandé)
+/* 21/12 (l'agence) : Sarrebruck, on tape la mise en flamme ; « Avec » recueil → l'heure du recueil = 40 min avant, toute seule.
+   Elle reste modifiable (_recMain = tapée à la main) ; « Sans » → pas d'heure de recueil. */
+function recAuto(){ if(recNon(FD.recF)){ FD.rec=""; FD._recMain=0; FD.discours=""; return; }   // pas de recueil = pas de discours
+  if(recOui(FD.recF)&&!FD._recMain) FD.rec=moins40(FD.creh); }
+function deduire(){ if(FM==="sarre") recAuto(); if(FM==="i02"&&!FD._hdMain){ const a=avantCrema(FD.creh,FD.recF); if(a) FD.hd=a; } if(!ETAPES) return;
+  if(FM==="i01"){ const c=hNum(FD.cer); if(c!=null&&!FD._rdv2Main) FD.rdv2=hFmt(c-60);   // RDV au dépôt = 1 h avant la cérémonie
+    if(!FD._depMain){ const t=val("tr"); FD.dep=(!estNon(t)&&sansOui(t))||val("repos"); }
+    if(crCas()&&(FD.crema||FD.crD||FD.crH)) FD.cre=FD.crema||"";   // 20/12 (l'agence) : « Crémation à Sarrebruck » seul, la date en remarque
+    const a=[], rb=retourBehren(); FD.apres=rb?"Chambre funéraire de Behren":"";   // 21/12 13 h 40 (l'agence) : retour à Behren = rien sur la crémation
+    if(rb) FD.cre=""; else if(crCas()&&(FD.crD||FD.crH||FD.crF)) a.push(cremLigne(jour(FD.crD),FD.crF,FD.crH));
+    FD._auto2=a.join("\n"); } }
+function questions(){ const F=$("fmF"), old=document.createElement("div"); old.id="fmOld"; old.hidden=true;
+  [...F.children].forEach(x=>{ if(!x.classList.contains("fmAct")&&x.id!=="fMsg") old.appendChild(x); }); F.appendChild(old);
+  const act=F.querySelector(".fmAct"), msg=$("fMsg"); const z=document.createElement("div"); z.id="qz"; z.className="no-pf"; F.prepend(z);
+  const W=document.createElement("div"); W.id="qEnd"; W.className="no-pf"; W.hidden=true; F.insertBefore(W,act); W.appendChild(act); W.appendChild(msg);
+  if(FM==="i01"||FM==="meb") act.querySelectorAll("#fWord").forEach(x=>x.remove());   // les autres fiches gardent leur bouton Word
+  if(!FD.porMeb&&FD.porMeb!=="") FD.porMeb="";
+  specs().filter(q=>q.ty==="ref").forEach(q=>{ const r=refDe(q,val(q.k)); if(r) FD[q.k]=r; });   // « TALLYS » → « Tallys » (le nom de l'article)
+  QM.known=connus();
+  // le tracé des étapes, à droite au-dessus de la fiche
+  const tr=document.createElement("div"); tr.id="qTr"; tr.className="no-pf"; document.body.appendChild(tr); document.body.classList.add("qm");
+  QM.s=null; QM.all=null; QM.fin=false; deduire(); QM.s=etapeApres(null); QM.fin=!QM.s; rendre(); }
+/* ce qui est déjà connu à l'ouverture (Info de dossier, Nécro, Planning, fiche précédente, Annuaire) : jamais affiché ni redemandé.
+   On regarde toutes les questions possibles (inhumation ET crémation) pour qu'un choix fait ici ne fasse pas réapparaître ce qui était connu. */
+function connus(){ const o=FD.obs, K=new Set(); for(const ob of ["Inhumation","Crémation",o]){ FD.obs=ob; specs().forEach(q=>{ if(val(q.k)&&repond(Object.assign({},q,{opt:0}))) K.add(q.k); }); } FD.obs=o; return K; }
+const montrees=s=>specs().filter(q=>q.s===s&&(QM.all===s||q.ty==="por"||!QM.known.has(q.k)));   // 21/12 : « Qui y va ? » toujours montré (attribuer une personne)
+const etapes=()=>[...new Set(specs().map(x=>x.s))];
+const manque=s=>montrees(s).filter(q=>!repond(q));
+// une étape où il ne reste que du facultatif (heure du RDV, porteurs) est sautée aussi : on peut toujours l'ouvrir à droite
+const utile=x=>montrees(x).some(q=>!q.opt||q.ty==="por");
+function etapeApres(s){ const E=etapes(), i=s?E.indexOf(s):-1; return E.slice(i+1).find(utile)||null; }
+function etapeAvant(s){ const E=etapes(), i=s?E.indexOf(s):E.length; return E.slice(0,i).reverse().find(utile)||null; }
+function continuer(){ const s=QM.s, m=manque(s); if(m.length){ const el=document.querySelector(`#qz [data-q="${m[0].k}"]`); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("qFl"); setTimeout(()=>el.classList.remove("qFl"),1200); } return; }
+  QM.all=null; const n=etapeApres(s); if(n) QM.s=n; else QM.fin=true; rendre(); window.scrollTo(0,0); }
+function revenir(){ QM.all=null; if(QM.fin){ QM.fin=false; QM.s=etapeAvant(null); } else { const p=etapeAvant(QM.s); if(p) QM.s=p; } rendre(); window.scrollTo(0,0); }
+function revoir(s){ QM.fin=false; QM.s=s; QM.all=s; rendre(); window.scrollTo(0,0); }
+const titreE=(s,m)=>QM.all===s?s+" : toutes les réponses":m?`${s} : il reste ${m} réponse${m>1?"s":""}`:`${s} : c'est complet`;
+const NOMSEC=s=>({"Mise en bière":"la mise en bière","Cérémonie":"la cérémonie","Crémation":"la crémation","Porteurs":"les porteurs"}[s]||s.charAt(0).toLowerCase()+s.slice(1));
+/* 16/12/2026 20 h (l'agence : « chaque mission a une couleur et ça suit tout l'écosystème ») : chaque étape garde la couleur de sa fiche */
+const SCOUL=s=>FM!=="i01"&&FM!=="meb"?COUL[MODELES[FM].c]||COUL.meb:COUL[{"Mise en bière":"meb","Cérémonie":"cer","Crémation":"tra","Porteurs":FM==="i01"?"cer":"meb"}[s]||"meb"];
+function bloc(q){ const v=val(q.k), ch=(o,on,a="")=>`<button type="button" class="qB${on?" on":""}" ${a}>${esc(o)}</button>`; let b="";
+  if(q.ty==="one") b=`<div class="qBs">${q.o.map(o=>ch(o,low(v)===low(o),`data-v="${esc(o)}"`)).join("")}</div>`;
+  else if(q.ty==="multi"){ const O=q.o.map(o=>Array.isArray(o)?o:[o,low(o)]).concat(FM==="i01"||FM==="meb"?[["Rien","rien"]]:[]); b=`<div class="qBs">${O.map(([l,x])=>ch(l,opt(FD,x),`data-m="${esc(x)}"`)).join("")}</div>`; }
+  else if(q.ty==="ouiH"||q.ty==="ouiL"){ const non=estNon(v), oui=!!v&&!non; b=`<div class="qBs">${ch("Non",non,'data-v="Non"')}${ch("Oui",oui,'data-v="Oui"')}</div>`
+    +(oui?`<label class="qL">${q.ty==="ouiH"?"À quelle heure ?":"Vers où ?"}</label><input class="qI" data-i2="${q.k}" value="${esc(sansOui(v).replace(/^·\s*/,""))}" autocomplete="off">`:""); }
+  else if(q.ty==="scelles"){ const pol=/^police/i.test(v); b=`<div class="qBs">${["Scellés funéraires","Police","Pas besoin"].map(o=>ch(o,low(v).startsWith(low(o)),`data-v="${esc(o)}"`)).join("")}</div>`
+    +(pol?`<label class="qL">La police : quoi, quand ?</label><input class="qI" data-i2="${q.k}" value="${esc((v.match(/·\s*(.+)$/)||[])[1]||"à prévoir")}" autocomplete="off">`:""); }
+  else if(q.ty==="note"){ const r=!!FD["_r"+q.k]&&!v; b=`<div class="qBs">${ch("Rien à savoir",r,'data-r="1"')}</div><textarea class="qI qTa" data-i="${q.k}" placeholder="Écrire ici…">${esc(v)}</textarea>`; }
+  else if(q.ty==="por") b=porBloc(q,v);
+  else b=`<input class="qI" data-i="${q.k}" value="${esc(v)}" autocomplete="off"${q.ty==="tel"?' inputmode="tel"':""}>`+(q.ty==="date"?PUCES(q.k,v,"s"):"")+((q.sug||q.vite||PASDE[q.k])?`<div class="qBs">${(q.sug||q.vite||["Aucun"]).map(x=>ch(PASDE[q.k]&&x==="Aucun"?PASDE[q.k]:q.ty==="heure"?papier(heure(x)):String(x).replace(/^Chambre funéraire (de |d')/,""),low(v)===low(x),`data-s="${esc(x)}"`)).join("")}</div>`:"");
+  const ok=repond(q), fait=ok&&(val(q.k)||FD["_r"+q.k]);
+  return `<div class="qQ" data-q="${q.k}"><h3>${q.e?q.e+" ":""}${esc(q.t)}<em class="${fait?"k":ok?"f":"m"}">${fait?"✓ répondu":ok?"facultatif":"✎ à compléter"}</em></h3>${b}</div>`; }
+function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.s;
+  const [cf,cl]=SCOUL(cur||E[0]||"Mise en bière"); z.style.setProperty("--mc","#"+cf); z.style.setProperty("--mcl","#"+cl);
+  $("qTr").innerHTML=`<div class="qT">${E.map(s=>{ const L=specs().filter(x=>x.s===s), ok=L.every(repond), vu=montrees(s).length, m=s===cur?manque(s).length:0, [f,c]=SCOUL(s);
+      const fac=L.every(q=>q.opt)&&!L.some(q=>val(q.k)), st=s===cur?(m?m+(m>1?" réponses":" réponse"):"complet"):fac?"facultatif":!montrees(s).length?"tout connu":ok?"fait":manque(s).length+" à faire";
+      return `<button type="button" data-st="${esc(s)}" class="${s===cur?"on":ok&&!fac?"ok":""}" style="--mc:#${f};--mcl:#${c}" title="Revoir cette étape"><i>${s===cur||fac||!ok?E.indexOf(s)+1:"✓"}</i>${esc(s)}<small>${esc(st)}</small></button>`; }).join("")}<span class="${QM.fin?"on":""}"><i>${QM.fin?"●":E.length+1}</i>Imprimer</span></div>`;
+  document.documentElement.style.setProperty("--qtrh",($("qTr").offsetHeight+16)+"px");
+  $("qTr").onclick=e=>{ const b=e.target.closest("[data-st]"); if(b) revoir(b.dataset.st); };
+  if(QM.fin){ W.hidden=false; const rb=retourBehren();
+    z.innerHTML=`<div class="qF"><h2 id="qzT">Tout est prêt</h2><p class="qSub">Vérifiez l'aperçu, puis imprimez. Pour changer une réponse : touchez son étape.</p>${rb?`<div class="qX">🔥 Ensuite : la fiche Transfert au crématorium${FD.crD?" · "+esc(jour(FD.crD)):""}</div>`:""}
+      <div class="qN"><button type="button" class="qP" id="qP">‹ Étape précédente</button></div></div>`;
+    $("qP").onclick=revenir; if(!etapeAvant(null)) $("qP").hidden=true;
+    if(!$("qVal")){ W.insertAdjacentHTML("beforeend",`<div class="qV">${D.nx||rb?`<button type="button" class="qG sec" id="qNx">${esc(rb?"Transfert crématorium":D.nx)} ›</button>`:""}<button type="button" class="qG" id="qVal">Enregistrer › ${esc(D.ret||"Dossier")}</button></div>`);
+      $("qVal").onclick=()=>{ try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){} window.parent.postMessage({t:"pfb_fiche_valider",m:FM,fiche:MODELES[FM].nom,d:FD},location.origin); $("qVal").textContent="Enregistrement…"; };
+      if($("qNx")) $("qNx").onclick=()=>window.parent.postMessage({t:"pfb_fiche_suivante",m:retourBehren()?"i02":null},location.origin); }
+    return; }
+  W.hidden=true; const s=cur, L=montrees(s), i=E.indexOf(s), m=manque(s).length, nx=etapeApres(s);
+  const jr=s==="Mise en bière"&&FD.j?" · "+jour(FD.j):s==="Cérémonie"&&FD.j2?" · "+jour(FD.j2):"";
+  z.innerHTML=`<div class="qc"><small>Étape ${i+1} sur ${E.length} · ${esc(s)}${esc(jr)}</small>
+    <h2 id="qzT">${titreE(s,m)}</h2>
+    <p class="qSub">${QM.all===s?"Changez ce qui doit l'être, puis continuez.":"Ce qui est déjà connu n'est pas affiché : c'est dans l'aperçu."}</p>
+    ${L.map(bloc).join("")}
+    <div class="qN"><button type="button" class="qP" id="qP"${etapeAvant(s)?"":" hidden"}>‹ Étape précédente</button><button type="button" class="qG${m?" off":""}" id="qS">${m?`Encore ${m} réponse${m>1?"s":""}`:nx?"Continuer › "+esc(nx):"Terminer ›"}</button></div></div>`;
+  const maj=(k)=>{ deduire(); garder(); dessinerF0(); const mm=manque(s).length, B=$("qS");
+    B.classList.toggle("off",!!mm); B.textContent=mm?`Encore ${mm} réponse${mm>1?"s":""}`:nx?"Continuer › "+nx:"Terminer ›";
+    const q=specs().find(x=>x.k===k), em=k&&z.querySelector(`[data-q="${k}"] h3 em`); if(q&&em){ const ok=repond(q), f=ok&&(val(k)||FD["_r"+k]); em.className=f?"k":ok?"f":"m"; em.textContent=f?"✓ répondu":ok?"facultatif":"✎ à compléter"; }
+    const h=z.querySelector(".qc h2"); if(h) h.textContent=titreE(s,mm); };
+  z.querySelectorAll("[data-i]").forEach(I=>{ const q=L.find(x=>x.k===I.dataset.i); if(!q) return;
+    if(q.ty==="date"&&window.PFMASK) PFMASK.date(I,jour); if(q.ty==="heure"&&window.PFMASK) PFMASK.heure(I,heure);
+    if(q.ty==="ref") LISTE_REF(I,q.L(),x=>{ const R=q.L(), s2=y=>String(y??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(), Q=s2(x); if(!Q) return x;
+      return (window.PFART&&PFART.trouve(R,x))||R.find(y=>s2(y)===Q)||R.find(y=>s2(y.replace(/^.*·\s*/,""))===Q)||(R.filter(y=>s2(y).includes(Q)).length===1?R.find(y=>s2(y).includes(Q)):x); });
+    if(q.ty==="liste") LISTE_REF(I,q.L(),x=>q.k==="cim"&&window.PFCIM?PFCIM.commune(x)||x:x);
+    if(q.ty==="por"){ const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(String))]; LISTE_REF(I,PN,x=>x,true); }
+    const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
+      const R=q.k!=="rec"&&z.querySelector('[data-i="rec"]'); if(R&&document.activeElement!==R){ R.value=FD.rec??""; maj("rec"); } };
+    I.addEventListener("input",pose); I.addEventListener("change",pose); });
+  z.querySelectorAll("[data-i2]").forEach(I2=>{ const q=L.find(x=>x.k===I2.dataset.i2); if(!q) return;
+    if(q.ty==="ouiH"&&window.PFMASK) PFMASK.heure(I2,heure); if(q.ty==="ouiL") LISTE_REF(I2,LIEUX_MEB,x=>x);
+    const pose=()=>{ const t=I2.value.trim(); FD[q.k]=q.ty==="scelles"?"Police"+(t?" · "+t:""):q.ty==="ouiH"?(t?"Oui · "+t:"Oui"):(t||"Oui"); maj(q.k); };
+    I2.addEventListener("input",pose); I2.addEventListener("change",pose); });
+  const premier=z.querySelector(".qQ input:not([hidden]),.qQ textarea"); if(premier&&!premier.value) setTimeout(()=>{ try{ premier.focus({preventScroll:true}); }catch(e){} },30);
+  z.querySelector(".qc").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.id==="qS"){ continuer(); return; } if(b.id==="qP"){ revenir(); return; }
+    if(b.closest(".fSug")) return; const blk=b.closest("[data-q]"); if(!blk) return; const q=L.find(x=>x.k===blk.dataset.q); if(!q) return; const d=b.dataset, y=window.scrollY;
+    if(d.v!=null) FD[q.k]=q.ty==="ouiH"||q.ty==="ouiL"?(d.v==="Non"?"Non":(val(q.k)&&!estNon(val(q.k))?val(q.k):"Oui")):q.ty==="scelles"&&d.v==="Police"?(/^police/i.test(val(q.k))?val(q.k):"Police · à prévoir"):d.v;
+    else if(d.m!=null){ let M=val(q.k).split(";").map(x=>x.trim()).filter(Boolean); if(d.m==="rien") M=M.includes("rien")?[]:["rien"]; else { M=M.filter(x=>x!=="rien"); M=M.includes(d.m)?M.filter(x=>x!==d.m):[...M,d.m]; } FD[q.k]=M.join(";"); }
+    else if(d.r){ FD["_r"+q.k]=FD["_r"+q.k]&&!val(q.k)?0:1; FD[q.k]=""; }
+    else if(d.s){ FD[q.k]=d.s; if(q.k==="cer") FD._rdv2Main=0; }
+    else if(d.p!=null){ const M=lesNoms(val(q.k)), a=M.some(x=>sansA(x)===sansA(d.p)), N=a?M.filter(x=>sansA(x)!==sansA(d.p)):[...M,d.p]; FD[q.k]=N.join(", "); FD["_v"+q.k]=N.length?0:1; }
+    else if(d.defc){ QM.defE=true; QM.defMsg=""; QM.defL=(Array.isArray(D.def)?D.def:[]).slice(); rendre(); window.scrollTo(0,y); return; }
+    else if(d.pd!=null){ const a=QM.defL.some(x=>sansA(x)===sansA(d.pd)); QM.defL=a?QM.defL.filter(x=>sansA(x)!==sansA(d.pd)):[...QM.defL,d.pd]; rendre(); window.scrollTo(0,y); return; }
+    else if(d.defx){ QM.defE=false; rendre(); window.scrollTo(0,y); return; }
+    else if(d.defok){ QM.defE=false; QM.defMsg="Enregistrement du réglage…"; window.parent.postMessage({t:"pfb_defaut",m:FM,noms:QM.defL},location.origin); rendre(); window.scrollTo(0,y); return; }
+    else return;
+    deduire(); garder(); dessinerF0(); rendre(); window.scrollTo(0,y);
+    const i2=z.querySelector(`[data-q="${q.k}"] [data-i2]`); if(i2&&(d.v==="Oui"||d.v==="Police")) setTimeout(()=>i2.focus({preventScroll:true}),30); };
+  z.querySelector(".qc").onkeydown=e=>{ if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"&&!e.target.closest(".fSug:not([hidden])")){ e.preventDefault(); e.target.blur(); } }; }
+function LISTE_REF(i,L,fin,multi){ if(multi) return listePor(i,L); const sans=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+  const pose=v=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
+  const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,10);
+    box.innerHTML=R.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join(""); box.hidden=!R.length||(R.length===1&&R[0]===i.value); };
+  i.addEventListener("focus",voir); i.addEventListener("input",voir);
+  i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; const v=fin(i.value); if(v!==i.value) pose(v); },180));
+  box.addEventListener("mousedown",e=>e.preventDefault());
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; pose(b.dataset.s); box.hidden=true; i.blur(); }); }
+function listePor(i,PN){ const sans=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
+  const M=()=>i.value.split(",").map(x=>x.trim());
+  const voir=()=>{ const m=M(), q=sans(m[m.length-1]), deja=m.slice(0,-1).map(sans); const R=PN.filter(n=>!deja.includes(sans(n))&&(!q||sans(n).startsWith(q))&&sans(n)!==q);
+    box.innerHTML=R.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join(""); box.hidden=!R.length; };
+  i.addEventListener("focus",voir); i.addEventListener("input",voir); i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; },180));
+  box.addEventListener("mousedown",e=>e.preventDefault());
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; const m=M(); m[m.length-1]=b.dataset.s; i.value=m.filter(Boolean).join(", ")+", "; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); }); }
+// 20/12 (l'agence) : le dernier lieu de repos d'un défunt est gardé d'une fiche à l'autre (MEB → cérémonie → transfert)
+const RKEY=()=>"pfb_repos:"+String(FD&&FD.n||"").toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean).sort().join(" ");
+function reposGarde(){ if(!FD||!String(FD.n??"").trim()) return; const v=["dep","repos","tr","meb"].map(k=>String(FD[k]??"").trim()).find(x=>x&&!estNon(x)&&!/^oui$/i.test(x));
+  if(v) try{ localStorage.setItem(RKEY(),sansOui(v)); }catch(e){} }
+function reposRepris(){ if(!FD||!String(FD.n??"").trim()) return; let v=""; try{ v=localStorage.getItem(RKEY())||""; }catch(e){} if(!v) return;
+  for(const k of ["repos","dep","meb"]) if(k in FD&&!String(FD[k]??"").trim()) FD[k]=v; }
+function garder(){ reposGarde(); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
+function dessinerF(){ deduire(); dessinerF0(); }
+function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:ETAPES&&FM==="i01"?{...FD,note2:[FD._auto2,FD.note2].filter(Boolean).join("\n")}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
+  $("out").innerHTML=PAGES.map(hPage).join(""); fit(); $("info").textContent=MODELES[FM].nom+(FD.n?" · "+FD.n:"")+" : la fiche se remplit avec ce que vous tapez à gauche"; }
+
+/* 21/12/2026 (l'agence : « 3 crémations à Sarrebruck le même jour : les 3 sur une seule feuille A4, ça fait des économies d'encre ») :
+   la MÊME fiche Accompagnement crémation, en tiers d'A4 (3 par feuille) ou en moitiés (2 par feuille), pointillés pour couper.
+   Ouverte par le Planning : #{m:"sarreJour",L:[{n,rdv,creh,acc,tel,note}],print:1}. Pour chaque défunt : le jour, la flamme et
+   l'accompagnant du Planning (il gagne toujours) + ce qui a été tapé sur sa fiche (recueil, discours, à prendre, tél, note).
+   1 → la fiche seule · 2 → moitiés · 3 → tiers · 4 → 2 + 2 · 5 → 3 + 2 · 6 → 3 + 3 (toujours le moins de feuilles possible). */
+const SAR_TIERS=5190;
+function feuilles(n){ const p=Math.ceil(n/3), b=Math.floor(n/p), x=n%p; return Array.from({length:p},(_,i)=>b+(i<x?1:0)); }
+async function uneSarre(x){ const n=String(x.n??"").trim();
+  let g=null; try{ g=JSON.parse(localStorage.getItem("pfb_fiche_sarre_"+low(n||"vierge").replace(/\s+/g," "))||"null"); }catch(e){}
+  if(g&&!(g.d&&Date.now()-g.t<20*864e5)) g=null;
+  let sh=null; try{ if(window.PFSAISIE&&n) sh=await PFSAISIE.lire("fiche-sarre",n); }catch(e){}
+  const b=sh&&sh.d&&(!g||(+sh.t||0)>(+g.t||0))?sh.d:g?g.d:{};   // le plus récent : ce poste ou l'autre agence
+  const d={...b,n:n||b.n||""};
+  for(const k of ["rdv","creh","acc"]) if(String(x[k]??"").trim()) d[k]=x[k];   // le Planning gagne (cas « mar. 21/12 »)
+  if(!String(d.tel??"").trim()&&x.tel) d.tel=x.tel;
+  if(!("note" in b)&&x.note) d.note=x.note;
+  d.rdv=jour(d.rdv); if(!/h/i.test(String(d.creh??""))) d.creh=heure(d.creh);   // « 14 h » comme au Planning
+  if(!String(d.recF??"").trim()&&x.recF) d.recF=x.recF;   // 21/12 : la réponse du Planning / de l'Info de dossier si la fiche n'a rien dit
+  d.rec=recNon(d.recF)?"":b._recMain&&String(b.rec??"").trim()?b.rec:moins40(d.creh);   // recueil = flamme − 40 min, sauf heure tapée à la main
+  return d; }
+async function sarreJour(){ FM="sarre"; REMPLI=true; document.body.classList.add("sarJ"); sel.style.display="none"; $("bWord").style.display=$("lRet").style.display="none";
+  $("out").innerHTML=`<p style="text-align:center;color:#86868b;font:17px -apple-system,Arial;margin:40px">Préparation de la feuille…</p>`;
+  const L=await Promise.all((D.L||[]).map(uneSarre));
+  let i=0; PAGES=[]; ZONES=[]; LISTE=["sarre"];
+  const html=feuilles(L.length).map(k=>{ const g=L.slice(i,i+=k);
+    if(k===1){ const p=MODELES.sarre.f(g[0]); PAGES.push(p); return hPage(p); }
+    const tb=g.map(d=>MODELES.sarre.f(k===3?{...d,_h:SAR_TIERS,_hMin:560,_hb:880}:d).tbls[0]); PAGES.push({tbls:tb});
+    return `<div class="page">${tb.map(hTbl).join(CUT(55))}</div>`; }).join("");
+  $("out").innerHTML=html||`<p style="text-align:center;margin:40px">Aucune crémation à Sarrebruck ce jour-là.</p>`; fit();
+  $("info").textContent=L.length?`${L.length} accompagnement${L.length>1?"s":""} Sarrebruck · ${L[0].rdv} · ${PAGES.length} feuille${PAGES.length>1?"s":""} A4 · ${AIDE}`:"";
+  if(L.length&&!D.print){ $("bPrint").classList.remove("sec"); $("info").textContent=`✏️ Cliquez dans une case pour changer un mot, ou dans « À savoir » pour un commentaire, puis 🖨️ Imprimer · ${L.length} fiches · ${PAGES.length} feuille${PAGES.length>1?"s":""} A4`; }   // 21/12 (l'agence) : « Modifier avant d'imprimer »
+  if(L.length&&D.print) setTimeout(()=>window.print(),700); }
+/* 21/12/2026 13 h 26 (l'agence : « on essaye de mettre le max sur une feuille A4, quitte à ce qu'on la découpe, mais sans que ce soit trop petit.
+   S'il faut en imprimer 2, on en imprime 2. Quand il y a 2 mises en bière dans le même jour, boum, boum, regrouper. Après, on coupe en 2 ») :
+   les fiches de mission d'UN jour, ouvertes par le Planning : #{m:"jour",L:[{m,part,n,i,x,por,j,h,…}],print}. Chaque fiche = la MÊME que
+   sur la page Fiches mission (Info de dossier, puis ce qui a été tapé sur la fiche) ; 2 demi-fiches par A4 (taille normale), ciseaux au milieu.
+   I01 : la moitié du jour seulement (mise en bière OU cérémonie). Le jour de la ligne du Planning remplit la date si elle manque. */
+const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"]};
+async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
+  const m=x.m, n=String(x.n??"").trim(), G0=D;
+  let base; D={...G0,por:x.por||"",porMeb:m==="i01"?null:x.por||"",j:x.j||"",h:x.h||"",cim:x.cim||"",note:""};
+  try{ base=x.i?depuisInfo(m,x.i,true):{...(x.x||{}),n,tel:(x.x&&x.x.tel)||"",por:x.por||""}; } finally { D=G0; }
+  let g=null; try{ g=JSON.parse(localStorage.getItem("pfb_fiche_"+m+"_"+low(n||"vierge").replace(/\s+/g," "))||"null"); }catch(e){}
+  if(g&&!(g.d&&Date.now()-g.t<20*864e5)) g=null;
+  let sh=null; try{ if(window.PFSAISIE&&n) sh=await PFSAISIE.lire("fiche-"+m,n); }catch(e){}
+  const b=sh&&sh.d&&(!g||(+sh.t||0)>(+g.t||0))?sh.d:g?g.d:{};   // le plus récent : ce poste ou l'autre agence (comme la fiche seule)
+  const d={...base,...b}; if(!String(d.n??"").trim()) d.n=n;   // le nom de l'Info de dossier (avec « Madame »), sinon celui du Planning
+  if(String(x.por??"").trim()&&!String(b.por??"").trim()) d.por=x.por;
+  if(m==="meb"&&!String(d.porMeb??"").trim()) d.porMeb=d.por;
+  if(m==="i01"&&!x.i&&d._auto2) d.note2=[d._auto2,d.note2].filter(Boolean).join("\n");
+  ["rdv","rdv2"].forEach(q=>{ if(/^\s*(behren|forbach)\s*·?\s*$/i.test(String(d[q]??""))) d[q]=""; });   // « Behren · » : le dépôt ne s'écrit pas
+  const k=m==="i01"?(x.part?["j2","cer"]:["j","rdv"]):DATE_J[m];
+  if(k){ if(x.j) d[k[0]]=x.j;   // on imprime les fiches de CE jour : le jour du Planning gagne toujours
+    if(!String(d[k[1]]??"").trim()&&x.h) d[k[1]]=x.h; }
+  if(m==="i01"&&x.part&&!String(d.rdv2??"").trim()){ const c=hNum(d.cer); if(c!=null) d.rdv2=hFmt(c-60); }   // RDV au dépôt = 1 h avant la cérémonie
+  for(const c of (FORMS[m]||[])) if(!Array.isArray(c)&&c.e==="📅"&&String(d[c.k]??"").trim()) d[c.k]=jour(d[c.k]);
+  for(const q of ["j","j2","jour","crJ"]) if(String(d[q]??"").trim()) d[q]=jour(d[q]);
+  if(m==="i02"&&!HEUREV(d.hd)) d.hd=avantCrema(d.creh,d.recF);   // 21/12 16 h 14 : sur place 2 h avant le recueil
+  return {x,d}; }
+async function jourMode(){ REMPLI=true; document.body.classList.add("sarJ"); sel.style.display="none"; $("bWord").style.display=$("lRet").style.display="none";
+  $("out").innerHTML=`<p style="text-align:center;color:#86868b;font:17px -apple-system,Arial;margin:40px">Préparation des fiches du jour…</p>`;
+  const L=await Promise.all((D.L||[]).map(uneJour)); ZONES=[]; LISTE=[...new Set(L.map(o=>o.x.m))];
+  const demis=L.flatMap(({x,d})=>{ FM=x.m; const p=MODELES[x.m].f(x.m==="meb"?{...d,por:d.porMeb||d.por}:d); return x.m==="i01"&&x.part!=null?[p.tbls[x.part]].filter(Boolean):p.tbls; });
+  PAGES=[]; for(let i=0;i<demis.length;i+=2) PAGES.push(demis[i+1]?{tbls:[demis[i],demis[i+1]]}:{demi:true,tbls:[demis[i]]});
+  $("out").innerHTML=PAGES.map(hPage).join("")||`<p style="text-align:center;margin:40px">Aucune fiche de mission ce jour-là.</p>`; fit();
+  const j=(L.find(o=>o.x.j)||{x:{}}).x.j||"";
+  $("info").textContent=L.length?`${demis.length} fiche${demis.length>1?"s":""} de mission · ${j} · ${PAGES.length} feuille${PAGES.length>1?"s":""} A4, à couper en deux · ${AIDE}`:"";
+  if(L.length&&!D.print){ $("bPrint").classList.remove("sec"); $("info").textContent=`✏️ Cliquez dans une case pour changer un mot, puis 🖨️ Imprimer · ${demis.length} fiches · ${PAGES.length} feuille${PAGES.length>1?"s":""} A4`; }
+  if(L.length&&D.print) setTimeout(()=>window.print(),700); }
+if(D.m==="sarreJour") sarreJour();
+else if(D.m==="jour") jourMode();
+/* 22/12 (l'agence : une seule page pour les fiches) : ouverte seule (ancien lien), une fiche à remplir s'ouvre dans la page Fiches mission, avec son menu */
+else if(window.parent===window&&(D.m==="meb"||D.form)) location.replace("missions/"+location.search+(D.n||D.i&&D.i.nom?"#defunt="+encodeURIComponent(D.n||D.i.nom)+"&fiche="+encodeURIComponent(D.m):""));
+else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
+  FD=D.i?depuisInfo(FM,D.i,true):FM==="meb"?{n:D.n||"",j:D.j||"",rdv:D.rdv||"",repos:D.repos||"",porMeb:D.porMeb||D.por||"",tel:D.tel||"",note:D.note||"",opt:D.opt??"fleurs",pap:D.pap||"",tr:D.tr||""}:{...(D.x&&typeof D.x==="object"?D.x:{}),n:D.n||"",tel:D.tel||(D.x&&D.x.tel)||"",por:D.por||""};   // D.x : ce que le Planning sait déjà (jour, heure, lieu…), 16/12
+  if(FM==="i01"&&FD.porMeb==null) FD.porMeb=FD.por||"";
+  if(ETAPES&&FM==="i01"&&D.i){ const t=k=>String(D.i[k]??"").trim(); if(FD.crema==null) FD.crema=t("crema"); if(FD.crD==null) FD.crD=t("crLe")?jour(t("crLe")):""; if(FD.crH==null) FD.crH=t("crA")?heure(t("crA")):""; }
+  ["rdv","rdv2"].forEach(k=>{ if(/^\s*(behren|forbach)\s*·?\s*$/i.test(String(FD[k]??""))) FD[k]=""; });   // « Behren · » : le dépôt ne s'écrit pas, l'heure reste à mettre
+  if(D.form) document.body.classList.add("dansPage");
+  const PLAN=!D.i&&D.x&&typeof D.x==="object"?D.x:null;   // ce que le Planning sait AUJOURD'HUI (jour, heure)
+  try{ const g=JSON.parse(localStorage.getItem(FKEY())||"null"); if(g&&g.d&&Date.now()-g.t<20*864e5) FD={...FD,...g.d}; }catch(e){}
+  /* 21/12 (cas réel) : un brouillon de plusieurs jours (« mar. 21/12 » tapé le 18/12) passait AVANT le Planning. Pour l'accompagnement
+     Sarrebruck (une ligne du Planning = une crémation), le jour et la mise en flamme du Planning gagnent toujours : déplacer la crémation
+     au Planning doit se voir sur la fiche. Le reste du brouillon (tél, recueil, discours, accompagnant…) est gardé. */
+  const datesPlan=()=>{ if(PLAN&&FM==="sarre") for(const k of ["rdv","creh"]) if(String(PLAN[k]??"").trim()) FD[k]=PLAN[k]; };
+  const datesPropres=()=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.e==="📅"&&String(FD[c.k]??"").trim()) FD[c.k]=jour(FD[c.k]); if(FD.crD) FD.crD=jour(FD.crD); };
+  datesPlan(); datesPropres();
+  if(FM==="i02"&&!HEUREV(FD.hd)) FD.hd=avantCrema(FD.creh,FD.recF);   // 21/12 16 h 14 (l'agence) : sur place 2 h avant le recueil, modifiable
+  reposRepris();
+  /* 20/12/2026 : venu d'un clic dans le Planning (jour, heure) : la 1re date et la 1re heure de la fiche sont déjà mises, si elles sont vides */
+  if(D.at&&D.at.j){ const AT_={meb:["j","rdv"],i01:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"],sarre:["rdv","creh"],mbt:["rdv","j"],mbi:["rdv","j"]}[FM];
+    if(AT_){ if(!String(FD[AT_[0]]??"").trim()) FD[AT_[0]]=jour(D.at.j); if(D.at.h&&!String(FD[AT_[1]]??"").trim()) FD[AT_[1]]=heure(D.at.h); } }
+  /* 21/12/2026 : la personne par défaut de cette fiche (⭐ réglage de l'agence) est cochée si personne n'est encore choisi */
+  if(Array.isArray(D.def)&&D.def.length&&!String(FD[DK()]??"").trim()&&!FD["_v"+DK()]) FD[DK()]=D.def.join(", ");
+  sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none"; $("cRet").onchange=dessinerF; $("lRet").style.display=RSEC[FM]?"":"none";
+  formulaire();
+  /* 16/12/2026 (l'agence) : la fiche tapée est aussi enregistrée dans le OneDrive de l'agence (lib/saisie-partagee.js) ; rouverte sur l'autre agence, elle reprend */
+  if(window.PFSAISIE&&String(FD.n||"").trim()){ const TI="Fiche mission – "+MODELES[FM].nom;
+    PFSAISIE.suivre({page:"fiche-"+FM,titre:TI,lien:"missions/",prendre:()=>({nom:String(FD.n||"").trim(),d:FD})});
+    PFSAISIE.lire("fiche-"+FM,FD.n).then(sh=>{ if(!sh||!sh.d) return; let g=null; try{ g=JSON.parse(localStorage.getItem(FKEY())||"null"); }catch(e){}
+      if(g&&(+g.t||0)>=(+sh.t||0)) return; try{ localStorage.setItem(FKEY(),JSON.stringify({t:+sh.t||Date.now(),d:sh.d})); }catch(e){ return; } location.reload(); }); } }
+else if(D.m==="auto"&&D.i){ const k=situation(D.i); choisir("s:"+k); if(k==="?") sel.selectedIndex=-1; }
+else if(MODELES[D.m]) choisir("m:"+D.m);
+else location.replace("missions/"+location.search);   // 20/12 puis 22/12 : un seul menu des fiches (missions/) ; ici, seulement la feuille
+if(D.print&&D.m==="semaine") setTimeout(()=>window.print(),700);   // 16/12 12 h 15 (l'agence) : « Imprimer le planning » en 2 clics : la fenêtre d'impression s'ouvre seule
+</script>
+<script>/* Version iPhone : réduction de la fiche A4 à la largeur de l'écran (écran seulement) */
+(function(){function z(){var w=document.documentElement.clientWidth;var r=document.documentElement.style;r.setProperty("--ipz",Math.min(1,(w-16)/794).toFixed(3));r.setProperty("--ipzl",Math.min(1,(w-16)/1123).toFixed(3));}z();addEventListener("resize",z);})();</script></body></html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiques – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<!-- 16/12/2026 : page Statistiques, d'après la maquette montrée le 16/12 à 0 h 06 (sprint/2026-12-15-statistiques).
+     ÉTAPE 1 = LES QUANTITÉS SEULEMENT : aucun montant n'est affiché (les montants viendront d'AVA, plus tard).
+     LECTURE SEULE : la page lit les listes SharePoint (Planning, InfoDossier, Dossiers, Journal dossiers,
+     Familles à prévenir, Encaissements) et n'écrit jamais rien. Aucun mail.
+     PAGE BLANCHE : rien d'avant le 15/12/2026 (rien d'AVA). Une liste vide ou illisible est dite comme telle,
+     jamais affichée « 0 » comme une vérité. Aucun classement entre personnes. Aucun nom de défunt à l'écran.
+     ?demo = exemples inventés (rien n'est lu) · ?test=… = seules les lignes « SUPPRIMER TEST » sont comptées.
+     Aucun rouge, aucun noir en aplat. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:18px 24px 56px}
+.haut{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:4px 0 14px}
+.home{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;min-height:44px;border-radius:10px;background:#fff;color:#0071e3;border:1px solid #cfe3fb;font-size:15px;font-weight:700;text-decoration:none}
+.pfEye{display:block;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px 2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+h2{margin:30px 4px 10px;font-size:20px;font-weight:700}
+.s{margin:6px 2px 16px;color:#6e6e73;font-size:17px}
+.bandeau{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff4e5;color:#8a4b00;font-size:16px;font-weight:600}
+.seg{display:inline-flex;flex-wrap:wrap;background:#e8e8ed;border-radius:14px;padding:4px;gap:2px;margin:0 0 16px}
+.seg button{min-height:44px;font:inherit;font-size:16px;font-weight:600;border:0;border-radius:11px;padding:8px 16px;background:transparent;color:#424245;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:focus-visible,.go:focus-visible,.home:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:1px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.c{background:#fff;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);min-width:0}
+.c .l{color:#6e6e73;font-weight:600;font-size:16px}
+.c .n{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
+.c .n.moyen{font-size:42px}
+.c .d{font-size:16px;margin-top:6px;color:#6e6e73}
+.c .vide{font-size:17px;color:#6e6e73;margin-top:10px;line-height:1.35}
+.o{color:#8a4b00;font-weight:700}
+.bar{height:14px;border-radius:999px;background:#a8cdf7;overflow:hidden;margin-top:12px;display:flex}.bar i{background:#0071e3;display:block}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px;color:#424245;margin-top:8px}
+.lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:#0071e3;vertical-align:-1px}
+.lg span.b::before{background:#a8cdf7;box-shadow:inset 0 0 0 1px #6fa8e6}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.list>div{display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:64px;border-top:1px solid #f0f0f2}
+.list>div:first-child{border-top:0}
+.list i{font-style:normal;font-size:24px;width:30px;flex:none;text-align:center}
+.list .t{min-width:0;flex:1 1 auto}.list b{font-weight:600;font-size:18px;display:block}
+.list small{display:block;color:#6e6e73;font-size:15px;margin-top:1px}
+.list em{margin-left:auto;font-style:normal;font-size:28px;font-weight:700;flex:none;padding-left:8px}
+.list em.nd{font-size:16px;font-weight:600;color:#86868b;text-align:right;max-width:180px;line-height:1.25}
+.list>div.al{background:#fff4e5}.list>div.al b,.list>div.al em{color:#8a4b00}
+.histo{padding:16px 18px}
+.hl{display:grid;grid-template-columns:120px 1fr 40px;align-items:center;gap:10px;min-height:36px}
+.hl span{font-size:16px;color:#424245}.hl b{font-size:18px;text-align:right}
+.hl .tr{height:16px;border-radius:6px;background:#f0f0f2;overflow:hidden}.hl .tr i{display:block;height:100%;background:#0071e3;border-radius:6px}
+.login{margin:10px 0 0;background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.login h2{margin:0 0 8px}.login p{color:#6e6e73;margin:0 0 18px;font-size:17px}
+.go{display:block;width:100%;max-width:420px;margin:0 auto;min-height:52px;font:inherit;font-size:18px;font-weight:700;border-radius:14px;border:0;background:#0071e3;color:#fff;cursor:pointer}
+.charge{padding:22px 4px;color:#6e6e73;font-size:17px}
+details.src{margin-top:22px}
+details.src summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;color:#0071e3;font-weight:600;font-size:16px;padding:0 4px}
+details.src summary::-webkit-details-marker{display:none}
+details.src ul{margin:6px 0 0;padding:14px 18px 14px 36px;background:#fff;border-radius:18px;color:#424245;font-size:16px}
+details.src li{margin:4px 0}
+.note{color:#6e6e73;font-size:15px;margin:18px 4px 0;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:12px 14px 44px}h1{font-size:30px}.big{gap:10px}.c{padding:16px 14px;border-radius:20px}.c .n{font-size:42px}.c .n.moyen{font-size:34px}
+ .list>div{padding:12px 14px}.list em{font-size:24px}.hl{grid-template-columns:74px 1fr 32px;gap:8px}.hl span{white-space:nowrap}}
+@media(max-width:340px){.big{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body>
+<main>
+<nav class="haut"><a class="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
+<small class="pfEye">Pompes Funèbres BURKHARD</small>
+<h1>📊 Statistiques</h1>
+
+<div id="bandeau"></div>
+<div class="seg" role="group" aria-label="Période" id="seg"><button type="button" data-p="mois" aria-pressed="true">Ce mois</button><button type="button" data-p="trim" aria-pressed="false">Ce trimestre</button><button type="button" data-p="an" aria-pressed="false">Cette année</button></div>
+<div id="zone"><p class="charge">Chargement des chiffres…</p></div>
+
+</main>
+<script>
+// ===================== Réglages (mêmes que le Planning) =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
+const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:";
+const BOX="contact@pf-burkhard.fr";
+const Q=new URLSearchParams(location.search), TEST=Q.get("test"), DEMO=Q.has("demo");
+const COUPE=new Date(2026,11,15);   // page blanche : on compte à partir du 15/12/2026 (rien d'AVA, rien d'avant)
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/^supprimer test\s+/,"").replace(/\s+/g," ").trim();
+const pad=n=>String(n).padStart(2,"0");
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const jour0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const addJ=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const lundi=d=>addJ(jour0(d),-((d.getDay()+6)%7));
+const dLu=v=>{ if(!v) return null; const d=new Date(v); return isNaN(d)?null:d; };
+const garde=t=>TEST?/SUPPRIMER/i.test(String(t||"")):!/SUPPRIMER/i.test(String(t||""));   // ?test : seulement les lignes « SUPPRIMER TEST »
+// Types d'intervention de la liste Planning (colonne TypeInter, voir planning/index.html)
+const OBS=["Cérémonie","Inhumation","Crémation"];
+const URN=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
+const MARB=["Ouverture caveau","Fermeture","Pose monument"];
+
+// ===================== Connexion Microsoft (compte contact@, lecture seule) =====================
+const SC_READ=["Sites.Read.All"];
+let app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+/* Adresse de retour : seule la page necro/ est déclarée dans Entra (comme le Planning). */
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas (réseau). Vérifiez la connexion internet puis touchez le bouton.")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  try{ return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+  catch(e){
+    if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({scopes:sc,account:a||undefined,loginHint:BOX,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
+async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }   // GET seulement : la page n'écrit jamais
+async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; }
+
+// ===================== Lecture (chaque liste à part : une liste illisible n'empêche pas les autres) =====================
+/* D[nom] = tableau de lignes (fields + createdDateTime), ou null si la liste n'a pas pu être lue. */
+let D=null, DEBUT=COUPE, PER="mois";
+const SOURCES=[
+  ["planning","Planning","Planning/items?$expand=fields($select=Title,TypeInter,Quand,Agence,Statut)&$top=999"],
+  ["info","InfoDossier","InfoDossier/items?$expand=fields($select=Title,Obseques,DossierID)&$top=999"],
+  ["dossiers","Dossiers","Dossiers/items?$expand=fields($select=Title,Defunt,Agence,DateObseques,TypeObseques,Urne,Gravure,Medaillon,Keskastel,EnRetard,Statut)&$top=999"],
+  ["journal","Journal dossiers",encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Etat,Quand)&$top=999"],
+  ["familles","Familles à prévenir",encodeURIComponent("Familles à prévenir")+"/items?$expand=fields($select=Title,Statut,PrevenueLe)&$top=999"],
+  ["enc","Encaissements","Encaissements/items?$expand=fields($select=Title,NumDossier,DateEnc,Type,Statut)&$top=999"]];
+async function charger(interactive){
+  if(DEMO){ D=demo(); return; }
+  const t=await token(SC_READ,interactive);
+  const R=await Promise.allSettled(SOURCES.map(s=>tout(G+s[2],t)));
+  if(R.every(r=>r.status==="rejected")) throw R[0].reason;   // rien de lisible : on repropose la connexion
+  const o={};
+  SOURCES.forEach((s,i)=>{ o[s[0]]=R[i].status==="fulfilled"?R[i].value.map(it=>({...(it.fields||{}),_cree:it.createdDateTime})):null; });
+  o.err={}; SOURCES.forEach((s,i)=>{ if(R[i].status==="rejected") o.err[s[0]]=String(R[i].reason&&R[i].reason.message||R[i].reason); });
+  D=o; }
+
+// ===================== Exemples inventés (?demo) : rien n'est lu =====================
+/* 6 mois d'exemples cohérents (mêmes noms inventés que les autres pages), tirés au sort de façon fixe. */
+function demo(){ let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647, pick=a=>a[Math.floor(r()*a.length)];
+  const auj=jour0(new Date()), deb=new Date(auj.getFullYear(),auj.getMonth()-5,1); DEBUT=deb;
+  const P=["Jeanne","Paul","Hélène","Louis","Lucie","Anne","Marc","Rose","Jean","Marie"], N=["EXEMPLE","MODÈLE","SPÉCIMEN","ESSAI","DÉMO","TEST"];
+  const planning=[], info=[], dossiers=[], journal=[], familles=[], enc=[]; let k=0;
+  for(let d=new Date(deb); d<=addJ(auj,10); d=addJ(d,1)){ if(!d.getDay()) continue;
+    const n=r()<.38?1:r()<.12?2:0;
+    for(let i=0;i<n;i++){ k++; const nom=pick(P)+" "+pick(N)+" "+k, cr=r()<.6, ag=r()<.62?"Behren":"Forbach", h=new Date(d); h.setHours(9+Math.floor(r()*6),0,0,0);
+      const fait=h<new Date()?(r()<.8?"Fait":"Prévu"):"Prévu";
+      planning.push({Title:nom,TypeInter:"Mise en bière",Quand:addJ(h,-1).toISOString(),Agence:ag,Statut:fait});
+      if(r()<.7) planning.push({Title:nom,TypeInter:"Cérémonie",Quand:h.toISOString(),Agence:ag,Statut:fait});
+      planning.push({Title:nom,TypeInter:cr?"Crémation":"Inhumation",Quand:new Date(+h+90*60000).toISOString(),Agence:ag,Statut:fait});
+      info.push({Title:nom,Obseques:cr?"Crémation":"Inhumation"});
+      if(cr&&r()<.55){ const u=addJ(h,10+Math.floor(r()*25)); u.setHours(14,0,0,0); planning.push({Title:nom,TypeInter:pick(URN),Quand:u.toISOString(),Agence:ag,Statut:u<new Date()?"Fait":"Prévu"}); }
+      if(!cr&&r()<.3){ const m=addJ(h,-1); planning.push({Title:nom,TypeInter:pick(MARB),Quand:m.toISOString(),Agence:ag,Statut:fait}); }
+      const fin=addJ(h,20+Math.floor(r()*30));
+      if(fin<auj) journal.push({Title:nom,Etape:"APPEL",Etat:"Fait",Quand:fin.toISOString()});
+      else if(addJ(h,20)<auj) familles.push({Title:"Facture "+nom,Statut:"À prévenir",_cree:addJ(h,20).toISOString()});
+      if(addJ(h,40)>auj) dossiers.push({Defunt:nom,Agence:ag,DateObseques:h.toISOString(),TypeObseques:cr?"Crémation":"Inhumation",Urne:cr?"⏳ En cours":"—",Gravure:r()<.4?"⏳ En cours":"—",Medaillon:r()<.15?"⏳ En cours":"—",Keskastel:!cr&&r()<.3?"⏳ En cours":"—",EnRetard:r()<.08,Statut:"En cours"});
+      enc.push({Title:nom,DateEnc:addJ(h,-2).toISOString(),Type:"Acompte",Statut:addJ(h,-2)>addJ(auj,-10)?"Gardé":"Déposé"});
+      if(fin<auj) enc.push({Title:nom,DateEnc:fin.toISOString(),Type:"Paiement",Statut:"Déposé"}); } }
+  return {planning,info,dossiers,journal,familles,enc,err:{}}; }
+
+// ===================== Comptes =====================
+function periode(p,auj){ const y=auj.getFullYear(), m=auj.getMonth();
+  const deb=p==="mois"?new Date(y,m,1):p==="trim"?new Date(y,m-m%3,1):new Date(y,0,1);
+  const fin=p==="mois"?new Date(y,m+1,1):p==="trim"?new Date(y,m-m%3+3,1):new Date(y+1,0,1);
+  const pd=p==="mois"?new Date(y,m-1,1):p==="trim"?new Date(y,m-m%3-3,1):new Date(y-1,0,1);
+  return {deb,fin,prev:{deb:pd,fin:deb},nom:p==="mois"?"le mois dernier":p==="trim"?"le trimestre dernier":"l'an dernier"}; }
+const dans=(d,a,b)=>d&&d>=a&&d<b&&d>=DEBUT;
+/* Les obsèques : une par défunt, à la date de sa première cérémonie / inhumation / crémation au Planning (pas « Annulé »).
+   Le type : crémation s'il y a une ligne Crémation, sinon inhumation ; sinon l'Info de dossier ; sinon « non précisé ».
+   Un dossier de la liste Dossiers avec une date d'obsèques, absent du Planning, compte aussi (jamais deux fois). */
+function obseques(){
+  const by={}, info={}; (D.info||[]).forEach(f=>{ if(f.Title&&garde(f.Title)) info[norm(f.Title)]=f.Obseques||""; });
+  (D.planning||[]).forEach(f=>{ if(!f.Title||!garde(f.Title)||f.Statut==="Annulé"||!OBS.includes(f.TypeInter)) return; const d=dLu(f.Quand); if(!d) return;
+    const k=norm(f.Title), o=by[k]||(by[k]={date:d,cr:false,inh:false,ag:""}); if(d<o.date) o.date=d;
+    if(f.TypeInter==="Crémation") o.cr=true; if(f.TypeInter==="Inhumation") o.inh=true; if(!o.ag&&/^(Behren|Forbach)$/.test(f.Agence||"")) o.ag=f.Agence; });
+  (D.dossiers||[]).forEach(f=>{ const nom=f.Defunt||f.Title; if(!nom||!garde(nom)) return; const k=norm(nom), d=dLu(f.DateObseques);
+    if(by[k]){ if(!by[k].ag&&/^(Behren|Forbach)$/.test(f.Agence||"")) by[k].ag=f.Agence; if(!by[k].cr&&!by[k].inh&&f.TypeObseques) info[k]=info[k]||f.TypeObseques; return; }
+    if(d) by[k]={date:d,cr:f.TypeObseques==="Crémation",inh:f.TypeObseques==="Inhumation",ag:/^(Behren|Forbach)$/.test(f.Agence||"")?f.Agence:""}; });
+  return Object.entries(by).map(([k,o])=>{ let t=o.cr?"cr":o.inh?"inh":/cr[ée]m/i.test(info[k]||"")?"cr":/inhum/i.test(info[k]||"")?"inh":""; return {date:o.date,type:t,ag:o.ag}; }); }
+function compter(){
+  const auj=new Date(), P=periode(PER,auj), deb=P.deb<DEBUT?DEBUT:P.deb, X={P,deb};
+  const OB=obseques(); X.obs=OB.filter(o=>dans(o.date,P.deb,P.fin));
+  X.obsVenir=X.obs.filter(o=>o.date>auj).length;
+  X.prevOk=P.prev.deb>=DEBUT; X.prev=X.prevOk?OB.filter(o=>dans(o.date,P.prev.deb,P.prev.fin)).length:null;
+  X.cr=X.obs.filter(o=>o.type==="cr").length; X.inh=X.obs.filter(o=>o.type==="inh").length; X.sansType=X.obs.length-X.cr-X.inh;
+  X.behren=X.obs.filter(o=>o.ag==="Behren").length; X.forbach=X.obs.filter(o=>o.ag==="Forbach").length; X.sansAg=X.obs.length-X.behren-X.forbach;
+  // par semaine (ce mois) ou par mois (trimestre, année), jamais avant le début des données
+  X.histo=[]; if(PER==="mois"){ for(let w=lundi(deb); w<P.fin; w=addJ(w,7)){ const a=w<deb?deb:w, b=addJ(w,7); X.histo.push({lib:"du "+a.getDate()+"/"+pad(a.getMonth()+1),n:X.obs.filter(o=>o.date>=a&&o.date<b).length,futur:a>auj}); } }
+  else for(let m=new Date(deb.getFullYear(),deb.getMonth(),1); m<P.fin; m=new Date(m.getFullYear(),m.getMonth()+1,1)){ const b=new Date(m.getFullYear(),m.getMonth()+1,1); X.histo.push({lib:MOIS[m.getMonth()],n:X.obs.filter(o=>o.date>=m&&o.date<b).length,futur:m>auj}); }
+  // Planning : ce qui a eu lieu dans la période (date passée, pas annulé)
+  const PL=(D.planning||[]).filter(f=>f.Title&&garde(f.Title)&&f.Statut!=="Annulé").map(f=>({...f,d:dLu(f.Quand)})).filter(f=>dans(f.d,P.deb,P.fin)&&f.d<=auj);
+  const pl=types=>{ const L=PL.filter(f=>types.includes(f.TypeInter)); return {n:L.length,fait:L.filter(f=>f.Statut==="Fait").length}; };
+  X.meb=pl(["Mise en bière"]); X.urnes=pl(URN); X.marb=pl(MARB);
+  // Appels aux familles : lignes « APPEL » faites au Journal dossiers ; à appeler = « Familles à prévenir » pas encore « Prévenue »
+  X.appels=D.journal?D.journal.filter(f=>f.Etape==="APPEL"&&f.Etat==="Fait"&&garde(f.Title)&&dans(dLu(f.Quand),P.deb,P.fin)).length:null;
+  X.aAppeler=D.familles?D.familles.filter(f=>garde(f.Title)&&f.Statut!=="Prévenue"&&(dLu(f._cree)||auj)>=DEBUT).length:null;
+  // En cours (liste Dossiers, statut « En cours »)
+  const DO=(D.dossiers||[]).filter(f=>garde(f.Defunt||f.Title)&&(f.Statut||"En cours")==="En cours");
+  const enCours=c=>DO.filter(f=>/En cours|Alerte/.test(f[c]||"")).length, alerte=c=>DO.filter(f=>/Alerte/.test(f[c]||"")).length;
+  X.dos={n:DO.length,urne:enCours("Urne"),grav:enCours("Gravure"),med:enCours("Medaillon"),kes:enCours("Keskastel"),retard:DO.filter(f=>f.EnRetard===true||/Alerte/.test([f.Urne,f.Gravure,f.Medaillon,f.Keskastel].join(" "))).length,alGrav:alerte("Gravure")};
+  // Encaissements : des NOMBRES seulement (aucun montant)
+  const EN=(D.enc||[]).filter(f=>garde(f.Title||f.NumDossier));
+  X.enc={periode:EN.filter(f=>dans(dLu(f.DateEnc),P.deb,P.fin)).length,acomptes:EN.filter(f=>dans(dLu(f.DateEnc),P.deb,P.fin)&&f.Type==="Acompte").length,coffre:EN.filter(f=>f.Statut==="Gardé").length};
+  return X; }
+
+// ===================== Dessin =====================
+const RIEN="pas encore de données depuis le 15/12";
+const vide=k=>D[k]===null?"liste illisible pour l'instant":DEMO?"aucun exemple":RIEN;   // jamais « 0 » quand la liste est vide ou illisible
+const aDonnees=k=>Array.isArray(D[k])&&D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length>0;
+function ligne(ico,titre,sous,val,cls){ return `<div${cls?` class="${cls}"`:""}><i aria-hidden="true">${ico}</i><div class="t"><b>${titre}</b>${sous?`<small>${sous}</small>`:""}</div>${val}</div>`; }
+const nb=n=>`<em>${n}</em>`, nd=t=>`<em class="nd">${esc(t)}</em>`;
+function dessiner(){
+  const X=compter(), plOk=aDonnees("planning")||aDonnees("dossiers"), P=X.P;
+  const depuis=X.deb>P.deb?` (depuis le ${X.deb.getDate()} ${MOIS[X.deb.getMonth()]})`:"";
+  let h=`<div class="big">`;
+  // 1) Obsèques
+  h+=`<div class="c"><div class="l">⚱️ Obsèques</div>`+(plOk?`<div class="n">${X.obs.length}</div><div class="d">${X.obsVenir?`dont ${X.obsVenir} à venir · `:""}${X.prevOk?`${esc(P.nom)} : ${X.prev}`:`premiers chiffres${esc(depuis)}`}</div>`:`<div class="vide">${esc(vide("planning"))}</div>`)+`</div>`;
+  // 2) Crémations / inhumations
+  const typ=X.cr+X.inh, pc=typ?Math.round(100*X.cr/typ):0;
+  h+=`<div class="c"><div class="l">🔥 Crémations</div>`+(plOk&&typ?`<div class="n">${pc} %</div><div class="bar" role="img" aria-label="${X.cr} crémations, ${X.inh} inhumations"><i style="width:${pc}%"></i></div><div class="lg"><span>${X.cr} crémation${X.cr>1?"s":""}</span><span class="b">${X.inh} inhumation${X.inh>1?"s":""}</span></div>${X.sansType?`<div class="d">${X.sansType} sans type connu</div>`:""}`:`<div class="vide">${esc(plOk?(X.obs.length?"type pas encore connu":"pas d'obsèques sur la période"):vide("planning"))}</div>`)+`</div>`;
+  // 3) Behren / Forbach
+  h+=`<div class="c"><div class="l">🏠 Behren · Forbach</div>`+(plOk&&X.obs.length?`<div class="n moyen">${X.behren} · ${X.forbach}</div><div class="d">obsèques par agence${X.sansAg?` · ${X.sansAg} sans agence notée`:""}</div>`:`<div class="vide">${esc(plOk?"pas d'obsèques sur la période":vide("planning"))}</div>`)+`</div>`;
+  // 4) Familles appelées
+  h+=`<div class="c"><div class="l">📞 Familles appelées</div>`+(X.appels===null?`<div class="vide">${esc(vide("journal"))}</div>`:aDonnees("journal")?`<div class="n">${X.appels}</div>`:`<div class="vide">${esc(vide("journal"))}</div>`)
+    +(X.aAppeler===null?`<div class="d">« Familles à prévenir » illisible</div>`:aDonnees("familles")?(X.aAppeler?`<div class="d"><span class="o">${X.aAppeler} à appeler</span> en ce moment</div>`:`<div class="d">personne à appeler en ce moment</div>`):"")+`</div>`;
+  h+=`</div>`;
+  // Obsèques par semaine / par mois
+  if(plOk&&X.histo.length){ const mx=Math.max(1,...X.histo.map(x=>x.n));
+    h+=`<h2>Obsèques ${PER==="mois"?"par semaine (du lundi)":"par mois"}</h2><div class="card histo">`+X.histo.map(x=>`<div class="hl"><span>${esc(x.lib)}</span><div class="tr"><i style="width:${Math.round(100*x.n/mx)}%"></i></div><b>${x.futur&&!x.n?"–":x.n}</b></div>`).join("")+`</div>`; }
+  // Au planning sur la période
+  const plv=aDonnees("planning"), lp=(o,sans)=>plv?nb(o.n):nd(vide("planning")), sp=o=>plv&&o.n?`dont ${o.fait} marquée${o.fait>1?"s":""} « fait »`:"";
+  h+=`<h2>Au planning${esc(depuis)}</h2><div class="card list">`
+    +ligne("🕯️","Mises en bière",sp(X.meb),lp(X.meb))
+    +ligne("⚱️","Urnes posées","inhumation d'urne, columbarium, dispersion, scellement",lp(X.urnes))
+    +ligne("🪨","Marbrerie","ouvertures, fermetures, pose de monument",lp(X.marb))+`</div>`;
+  // En cours en ce moment (liste Dossiers)
+  const dv=aDonnees("dossiers"), d=X.dos, vd=n=>dv?nb(n):nd(vide("dossiers"));
+  h+=`<h2>En cours en ce moment</h2><div class="card list">`+(!dv?ligne("📂",esc(vide("dossiers")[0].toUpperCase()+vide("dossiers").slice(1)),"urnes, gravures, médaillons, marbrerie, retards (liste « Dossiers »)",""):"")
+    +(!dv?"":ligne("⚱️","Urnes","à remettre ou à inhumer",vd(d.urne))
+    +ligne("🪦","Gravures",dv&&d.alGrav?`dont ${d.alGrav} en alerte`:"",vd(d.grav))
+    +ligne("🖼️","Médaillons","",vd(d.med))
+    +ligne("🪨","Marbrerie (Keskastel)","ouvertures, fermetures, travaux",vd(d.kes))
+    +ligne("⏰","En retard, tout confondu","",vd(d.retard),dv&&d.retard?"al":""))+`</div>`;
+  // Encaissements : nombres seulement
+  const ev=aDonnees("enc"), ve=n=>ev?nb(n):nd(vide("enc"));
+  h+=`<h2>Encaissements notés (nombre, pas de montant)</h2><div class="card list">`+(!ev?ligne("🧾",esc(vide("enc")[0].toUpperCase()+vide("enc").slice(1)),"encaissements et acomptes au coffre (liste « Encaissements »)",""):"")
+    +(!ev?"":ligne("🧾","Encaissements notés",ev&&X.enc.periode?`dont ${X.enc.acomptes} acompte${X.enc.acomptes>1?"s":""}`:"",ve(X.enc.periode))
+    +ligne("🔒","Acomptes gardés au coffre","en ce moment",ve(X.enc.coffre)))+`</div>`;
+  // D'où viennent les chiffres
+  const st=k=>D[k]===null?"illisible pour l'instant":aDonnees(k)?D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length+" ligne"+(D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length>1?"s lues":" lue"):"vide";
+  h+=`<details class="src"><summary>ⓘ D'où viennent ces chiffres ?</summary><ul>`
+    +`<li>Obsèques, crémations, agences, planning : liste « Planning » (${st("planning")}), complétée par « Dossiers » (${st("dossiers")}) et « InfoDossier » (${st("info")}).</li>`
+    +`<li>Familles appelées : « Journal dossiers », lignes « Appel » (${st("journal")}). À appeler : « Familles à prévenir » (${st("familles")}).</li>`
+    +`<li>En cours : « Dossiers », colonnes Urne, Gravure, Médaillon, Keskastel (${st("dossiers")}).</li>`
+    +`<li>Encaissements : le nombre de lignes seulement (${st("enc")}).</li>`
+    +`<li>${DEMO?"Exemples inventés : rien n'est lu.":"Rien d'avant le 15/12/2026, rien d'AVA. La page ne fait que lire : elle n'écrit rien."}</li></ul></details>`;
+  $("zone").innerHTML=h; }
+
+// ===================== Démarrage =====================
+if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : rien n'est lu.</div>`;
+else if(TEST) $("bandeau").innerHTML=`<div class="bandeau">🧪 Mode test : seules les lignes « SUPPRIMER TEST » sont comptées.</div>`;
+$("seg").addEventListener("click",e=>{ const b=e.target.closest("button[data-p]"); if(!b) return; PER=b.dataset.p;
+  document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); if(D) dessiner(); });
+function connexion(msg){   // toujours dans le contenu : visible au téléphone comme à l'ordinateur
+  $("zone").innerHTML=`<div class="login"><h2>📊 Statistiques</h2><p>${esc(msg||"Pour voir les chiffres, connectez-vous une fois avec le compte de l'agence.")}</p><button type="button" class="go" id="go">Se connecter (contact@)</button></div>`;
+  $("go").onclick=()=>{ $("go").disabled=true; $("go").textContent="Connexion…"; lancer(true); }; }
+async function lancer(interactive){
+  try{ await charger(interactive); dessiner(); }
+  catch(e){ const m=String(e&&e.message||e); connexion(/pas connecté|interaction|login/i.test(m)?"":/cancel/i.test(String(e&&e.errorCode||"")+m)?"Connexion annulée. Touchez le bouton pour recommencer.":"Connexion impossible pour l'instant : "+m); } }
+lancer(false);
+</script>
+<script src="../lib/qui.js"></script>
+</body>
+</html>

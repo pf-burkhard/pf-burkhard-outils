@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivis – PF BURKHARD</title><script src="../lib/equipe.js"></script>
+<!-- 15/12/2026 : suivis Urnes / Gravures / Médaillons / Keskastel en page à part. Les Excel de suivi restent la source : la page les lit et
+     n'écrit que le geste touché (mêmes règles que le script « Appli - Étape suivante », validées le 13/12).
+     23/12/2026 (l'agence : « le pilotage des urnes, des médaillons, etc., il est trop complexe » ; son choix : « Les 4 boîtes ») :
+       l'arrivée = 4 grandes tuiles comme sur l'accueil, une phrase et les familles à voir. Tout s'ouvre ICI (l'agence, 23/12 : « c'est dans le menu suivi que
+       tout doit s'ouvrir ») : la boîte touchée s'ouvre sur place, les 4 restent à l'écran, l'en-tête ne change pas. Dedans, à gauche UNE famille à la fois,
+       un gros bouton, « Plus tard » ; à droite « En attente » : d'abord chez qui, puis les noms, et un nom s'affiche à la place de la famille.
+       Tout le reste est derrière « ⋯ ». Rien d'autre à l'écran.
+     ?t=u urnes · g gravures · m médaillons · k Keskastel : la boîte ouverte. Avec un défunt après le dièse (#defunt=Prénom NOM) : ouverte sur lui.
+     ?t=u&tab=ou : « Où sont les urnes ? », dans la boîte des urnes. ?demo = exemples inventés, rien n'est lu ni écrit. ?test=1 = seules les lignes « SUPPRIMER ».
+     Où va une ligne : lib/suivis-geste.js (PFGESTE.classer) ; une urne : son parcours (PFURNE.etat : Journal et Planning). « casier » et « ranger », ici.
+     Une étape « famille » (gravure faite, médaillon posé) ne se ferme que par l'appel ou l'écrit noté (lib/appels.js, lib/confirmation.js) ;
+     une urne ouvre son geste, seul, au milieu (lib/urne-suite.js : mail, Planning, fiche). Jamais de faux vert : ✓ seulement une fois le tableau relu. -->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--gris:#6e6e73;--bleu:#0071e3;--clair:#eef5ff;--trait:#e8e8ee;--vert:#248a3d;--vertc:#dff3e4}
+html{background:#f5f5f7}html:has(#sur>*){overflow:hidden}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#f5f5f7;color:#1d2b4a;font:16px/1.4 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+/* un seul bandeau à la fois : celui du défunt (lib/dossier-barre.js) a déjà « Accueil » ; une boîte ouverte montre déjà son nom */
+#pfdNav{display:none!important}body:not(.ouv):has(#pfdBan) #home#home#home,body.ouv #pfdBan{display:none!important}#pfdBan.pfdSeul{margin:12px 28px 0!important}
+.pfrel{z-index:9500!important}
+/* « sv » : la page (#app) et ses petites fenêtres (#sur) ; rien ne déborde sur les fenêtres des autres outils */
+.sv button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;padding:0;margin:0}.sv a{color:inherit;text-decoration:none}.sv p{margin:0}.sv i{font-style:normal}
+.sv :focus-visible{outline:3px solid #7db7f5;outline-offset:2px}.sv .v{flex:1}
+#app{flex:1;display:flex;flex-direction:column;width:100%;max-width:1480px;margin:0 auto;padding:20px 28px}
+.sv .haut{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.sv .titre{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.sv #q{border:0;background:#fff;border-radius:14px;padding:0 16px;height:48px;width:280px;font-size:16px;color:inherit}
+.sv .pl{display:inline-grid;place-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--clair);border:1px solid #cfe3fb;color:var(--bleu);font-weight:600;text-align:center;white-space:nowrap}.sv .pl.p{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.sv .pt{width:48px;height:48px;border-radius:14px;background:#fff;text-align:center;font-weight:700;color:var(--gris);font-size:20px;flex:none}
+.sv .past{display:grid;place-items:center;border-radius:25px;width:92px;height:92px;font-size:50px;flex:none;background:var(--c);line-height:1}
+.co #q,.co .haut .pl,.co .haut .pt{display:none!important}
+#ex{color:var(--gris);font-size:14px;text-align:center;margin-top:14px}#ex:empty{display:none}
+#testBar:not(:empty){background:#fff8e1;color:#6b5200;font-weight:700;padding:9px 28px}
+/* 1. l'arrivée : 4 tuiles, la forme de celles de l'accueil ; elles prennent tout l'écran */
+#list{flex:1;display:flex;flex-direction:column;min-width:0}
+.sv .bts{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:18px}
+.sv .boite{display:flex;flex-direction:column;justify-content:space-evenly;background:#fff;border-top:5px solid var(--k);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 22px rgba(20,30,60,.05);cursor:pointer;transition:box-shadow .15s}
+#app#app#app .boite,#app#app#app .bloc,#app#app#app .ded{border-radius:26px!important}
+.sv .bgo{display:flex;align-items:center;gap:22px;width:100%;padding:16px 30px;border-radius:22px}
+.sv .tx{flex:1;min-width:0}.sv .tx b{display:block;font-size:32px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+.sv .ph{display:block;font-size:20px;color:var(--gris);margin-top:4px}.sv .ph i{display:inline-block}.sv .ph.ok{color:var(--vert);font-weight:600}
+.sv .bgo .pl{font-size:18px;min-height:56px;border-radius:16px;padding:0 26px;font-weight:700}
+.sv .av{width:50px;height:50px;border-radius:50%;background:var(--c);color:var(--k);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;line-height:1}
+.sv .av.ok{background:#34c759;color:#fff;font-size:22px}.sv .av.neuf,.sv .bravo i{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4)}}
+.boite .ronds{display:flex;gap:4px;padding:0 15px}.boite .ronds button{flex:0 1 88px;min-width:0;text-align:center;padding:8px 2px;border-radius:16px}.boite .ronds .av{margin:0 auto 6px;transition:transform .15s}
+.boite .ronds em{display:block;font-style:normal;font-size:13px;font-weight:600;color:#565b66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2. une boîte ouverte : les 4 restent en rangée, le contenu s'ouvre juste dessous, relié à la sienne */
+.sv .ded{position:relative;background:#fff;border-top:5px solid var(--k);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 22px rgba(20,30,60,.05)}
+.sv .x,.sv .pp{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f0f0f4;text-align:center;font-weight:700;color:var(--gris);font-size:18px;flex:none}
+.sv .un{position:relative;min-width:0}.sv .un .ronds{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.sv button.av{width:54px;height:54px;text-align:center;transition:transform .2s}.sv .un .av.la{outline:4px solid var(--bleu);outline-offset:3px;transform:scale(1.06);margin:0 5px}
+.sv .bk{min-height:44px;font-weight:600;color:var(--bleu);font-size:18px}.sv .tard{min-height:48px;padding:0 8px;font-weight:600;color:var(--gris);font-size:18px}
+.sv .bravo{text-align:center;padding:36px 20px}.sv .bravo i{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#34c759;color:#fff;font-size:58px;margin:0 auto 24px;font-weight:700}
+.sv .bravo .titre{font-size:32px}.sv .bravo>.titre+div{margin-top:26px}.sv .bravo .pl{min-height:62px;font-size:19px;padding:0 30px;border-radius:16px;font-weight:700}
+/* la carte d'une famille */
+.sv .pp{position:absolute;right:0;top:0}.sv .un .fic{position:relative}.sv .un .qui{padding-right:64px}
+.sv .un .tel{margin-top:14px}.sv .nom{font-size:40px;line-height:1.1;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
+.sv .qu{font-size:23px;font-weight:600;color:var(--bleu);margin-top:8px}.sv .qu.ok{color:var(--vert)}.sv .s{font-size:18px;color:var(--gris);margin-top:4px}
+.sv .tel{font-size:34px;line-height:1.3;font-weight:700;white-space:nowrap}.sv .tel a{display:block}.sv .tel small{display:block;font-size:17px;font-weight:500;color:var(--gris)}
+.sv .dit{background:#f5f5f7;border-radius:16px;padding:16px 20px;margin-top:20px;font-size:18px}
+.sv .ac{display:grid;gap:10px;margin-top:22px}.sv .b{display:grid;place-items:center;width:100%;min-height:66px;padding:4px 12px;border-radius:16px;text-align:center;font-weight:700;font-size:20px;line-height:1.2;background:#fff;border:1px solid #d2d2d7;color:var(--bleu)}
+.sv .b.p{background:var(--bleu);border-color:var(--bleu);color:#fff}.sv .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sv .duo .b{font-size:18px;font-weight:600}.sv .b:disabled{opacity:.45;cursor:default}
+.sv .lk{min-height:44px;margin-top:8px;font-weight:600;color:var(--gris);font-size:17px}
+.sv .pied{display:grid;margin-top:16px;border-top:1px solid var(--trait);padding-top:8px}.sv .pied>*{display:flex;align-items:center;min-height:50px;font-weight:600;color:var(--bleu);font-size:18px}
+/* « En attente », et les listes */
+.sv .att{background:#f5f5f7;border-radius:20px;min-width:0}.sv .sst{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.sv .li{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;border-top:1px solid var(--trait);padding:7px 0}.sv .li:first-child{border-top:0}.sv .li>span{flex:1;min-width:0}
+.sv .li b{display:block;font-weight:700;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.sv .li small{display:block;color:var(--gris);font-size:15px;line-height:1.3}.sv .li em{font-style:normal;color:var(--bleu);font-weight:600;white-space:nowrap}
+.sv .li>i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--k);font-size:21px;flex:none;line-height:1}.sv .li>i.in{font-size:15px;font-weight:700}
+.sv .li[aria-current] b{color:var(--bleu)}.sv .li[aria-current]>i{outline:3px solid var(--bleu);outline-offset:2px}
+.sv .bloc{background:#fff;padding:12px 28px}.sv .rien{padding:22px 0;color:var(--gris);font-size:17px}#list .list{background:#fff}#list .vide{padding:26px 0;color:var(--gris);font-size:17px}
+/* les petites fenêtres : « Commander », « ⋯ », tout ce qui est noté */
+#sur .vo{position:fixed;inset:0;background:rgba(29,43,74,.28);display:grid;place-items:center;padding:16px;z-index:9000}
+#sur .fic{background:#fff;outline:none;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px 30px 28px;box-shadow:0 24px 70px rgba(20,30,60,.28)}#sur#sur#sur .fic{border-radius:30px!important}
+#sur .hd{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:14px}#sur .nom{font-size:30px}
+/* tout ce qui est noté : la frise, puis les cases du tableau */
+.sv .st{display:flex;margin:18px -8px 4px}.sv .st div{flex:1;min-width:0;text-align:center;font-size:14px;line-height:1.25;color:#3a3a3c;position:relative;padding:0 3px;overflow-wrap:break-word}
+.sv .st div i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;border:2px solid #d2d2d7;background:#fff;position:relative;z-index:1;color:#fff;font-size:12px;line-height:18px}.sv .st div:not(:last-child)::after{content:"";position:absolute;top:10px;left:50%;width:100%;height:2px;background:#d2d2d7}
+.sv .st .ok i{background:#34c759;border-color:#34c759}.sv .st .ok::after{background:#34c759!important}.sv .st .now i{background:var(--bleu);border-color:var(--bleu)}.sv .st .now{color:var(--bleu);font-weight:700}.sv .st.off{opacity:.45}
+.sv .st .nx i,.sv .st .na i{background:#e8e8ed;border-color:#a1a1a6;color:#3a3a3c}.sv .st small{display:block;font-weight:600}   /* étape famille passée sans appel noté : jamais verte */
+.sv .det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin-top:16px}.sv .det div{font-size:16px;overflow-wrap:anywhere}.sv .det span{display:block;font-size:14px;color:var(--gris)}.sv .det .tout{grid-column:1/-1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1d2b4a;box-shadow:0 10px 36px rgba(20,30,60,.22);border-radius:16px;padding:13px 20px;font-weight:600;display:none;z-index:10002;max-width:92vw}#toast.err{background:#fff4e5;color:#8a4b00;cursor:pointer}   /* échec : orange foncé, jamais rouge */
+@media(hover:hover){.sv .boite:hover{box-shadow:0 2px 4px rgba(0,0,0,.04),0 12px 30px rgba(20,30,60,.11)}.boite .ronds button:hover em,.sv .tard:hover,.sv .lk:hover,.sv .li:hover b{color:var(--bleu)}.boite .ronds button:hover .av{transform:scale(1.08)}}
+@media(min-width:1001px){
+ /* une boîte ouverte tient dans l'écran : seules ses deux parties défilent, s'il le faut */
+ body.ouv{height:100dvh}.ouv #app,.ouv #list,.bts.ouv{min-height:0}
+ .sv .bts.ouv{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:16px}
+ .bts.ouv .boite{grid-row:1;justify-content:center}.bts.ouv .bgo{gap:14px;padding:12px 16px;min-height:78px}.bts.ouv .past{width:52px;height:52px;border-radius:16px;font-size:28px}.bts.ouv .tx b{font-size:20px}.bts.ouv .ph{font-size:15px;line-height:1.25;margin-top:1px}
+ #app#app#app .bts.ouv .boite{border-radius:20px!important}.bts.ouv .boite.la{background:var(--c)}.bts.ouv .la .past,.bts.ouv .la .x{background:#fff}.bts.ouv .la .ph{color:#3f4657}.bts.ouv .x{width:36px;height:36px;font-size:15px}
+ .sv .ded{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:28px;padding:22px 22px 22px 34px;min-height:0}
+ .ded::before{content:"";position:absolute;top:-17px;left:calc((100% + 16px)*var(--n)/4 + (100% - 48px)/8 - 13px);border:13px solid transparent;border-top:0;border-bottom-color:var(--k)}
+ .sv .un{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:22px 14px;overflow:auto;margin:-10px -8px -10px -10px;padding:10px 8px 10px 10px}.sv .un>*{grid-column:1/-1}.sv .un>.ronds{grid-column:1}.sv .un>.tard{grid-column:2;grid-row:1}.sv .un>.bk{justify-self:start}
+ .sv .att{display:flex;flex-direction:column;padding:20px 22px;min-height:0}.sv .att .bk{margin:-10px 0 2px}.sv .att .liste{overflow:auto;margin:8px -8px 0;padding:0 8px}
+ .sv .tr{grid-column:1/-1;display:flex;flex-direction:column;min-height:0;margin:-8px -12px 0 -24px}.sv .tr .bk{align-self:start;margin-left:24px}.sv .tr .sst{margin:4px 24px 8px;font-size:28px}#tour{overflow:auto}
+ /* « ✓ … · Annuler » et les messages : une boîte ouverte, ils se posent en haut, entre « Suivis » et la recherche, là où il n'y a rien à toucher */
+ body.ouv #pfptT,body.ouv #toast{bottom:auto;top:calc(18px + env(safe-area-inset-top));left:max(296px,calc(50vw - 444px));transform:none;max-width:calc(min(100vw,1480px) - 850px);min-width:300px}
+}
+@media(min-width:1001px) and (max-width:1340px){.sv .bgo{padding:14px 24px;gap:18px}.sv .past{width:78px;height:78px;border-radius:22px;font-size:42px}.sv .tx b{font-size:28px}.sv .ph{font-size:18px}.sv .bgo .pl{padding:0 20px;font-size:17px;min-height:52px}.boite .ronds{padding:0 9px}.bts.ouv .bgo{gap:12px;padding:10px 12px}.bts.ouv .past{width:46px;height:46px;font-size:25px}.bts.ouv .la .ph{display:none}.bts.ouv .boite{position:relative}.bts.ouv .x{position:absolute;top:calc(50% - 18px);right:10px}}   /* boîtes étroites : l'ouverte garde son nom et le ✕, sa phrase est déjà dessous */
+@media(min-width:1001px) and (max-width:1160px){.sv #q{width:200px}body.ouv #pfptT,body.ouv #toast{min-width:244px}}
+@media(min-width:1001px) and (max-height:800px){#app{padding:14px 28px}.sv .haut{margin-bottom:14px}.sv .bts{gap:14px}.sv .bgo{padding:8px 24px}.sv .past{width:70px;height:70px;border-radius:20px;font-size:38px}.sv .tx b{font-size:27px}.sv .ph{font-size:17px;margin-top:2px}.boite .ronds button{padding:4px 2px}.boite .ronds .av{width:46px;height:46px}#ex{margin-top:8px}
+ .bts.ouv .bgo{min-height:66px;padding:8px 12px}.bts.ouv .past{width:46px;height:46px;font-size:25px}.sv .ded{padding:16px 18px 16px 30px}.sv .un{row-gap:14px}.sv button.av{width:46px;height:46px}.sv .nom{font-size:34px}.sv .qu{font-size:21px;margin-top:4px}.sv .s{margin-top:2px}.sv .qui{display:flex;justify-content:space-between;gap:28px}.sv .un .tel{font-size:30px;margin-top:0}.sv .dit{padding:12px 18px;margin-top:14px;font-size:17px}.sv .ac{margin-top:14px}.sv .b{min-height:58px}.sv .lk{margin-top:4px}.sv .att{padding:14px 20px}.sv .li{min-height:56px;padding:5px 0}.sv .li>i{width:40px;height:40px}.sv .bravo{padding:14px 20px}.sv .bravo i{width:92px;height:92px;font-size:48px;margin-bottom:16px}
+ body.ouv #pfptT,body.ouv #toast{top:calc(10px + env(safe-area-inset-top))}}   /* écran bas : les 4 boîtes, ou la famille entière, tiennent sans défiler */
+@media(max-width:1000px){
+ #app{padding:14px 14px 30px}#pfdBan.pfdSeul{margin:10px 14px 0!important}#testBar:not(:empty){padding:9px 14px}
+ .sv .haut{gap:8px;margin-bottom:16px;flex-wrap:wrap}.sv .haut .pl{padding:0 14px}.sv .haut .titre{font-size:30px;order:8;flex:1 1 100%}.sv #q{order:9;width:100%;flex:1 1 100%}
+ /* au téléphone, la boîte se déplie sous le doigt ; les autres restent au-dessus et en dessous */
+ .sv .bts{flex:none;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:12px}.sv .boite{scroll-margin-top:8px}.sv .att{scroll-margin-top:8px}
+ .sv .bgo{padding:14px 16px;gap:14px}.sv .past{width:58px;height:58px;border-radius:17px;font-size:31px}.sv .tx b{font-size:22px}.sv .ph{font-size:16px;margin-top:1px;line-height:1.3}.sv .bgo .pl:not(.re){display:none}.sv .bgo .re{min-height:44px;padding:0 14px;font-size:16px}.boite:not(.la) .bgo::after{content:"";width:11px;height:11px;margin:-6px 8px 0 0;border:solid #a1a1a6;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.boite:has(.re) .bgo::after{display:none}
+ .boite .ronds{flex-wrap:wrap;gap:6px;padding:0 16px 14px}.boite .ronds button{flex:none;padding:0}.boite .ronds em{display:none}.boite .ronds .av{margin:0;width:44px;height:44px;font-size:15px}
+ #app#app#app .boite.la{border-radius:26px 26px 0 0!important;box-shadow:none}#app#app#app .ded{border-radius:0 0 26px 26px!important;border-top:0;margin-top:-12px;padding:4px 16px 16px;clip-path:inset(0 -40px -40px)}
+ .sv .un .ronds{gap:6px;margin:2px 0 16px;min-height:48px}.sv button.av{width:44px;height:44px;font-size:15px}.sv .av.ok{font-size:18px}.sv .un .av.la{outline-width:3px;outline-offset:1px;margin:0 3px;transform:none}
+ .sv .nom{font-size:28px}.sv .qu{font-size:19px}.sv .s{font-size:16px}.sv .un .qui{padding:0}.sv .un .qui>div:first-child{padding-right:52px}.sv .un .tel{font-size:29px;margin-top:12px}.sv .dit{font-size:16px;padding:12px 16px;margin-top:14px}.sv .ac{margin-top:16px}.sv .b{min-height:58px;font-size:18px}.sv .duo .b{font-size:16px}
+ .sv .tard{display:block;margin:6px 0 0 auto}.sv .bravo{padding:22px 6px}.sv .bravo .titre{font-size:26px}.sv .bravo i{width:88px;height:88px;font-size:46px;margin-bottom:18px}
+ .sv .att{padding:16px 16px 6px;margin-top:14px}.sv .att .liste{margin-top:4px}.sv .tr{margin:0 -16px}.sv .tr .bk,.sv .tr .sst{margin-left:16px}.sv .bloc{padding:6px 18px}
+ #sur .vo{place-items:end center;padding:0}#sur .fic{width:100%;padding:14px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh}#sur#sur#sur .fic{border-radius:28px 28px 0 0!important}#sur .nom{font-size:27px}
+ body.ouv #pfptT,body.ouv #toast,body:has(#sur>*) #pfptT{left:10px;right:70px;bottom:auto;top:calc(8px + env(safe-area-inset-top));width:auto;max-width:none;transform:none;padding-left:14px;font-size:15px;line-height:1.25}#pfptT span{flex:1}   /* à côté du ✕ de la boîte */
+}
+body:has(#sur>*) #pfptT,body:has(#sur>*) #toast{bottom:auto;top:calc(20px + env(safe-area-inset-top))}
+@media(prefers-reduced-motion:reduce){.sv *{transition:none!important;animation:none!important}}
+@media print{#sur,#toast,.sv .haut{display:none!important}}
+</style>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body>
+<div id="testBar"></div>
+<div id="app" class="no-pf sv">
+<header class="haut"><a class="pfdHome" id="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span><b>Accueil</b></a><div class="titre" role="heading" aria-level="1">Suivis</div><span class="v"></span><input id="q" type="search" placeholder="🔍 Nom du défunt" aria-label="Nom du défunt" autocomplete="off"><button type="button" class="pl" data-do="cmd">＋ Commander</button><button type="button" class="pt" data-do="plus" aria-label="Le reste">⋯</button></header>
+<main id="list"></main>
+<p id="ex"></p>
+</div>
+<div id="sur" class="no-pf sv"></div>
+<div id="toast" role="status"></div>
+<script src="../lib/navigation.js"></script><script src="../lib/appels.js"></script><!-- « 📞 Famille prévenue ✓ » = la même écriture que « Appelé ✓ » -->
+<script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><!-- 22/12 : l'appel se confirme par écrit --><script src="../lib/plus-tard.js"></script><script src="../lib/urnes-stock.js"></script><!-- 22/12 : 📍 « Elle est où ? » --><script src="../lib/suivis-geste.js"></script><script src="../lib/defauts.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/gestes.js"></script><script src="../lib/rien-oublie.js"></script><!-- jours fériés, phrase « gravure » du mail : comme sur l'accueil --><script src="../lib/urne-suite.js"></script><!-- 23/12 : le panneau de l'urne, le même que sur l'accueil --><script src="../lib/relance.js"></script><!-- 16/12 (besoins 5-6) : « ✉️ Préparer la relance » sur une ligne en retard -->
+<script>
+// ===================== Réglages =====================
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
+const BOX="contact@pf-burkhard.fr", SC=["Files.ReadWrite"];
+const DRIVE="https://graph.microsoft.com/v1.0/me/drive/items/";
+const WB_GMU="01JXB5GZ63GBHOM3ZYNJGI26FKQ2CFPJ6H";   // Suivi_Gravures_Medaillons_Urnes_BURKHARD.xlsx (OneDrive de contact@)
+const WB_KES="01JXB5GZ4FSKASSNDHHFHYI33B3HAZW4NM";   // Suivi PF BURKHARD - Keskastel.xlsx
+/* poses = ce qui se note tout seul à l'arrivée sur l'étape n° (1 = première, 0 = la dernière) :
+   [n°, début du nom de colonne, valeur ("" = la date du jour), true = remplace une valeur déjà notée]. Identique au script de l'appli. */
+const MONU=[[2,"dernier contact","",true],[3,"dernier contact","",true],[5,"posé le","",false]];
+/* c = la pastille, l = le liseré : les 4 couleurs de l'arrivée */
+const TYPES={
+  u:{ico:"⚱️",nom:"Urnes",les:"les urnes",c:"#ebe9fb",l:"#5856d6",wb:WB_GMU,
+     src:[{tb:"DossiersUrnes",liste:"EtapesUrne",poses:[[2,"urne reçue","",false],[2,"où est l'urne","🏠 Agence",true],[0,"clôturé le","",false]],
+          fam:{src:"urne",col:"dernier appel"}}],
+     arch:[{tb:"DossiersArchives",type:/urne/}]},
+  g:{ico:"🪦",nom:"Gravures",les:"les gravures",c:"#e0effe",l:"#0071e3",wb:WB_GMU,
+     src:[{tb:"DossiersGravures",liste:"EtapesGravure",poses:[[2,"commandée le","",false],[0,"clôturé le","",false]],fam:{src:"gravure",col:"clôturé le"}}],
+     arch:[{tb:"DossiersArchives",type:/gravure/}]},
+  m:{ico:"🖼️",nom:"Médaillons",les:"les médaillons",c:"#fdefd8",l:"#b86a00",wb:WB_GMU,
+     src:[{tb:"DossiersMedaillons",liste:"EtapesMedaillon",poses:[[2,"envoyé","",true],[0,"clôturé le","",false]],fam:{src:"medaillon",col:"clôturé le"},
+          quatre:true}],   // registre : 4 étapes ; « Terminé » (5e ligne de la liste du tableau) = l'état final après l'appel, jamais montré comme une étape
+     arch:[{tb:"DossiersArchives",type:/medaillon/}]},
+  k:{ico:"🪨",nom:"Keskastel",les:"Keskastel",c:"#ece7e0",l:"#8a6a45",wb:WB_KES,
+     src:[{tb:"OF",of:true},{tb:"Monuments",liste:"ChoixEtapeMonument",poses:MONU,pre:"Monument"},{tb:"MonumentsAutres",liste:"ChoixEtapeMonument",poses:MONU,pre:"Monument"}],
+     arch:[{tb:"Archives"},{tb:"MonumentsArchives"}]}
+};
+const QUATRE=["u","g","m","k"];
+const Q=new URLSearchParams(location.search), HQ=new URLSearchParams(location.hash.slice(1));
+const TEST=Q.get("test"), DEMO=Q.has("demo"), DEF=(HQ.get("defunt")||Q.get("defunt")||"").trim();
+const QUI=(Q.get("qui")||(()=>{try{return localStorage.getItem("pfb_par")||"";}catch(e){return "";}})()).trim();
+/* « Par » au Journal (contrôle D7) : le prénom choisi sur ce poste (lib/qui.js), sinon « l'équipe » (plus jamais « Page Suivis ») */
+const par=()=>{ try{ return (window.PFQUI&&PFQUI.get())||QUI||"l'équipe"; }catch(e){ return QUI||"l'équipe"; } };
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=v=>String(v===null||v===undefined?"":v).trim();
+const norm=s=>S(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const lab=s=>S(s).replace(/^[●○\s]+/,"").trim();
+const pad=n=>String(n).padStart(2,"0");
+/* TY : la boîte ouverte, "a" = aucune (l'arrivée) ; TAB "ou" = « Où sont les urnes ? », dans la boîte des urnes ; FIL = le nom cherché.
+   RUN = ce que montre la boîte ouverte : {t, l:[clés à voir] ou null = pas encore lue, i:où on en est, v:une famille choisie ailleurs que dans la série, h:« En attente » : chez qui} ;
+   SUR = la petite fenêtre par-dessus : {cmd}, {plus} ou {note:clé} ;
+   OUVRE = le défunt demandé par l'adresse, le temps de le lire ; OPT : clé → 1 (écriture en cours) ou "o" (sa fenêtre s'ouvre). */
+let TY=TYPES[Q.get("t")]?Q.get("t"):"a", TAB=Q.get("tab")==="ou"&&TY==="u"?"ou":"", FIL="", RUN=null, SUR=null, MENU=false, OUVRE=null, OPT=new Map(), FILE=Promise.resolve(), OCC=false;
+/* 23/12 : ouvert par « Urnes à relancer » (À faire aujourd'hui) : plusieurs familles d'affilée, on n'y revient pas après chacune, un bouton y ramène à la fin.
+   Ouvert depuis « À faire » pour une seule chose : c'est fait, on y retourne. */
+const SERIE=TY==="u"&&!DEF&&!TAB&&!!(window.PFNAV&&PFNAV.lieu.tache()), tache=()=>!SERIE&&!!(window.PFNAV&&PFNAV.lieu.tache());
+if(DEF&&TAB!=="ou"){ OUVRE={t:TY==="a"?"":TY,nom:DEF}; TY="a"; }
+
+// ===================== Connexion Microsoft =====================
+let app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+/* Adresse de retour : seule la page necro/ est déclarée dans Entra (vérifié le 15/12/2026). On passe donc par elle. */
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(interactive,changer,sc,sansRedir){ if(DEMO) return ""; sc=sc||SC; await msalInit(); const a=changer?null:acc();
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const dem={scopes:sc,account:a||undefined,loginHint:BOX,...(changer?{prompt:"select_account"}:{})};
+  try{ return (await app.acquireTokenPopup(dem)).accessToken; }
+  catch(e){   // fenêtre de connexion bloquée ou restée muette : on passe par la page entière (aller-retour Microsoft, retour ici tout seul)
+    if(!sansRedir&&/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error|hash_does_not_contain_known_properties/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+
+// ===================== Lecture / écriture des classeurs =====================
+async function gx(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+  if(!r.ok){ const e=new Error(r.status+" "+(await r.text()).slice(0,180)); e.status=r.status; throw e; } return r.status===204?{}:r.json(); }
+const feuille=s=>"worksheets('"+encodeURIComponent(s.replace(/'/g,"''"))+"')";
+const GRAPH={
+  plage:(wb,tb,t)=>gx("GET",DRIVE+wb+"/workbook/tables/"+tb+"/range?$select=address,values,text",t),
+  liste:async(wb,nom,t)=>(await gx("GET",DRIVE+wb+"/workbook/names/"+nom+"/range?$select=values",t)).values.map(r=>S(r[0])).filter(Boolean),
+  ecrit:(wb,sh,adr,body,t)=>gx("PATCH",DRIVE+wb+"/workbook/"+feuille(sh)+"/range(address='"+adr+"')",t,body),
+  calcul:(wb,t)=>gx("POST",DRIVE+wb+"/workbook/application/calculate",t,{calculationType:"Full"}),
+  lien:async(wb,t)=>(await gx("GET",DRIVE+wb+"?$select=webUrl",t)).webUrl
+};
+function adresse(a){ const m=/^(.*)!\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/.exec(a||""); if(!m) throw new Error("Adresse du tableau illisible");
+  return {sh:m[1].replace(/^'|'$/g,"").replace(/''/g,"'"),c1:m[2],r1:+m[3],c2:m[4]}; }
+const serie=()=>{ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000); };
+const jjmm=()=>{ const d=new Date(); return pad(d.getDate())+"/"+pad(d.getMonth()+1); };
+
+// ===================== Exemples inventés (?demo) =====================
+/* UN SEUL JEU D'EXEMPLES (16/12/2026, 2e passe) : les tableaux viennent de lib/appels.js (PFAPPELS.exemples), les mêmes que
+   la page du défunt et À faire lisent : cliquer d'une page à l'autre retombe sur le même défunt, à la même étape. */
+const KDT="pfb_demo_suivis", DEMOWB=(()=>{ try{ const g=DEMO&&JSON.parse(sessionStorage.getItem(KDT)||"null"); if(g) return g; }catch(e){} const X=PFAPPELS.exemples(); if(DEMO) PFURNES.rejouer(X.gmu.DossiersUrnes); return {[WB_GMU]:X.gmu,[WB_KES]:X.kes}; })();
+const FAUX={
+  plage:async(wb,tb)=>JSON.parse(JSON.stringify(DEMOWB[wb][tb])),
+  liste:async(wb,nom)=>DEMOWB[wb].names[nom].slice(),
+  ecrit:async(wb,sh,adr,body)=>{ const w=DEMOWB[wb], tb=Object.keys(w).find(k=>w[k].address&&adresse(w[k].address).sh===sh&&(()=>{const a=adresse(w[k].address),r=+/\d+/.exec(adr)[0];return r>a.r1&&r<a.r1+w[k].values.length;})()), T=w[tb], a=adresse(T.address), i=+/\d+/.exec(adr)[0]-a.r1, h=T.values[0].map(x=>S(x).toLowerCase());
+    const ia=h.findIndex(x=>x==="prochaine action"||x==="où en est-on ?"), is=h.findIndex(x=>x.trim()==="statut"||x.trim()==="suivi"), ie=h.indexOf("étape"), V=T.values[i], X=T.text[i];
+    const pose=(c,v)=>{ if(c>=0) V[c]=X[c]=v; }, vu=T.vu=T.vu||{}, cl=()=>i+"|"+S(V[ie<0?h.indexOf("fermeture"):ie]);
+    vu[cl()]=[X[ia],X[is]];   // une étape déjà vue retrouve sa phrase quand on annule, comme les formules du vrai tableau
+    body.values[0].forEach((v,c)=>{ if(v===null) return; V[c]=v; X[c]=body.numberFormat&&body.numberFormat[0][c]?new Date(Date.UTC(1899,11,30)+v*86400000).toLocaleDateString("fr-FR",{timeZone:"UTC"}):String(v); });
+    const g=vu[cl()], fini=ie<0?!!V[h.indexOf("fermeture")]:/Destination faite|Terminée?$|Terminé \(payé\)/.test(V[ie]);
+    if(g){ pose(ia,g[0]); pose(is,g[1]); } else { pose(ia,fini?"":"(exemple)"); if(fini) pose(is,"🟢 Terminé"); else if(is>=0&&/termin/i.test(X[is])) pose(is,"🔴 À faire"); }
+    try{ sessionStorage.setItem(KDT,JSON.stringify(DEMOWB)); }catch(e){} return {}; },
+  calcul:async()=>({}), lien:async()=>""
+};
+const API=DEMO?FAUX:GRAPH;
+
+// ===================== Les lignes =====================
+function table(s,r,pas,P){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()), col=n=>hl.indexOf(n), colp=p=>hl.findIndex(x=>x.indexOf(p)===0);
+  const iD=col("défunt"), iE=col("étape"), iA=s.of?col("où en est-on ?"):col("prochaine action"), iS=col("statut")>=0?col("statut"):col("suivi"), iF=col("fermeture"), iO=col("ouverture"), iP=col("prestation");
+  const iL=[colp("cimetière"),col("destination"),col("crématorium")].filter(x=>x>=0), iC=col("chargé");
+  const dots=(pas||[]).filter(x=>x.indexOf("●")===0);
+  return r.values.slice(1).map((v,i)=>({v,tx:r.text[i+1]||[],i})).filter(x=>S(x.v[iD])).map(({v,tx,i})=>{
+    const o={k:s.tb+":"+i,src:s,i,h,v,tx,nom:S(v[iD]),etape:iE>=0?S(v[iE]):"",action:iA>=0?S(tx[iA]):"",statut:iS>=0?S(tx[iS]):"",
+      lieu:iL.map(c=>S(tx[c])).filter(Boolean).join(" · "),charge:iC>=0?S(tx[iC]):""};
+    if(s.of){ const ferme=typeof v[iF]==="number", pose=iP>=0&&S(v[iP]).indexOf("Caveau")===0;
+      o.pas=[["Ouverture",iO>=0?S(tx[iO]):""],[pose?"Posé":"Fermé",ferme?S(tx[iF]):""]]; o.cur=ferme?2:typeof v[iO]==="number"?1:0;
+      o.done=ferme||/termin/i.test(o.statut); o.next=o.done?"":(pose?"Posé":"Fermé"); o.g="Ouvertures-fermetures"; o.go=-1; o.sub=[iP>=0?S(tx[iP]):"",o.lieu].filter(Boolean).join(" · "); }
+    else{ let c=dots.indexOf(o.etape); if(c<0) c=dots.findIndex(x=>norm(lab(x))===norm(lab(o.etape)));
+      const vis=s.quatre&&dots.length>4?dots.slice(0,4):dots;      // médaillon : les 4 étapes du registre, « Terminé » = fini
+      o.pas=vis.map(x=>[lab(x),""]); o.cur=c; o.hors=c<0;
+      o.done=/termin/i.test(o.statut)||c===dots.length-1&&c>=0||/^✖/.test(o.etape);
+      o.next=!o.done&&c>=0&&c<dots.length-1?lab(dots[c+1]):"";
+      /* l'étape « famille » : o.fj = sa place ; o.appel = date d'appel notée (urne : « Dernier appel » ; gravure, médaillon : « Clôturé le »).
+         o.fam = le bouton de la ligne est « 📞 Famille prévenue ✓ » (il note l'appel ET avance l'étape). Urne : depuis « Urne récupérée »,
+         et à « Famille à appeler » tant que le tableau demande un appel (📞) ou qu'aucun appel n'est noté ; ensuite « ✓ Destination faite ». */
+      /* 2e passe (choix du directeur, à confirmer par l'agence) :
+         urne : preuve = « Dernier appel ». « Urne récupérée » → seul bouton « 📞 Famille prévenue ✓ » (o.fam) ; à « Famille à appeler »,
+                « ✓ Destination faite » est TOUJOURS possible, et « 📞 Famille prévenue ✓ » reste à côté tant que l'appel du jour n'est pas noté (o.appelBtn).
+         gravure, médaillon : preuve = ligne « Appel » du Journal (o.appel : true / false / null si Journal illisible) ; l'étape famille ne se ferme
+                que par l'appel (o.fam), sauf si l'appel est déjà au Journal depuis moins de 30 jours (facture JS appelée) : « ✓ Terminée · appel déjà noté » (o.ferme).
+         Ligne close avant le 15/12 sans preuve (page blanche) : gris neutre, sans « appel non noté » (o.ancien). */
+      if(s.fam){ const ia=colp(s.fam.col); o.fj=vis.findIndex(x=>/famille à (appeler|prévenir)/i.test(lab(x)));
+        if(s.fam.src==="urne"){ o.appel=ia>=0&&typeof v[ia]==="number"; o.appelAuj=ia>=0&&v[ia]===serie(); o.appelTxt=o.appel?S(tx[ia]):"";
+          if(!o.done&&c>=0&&o.fj>=0){ o.fam=c===o.fj-1; o.appelBtn=c===o.fj&&!o.appelAuj; } }
+        else{ const p=PFAPPELS.preuve(P,o.nom,s.fam.src), ik=colp("clôturé le");
+          o.appel=P?!!p:null; o.appelLe=p?p.quand:null;
+          o.ancien=!p&&o.done&&ik>=0&&typeof v[ik]==="number"&&v[ik]<PFAPPELS.S_COUPE;
+          if(!o.done&&c>=0&&o.fj>=0&&c===o.fj){ o.fam=true; o.ferme=!!p&&+p.quand>=Date.now()-30*864e5; } } }
+      o.g=(s.pre?s.pre+" · ":"")+(lab(o.etape)||"Étape à choisir"); o.go=c>=0?c:50; o.sub=[o.lieu,o.charge].filter(Boolean).join(" · "); }
+    /* 22/12 : « Crémation faite » : la formule dit « Récupérer l'urne », alors qu'elle reste au crématorium tant que la destination n'est pas choisie et payée */
+    if(s.tb==="DossiersUrnes"&&/crémation faite/i.test(o.etape)){ const D=S(v[col("destination")]), p=/^oui$/i.test(S(v[col("payée")])); if(!D) o.action="Destination à choisir avec la famille"; else if(!p) o.action="Reste au crématorium jusqu'au paiement"; }
+    o.late=!o.done&&/relancer|rappeler|délai|en retard/i.test(o.action)&&!/attente/i.test(o.statut)&&!/^🟠/.test(o.action);
+    return o; }); }
+function archive(a,r){ const h=r.values[0].map(S), hl=h.map(x=>x.toLowerCase()), col=n=>hl.indexOf(n), colp=p=>hl.findIndex(x=>x.indexOf(p)===0);
+  const iD=col("défunt"), iT=col("type"), iDate=["clôturé le","fermeture","posé le","archivé le"].map(col).filter(x=>x>=0), iLab=["détail","étape","prestation"].map(col).filter(x=>x>=0), iL=colp("cimetière");
+  return r.values.slice(1).map((v,i)=>({v,tx:r.text[i+1]||[]})).filter(x=>S(x.v[iD])&&(!a.type||iT<0||a.type.test(norm(x.v[iT])))).map(({v,tx},i)=>{
+    const d=iDate.find(c=>typeof v[c]==="number");
+    return {k:"a:"+a.tb+":"+i,arch:true,h,v,tx,nom:S(v[iD]),sub:[iLab.map(c=>lab(tx[c])).find(Boolean)||"",iL>=0?S(tx[iL]):""].filter(Boolean).join(" · "),quand:d>=0?S(tx[d]):"",tri:d>=0?v[d]:0}; }); }
+
+// ===================== Lecture =====================
+/* Chaque suivi se lit à part : sa boîte se remplit dès qu'il est là ; s'il ne répond pas, elle le dit (jamais un faux « C'est tout »).
+   LU = les lignes, VIS = celles qu'on montre, déjà rangées ; IDX : clé → ligne. */
+const LU={}, VIS={}, ERR={}, SEQ={}, LIENX={};
+let IDX=new Map(), ARCH=null, ARCHQ=null, URN=null, INF=null, REL=null, JOU=null, CO=null, N=0, LULE=0;
+const muet=sc=>token(false,false,sc,true), clique=sc=>token(true,false,sc,true);   // sans fenêtre Microsoft · dans un clic
+/* le Journal (appels prouvés, relances) : lu une fois pour les 4 suivis ; illisible = on ne dit ni « noté » ni « non noté » */
+const journal=j=>JOU||(JOU=Promise.all([PFAPPELS.preuves({demo:DEMO,jeton:j}).catch(()=>null),PFRELANCE.lire({demo:DEMO,jeton:j}).catch(()=>null)]));
+async function lire(t,clic){ const n=SEQ[t]=(SEQ[t]||0)+1, T=TYPES[t], j=clic?clique:muet, listes={};
+  try{ const k=await token(!!clic), liste=x=>listes[x]||(listes[x]=API.liste(T.wb,x,k)), jo=t==="u"?null:journal(j);
+    /* les urnes : le Journal et le Planning disent où en est la famille ; l'un des deux illisible = « Pas lu », aucune famille à appeler deux fois */
+    const [L,U,R]=await Promise.all([Promise.all(T.src.map(async s=>{ const [r,pas,x]=await Promise.all([API.plage(T.wb,s.tb,k),s.liste?liste(s.liste):null,jo]); return table(s,r,pas,x&&x[0]).map(o=>(o.t=t,o)); })),
+      t==="u"?PFURNES.lire({demo:DEMO,api:DEMO?API:undefined,test:TEST||"",jeton:j}).catch(e=>{ console.warn("urnes",e); return null; }):null, jo]);
+    if(n!==SEQ[t]) return;
+    if(t==="u"&&!U&&URN) throw new Error("Journal ou Planning illisible");   // déjà lu une fois : on garde ce qu'on avait
+    if(R) REL=R[1]; LU[t]=L.flat(); if(t==="u"){ URN=U; if(U) INF=DEMO?["Lucie","Rose","Henri","Odile","Louis","Anne","Marc"].map((p,i)=>({Title:p+" EXEMPLE",Famille:["Mme Claire","M. Paul"][i%2]+" EXEMPLE",FamilleTel:"06 00 00 00 2"+i})):U.inf; } ERR[t]=t==="u"&&!U; LULE=Date.now(); ranger(t); }
+  catch(e){ if(n!==SEQ[t]) return; console.warn("suivi "+t,e); if(!VIS[t]) ERR[t]=true; arriver(t); dessiner(); throw e; }
+  arriver(t); dessiner(); }
+/* rend vrai seulement si les 4 suivis viennent d'être relus : « À jour. » ne se dit pas autrement */
+async function recharger(inter,changer){ const n=++N; JOU=null; CO=null; dessiner();
+  try{ await token(inter,changer); }
+  catch(e){ if(n!==N) return; const m=String(e&&e.message||e)+String(e&&e.errorCode||"");
+    if(VIS.u||VIS.g||VIS.m||VIS.k) return toast("⚠️ Pas rechargé : réessayez dans un instant.",true);
+    CO={m:/cancel/i.test(m)?"Connexion annulée. Touchez le bouton pour recommencer.":"Connectez-vous avec le compte de l'agence pour voir les suivis."}; return dessiner(); }
+  const R=await Promise.allSettled(QUATRE.map(t=>lire(t))); if(n!==N) return;
+  if(R.some(x=>x.status==="rejected")&&QUATRE.every(t=>VIS[t])) toast("⚠️ Tout n'a pas pu être relu : réessayez dans un instant.",true);
+  if(R.every(x=>x.status==="rejected"&&/^40[34]$/.test(String(x.reason&&x.reason.status)))){ CO={m:"Ces tableaux ne s'ouvrent qu'avec le compte de l'agence (contact@). Reconnectez-vous avec ce compte.",changer:true}; return dessiner(); }
+  [WB_GMU,WB_KES].forEach(async w=>{ if(!LIENX[w]) try{ LIENX[w]=await API.lien(w,await token(false)); }catch(e){} });
+  return QUATRE.every((t,i)=>R[i].status==="fulfilled"&&!ERR[t]); }
+/* les lignes archivées : lues une seule fois, quand on ouvre « Terminées » ou qu'on cherche un nom */
+function archives(){ if(ARCHQ) return; const lus={};
+  ARCHQ=token(false).then(k=>Promise.all(QUATRE.flatMap(t=>TYPES[t].arch.map(async a=>{ const r=await (lus[a.tb]||(lus[a.tb]=API.plage(TYPES[t].wb,a.tb,k)));
+      return archive(a,r).filter(visible).map(o=>Object.assign(o,{t,k:"a"+t+o.k,q:{g:"fini",s:[o.sub,o.quand].filter(Boolean).join(" · ")}})); }))))
+    .then(L=>{ ARCH=L.flat(); }).catch(e=>{ console.warn("archives",e); ARCH=[]; ARCH.ko=true; ARCHQ=null; }).then(()=>{ indexer(); dessiner(); }); }
+function indexer(){ IDX=new Map(QUATRE.flatMap(t=>VIS[t]||[]).concat(ARCH||[]).map(r=>[r.k,r])); }
+
+// ===================== Où va chaque ligne =====================
+const visible=r=>TEST?/SUPPRIMER/i.test(r.nom):!/SUPPRIMER/i.test(r.nom), visibleF=f=>visible({nom:S(f.Title)});
+const nomL=r=>PFAPPELS.prenomNom(r.nom), maj=s=>S(s).replace(/^./,c=>c.toUpperCase()), jm=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
+/* à nous, dans l'ordre de la série. Le reste attend quelqu'un : chez qui. */
+const NOUS={u:PFURNE.NOUS,g:["appel","bon","rel"],m:["appel","pose","dt","rel"],k:["rel"]};
+const CHEZ={rdv:["📅","Rendez-vous"],bientot:["🕐","Crémation récente"],fam:["👪","La famille"],vieux:["🗂️","Plus anciennes"],js:["🪦","JS Gravure"],dtc:["🖼️","DT Céramique"],kes:["🪨","Keskastel"]};
+const FOUR={g:["js","JS Gravure"],m:["dtc","DT Céramique"],k:["kes","Keskastel"]};
+/* calculé une fois par lecture : r.k sa clé (elle suit le nom, pas la rangée), r.q son casier, r.nous, r.ch chez qui, r.r sa relance de moins de 7 jours */
+function ranger(t){ const vus={};
+  VIS[t]=LU[t].filter(visible).map(r=>{ const c=cleUn(r.src.tb,r.nom), n=vus[c]=(vus[c]||0)+1, u=t==="u"&&URN&&URN.find(x=>x.i===r.i)||null, f=()=>{ const l=relDe(r); return l&&REL&&PFRELANCE.recente(REL,l); };
+    r.k=n>1?c+"#"+n:c; r.u=u; r.c=t==="u"?{ou:r.done?"fini":""}:PFGESTE.classer(r); r.q=casier(r); const g=r.q.g; r.r=/^(rel|js|dtc|ferm|mp)$/.test(g)?f():null;
+    r.nous=NOUS[t].includes(g)&&!(g==="rel"&&r.r);
+    r.ch=r.nous?"":/^(fini|enc)$/.test(g)?"fini":CHEZ[g]?g:g==="rel"?FOUR[t][0]:/^(ferm|mp)$/.test(g)?"kes":"fam"; return r; });
+  indexer(); }
+/* une urne : la règle est dans lib/urne-suite.js, la même que « Urnes à relancer » de l'accueil (le Journal et le Planning passent avant le tableau) */
+function casierU(r){ if(!URN) return {g:"lu",s:""};
+  const d=DEMO&&PFURNE.visite(r.nom), c=PFURNE.casier({nom:r.nom,jou:(d?d.jou:URN.jou).filter(visibleF),plan:d?d.plan:URN.plan.filter(visibleF).map(f=>({id:f.id,fields:f})),etape:r.cur,u:r.u,action:r.action,appel:r.appelTxt,recue:r.v[r.h.findIndex(h=>/^urne reçue/i.test(h))]});
+  r.e=c.e; return {g:c.g,s:c.s}; }
+function casier(r){ const c=r.c; if(c.ou==="fini"&&!(r.t==="k"&&!r.done&&r.next)) return {g:"fini",s:[r.sub,finLe(r)].filter(Boolean).join(" · ")};
+  if(r.t==="u") return casierU(r);
+  if(r.t==="k"&&r.src.of) return {g:c.g==="kes"?"ferm":c.g,w:c.w,s:[r.pas[0][1]?"Ouvert le "+r.pas[0][1].slice(0,5):"Pas encore ouvert",r.lieu].filter(Boolean).join(" · ")};
+  if(r.t==="k"){ const s=S(c.s).replace(/^Monument posé\s*/,"").replace(/^(Keskastel|monument) · /i,"").replace(/^monument à poser$/i,""); return {g:c.ou==="fini"?"enc":c.g==="kes"?"mp":c.g,w:c.w,s:c.ou==="fini"?s:["Monument"+(c.g==="kes"?" à poser":""),s.replace(/^Monument, /,""),r.lieu].filter(Boolean).join(" · ")}; }
+  return {g:c.g,w:c.w,s:c.g==="rel"?S(c.s).replace(/^[^·]*· /,""):S(c.s).replace(/^(gravure|médaillon) · /,"")+(c.g==="appel"&&r.lieu?" · "+r.lieu:"")}; }
+/* ce que le mail de relance reprend de la ligne (rien à retaper) */
+function relDe(r){ if(r.arch||r.done) return null; const f=PFRELANCE.fournisseur(r.t,{of:!!r.src.of,etape:r.etape,action:r.action}); if(!f) return null;
+  const tc=p=>{ const c=r.h.findIndex(x=>x.toLowerCase().indexOf(p)===0); return c>=0?S(r.tx[c]):""; }, of=!!r.src.of;
+  return {t:r.t,nom:r.nom,f,of,etape:r.etape,cimetiere:tc("cimetière"),depuis:of?tc("ouverture"):tc("commandée le")||tc("envoyé")||tc("dernier contact"),prestation:of?tc("prestation"):"",objectif:of?tc("objectif"):""}; }
+const finLe=r=>{ const i=r.h.findIndex((h,c)=>/^(clôturé le|fermeture|posé le)$/i.test(h.trim())&&S(r.tx[c])); return i>=0?S(r.tx[i]):""; };
+const aNous=t=>(VIS[t]||[]).filter(r=>r.nous).sort((a,b)=>NOUS[t].indexOf(a.q.g)-NOUS[t].indexOf(b.q.g)||(b.q.w?1:0)-(a.q.w?1:0)||(+(a.u&&a.u.creme)||0)-(+(b.u&&b.u.creme)||0));
+const chez=(t,h)=>(VIS[t]||[]).filter(r=>r.ch===h).sort((a,b)=>h==="rdv"?Date.parse(a.e.plan.fields.Quand||0)-Date.parse(b.e.plan.fields.Quand||0):0);
+/* « fait » (rond vert) : touché aujourd'hui sur ce poste, et le tableau relu dit que ce n'est plus à nous */
+const KF="pfb_suivi_faits", auj=()=>new Date().toDateString();
+const faits=()=>{ try{ const o=JSON.parse(BUN.getItem(KF)||"{}"); return o.j===auj()?o.l:{}; }catch(e){ return {}; } }, fait=(r,F)=>!r.nous&&!!(F||faits())[r.k];
+const marquer=(k,x)=>{ const l=faits(); if(x) l[k]=1; else delete l[k]; try{ BUN.setItem(KF,JSON.stringify({j:auj(),l})); }catch(e){} if(SERIE) PFNAV.lieu.finirTache(true); };   // série : au retour, l'accueil se relit
+/* la boîte ouverte : les familles à voir, dans l'ordre ; une famille qui redevient à nous s'ajoute au bout */
+function remplir(){ const t=RUN.t; if(!VIS[t]||ERR[t]) return; const K=aNous(t).map(r=>r.k); if(!RUN.l) RUN.l=K; else RUN.l.push(...K.filter(k=>!RUN.l.includes(k))); if(RUN.v) montrer(RUN.v); }
+function montrer(k){ const i=RUN.l.indexOf(k); RUN.v=i<0?k:""; if(i>=0) RUN.i=i; }
+/* ce qui attendait cette lecture : la boîte à remplir, le retour sur la page, le défunt demandé par l'adresse */
+let RETOUR=false, FRAIS="", GLISSE=false;
+function arriver(t){
+  if(RUN&&RUN.t===t&&!ERR[t]){ const deja=!!RUN.l; remplir(); if(deja&&RETOUR&&!RUN.v){ const r=IDX.get(RUN.l[RUN.i]); if(r&&fait(r)) RUN.i=suivante(RUN.i); } RETOUR=false; }
+  if(!OUVRE) return; const T=OUVRE.t?[OUVRE.t]:QUATRE; if(T.some(x=>!VIS[x]&&!ERR[x])) return;
+  const L=T.flatMap(x=>VIS[x]||[]).filter(r=>PFGESTE.meme(r.nom,OUVRE.nom)), n=L.filter(r=>r.nous), r=L.length===1?L[0]:n.length===1?n[0]:null; if(!L.length&&T.some(x=>ERR[x])) return;
+  if(r){ TY=r.t; RUN={t:TY,l:null,i:0,v:r.k,h:""}; remplir(); history.replaceState(history.state,"",adr(TY)); VERS=".boite.la"; } else { chercher(OUVRE.nom); archives(); } OUVRE=null; }   // un seul suivi à ce nom : sa boîte s'ouvre sur lui
+
+// ===================== À l'écran =====================
+const suite=()=>DEMO?"demo=1&":TEST?"test="+encodeURIComponent(TEST)+"&":"", jeS=n=>n>1?"s":"";
+const dosLien=n=>"../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(n), bonG=r=>"../commander.html?c=g&"+suite()+"#defunt="+encodeURIComponent(r.nom);
+const teinte=t=>`style="--c:${TYPES[t].c};--k:${TYPES[t].l}"`, past=t=>`<span class="past" aria-hidden="true" ${teinte(t)}>${TYPES[t].ico}</span>`;
+const ini=n=>n.split(/\s+/).filter(x=>/^\p{L}/u.test(x)).map(x=>x[0]).join("").slice(0,2).toUpperCase(), nomSeul=n=>n.split(/\s+/).filter(x=>x.length>1&&x===x.toUpperCase()).join(" ")||n.split(/\s+/).pop(), titre=t=>`<div class="titre" role="heading" aria-level="1">${t}</div>`;
+/* un bouton : [texte, geste, valeur] ; un lien : [texte, {h: adresse, x: nouvel onglet, f: le geste se fait là-bas}] */
+const bt=(r,b,cl)=>typeof b[1]==="object"?`<a class="${cl}" href="${esc(b[1].h)}"${b[1].x?` target="_blank" rel="noopener"`:""} data-do="lien" data-k="${esc(r.k)}"${b[1].f?` data-v="f"`:""}>${b[0]}</a>`
+  :`<button type="button" class="${cl}" data-do="${b[1]}" data-k="${esc(r.k)}"${b[2]?` data-v="${esc(b[2])}"`:""}>${b[0]}</button>`;
+/* où en est cette famille, en 3 mots */
+const quoi=r=>{ const g=r.q.g, f=FOUR[r.t]; if(g==="lu") return ["⚠️","Pas lu pour l'instant"]; if(g==="fini") return ["✓","C'est fini"]; if(g==="enc") return ["✓","Monument posé"];
+  if(r.t==="u") return {appel:["📞","Appeler la famille"],date:["📅","Fixer la date avec la famille"],rdv:["📅","Rendez-vous pris"],bientot:["🕐","Crémation récente"],vieux:["🗂️","Urne plus ancienne"]}[g]||["👪","On attend la famille"];
+  if(r.nous) return {appel:["📞","Prévenir la famille"],bon:["📨","Envoyer le bon à JS Gravure"],dt:["📷","Envoyer la photo à DT"],pose:["🔧","Poser le médaillon"],rel:["✉️","Relancer "+f[1]]}[g];
+  return g==="mon"?["🪨","Si la famille le demande"]:r.ch==="fam"?["👪","On attend la famille"]:[CHEZ[f[0]][0],"Chez "+f[1]]; };
+const sous=r=>[r.q.s,r.r?"Relancé le "+jm(r.r.quand):""].filter(Boolean).join(" · ");
+
+/* 1. les 4 boîtes, toujours au même endroit : grandes à l'arrivée ; dès que l'une est ouverte, elles restent en rangée et son contenu s'ouvre juste dessous.
+   Une phrase, et les familles à voir : toucher un nom ouvre la boîte sur cette famille (✓ vert = faite aujourd'hui sur ce poste) */
+const COMBIEN={appel:n=>`${n} famille${jeS(n)} à appeler`,date:n=>`${n} date${jeS(n)} à fixer`,bon:n=>`${n} bon${jeS(n)} à envoyer`,dt:n=>`${n} photo${jeS(n)} à envoyer`,pose:n=>n+" à poser",rel:n=>n+" à relancer"};
+const dire=L=>{ const c={}; L.forEach(r=>c[r.q.g]=(c[r.q.g]||0)+1); return Object.keys(c).map((g,i,a)=>`<i>${COMBIEN[g](c[g])}${i<a.length-1?",":""}</i>`).join(" "); };
+function boites(){ const F=faits(), O=TY!=="a"; return `<div class="bts${O?" ouv":""}">${QUATRE.map((t,n)=>{ const T=TYPES[t], la=t===TY, lu=!!VIS[t]&&!ERR[t], A=lu?aNous(t):[], D=lu?VIS[t].filter(r=>fait(r,F)):[], p=dire(A);
+  const L=O?[]:D.slice(0,Math.max(0,7-A.length)).concat(A).slice(0,7), ph=ERR[t]?`<span class="ph">Pas lu pour l'instant</span>`:!lu?`<span class="ph">Un instant…</span>`:p?`<span class="ph">${p}</span>`:`<span class="ph ok">✓ C'est tout</span>`;
+  return `<section class="boite${la?" la":""}" data-v="${t}" ${teinte(t)} aria-label="${T.nom}"><button type="button" class="bgo" data-do="${ERR[t]&&!O?"relire":"boite"}" data-v="${t}" aria-expanded="${la}">${past(t)}<span class="tx"><b>${T.nom}</b>${ph}</span>${la?`<span class="x" aria-hidden="true">✕</span>`:O?"":`<span class="pl${ERR[t]?" re":""}">${ERR[t]?"Réessayer":"Ouvrir"}</span>`}</button>`
+    +(L.length?`<div class="ronds">${L.map(r=>{ const m=nomL(r), ok=!r.nous; return `<button type="button" data-do="boite" data-v="${t}" data-k="${esc(r.k)}"><i class="av${ok?" ok":""}${r.k===FRAIS?" neuf":""}">${ok?"✓":esc(ini(m))}</i><em>${esc(nomSeul(m))}</em></button>`; }).join("")}</div>`:"")+`</section>`+(la?`<div class="ded" ${teinte(t).replace('"',`"--n:${n};`)}>${TAB==="ou"?`<div class="tr"><button type="button" class="bk" data-do="fintour">‹ Retour</button><div class="sst" role="heading" aria-level="2">Où sont les urnes ?</div><div id="tour"></div></div>`:serieVue()+attente()}</div>`:""); }).join("")}</div>`; }
+
+/* 2. dans la boîte, à gauche : une famille à la fois. Les ronds : ✓ = ce n'est plus à nous, « … » = on l'enregistre */
+const vue=()=>RUN?RUN.v||RUN.l&&RUN.l[RUN.i]||"":"";
+const grand=(i,t,b)=>`<div class="bravo">${i?`<i aria-hidden="true">${i}</i>`:""}<div class="titre" role="heading" aria-level="2">${t}</div>${b?`<div>${b}</div>`:""}</div>`;
+function serieVue(){ const t=RUN.t, T=TYPES[t], un=h=>`<div class="un">${h}</div>`; if(ERR[t]) return un(grand("","Pas lu pour l'instant",`<button type="button" class="pl p" data-do="relire" data-v="${t}">Réessayer</button>`)); if(!RUN.l||!VIS[t]) return un(grand("","Un instant…",""));
+  if(RUN.v){ const r=IDX.get(RUN.v); return un(`<button type="button" class="bk" data-do="run">‹ Retour</button>`+(r?`<div class="fic">${carte(r)}</div>`:grand("","Un instant…",""))); }   // choisie dans « En attente », cherchée, ou venue de son dossier
+  const r=IDX.get(RUN.l[RUN.i]), R=RUN.l.map((k,i)=>{ const x=IDX.get(k); if(!x) return ""; const n=esc(nomL(x)), o=OPT.get(k)===1, ok=!x.nous&&!o; return `<button type="button" class="av${ok?" ok":""}${i===RUN.i?" la":""}${k===FRAIS?" neuf":""}" data-do="va" data-v="${i}" aria-label="${n}${ok?", fait":""}" title="${n}">${o?"…":ok?"✓":esc(ini(nomL(x)))}</button>`; }).join("");
+  const ronds=R?`<div class="ronds">${R}</div>`:"";
+  if(r) return un(`${ronds}<div class="fic">${carte(r)}</div><button type="button" class="tard" data-do="tard">${r.nous?"Plus tard":"Suivant"} ›</button>`);
+  if(RUN.l.some(k=>OPT.get(k)===1)) return un(ronds+grand("","Un instant…",""));
+  const reste=RUN.l.some(k=>IDX.has(k)&&IDX.get(k).nous), n=QUATRE.find(x=>x!==t&&VIS[x]&&!ERR[x]&&aNous(x).length);
+  return un(ronds+grand("✓",reste?"C'est tout pour l'instant.":`C'est tout pour ${T.les}.`,SERIE&&t==="u"?`<button type="button" class="pl p" data-do="fintache">‹ À faire aujourd'hui</button>`:n?`<button type="button" class="pl p" data-do="boite" data-v="${n}">Continuer : ${TYPES[n].nom}</button>`:"")); }
+
+/* la carte d'une famille, toujours à la même place : un nom, une phrase, un gros bouton ; « ⋯ » met le reste à la place des boutons */
+function carte(r){ const G=gestes(r), [i,q]=quoi(r), ok=/^(fini|enc|rdv)$/.test(r.q.g), t=G.tel&&numero(r);
+  return `<button type="button" class="pp" data-do="menu" aria-label="Le reste" aria-expanded="${MENU}">⋯</button><div class="qui"><div><div class="nom" role="heading" aria-level="2">${esc(nomL(r))}</div><p class="qu${ok?" ok":""}">${i} ${esc(q)}</p>${sous(r)?`<p class="s">${esc(sous(r))}</p>`:""}</div>`
+   +(t?`<div class="tel">${t.x?`<small>${t.x}</small>`:t.n.map(telA).join("")+(t.qui?`<small>${esc(t.qui)}</small>`:"")}</div>`:"")+`</div>`+(G.dit&&!MENU?`<p class="dit">« ${G.dit} »</p>`:"")
+   +(MENU?`<div class="pied">${G.m.map(b=>bt(r,b,"")).join("")}</div>`:OPT.has(r.k)?`<div class="ac"><button type="button" class="b" disabled>Un instant…</button></div>`
+     :`<div class="ac">${G.p?bt(r,G.p,"b p"):""}${G.d.length?`<div class="${G.d.length>1?"duo":""}">${G.d.map(b=>bt(r,b,"b")).join("")}</div>`:""}</div>${G.un?bt(r,G.un,"lk"):""}`); }
+/* le numéro : celui du tableau d'avant, sinon l'Info de dossier. Deux personnes ou deux numéros : on n'en montre aucun ; pas encore lu : on ne dit rien */
+const telA=n=>`<a href="tel:${esc(((/\+?\d[\d .\-]{7,}\d/.exec(n)||[n])[0]).replace(/[^\d+]/g,""))}">${esc(n)}</a>`;
+function numero(r){ if(r.u&&r.u.tels.length) return {n:r.u.tels,qui:S(r.u.qui).split(",")[0]}; if(!INF) return null;
+  const c=PFMAILSFAM.cle(r.nom), L=INF.filter(f=>PFMAILSFAM.cle(f.Title)===c&&S(f.FamilleTel)), N=new Set(L.map(f=>S(f.FamilleTel).replace(/\D/g,"")));
+  return r.u&&r.u.double||N.size>1?{x:"Numéro à vérifier dans AVA"}:N.size?{n:[S(L[0].FamilleTel)],qui:S(L[0].Famille).split(",")[0]}:{x:"Numéro à chercher dans AVA"}; }
+
+/* 3. dans la boîte, à droite (dessous au téléphone) : « En attente ». D'abord chez qui, puis les noms ; un nom touché s'affiche à la place de la famille */
+const rang=(d,i,b,s,e,cl)=>`<button type="button" class="li" ${d}><i class="${cl||""}">${i}</i><span><b>${b}</b>${s?`<small>${s}</small>`:""}</span><em>${e||"›"}</em></button>`;
+const FINI={u:"Terminées",g:"Terminées",m:"Terminés",k:"Terminés"};
+function attente(){ const h=RUN.h, t=RUN.t; return ERR[t]||!VIS[t]?"":`<div class="att">${h?`<button type="button" class="bk" data-do="pile" data-v="">‹ En attente</button>`:""}<div class="sst" role="heading" aria-level="2">${!h?"En attente":h==="fini"?FINI[t]:CHEZ[h][1]}</div><div class="liste">${pile(t,h)}</div></div>`; }
+function pile(t,h){ const un=r=>rang(`data-do="voir" data-k="${esc(r.k)}"${r.k===vue()?' aria-current="true"':""}`,esc(ini(nomL(r))),esc(nomL(r)),esc(OPT.get(r.k)===1?"Un instant…":sous(r)),"","in");
+  if(!h) return Object.keys(CHEZ).map(c=>{ const n=chez(t,c).length; return n?rang(`data-do="pile" data-v="${c}"`,CHEZ[c][0],CHEZ[c][1],"",n+" ›"):""; }).join("")+(t==="u"?rang(`data-do="tour"`,"📍","Où sont les urnes ?"):"")+rang(`data-do="pile" data-v="fini" style="--c:var(--vertc);--k:var(--vert)"`,"✓",FINI[t]);
+  if(h!=="fini") return chez(t,h).map(un).join("")||`<p class="rien">✓ C'est tout</p>`;
+  const L=chez(t,"fini").map(r=>[r,(i=>i>=0&&typeof r.v[i]==="number"?r.v[i]:0)(r.h.findIndex(x=>/^(clôturé le|fermeture|posé le)$/i.test(x.trim())))]).concat((ARCH||[]).filter(r=>r.t===t).map(r=>[r,r.tri])).sort((a,b)=>b[1]-a[1]).map(x=>x[0]), sup=Object.entries(lireUn()).filter(([k,u])=>u.sup&&u.t===t);
+  return sup.map(([k,u])=>rang(`data-do="remettre" data-v="${esc(k)}"`,"🗑️",esc(nomL(u)),"Ligne supprimée","Remettre")).join("")+L.slice(0,60).map(un).join("")+(!ARCH?`<p class="rien">Un instant…</p>`:ARCH.ko?`<p class="rien">Les plus anciens n'ont pas pu être lus.</p>`:L.length>60?`<p class="rien">Les plus anciens sont dans le tableau Excel.</p>`:L.length||sup.length?"":`<p class="rien">Rien pour l'instant.</p>`); }
+
+/* 4. les petites fenêtres : « Commander », « ⋯ », tout ce qui est noté sur une famille */
+const lien=(h,i,b,x)=>`<a class="li" href="${esc(h)}"${x?` target="_blank" rel="noopener"`:""}><i>${i}</i><span><b>${b}</b></span><em>${x?"↗":"›"}</em></a>`;
+/* 21/12 23 h 06 (règle 3) : « Commander » s'ouvre avec le nom, quand un seul défunt est affiché (venu de sa page, ou cherché ici) */
+function commander(){ const N=FIL?[...new Map(trouves().map(r=>[norm(r.nom),r.nom])).values()]:[], n=FIL?N.length===1?N[0]:"":DEF, h="#defunt="+encodeURIComponent(n), q=(QUI?"qui="+encodeURIComponent(QUI)+"&":"")+suite();
+  return [["u","Une urne"],["g","Une gravure"],["m","Un médaillon"],["k","Un bon Keskastel"]].map(([t,b])=>`<div ${teinte(t)}>${lien((t==="k"?"../keskastel.html?":"../commander.html?c="+t+"&")+q+(n?h:""),TYPES[t].ico,b)}</div>`).join(""); }
+/* tout ce qui est noté : la frise, puis les cases du tableau */
+const CACHE=/^(défunt|étape|prochaine action|où en est-on \?|statut|suivi|priorité|n|k|rang|rang conc\.|année|année conc\.|mois|vendu|type)$/i;
+const avantDe=r=>lab(r.pas[r.cur-1]?r.pas[r.cur-1][0]:"");
+function suivi(r){ return `<div class="st${r.hors?" off":""}">`+r.pas.map((p,j)=>{ let c=r.hors?"":r.done||j<r.cur?"ok":j===r.cur?"now":"", pt="";
+    if(c==="ok"&&j===r.fj&&r.appel!==true){ if(r.ancien) c="nx"; else{ c="na"; pt=r.appel===null?"appel non vérifié":"appel non noté"; } }   // jamais de faux vert : étape famille passée sans appel noté
+    return `<div class="${c}"><i>${c==="ok"?"✓":c==="na"?"!":c==="nx"?"✓":""}</i>${esc(p[0])}${p[1]?"<br>"+esc(p[1]):""}${pt?`<small>${pt}</small>`:""}</div>`; }).join("")+`</div>`; }
+function note(r){ const u=r.t==="u"&&r.e, x=LIENX[TYPES[r.t].wb], c=r.h.map((h,i)=>[h.trim(),S(r.tx[i])]).filter(x=>x[1]&&!CACHE.test(x[0])), t=numero(r);
+  return (r.arch?"":u?suivi({pas:[["Crémation"],["Appel"],["Rendez-vous"],["Terminé"]],cur:u.etape,done:u.etape===3||r.q.g==="fini"}):suivi({...r,pas:r.pas.map(p=>[p[0].replace(/, à encaisser$/,""),p[1]]).filter(p=>!/^Terminé \(payé\)/.test(p[0]))}))
+   +`<div class="det">${t&&t.n?`<div class="tout"><span>${esc(t.qui||"La famille")}</span>${t.n.map(telA).join(" · ")}</div>`:""}${c.map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join("")||`<div class="tout">Rien d'autre de noté pour l'instant.</div>`}</div>`
+   +(x?`<div class="pied"><a href="${esc(x)}" target="_blank" rel="noopener">📊 Ouvrir le tableau Excel ↗</a></div>`:""); }
+function fenetre(){ if(SUR&&SUR.note&&!IDX.has(SUR.note)&&QUATRE.every(t=>VIS[t]||ERR[t])&&(ARCH||!/^a/.test(SUR.note))) SUR=null;   // la ligne n'existe plus
+  if(!SUR) return ""; const r=IDX.get(SUR.note), T=r?esc(nomL(r)):SUR.cmd?"Commander":SUR.plus?"Suivis":"Un instant…";
+  return `<div class="vo"><div class="fic" role="dialog" aria-modal="true" tabindex="-1" aria-label="${T}"><div class="hd"><div class="nom" role="heading" aria-level="2">${T}</div><span class="v"></span><button type="button" class="x" data-do="ferme" aria-label="Fermer">✕</button></div>`
+   +(SUR.cmd?`<div class="liste">${commander()}</div>`:SUR.plus?`<div class="liste" style="--c:#eef0f4">${rang(`data-do="tour"`,"📍","Où sont les urnes ?")}${LIENX[WB_GMU]?lien(LIENX[WB_GMU],"📊","Tableau des urnes, gravures, médaillons",1):""}${LIENX[WB_KES]?lien(LIENX[WB_KES],"📊","Tableau de Keskastel",1):""}${rang(`data-do="actualiser"`,"⟳","Actualiser")}</div>`:r?note(r):"")+`</div></div>`; }
+
+/* un nom cherché : une ligne par suivi, terminés et archives compris */
+function trouves(){ const N=norm(FIL), M=N.split(" ").filter(x=>x.length>1); return [...IDX.values()].filter(r=>{ const n=norm(r.nom); return n.includes(N)||M.length>0&&M.every(x=>n.includes(x)); }); }
+function resultats(){ const L=trouves(), at=!ARCH||QUATRE.some(t=>!VIS[t]&&!ERR[t]), ko=QUATRE.filter(t=>ERR[t]).map(t=>TYPES[t].nom);
+  return `<div class="bloc">${L.slice(0,30).map(r=>rang(`data-do="voir" data-k="${esc(r.k)}" ${teinte(r.t)}`,TYPES[r.t].ico,esc(nomL(r)),esc([quoi(r)[1],sous(r)].filter(Boolean).join(" · ")))).join("")}${at?`<p class="rien">Un instant…</p>`:L.length?"":`<p class="rien">Aucun suivi au nom de « ${esc(FIL)} ».</p>`}${ko.length?`<p class="rien">Pas lu pour l'instant : ${ko.join(", ")}.</p>`:""}</div>`; }
+const connexion=()=>`<div class="un"><div class="fic"><p class="qu">${esc(CO.m)}</p><div class="ac"><button type="button" class="b p" data-do="connexion">Se connecter</button></div></div></div>`;
+
+/* rien ne se redessine pour rien ; le bouton tenu au clavier et l'endroit où on en était dans une liste restent */
+const VU=new WeakMap(), clef=x=>["do","k","v"].map(c=>x.dataset[c]||"").join("|"), autre=()=>document.querySelector("#pfpt,#pfmf,#pfus,.pfrel"), petit=()=>matchMedia("(max-width:900px)").matches, calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function poser(el,h,ou={}){ const a=VU.get(el)||{ou:{}}; if(a.h===h) return; VU.set(el,{h,ou}); const f=document.activeElement, d=f&&f!==el&&el.contains(f)?clef(f):"", Y=Object.keys(ou).map(q=>[q,a.ou[q]===ou[q]&&(el.querySelector(q)||{}).scrollTop]); el.innerHTML=h;
+  Y.forEach(([q,y])=>{ const x=y&&el.querySelector(q); if(x) x.scrollTop=y; }); if(d) focus1(el,d); }
+const focus1=(el,d)=>{ const b=[...el.querySelectorAll("[data-do]")].find(x=>clef(x)===d); if(b) b.focus({preventScroll:true}); return !!b; };
+let TOUR=null, OUVREUR="", VERS="";   // VERS : ce qu'il faut avoir sous les yeux après un toucher (au téléphone, la page défile)
+function dessiner(){ const O=TY!=="a"&&!CO, L=$("list"), T=VERS&&!calme()?[...L.querySelectorAll(".boite")].map(b=>[b.dataset.v,b.getBoundingClientRect()]):[], ouv=!!L.querySelector(".bts.ouv");
+  document.title=(!O?"Suivis":TAB==="ou"?"Où sont les urnes ?":TYPES[TY].nom)+" – PF BURKHARD"; document.body.classList.toggle("ouv",O); $("app").classList.toggle("co",!!CO);
+  $("testBar").textContent=TEST?"🧪 Mode essai : seules les lignes « SUPPRIMER » sont affichées.":""; $("ex").textContent=DEMO?"Exemples inventés : rien n'est lu ni écrit dans les tableaux.":"";
+  poser(L,CO?connexion():!O&&FIL?resultats():boites(),{".un":vue()+MENU,".att .liste":RUN?RUN.t+RUN.h:""});
+  if(O&&TAB==="ou"){ const n=!TOUR; if(n) TOUR=document.createElement("div"); if(TOUR.parentNode!==$("tour")) $("tour").append(TOUR); if(n){ const moi=TOUR; PFURNES.tour({box:TOUR,demo:DEMO,test:TEST||"",qui:par(),api:API,actif:()=>TOUR===moi,jeton:clique}); } } else TOUR=null;
+  const f=fenetre(), v=$("sur"), etait=!!v.firstChild; if(f&&!etait){ const a=document.activeElement; OUVREUR=a&&$("app").contains(a)&&a.dataset?a.id||clef(a):""; }
+  poser(v,f); $("app").inert=!!f;
+  if(f&&!v.contains(document.activeElement)&&!autre()) v.querySelector(".fic").focus({preventScroll:true}); else if(!f&&etait&&OUVREUR&&!autre()){ $(OUVREUR)?$(OUVREUR).focus({preventScroll:true}):focus1($("app"),OUVREUR); OUVREUR=""; }
+  if(VERS){ const e=L.querySelector(VERS); if(!petit()||!e) scrollTo(0,0); else e.scrollIntoView(); if(O&&document.activeElement===document.body) focus1(L,"boite||"+TY); }
+  else if(GLISSE&&petit()){ const e=L.querySelector(".boite.la"); if(e&&e.getBoundingClientRect().top<0) e.scrollIntoView(); }
+  /* les boîtes glissent à leur place et le contenu descend de la sienne : on voit que c'est le même écran */
+  if(!calme()){ if(ouv!==O&&!petit()) T.forEach(([t,a])=>{ const b=L.querySelector(`.boite[data-v=${t}]`), c=b&&b.getBoundingClientRect(); if(c) b.animate([{transform:`translate(${a.left-c.left}px,${a.top-c.top}px)`},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"}); });
+    const d=L.querySelector(".ded"), c=L.querySelector(".un .fic,.bravo"); if(T.length&&d&&VERS===".boite.la"&&!GLISSE) d.animate([{transform:"translateY(-18px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"}); else if(GLISSE&&c) c.animate([{transform:"translateX(60px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"}); }
+  GLISSE=false; VERS=""; FRAIS=""; }
+function toast(t,err){ if(!err&&/^(✅|✉️)/.test(t)&&tache()){ PFNAV.fait(null,t.replace(/^\S+\s*/,""),null,"✅ C'est fait"); return; }   /* 23/12 : ouvert depuis « À faire » : c'est noté, on y revient */
+  const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?15000:2600); }
+const sansBulle=()=>{ const b=$("pfptT"); if(b) b.remove(); };   // un nouveau geste commence : l'« Annuler » du précédent reste sur sa carte
+
+// ===================== Les gestes de chaque carte =====================
+/* rend {tel, dit, p (le gros bouton), d (les boutons doux), m (« ⋯ »), un (« Annuler », en petit)}. Un bouton = [texte, geste, valeur]. */
+const DIT="À partir d'aujourd'hui, nous pouvons programmer la destination finale de l'urne.";   // l'agence, 23/12 : ne jamais dire où est l'urne
+function passe(r){ const n=lab(r.next); return r.t==="g"&&/^chez js/i.test(n)?"Le bon est parti":r.t==="g"&&/^faite/i.test(n)?"Elle est faite":r.t==="m"&&/^commandé/i.test(n)?"Photo envoyée":r.t==="m"&&/^reçu/i.test(n)?"Il est arrivé":/^posé/i.test(n)?"C'est posé":/^fermé/i.test(n)?"C'est fermé"
+  :/^famille contactée/i.test(n)?"Elle a demandé":/^devis envoyé/i.test(n)?"Devis envoyé":/^devis signé/i.test(n)?"Devis signé":/payé/i.test(n)?"C'est payé":n; }
+function gestes(r){ const g=r.q.g, o={d:[],m:[]}, dos=["📂 Son dossier",{h:dosLien(r.nom)}], tout=["📄 Tout ce qui est noté","note"];
+  if(r.arch||g==="fini") o.d=[dos,tout]; if(r.arch){ o.m=[dos,tout]; return o; }
+  if(g==="lu"){ o.p=["Réessayer","relire",r.t]; o.m=[dos,tout]; return o; }
+  const u=unDe(r), go=r.next&&!r.fam&&[passe(r)+" ✓","go"], rel=!r.r&&/^(rel|js|dtc|ferm|mp)$/.test(g)&&relDe(r)&&["✉️ Relancer","rel"]; let av=[];   // relancer : seulement ce qui est chez le fournisseur
+  if(r.t==="u"){ if(g!=="fini") av=gestesU(r,g,o); }
+  else if(g==="appel"){ o.tel=!r.ferme; o.p=r.ferme?["Appel déjà noté ✓","go"]:r.fam?["C'est fait ✓","appel"]:go; if(r.fam&&!r.ferme) o.d=[["Pas jointe","ecrit"]]; }
+  else if(g==="bon"||g==="fam"&&r.t==="g"&&r.c.dev){ o.p=[g==="bon"?"📨 Faire le bon":"Devis validé : faire le bon",{h:bonG(r),f:1}]; if(go) o.d=[["Le bon est déjà parti","go"]]; }
+  else if(g==="dt"){ o.p=go&&["C'est fait ✓","go"]; o.d=[["Ouvrir le site de DT ↗",{h:"https://dtceramic.fr/commande.asp",x:1}]]; }
+  else if(g==="rel"&&rel){ o.p=["✉️ "+(r.t==="m"?"Relancer DT Céramique":"Préparer le mail"),"rel"]; if(go) o.d=[go]; }
+  else if(g==="mon"||g==="enc"){ if(go) o.d=[go]; }
+  else if(g!=="fini"){ o.p=go; if(rel) o.d=[rel]; }
+  if(!o.p&&!o.d.length&&g!=="fini"&&LIENX[TYPES[r.t].wb]) o.d=[["📊 Ouvrir le tableau ↗",{h:LIENX[TYPES[r.t].wb],x:1}]];
+  if(u) o.un=["↩ Annuler : "+esc(u.dit),u.vue?"u":"un",u.vue];
+  const vus=[o.p,...o.d].filter(Boolean).map(b=>b[0]);
+  o.m=[dos,tout,...av,go&&r.t!=="u"&&!vus.some(b=>b===go[0])&&!(o.p&&o.p[1]==="go"||o.d.some(b=>b[1]==="go"))&&go,o.un||!r.src.of&&r.cur>0&&!(r.e&&r.e.plan)&&["↩ Étape d'avant : "+esc(avantDe(r)),"back"],!(r.e&&r.e.plan)&&["🗑️ Supprimer","sup"]].filter(x=>x&&!vus.includes(x[0])).map(x=>[x[0].replace(/^(.*) ✓$/,"✓ $1"),...x.slice(1)]);
+  if(OPT.has(r.k)) o.m=[dos,tout]; return o; }
+/* une urne : l'appel, le rendez-vous, puis les papiers ; ce que PFURNE fait est à lui (mail, Planning, fiche), on ouvre seulement le geste touché */
+function gestesU(r,g,o){ const e=r.e, L=e.plan&&PFGESTES.liens({nom:S(e.plan.fields.Title),demo:DEMO,test:TEST||""},e.plan), rdv=["📅 Prendre rendez-vous","u","rdv"], perdue=r.u&&/^(situer|inconnue)$/.test(r.u.etat), flou=perdue&&!r.nous, av=[];
+  const rentree=!e.rentree&&["📦 L'urne est récupérée","u","urne"], partie=["🚚 Elle est déjà partie","partie"];
+  if(e.plan){ const q=e.plan.fields.Quand&&new Date(e.plan.fields.Quand), passé=!!q&&(q.toDateString()===auj()||q<new Date()), fait=["C'est fait ✓",e.etape===3?"clore":"u","fait"], fiche=L.fiche&&["🖨️ Fiche de mission",{h:L.fiche}];
+    const P=[L.mairie&&["🏛️ Écrire à la mairie",{h:L.mairie},"Urne-mairie"],L.keskastel&&["🪨 Bon Keskastel",{h:L.keskastel},"Urne-marbrier"]].filter(Boolean), reste=P.filter(x=>!e.faits[x[2]]);
+    o.p=passé?fait:fiche; o.d=[passé&&fiche,reste[0]].filter(Boolean);
+    return [!passé&&fait,["📅 Changer le rendez-vous","u","rdv"],...P,rentree,["🗑️ Supprimer le rendez-vous","u","sup"]].filter(Boolean); }
+  if(g==="bientot"){ o.tel=true; o.d=[rdv]; return [rentree,partie].filter(Boolean); }
+  o.tel=true; o.dit=g==="vieux"?"Souhaitez-vous que nous planifiions la suite pour l'urne ?":DIT;
+  const d=[e.essais<PFURNE.MAX&&["Pas jointe","u","injoignable"],["Elle réfléchit","u","reflechir"]].filter(Boolean);
+  if(flou){ o.p=["📍 Où est-elle ?","ou"]; o.tel=false; o.dit=""; av.push(rdv,...d); } else { o.p=rdv; o.d=d; }
+  return av.concat([rentree,g!=="date"&&["🧭 Destination choisie, sans date","choix"],perdue&&!flou&&["📍 Où est-elle ?","ou"],!flou&&partie]).filter(Boolean); }
+/* « Annuler » n'est proposé que si le tableau dit encore ce que le geste avait écrit ; pour une urne, son dernier geste passe devant s'il est plus récent */
+function unDe(r){ const U=lireUn(), u=[U[r.k],U[cleUn(r.src.tb,r.nom)]].find(x=>x&&!x.sup&&Object.keys(x.apres).every(c=>S(r.v[r.h.findIndex(h=>h.trim().toLowerCase()===c)])===S(x.apres[c]))), d=r.t==="u"&&r.e&&r.e.dernier;
+  return d&&(!u||Date.parse(d.Quand||0)>u.le)?{dit:PFURNE.dit(d),vue:"undo"}:u?{dit:u.dit}:null; }
+
+// ===================== Écrire =====================
+/* Même règle que le script « Appli - Étape suivante » : on relit le tableau juste avant d'écrire ; si la ligne a déjà bougé, on ne touche à rien. */
+async function ecrire(r,mode){ const T=TYPES[r.t], s=r.src, t=await token(true), f=await API.plage(T.wb,s.tb,t);
+  const h=f.values[0].map(x=>S(x).toLowerCase()), v=f.values.slice(1), iD=h.indexOf("défunt"), vals=h.map(()=>null), fmt=h.map(()=>null), sup=mode==="sup";
+  let i=-1, msg=""; const date=c=>{ vals[c]=serie(); fmt[c]="dd/mm/yyyy"; }, meme=k=>S(v[k][iD])&&norm(v[k][iD])===norm(r.nom);
+  /* « Supprimer » : rien n'est effacé. Le nom est marqué « SUPPRIMER » (plus aucune page ne le montre, comme un dossier supprimé) et la ligne est close,
+     pour que ni les récaps ni les relances ne la reprennent. */
+  if(sup){ const iE=h.indexOf("étape"), iK=h.indexOf(s.of?"fermeture":"clôturé le"), bon=k=>k>=0&&k<v.length&&meme(k)&&(s.of?S(v[k][iK])===S(r.v[iK]):S(v[k][iE])===r.etape);
+    i=iD<0?-1:bon(r.i)?r.i:v.findIndex((x,k)=>bon(k)); if(i<0) return {ok:false,msg:"la ligne a changé dans le tableau, elle est rechargée"};
+    vals[iD]="⚠️ SUPPRIMER - "+S(v[i][iD]); if(iK>=0&&S(v[i][iK])==="") date(iK);
+    if(!s.of){ const L=await API.liste(T.wb,s.liste,t), x=L.find(y=>/^✖.*pas de monument/i.test(y))||L.filter(y=>y.indexOf("●")===0).pop(); if(iE>=0&&x) vals[iE]=x; }
+    msg=r.nom+" : ligne supprimée"; }
+  else if(s.of){ const iF=h.indexOf("fermeture"), iP=h.indexOf("prestation");
+    if(iD<0||iF<0) return {ok:false,msg:"Colonne « Défunt » ou « Fermeture » introuvable"};
+    const libre=k=>k>=0&&k<v.length&&meme(k)&&typeof v[k][iF]!=="number";
+    i=libre(r.i)?r.i:v.findIndex((x,k)=>libre(k));
+    if(i<0) return {ok:false,msg:"Ligne introuvable ou déjà fermée dans le tableau : "+r.nom};
+    date(iF); msg=S(v[i][iD])+" : "+(iP>=0&&S(v[i][iP]).indexOf("Caveau")===0?"posé":"fermé")+" le "+jjmm(); }
+  else{ const pas=(await API.liste(T.wb,s.liste,t)).filter(x=>x.indexOf("●")===0), iE=h.indexOf("étape");
+    if(iD<0||iE<0) return {ok:false,msg:"Colonne « Défunt » ou « Étape » introuvable"};
+    const bon=k=>k>=0&&k<v.length&&meme(k)&&norm(lab(v[k][iE]))===norm(lab(r.etape));
+    i=bon(r.i)?r.i:v.findIndex((x,k)=>bon(k));
+    if(i<0){ const autre=v.findIndex((x,k)=>meme(k)); return {ok:false,msg:autre>=0?`Déjà changé dans le tableau : ${r.nom} est à « ${lab(v[autre][iE])} »`:"Ligne introuvable dans le tableau : "+r.nom}; }
+    const e=S(v[i][iE]), act=pas.indexOf(e)+1;
+    if(act<1) return {ok:false,msg:`${r.nom} : étape « ${lab(e)} » inconnue, à choisir dans le tableau`};
+    if(mode==="back"){ if(act<2) return {ok:false,msg:`${r.nom} : déjà à la première étape`}; vals[iE]=pas[act-2]; msg=S(v[i][iD])+" : revenu à « "+lab(pas[act-2])+" »"; }
+    else{
+    if(act>=pas.length) return {ok:false,msg:`${r.nom} : pas d'étape après « ${lab(e)} »`};
+    /* garde-fou : une étape « famille » ne passe à la suite que par l'appel noté (bouton « 📞 Famille prévenue ✓ ») */
+    if(s.fam&&r.fam&&!r.ferme) return {ok:false,msg:`${r.nom} : cette étape se ferme par « 📞 Famille prévenue ✓ » (l'appel est noté en même temps)`};
+    const nv=pas[act], arr=act+1, der=arr===pas.length; vals[iE]=nv;
+    for(const p of s.poses){ if(!(p[0]===arr||(p[0]===0&&der))) continue; const ic=h.findIndex(x=>x.indexOf(p[1])===0); if(ic<0) continue;
+      if(!p[3]&&S(v[i][ic])!=="") continue; if(p[2]==="") date(ic); else vals[ic]=p[2]; }
+    msg=S(v[i][iD])+" : "+lab(nv); } }
+  const a=adresse(f.address), rn=a.r1+1+i;
+  await API.ecrit(T.wb,a.sh,a.c1+rn+":"+a.c2+rn,fmt.some(Boolean)?{values:[vals],numberFormat:[fmt]}:{values:[vals]},t);
+  try{ await API.calcul(T.wb,t); }catch(x){}
+  const avant={}, apres={}; vals.forEach((x,c)=>{ if(x!==null){ avant[h[c]]=v[i][c]; apres[h[c]]=x; } });
+  return {ok:true,msg,i,avant,apres}; }
+/* ---------- « Annuler » (l'agence, 23/12 : « des retours en arrière plus facilement si on se trompe ») ----------
+   Chaque geste garde ce que les cases disaient avant : 10 secondes à l'écran, puis sur la carte de la famille pendant 14 jours, sur ce poste.
+   Annuler remet ces cases comme avant, étape ET dates, seulement si personne n'a changé la ligne depuis. D'un autre poste : « Étape d'avant ». */
+const KUN="pfb_suivi_annuler", BUN=DEMO?sessionStorage:localStorage, cleUn=(tb,nom)=>tb+"|"+norm(nom);
+const lireUn=()=>{ try{ const o=JSON.parse(BUN.getItem(KUN)||"{}"); Object.keys(o).forEach(k=>{ if(!(o[k].le>Date.now()-14*864e5)) delete o[k]; }); return o; }catch(e){ return {}; } };
+const poserUn=(k,x)=>{ const o=lireUn(); if(x) o[k]=x; else delete o[k]; try{ BUN.setItem(KUN,JSON.stringify(o)); }catch(e){} };
+async function defaire(k){ const u=lireUn()[k]; if(!u) throw new Error("déjà annulé"); OPT.set(k,1); MENU=false; dessiner();
+  try{ await FILE; const T=TYPES[u.t], t=await token(true), f=await API.plage(T.wb,u.tb,t);
+    const h=f.values[0].map(x=>S(x).toLowerCase()), v=f.values.slice(1), iD=h.indexOf("défunt"), C=Object.keys(u.apres), bon=x=>!!x&&norm(x[iD])===norm(u.apres["défunt"]||u.nom)&&C.every(c=>S(x[h.indexOf(c)])===S(u.apres[c]));
+    const i=bon(v[u.i])?u.i:v.findIndex(bon); if(i<0) throw new Error("la ligne a changé dans le tableau depuis");
+    const vals=h.map(()=>null), fmt=h.map(()=>null), a=adresse(f.address), rn=a.r1+1+i; C.forEach(c=>{ const j=h.indexOf(c); vals[j]=u.avant[c]; if(typeof u.avant[c]==="number") fmt[j]="dd/mm/yyyy"; });
+    await API.ecrit(T.wb,a.sh,a.c1+rn+":"+a.c2+rn,fmt.some(Boolean)?{values:[vals],numberFormat:[fmt]}:{values:[vals]},t); try{ await API.calcul(T.wb,t); }catch(x){}
+    poserUn(k,null); JOU=null;
+    if(u.gid) await PFAPPELS.oublier({src:u.src,nom:u.nom,court:COURT[u.src]},{demo:DEMO,qui:par(),jeton:clique},u.gid);
+    if(u.trace&&!DEMO) await PFJOURNAL.noter({nom:u.nom,etat:"Info",libelle:"Annulé : "+u.dit},{jeton:clique});
+    try{ await lire(u.t); }catch(e){} }
+  finally{ OPT.delete(k); }
+  revenir(k); }
+/* « 📞 Famille prévenue ✓ » : la même écriture que « Appelé ✓ » d'À faire (lib/appels.js : tableau + Journal), avec les exemples de cette page en ?demo */
+const COURT={urne:"urne disponible",gravure:"gravure terminée",medaillon:"médaillon posé"};
+async function famille(r){ const f=r.src.fam, gid=Date.now().toString(36);
+  const l={src:f.src,i:r.i,brut:r.nom,nom:r.nom,etape:r.etape,court:COURT[f.src],dossierId:0};
+  /* jamais de fenêtre ni de redirection ici : le droit d'écrire au Journal a été demandé DANS le clic (demander) ; s'il manque, fil:false et on le dit */
+  const x=await PFAPPELS.appele(l,{...(r._ecrit||{}),motif:[r._ecrit&&r._ecrit.motif,"geste="+gid].filter(Boolean).join(";"),api:API,demo:DEMO,qui:par(),jeton:sc=>token(false,false,sc,true)});
+  return x.ok?{ok:true,msg:r.nom+" : appel noté"+(x.nv?" · "+lab(x.nv):"")+(x.fil===false?" (le fil du dossier n'a pas pu être écrit)":""),i:x.i,avant:x.avant,apres:x.apres,gid,src:f.src,mail:/^mail=|;mail=/.test(r._ecrit&&r._ecrit.motif||"")}:{ok:false,msg:x.msg}; }
+/* Un clic = la famille suivante arrive tout de suite, l'écriture part dans le tableau (une à la fois), il est relu, puis « ✓ … · Annuler ».
+   Refusé, ou le tableau ne dit pas ce qu'on a écrit : rien de vert, la famille redevient à faire.
+   mode : "go" (étape suivante) · "back" (étape d'avant) · "fam" (appel ou écrit noté + étape) · "sup" (ligne rentrée par erreur) */
+const suivante=i=>{ while(i<RUN.l.length){ const r=IDX.get(RUN.l[i]); if(r&&r.nous&&OPT.get(r.k)!==1) break; i++; } return i; };
+/* une famille de la série laisse sa place à la suivante ; choisie à part, elle reste : on voit ce que ça a changé */
+function passer(k){ MENU=false; if(RUN&&RUN.l&&!RUN.v&&RUN.l[RUN.i]===k){ RUN.i=suivante(RUN.i+1); GLISSE=true; } }
+function revenir(k){ marquer(k,0); const r=IDX.get(k); if(r&&RUN&&RUN.l&&RUN.t===r.t&&vue()!==k){ montrer(k); GLISSE=true; } dessiner(); }
+const rate=(k,t)=>{ if(RUN&&RUN.l&&!vue()) revenir(k); else { marquer(k,0); dessiner(); } toast("⚠️ "+t,true); };
+/* le droit d'écrire au Journal se demande DANS le clic (la fenêtre Microsoft n'est pas bloquée) ; refusé : rien ne bouge, on le dit */
+async function droit(r){ if(DEMO) return true; if(OPT.has(r.k)) return false; OPT.set(r.k,"o"); dessiner(); try{ await clique(PFAPPELS.SC.ecrire); return true; }
+  catch(e){ toast("⚠️ "+nomL(r)+" : rien n'est noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande.",true); return false; }
+  finally{ OPT.delete(r.k); dessiner(); } }
+const dits={back:r=>"retour à « "+avantDe(r)+" »",fam:()=>"famille prévenue",sup:()=>"ligne supprimée",go:r=>passe(r).replace(/^./,c=>c.toLowerCase())};
+async function demander(r,mode){ if(OPT.has(r.k)||mode==="go"&&(!r.next||r.fam&&!r.ferme)||mode==="fam"&&!r.fam) return; const k=r.k; if(mode==="fam"&&!await droit(r)) return; const q=IDX.get(k); if(q){ q._ecrit=r._ecrit; faire(q,mode); } }
+function faire(r,mode){ sansBulle(); const k=r.k, t=r.t, dit=dits[mode](r), parti=mode==="fam"&&/(^|;)mail=/.test(r._ecrit&&r._ecrit.motif||""), encore=mode==="back"||mode==="go"&&/^[gm]$/.test(t)&&/famille à|à poser/i.test(lab(r.next));   // la même famille continue : « Elle est faite », puis « Prévenir la famille »
+  OPT.set(k,1); if(encore) MENU=false; else passer(k); dessiner();
+  FILE=FILE.then(async()=>{ OCC=true; let res; try{ res=mode==="fam"?await famille(r):await ecrire(r,mode); }catch(e){ console.warn("suivi",e); res={ok:false,msg:"Le tableau n'a pas pu être modifié (ouvert ailleurs ou protégé ?). À vérifier dans le tableau."}; }
+    const vu=()=>{ const l=(LU[t]||[]).find(x=>x.src.tb===r.src.tb&&x.i===res.i); return !!l&&Object.keys(res.apres||{}).every(c=>S(l.v[l.h.findIndex(x=>x.trim().toLowerCase()===c)])===S(res.apres[c])); };
+    if(mode==="fam") JOU=null; for(const att of [0,1200,2500]){ if(att) await new Promise(ok=>setTimeout(ok,att)); try{ await lire(t); }catch(e){} if(!res.ok||vu()) break; }
+    if(res.ok&&!vu()) res={ok:false,msg:"À vérifier dans le tableau : "+nomL(r)+" n'a pas l'air d'avoir changé."}; OPT.delete(k); OCC=false;
+    if(!res.ok) return rate(k,nomL(r)+(parti?" : le mail est parti, mais ce n'est pas noté. ":" : pas enregistré. ")+res.msg);
+    poserUn(k,{t,tb:r.src.tb,i:res.i,nom:r.nom,dit,avant:res.avant,apres:res.apres,gid:res.gid,src:res.src,mail:res.mail,sup:mode==="sup",le:Date.now()}); marquer(k,mode==="go"||mode==="fam"); if(mode!=="back") FRAIS=k; dessiner();
+    if(tache()&&mode!=="back"&&!encore) toast("✅ "+res.msg); else if(/le fil du dossier n'a pas pu/.test(res.msg)) toast("⚠️ "+nomL(r)+" : "+dit+", mais le fil de son dossier n'a pas pu être écrit.",true);
+    else PFPLUS.annulable("✓ "+nomL(r)+" : "+dit,()=>{ annuler(k); return false; }); }); }
+
+/* 22/12/2026 (l'agence : « on appelle le client et on renvoie une confirmation par mail ») : l'écrit est déjà prêt (lib/confirmation.js), l'étape se ferme quand il est parti,
+   ou avec « Seulement l'appel ». tel=false : famille pas jointe, on l'écrit sans dire qu'on l'a eue. */
+const cim=r=>(i=>i>=0?S(r.tx[i]):"")(r.h.findIndex(x=>/^cimeti/i.test(x)));
+async function confirmer(r,tel){ const k=r.k, type={g:"gravure",m:"medaillon"}[r.t]; if(OPT.has(k)||!type) return; sansBulle(); OPT.set(k,"o"); dessiner(); const l=await PFMAILSFAM.contexte(r.nom,{type,cimetiere:cim(r)},{demo:DEMO,jeton:muet}); OPT.delete(k); dessiner();
+  const o={demo:DEMO,test:TEST||"",jeton:clique,qui:par(),noter:async c=>{ const q=IDX.get(k), x=PFCONFIRME.SUJET[type]; if(!q) return;
+    q._ecrit={lib:tel?(c.voie==="mail"?"Famille appelée, confirmé par mail : ":c.voie==="lettre"?"Famille appelée, lettre imprimée : ":"Famille appelée, sans écrit : ")+x:c.voie==="mail"?PFMAILSFAM.PAR_MAIL[type]:"Lettre à la famille : "+x,motif:c.motif};
+    if(c.voie==="sans") return demander(q,"fam"); faire(q,"fam"); }};
+  if(tel) PFCONFIRME.appel(l,o); else PFCONFIRME.ouvrir(l,o); }
+function relancer(r){ const k=r.k, l=relDe(r); if(!l||OPT.has(k)) return; sansBulle(); PFRELANCE.ouvrir(l,{demo:DEMO,qui:par(),jeton:(sc,i)=>token(!!i,false,sc,true)},async res=>{ const ok=res.rel||res.test; if(!ok) toast("⚠️ "+nomL(r)+" : "+res.msg,true); OPT.set(k,1); if(ok) passer(k); dessiner(); JOU=null; try{ await lire(r.t); }catch(e){}
+    OPT.delete(k); if(ok){ marquer(k,1); FRAIS=k; } dessiner(); if(ok) toast((tache()?"✉️ ":"✓ ")+nomL(r)+" : "+FOUR[r.t][1]+" est relancé"); }); }
+
+/* 23/12/2026 : le parcours de l'urne (lib/urne-suite.js), un geste à la fois : rendez-vous → mail → Planning → fiche ; pas jointe ; elle réfléchit… et ses propres retours en arrière */
+async function urne(r,vue){ const k=r.k; if(OPT.has(k)||!vue) return; sansBulle(); OPT.set(k,"o"); dessiner(); const l=await PFMAILSFAM.contexte(r.nom,{type:"urne",tel:true},{demo:DEMO,jeton:muet});
+  const P=(URN&&URN.plan||[]).filter(f=>PFMAILSFAM.cle(f.Title)===PFMAILSFAM.cle(r.nom)&&f.Statut!=="Annulé"), c=P.find(f=>f.TypeInter==="Crémation"&&f.Quand); l.cremeLe=c?c.Quand:r.u&&r.u.creme?r.u.creme.toISOString():"";
+  const n=numero(r); if(!l.numero&&n&&n.n){ l.numero=n.n[0]; if(!l.famille) l.famille=n.qui; }
+  PFURNE.ouvrir(l,{direct:true,vue,demo:DEMO,test:TEST||"",qui:par(),jeton:clique,...(DEMO?{api:API,depart:P.map(f=>({id:f.id,fields:f}))}:{}),
+    part:s=>{ OPT.set(k,1); if(s==="injoignable"||s==="reflechir") passer(k); dessiner(); },
+    apres:async(s,mal)=>{ if(!s){ OPT.delete(k); return dessiner(); } OPT.set(k,1); MENU=false; if(s==="fait"&&!mal) passer(k); dessiner(); try{ await lire("u"); }catch(e){} OPT.delete(k); const q=IDX.get(k);
+      if(s==="relire"){ toast("La fiche a changé entre-temps : la voici à jour.",true); return dessiner(); } if(mal) return revenir(k);   // la fenêtre du mail a dit ce qui a manqué
+      if(s==="undo") return revenir(k); if(s==="retire") revenir(k); else { marquer(k,1); FRAIS=k; dessiner(); }
+      const d=q&&q.e&&q.e.dernier; if(d) PFPLUS.annulable("✓ "+nomL(r)+" : "+PFURNE.dit(d),()=>{ const x=IDX.get(k); if(x) urne(x,"undo"); return false; }); }}); }
+/* les cases de l'urne qui ne passent pas par un appel : où elle est, déjà partie, destination choisie (lib/urnes-stock.js : tableau et Journal) */
+async function caseU(r,dit,fn){ if(!await droit(r)) return; const k=r.k; OPT.set(k,1); passer(k); dessiner();
+  FILE=FILE.then(async()=>{ let x=null, mal=null; try{ x=await fn(PFURNES.outils({demo:DEMO,api:DEMO?API:undefined,test:TEST||"",jeton:clique}),{i:r.i,brut:r.nom,nom:nomL(r),etape:r.etape}); }catch(e){ console.warn("urne",e); mal=e; }
+    try{ await lire("u"); }catch(e){} OPT.delete(k); if(mal) return rate(k,nomL(r)+" : pas noté. "+(mal.message||mal));
+    if(x){ const H=r.h.map(y=>y.trim().toLowerCase()), avant={}, apres={}; Object.keys(x.vals).forEach(p=>{ const j=H.findIndex(y=>y.indexOf(p)===0); apres[H[j]]=x.vals[p]; avant[H[j]]=p==="étape"?r.v[j]:x.avant?x.avant[p]:r.v[j]; }); poserUn(k,{t:"u",tb:r.src.tb,i:x.i,nom:r.nom,dit,avant,apres,trace:1,le:Date.now()}); }
+    marquer(k,1); FRAIS=k; dessiner(); const m="✓ "+nomL(r)+" : "+dit; if(x) PFPLUS.annulable(m,()=>{ annuler(k); return false; }); else toast(m); }); }
+const demande=(r,titre,L)=>sansBulle()||PFPLUS.question({sur:nomL(r),titre,choix:L.map(([t,ouvre])=>({t,ouvre}))});
+const OUU=[["behren","🏠 Behren"],["forbach","🏠 Forbach"],["crema","🔥 Au crématorium"]];
+const ouEst=r=>demande(r,"Où est l'urne ?",OUU.map(([w,t])=>[t,()=>caseU(r,"urne "+PFURNES.LIEU[w][1],(W,l)=>W.situer(l,w))]).concat([["🚚 Déjà partie",()=>partie(r)]]));
+const partie=r=>demande(r,"Où est-elle allée ?",PFURNES.DEST.concat([["Rendue à la famille","Remise à la famille"]]).map(d=>[d[0],()=>caseU(r,"déjà partie, "+d[0].toLowerCase(),(W,l)=>W.partie(l,d[1]))]).concat([["Je ne sais pas",()=>caseU(r,"partie, on ne sait pas où",(W,l)=>W.inconnue(l))]]));
+const choix=r=>demande(r,"Que souhaite la famille ?",PFURNES.DEST.map(d=>[d[0],()=>caseU(r,d[0].toLowerCase()+", date à fixer",(W,l)=>W.choix(l,d[1]))]));
+/* le Planning dit « Fait », le tableau pas encore : on ferme la ligne du tableau */
+const clore=r=>{ const d=PFURNES.DEST.find(x=>x[2]===r.e.plan.fields.TypeInter)||PFURNES.DEST[0]; caseU(r,"c'est fait",(W,l)=>W.partie(l,d[1])); };
+/* une urne qui a un rendez-vous : « ⋯ » propose d'abord de supprimer le rendez-vous */
+const supprimer=r=>sansBulle()||PFPLUS.question({sur:nomL(r),titre:"Supprimer cette ligne ?",html:`<div class="o">Seulement si elle a été rentrée par erreur. Elle se remet depuis « En attente › ${FINI[r.t]} », sur ce poste.</div>`,
+  choix:[{t:"🗑️ Oui, supprimer",go:1,ouvre:()=>demander(r,"sup")},{t:"Non, garder",ouvre:()=>{}}]});
+/* depuis la carte ou « ⋯ » ; un mail déjà parti ne se rattrape pas : on le dit avant */
+function annuler(k,b){ const u=lireUn()[k]; if(!u) return; sansBulle(); const va=()=>{ if(b) b.disabled=true; defaire(k).then(()=>toast("✓ Annulé")).catch(e=>{ dessiner(); if(b) b.disabled=false; toast("⚠️ Pas annulé : "+(e&&e.message||e),true); }); };
+  if(!u.mail) return va(); PFPLUS.question({sur:nomL(u),titre:"Le mail est déjà parti",html:`<div class="o">Il ne se rattrape pas : prévenez la famille. La ligne, elle, peut redevenir comme avant.</div>`,choix:[{t:"↩ Oui, revenir en arrière",go:1,ouvre:va},{t:"Non, laisser comme ça",ouvre:()=>{}}]}); }
+
+// ===================== Ouvrir et fermer une boîte =====================
+/* l'adresse suit la boîte ouverte : le retour du navigateur ou du téléphone la referme */
+const adr=(t,tab)=>{ const u=new URLSearchParams(location.search); ["t","tab","pan"].forEach(c=>u.delete(c)); if(t) u.set("t",t); if(tab) u.set("tab",tab); const s=u.toString(); return location.pathname+(s?"?"+s:"")+location.hash; };
+const poussee=()=>!!(history.state&&history.state.suivi);
+function entrer(t,tab,k){ const tour=TAB==="ou"&&tab!=="ou"; TY=t; TAB=tab||""; SUR=null; MENU=false; RUN=t==="a"||TAB?null:{t,l:null,i:0,v:k||"",h:""}; if(RUN) remplir(); VERS=".boite.la"; if(t!=="a") sansBulle(); dessiner(); if(tour) lire("u").catch(()=>{}); }   // après « Où sont les urnes ? », les urnes sont relues
+/* d'une boîte à l'autre, l'adresse est remplacée : un seul retour suffit pour tout refermer */
+function aller(t,tab,k){ const n=TY==="a"; history[n?"pushState":"replaceState"](n||poussee()?{suivi:t}:null,"",adr(t,tab)); entrer(t,tab,k); }
+function retour(){ if(poussee()) history.back(); else { history.replaceState(null,"",adr("")); entrer("a"); } }
+addEventListener("popstate",()=>{ const q=new URLSearchParams(location.search), t=TYPES[q.get("t")]?q.get("t"):"a", b=q.get("tab")==="ou"?"ou":""; if(t!==TY||b!==TAB) entrer(t,b); });
+
+// ===================== Clics =====================
+const ouvrir=x=>{ SUR=x; MENU=false; dessiner(); }, chercher=x=>{ FIL=x; if($("q").value.trim()!==x) $("q").value=x; };
+/* Échap, ou « ‹ » : un cran en arrière */
+const cran=()=>{ if(SUR) SUR=null; else if(MENU) MENU=false; else if(RUN&&RUN.v) return FAIRE.run(); else if(RUN&&RUN.h) RUN.h=""; else return retour(); dessiner(); };
+const FAIRE={
+  boite:d=>{ if(d.v===TY&&!d.k) return retour(); chercher(""); aller(d.v,"",d.k); },
+  va:d=>{ RUN.i=+d.v; RUN.v=""; MENU=false; GLISSE=true; dessiner(); }, tard:()=>{ RUN.i=suivante(RUN.i+1); MENU=false; GLISSE=true; dessiner(); }, run:()=>{ RUN.v=""; MENU=false; VERS=".att"; dessiner(); },
+  voir:(d,r)=>{ if(TY!==r.t||!RUN) return aller(r.t,"",d.k); montrer(d.k); MENU=false; GLISSE=true; VERS=".boite.la"; dessiner(); },
+  pile:d=>{ RUN.h=d.v; if(d.v==="fini") archives(); VERS=".att"; dessiner(); }, tour:()=>aller("u","ou"), fintour:()=>aller("u"),
+  cmd:()=>ouvrir({cmd:1}), plus:()=>ouvrir({plus:1}), note:d=>ouvrir({note:d.k}), ferme:()=>ouvrir(null), menu:()=>{ MENU=!MENU; dessiner(); },
+  relire:d=>{ ERR[d.v]=false; delete VIS[d.v]; if(d.v!=="u") JOU=null; dessiner(); lire(d.v,true).catch(()=>{}); },
+  actualiser:()=>{ if(OCC) return; SUR=null; recharger(false).then(ok=>{ if(ok) toast("À jour."); }); },
+  fintache:()=>{ if(!PFNAV.lieu.aller(PFNAV.lieu.tache())) location.href="../"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):""); },
+  connexion:()=>recharger(true,CO&&CO.changer), remettre:(d,r,b)=>annuler(d.v,b),
+  lien:(d,r)=>{ if(d.v==="f"&&r) marquer(r.k,1); },
+  go:(d,r)=>demander(r,"go"), back:(d,r)=>demander(r,"back"), appel:(d,r)=>confirmer(r,true), ecrit:(d,r)=>confirmer(r,false), rel:(d,r)=>relancer(r), u:(d,r)=>urne(r,d.v),
+  un:(d,r,b)=>annuler(lireUn()[r.k]?r.k:cleUn(r.src.tb,r.nom),b), ou:(d,r)=>ouEst(r), partie:(d,r)=>partie(r), choix:(d,r)=>choix(r), clore:(d,r)=>clore(r), sup:(d,r)=>supprimer(r) };
+const clic=e=>{ const b=e.target.closest("[data-do]"), s=e.target.closest(".boite"); if(!b){ if(e.target.classList.contains("vo")) FAIRE.ferme(); else if(s&&!ERR[s.dataset.v]) FAIRE.boite({v:s.dataset.v}); return; }
+  const d=b.dataset, r=d.k?IDX.get(d.k):null; if(d.k&&!r) return dessiner(); FAIRE[d.do](d,r,b); };
+$("app").addEventListener("click",clic); $("sur").addEventListener("click",clic);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(SUR||TY!=="a")&&!autre()&&!(e.target.id==="q"&&e.target.value)) cran(); },true);
+document.addEventListener("click",e=>{ const t=e.target.closest("#pfptT span"); if(t) t.parentNode.remove(); });   // la bulle « Annuler » : la toucher la ferme
+$("toast").addEventListener("click",e=>{ e.currentTarget.style.display="none"; });
+/* la fenêtre du mail dit « ✓ noté » avant que le tableau soit relu : ici, seul « ✓ … · Annuler » le dit, une fois que c'est vrai. Ses alertes restent. */
+new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1&&!n.id&&n.getAttribute("role")==="status"&&/✓/.test(n.textContent)&&!/Annulé/.test(n.textContent)) n.remove(); }))).observe(document.body,{childList:true});
+/* chercher un nom referme la boîte : les réponses prennent toute la place ; en toucher une ouvre sa boîte, sur elle */
+$("q").addEventListener("input",e=>{ FIL=e.target.value.trim(); if(FIL) archives(); if(TY!=="a"){ history.replaceState(history.state,"",adr("")); entrer("a"); } else dessiner(); });
+/* 21/12 23 h 06 (règles de retour) : on revient à la même boîte, même famille, même liste, même recherche */
+window.PFLIEU={nom:()=>TY==="a"?"Suivis":TYPES[TY].nom, etat:()=>({v:5,ty:TY,tab:TAB,run:RUN,sur:SUR,fil:FIL}), poser:x=>{ if(x.v!==5){ if(x.pan&&!OUVRE){ OUVRE={t:TYPES[x.ty]?x.ty:"",nom:x.pan}; TY="a"; RUN=null; } }
+    else { TY=TYPES[x.ty]?x.ty:"a"; TAB=x.tab||""; RUN=x.run; SUR=x.sur; chercher(x.fil||""); OUVRE=null; RETOUR=true; if(FIL||RUN&&(RUN.h==="fini"||/^a/.test(RUN.v))) archives(); }
+    QUATRE.forEach(t=>{ if(VIS[t]||ERR[t]) arriver(t); }); dessiner(); }};
+addEventListener("pageshow",e=>{ if(e.persisted) recharger(false); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&!DEMO&&LULE&&Date.now()-LULE>6e5&&!OPT.size) recharger(false); });   // page restée ouverte : relue au retour
+
+if(OUVRE) history.replaceState(history.state,"",adr("")); else if(TY!=="a"&&!TAB) RUN={t:TY,l:null,i:0,v:"",h:""};
+recharger(false);
+</script>
+<script src="../lib/dossier-barre.js"></script>
+</body>
+</html>

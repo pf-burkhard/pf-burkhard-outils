@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil – PF BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- 15/12/2026 : page d'accueil du site, une seule adresse à ouvrir. La case du défunt = la porte d'entrée (dossier.html),
+     puis les tuiles. L'ancienne liste « Envoyer un bon » est dans bons.html. Aucun chiffre, aucun fond sombre.
+     16/12/2026 (retour de l'agence, 10 h) : plus de grand aplat bleu ; « Bonjour » et une case blanche « Retrouver ou ouvrir
+     un dossier » ; deux blocs « Obsèques en cours » / « Après obsèques » (replié) ; six tuiles de même taille, une seule
+     porte pour SUIVRE (Suivis) et une pour COMMANDER (Bons et commandes). -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:18px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:940px;margin:0 auto;padding:30px 20px 46px}
+small.m{display:block;color:#86868b;font-weight:600;font-size:14px;letter-spacing:.02em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+h1{margin:2px 0 22px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:4px solid rgba(0,113,227,.4);outline-offset:3px}
+.go{display:flex;align-items:center;gap:20px;background:#0071e3;color:#fff;border-radius:24px;padding:26px 30px;box-shadow:0 10px 30px rgba(0,113,227,.25)}
+.go:hover{background:#0a7cf0}
+.go i{font-style:normal;font-size:44px;line-height:1;font-weight:300}
+.go b{display:block;font-size:27px;font-weight:700;letter-spacing:-.01em}
+.go span{display:block;font-size:17px;opacity:.92;margin-top:4px}
+.go em{margin-left:auto;font-style:normal;font-size:34px;opacity:.8}
+p.jour{margin:-16px 0 22px;color:#6e6e73;font-size:18px}
+/* 16/12 : la case du défunt, blanche et calme (plus de grand aplat bleu) */
+/* 16/12 11 h 22 (l'agence) : la case du défunt ressort de nouveau, couleur douce (lavande, pas le bleu), 🕊 en haut à gauche */
+.porte{display:block;background:#f1edfb;color:#1d1d1f;border:1px solid #e2daf6;border-radius:20px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(80,60,140,.06)}
+.porte label{display:flex!important;align-items:center;gap:12px}.porte .pqI{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 1px 3px rgba(80,60,140,.15)}
+.porte>span{padding-left:56px}@media(max-width:700px){.porte>span{padding-left:0}}
+.porte label{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em}.porte>span{display:block;font-size:15.5px;color:#6e6e73;margin:3px 0 12px}
+.porte input{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:13px 16px;min-height:52px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:#1d1d1f;outline:none;-webkit-appearance:none;appearance:none}
+.porte input{border-color:#cfc4ee}.porte input:focus{border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+#pqR{margin-top:12px}
+.pqT{color:#6e6e73;font-weight:600;font-size:16px;margin:4px 4px 8px}
+.pqL{background:#fff;border:1px solid #eef0f3;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.pqL a.pr{padding:16px 18px}.pqL a.pr b{font-size:20px}.pqL a.pr span{font-size:15.5px}
+a.pqNew{display:block;background:#eef5ff;color:#0071e3;border-radius:14px;padding:16px 18px}
+a.pqNew b{display:block;font-size:20px;font-weight:700}a.pqNew span{display:block;color:#6e6e73;font-size:15.5px;margin-top:3px}a.pqNew:hover{background:#e3eeff}
+.pqInv{display:block;margin:8px auto 0;background:none;border:0;color:#0071e3;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;min-height:44px}
+a.pr{display:flex;align-items:center;gap:12px;padding:14px 18px;color:#1d1d1f;border-top:1px solid #eef0f3;flex-wrap:wrap}a.pr:first-child{border-top:0}a.pr:hover{background:#f5f8ff}
+a.pr b{font-size:18px}a.pr span{color:#6e6e73;font-size:15px;flex:1;min-width:160px}a.pr em{font-style:normal;color:#0071e3;font-weight:600;margin-left:auto}
+a.pr.new b{color:#0071e3}
+.pr.aide{padding:14px 18px;color:#6e6e73;font-size:15.5px;border-top:1px solid #eef0f3}
+h2.hc{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:700;margin:26px 0 8px 6px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.card .vide{margin:0;padding:16px 20px;color:#6e6e73;font-size:15.5px}
+/* 21/12 : poste pas relié à contact@ = un bouton calme et franc (lib/porte-accueil.js) */
+.pqCo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 22px 24px}.pqCo b{font-size:19px;color:#1d1d1f}.pqCo span{font-size:15.5px;color:#6e6e73;line-height:1.4}
+.pqCo button{margin-top:10px;font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#0071e3;color:#fff;border:0;border-radius:14px;padding:14px 26px;min-height:50px;cursor:pointer}.pqCo button:disabled{opacity:.7;cursor:default}.afw.pqNonCo .afVide{display:none!important}.card .vide a,.card a.tous{color:#0071e3;font-weight:600}
+.card a.tous{display:block;padding:12px 18px;border-top:1px solid #eef0f3;font-size:15.5px}
+a.pr i.ac{font-style:normal;background:#fff4e5;color:#8a4b00;border-radius:8px;padding:1px 8px;font-weight:600}
+/* « Après obsèques » : plus discret, replié */
+details.apres{margin-top:22px}details.apres summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:8px 6px;min-height:44px;box-sizing:border-box}
+details.apres summary::-webkit-details-marker{display:none}
+details.apres summary b{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#6e6e73;font-weight:700}
+details.apres summary span{color:#86868b;font-size:15px}details.apres summary em{margin-left:auto;font-style:normal;color:#0071e3;font-weight:600;font-size:15px}
+details.apres summary em:after{content:"Voir ›"}details.apres[open] summary em:after{content:"Replier"}
+details.apres .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}details.apres a.pr b{font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.t{display:block;background:#fff;border-radius:22px;padding:22px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);min-height:112px}
+a.t:hover{background:#fafafc;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.07)}
+.t i{font-style:normal;font-size:36px;line-height:1;display:block}
+.t b{display:block;font-size:24px;font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.t span{display:block;color:#6e6e73;font-size:16.5px;margin-top:3px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ch a{background:#f5f5f7;border-radius:13px;padding:11px 12px;font-weight:600;font-size:17px;white-space:nowrap}
+.ch a:hover{background:#e8f1fd;color:#0071e3}
+.scan{display:flex;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:16px 22px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+a.scan:hover{background:#fafafc}
+.scan i{font-style:normal;font-size:30px}.scan b{display:block;font-size:21px;font-weight:700}.scan span{display:block;color:#6e6e73;font-size:15.5px}
+.scan em{margin-left:auto;font-style:normal;background:#e8f1fd;color:#0071e3;font-weight:700;border-radius:980px;padding:6px 14px;font-size:16px;white-space:nowrap}
+.scan em:empty{display:none}
+.fb{margin-top:14px}.fb:empty{display:none}
+.fb>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#e8f1fd;border:1px solid #cfe3fb;border-radius:20px;padding:14px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fb>a{display:flex;align-items:center;gap:14px;background:#fff7e6;border-radius:20px;padding:12px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.fb>a:hover{background:#fff2d6}.fb>a em{margin-left:auto;font-style:normal;color:#b9a77a;font-size:26px}
+.fb i{font-style:normal;font-size:28px}.fb b{display:block;font-size:19px}.fb span{display:block;color:#6e6e73;font-size:15px}
+.fb .ac{margin-left:auto;display:flex;gap:8px}.fb a.pr{background:#0071e3;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px}
+.fb a.pr,.fb button{white-space:nowrap}@media(max-width:700px){.fb .ac{margin-left:0;width:100%;gap:6px}.fb a.pr,.fb button{font-size:15px;padding:10px 11px}.fb .ac a.pr:first-child{flex:1;text-align:center}}
+.fb .ac>a:not(.pr){color:#0071e3;font-weight:700;font-size:16px;padding:10px 10px;white-space:nowrap;border-radius:12px}.fb .ac>a:not(.pr):hover{background:#f0f6ff}.afN .fb .ac>a:not(.pr){font-size:15px;padding:8px 8px}
+.fb a.trN{color:inherit;text-decoration:none}.fb a.trN:hover{color:#0071e3;text-decoration:underline}.fb .ac button.trP{background:#0071e3!important;color:#fff!important;border-radius:12px;padding:10px 16px}.afN .fb .ac button.trP{padding:8px 13px}
+.fb small.trQ{display:none}.fb>div:hover small.trQ,.fb>div:focus-within small.trQ{display:block;color:#8e8e93;font-size:13px;margin-top:2px}/* 21/12 : qui a transmis et quand, au survol (essentiel au premier regard) */
+.fb button{border:0;background:#fff;color:#0071e3;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+
+.dm{background:#fff8e1;color:#6b5200;border-radius:14px;padding:10px 16px;font-weight:600;font-size:15px;margin:-8px 0 16px;display:flex;gap:10px;flex-wrap:wrap}.dm a{color:#0071e3;margin-left:auto}
+.plus{margin-top:24px}.plus summary{list-style:none;cursor:pointer;text-align:center;color:#0071e3;font-weight:600;font-size:16px;padding:8px}
+.plus summary::-webkit-details-marker{display:none}.plus summary span{display:block;color:#86868b;font-weight:500;font-size:13.5px;margin-top:2px}
+.plus[open] summary span{display:none}
+.pl{background:#fff;border-radius:18px;overflow:hidden;margin-top:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pl a{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid #f0f0f2}.pl a:first-child{border-top:0}.pl a:hover{background:#f5f5f7}
+.pl i{font-style:normal;font-size:22px;width:28px;text-align:center}.pl b{font-weight:600;font-size:17px}.pl span{color:#86868b;font-size:14px}.pl em{margin-left:auto;font-style:normal;color:#c7c7cc;font-size:22px}
+.app{display:block;margin-top:26px;text-align:center;color:#0071e3;font-weight:600;font-size:16px}
+.app span{display:block;color:#86868b;font-weight:500;font-size:14px;margin-top:2px}
+@media(max-width:700px){main{padding:20px 14px 36px}h1{font-size:30px}.grid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:dense}.grid>div.t{grid-column:1/-1}.t.pt{grid-column:1/-1;display:flex;align-items:center;gap:12px}.t.pt b{margin-top:0}.t{padding:16px}.t b{font-size:19px;margin-top:6px}.t i{font-size:30px}.grid>a.t span{font-size:14px;margin-top:2px}#pqC a.pr,#pqA a.pr,.pqL a.pr{display:grid;grid-template-columns:1fr auto;gap:2px 10px}#pqC a.pr span,#pqA a.pr span,.pqL a.pr span{grid-column:1;min-width:0}#pqC a.pr em,#pqA a.pr em,.pqL a.pr em{grid-column:2;grid-row:1/3;align-self:center}.porte{padding:16px}.porte label{font-size:19px}p.jour{margin:-14px 0 16px;font-size:16px}.go{padding:20px;gap:14px}.go b{font-size:22px}.go em{display:none}.t{min-height:0}}
+/* 16/12/2026 : sur ordinateur, l'accueil prend toute la largeur (2 colonnes : le dossier à gauche, l'agence à droite) */
+@media(min-width:1180px){main{max-width:1360px;padding:34px 40px 50px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:36px;align-items:start}
+ main>.hd,main>h1,main>#demoBar{grid-column:1/-1}.colB>h2.hc:first-child{margin-top:0}.colB .grid{margin-top:8px}}
+/* 16/12 13 h 50 (l'agence : « à gauche, 3 couleurs, un peu lourd à l'œil ») : même blanc que la colonne de droite, une seule couleur d'accent (le bleu) */
+.porte{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}.porte input{border-color:#d2d2d7}.porte .pqI{display:none!important}.porte label{margin-bottom:12px}.porte>span{padding-left:0}
+.fb>div,.fb>a{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}.fb>a:hover{background:#f5f5f7!important}
+.fb>div{border-left:6px solid #0071e3!important}.fb>div b{color:#0058b9}.fb i{font-size:22px}.fb b{font-size:18px}.fb button,.fb .ac a.pr+a,.fb .ac>a:not(:first-child){background:none!important;border:0!important;color:#0071e3}
+a.pr i.ac{background:none;padding:0;font-weight:500}
+
+/* 16/12/2026 15 h (l'agence, visuel A) : un peu de couleur sur l'accueil seulement = pastilles douces sous les icônes, tuiles blanches ; petite colombe devant « Créer ou rechercher un défunt » */
+.grid a.t i{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.grid a.t:nth-child(1) i{background:rgba(0,113,227,.12)}.grid a.t:nth-child(2) i{background:rgba(88,86,214,.13)}.grid a.t:nth-child(3) i{background:rgba(50,173,230,.15)}.grid a.t:nth-child(4) i{background:rgba(255,159,10,.17)}.grid a.t:nth-child(5) i{background:rgba(175,82,222,.13)}.grid a.t:nth-child(6) i{background:rgba(162,132,94,.17)}
+.pl a i{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}.pl a:nth-child(1) i{background:rgba(88,86,214,.13)}.pl a:nth-child(2) i{background:rgba(142,142,147,.16)}.pl a:nth-child(3) i{background:rgba(50,173,230,.15)}.pl a:nth-child(4) i{background:rgba(255,159,10,.17)}
+.porte label{display:flex!important;align-items:center;gap:12px}.porte .pqI{display:inline-flex!important;width:40px;height:40px;border-radius:12px;background:rgba(88,86,214,.13);box-shadow:none;font-size:22px}
+.grid a.t.t-info{grid-column:1/-1;display:flex;align-items:center;gap:18px;min-height:0;padding:18px 24px}.grid a.t.t-info b{margin-top:0}.grid a.t.t-info i{background:rgba(0,199,190,.15)}
+@media(max-width:700px){.grid a.t i{width:48px;height:48px;border-radius:13px;font-size:26px}.t.pt i{flex:none}}
+/* 16/12/2026 18 h 17 : accueil regroupé (haut = défunt + 6 tuiles ; bas = obsèques en cours + Plus) */
+.haut,.bas{display:grid;grid-template-columns:1fr;gap:16px}.bas{margin-top:6px}
+.haut .grid{margin-top:0;grid-template-columns:repeat(2,1fr)}
+.grid a.t i{background:rgba(0,113,227,.12)}
+.grid a.t:nth-child(1){background:#fffaf0;box-shadow:0 0 0 2px #f5d9a8 inset}.grid a.t:nth-child(1) i{background:rgba(255,159,10,.17)}
+.grid a.t:nth-child(2) i{background:rgba(0,113,227,.12)}.grid a.t:nth-child(3) i{background:rgba(88,86,214,.13)}.grid a.t:nth-child(4) i{background:rgba(50,173,230,.15)}.grid a.t:nth-child(5) i{background:rgba(255,159,10,.17)}.grid a.t:nth-child(6) i{background:rgba(162,132,94,.17)}
+.grid a.t span:empty{display:none}
+.pl a:nth-child(1) i{background:rgba(52,199,89,.15)}.pl a:nth-child(2) i{background:rgba(0,113,227,.12)}.pl a:nth-child(3) i{background:rgba(142,142,147,.16)}.pl a:nth-child(4) i{background:rgba(255,159,10,.17)}
+.bas h2.hc{margin-top:22px}
+.bas details.apres{margin-top:16px}.bas details.apres summary{pointer-events:none;padding:0;min-height:0;margin:6px 0 8px 6px}.bas details.apres summary em{display:none}
+.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:30px}.mini a{color:#0071e3;font-weight:600;font-size:16px;padding:8px 4px}.mini a span{color:#86868b;font-weight:500;font-size:14px}.mini a span:empty{display:none}
+@media(min-width:1180px){main{display:block}.haut{grid-template-columns:minmax(0,.85fr) minmax(0,2.6fr);gap:22px;align-items:start}.haut .grid{grid-template-columns:repeat(4,1fr)}
+ .bas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}}
+
+/* 21/12/2026 (l'agence, carte option B) : « Scans à ranger » ne doit pas ajouter de ligne : 4 tuiles par ligne (7 tuiles = 2 lignes) ;
+   sur iPhone (2 par ligne), Scans à ranger est caché : les scans se rangent à l'ordinateur. */
+@media(min-width:701px) and (max-width:1179px){.haut .grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.grid a.t[href^="scans.html"]{display:none}}
+
+/* 21/12/2026 11 h 39 (l'agence, proposition C choisie) : sur ordinateur, pleine largeur ; 1re ligne = « Créer ou rechercher un défunt »
+   et « À faire aujourd'hui » en grand ; dessous les 6 autres tuiles sur une ligne (même ordre). Les notifications (Nouveau de Forbach,
+   mission posée, familles à prévenir…) ne flottent plus à part : elles s'intègrent DANS la carte « À faire aujourd'hui », comme un widget.
+   Téléphone et tablette : inchangés (l'enveloppe .afw s'efface). */
+.rapPlus{display:none!important}
+.t b .apO{display:none!important}.t b .apT{display:inline!important;font:inherit;color:inherit;margin:0}
+@media(min-width:1180px){.afw>a.t b .apO{display:inline!important;font:inherit;color:inherit}.afw>a.t b .apT{display:none!important}}
+.afw{display:contents}.afVide{display:none}.afN:empty,.afN:not(:has(.fb>*)){display:none}
+@media(min-width:1180px){
+ main{max-width:none;padding:30px clamp(28px,3.2vw,64px) 46px}
+ .haut{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;align-items:stretch}
+ .haut>.colA,.haut .grid{display:contents}
+ .haut .porte{grid-column:1/4;grid-row:1;padding:26px 28px;border-radius:24px;display:flex;flex-direction:column;justify-content:center}
+ .haut .porte label{font-size:24px}
+ .haut .porte input{font-size:21px;min-height:58px}
+ .haut .colA>.fb{display:none}
+ .afw{grid-column:4/7;grid-row:1;display:flex;flex-direction:column;background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);overflow:hidden}
+ .afw>a.t{background:none!important;box-shadow:none!important;border-radius:0;min-height:0;display:flex;align-items:center;gap:10px;padding:16px 22px 10px}
+ .afw>a.t i,.afw>a.t span{display:none!important}
+ .afw>a.t b{margin:0;font-size:17px;font-weight:700;color:#6e6e73;letter-spacing:0}
+ .afw>a.t:after{content:"Appels et relances ›";margin-left:auto;color:#0071e3;font-weight:600;font-size:16px}
+ .afw>a.t:hover b{color:#1d1d1f}
+ .afw:has(.afN .fb>*) .afVide{display:none!important}
+ .rapPlus:not([hidden]){display:block!important;align-self:flex-start;margin:0 22px 16px;padding:6px 0;border:0;background:none;color:#0071e3;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+ .rapPlus:hover{text-decoration:underline}
+ .afVide{display:flex;flex:1;align-items:center;justify-content:center;color:#86868b;font-size:16px;padding:10px 22px 22px}
+ .afN{margin:0 10px 10px;overflow:auto}
+ .afN .fb{margin:0}.afN .fb:empty{display:none}
+ .afN .fb>div,.afN .fb>a{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:12px 16px;gap:12px;flex-wrap:nowrap;border-top:1px solid #eef0f3!important}
+ .afN .fb:first-child>*:first-child{border-top:0!important}
+ .afN .fb i{font-size:20px}.afN .fb b{font-size:16.5px;color:#1d1d1f!important}.afN .fb span{font-size:14px}
+ .afN .fb>div>div:not(.ac){min-width:0;flex:1}
+ .afN .fb .ac{margin-left:auto;flex:none;gap:4px}
+ .afN .fb a.pr{padding:8px 13px;font-size:15px;border-radius:10px}
+ .afN .fb button{padding:8px 8px;font-size:15px}
+ .haut .grid>a.t{grid-row:2;border-radius:24px;min-height:0;display:flex;flex-direction:column;align-items:flex-start;padding:20px 22px}
+ .haut .grid>a.t b{margin-top:10px;font-size:22px;line-height:1.2}.haut .grid>a.t span{font-size:15px}
+ .bas{grid-template-columns:1fr 1fr;margin-top:26px;gap:22px}
+ .bas h2.hc,.bas details.apres summary{margin:0 0 10px 6px}.bas details.apres{margin-top:0}
+}
+/* 21/12/2026 12 h 28 (l'agence : « créer un défunt, c'est pas beau ») : la carte du défunt ne s'étire plus à la hauteur de « À faire aujourd'hui ».
+   À gauche : la carte du défunt, compacte, puis les 6 tuiles (3 + 3, même ordre). À droite : « À faire aujourd'hui » à la même hauteur que la gauche,
+   la liste défile dedans (« Tout voir › » reste). Téléphone et tablette : inchangés. */
+@media(min-width:1180px){
+ .haut{grid-template-columns:repeat(6,minmax(0,1fr));align-items:start}
+ .haut .porte{grid-column:1/4;grid-row:1;justify-content:flex-start}
+ .afw{grid-column:4/7;grid-row:1/4;align-self:stretch;contain:size}
+ .afN{flex:1;min-height:0}
+ .haut .grid>a.t{min-height:120px}
+ .haut .grid>a.t:nth-of-type(-n+3){grid-row:2}.haut .grid>a.t:nth-of-type(n+4){grid-row:3}
+ .haut .grid>a.t:nth-of-type(3n+1){grid-column:1}.haut .grid>a.t:nth-of-type(3n+2){grid-column:2}.haut .grid>a.t:nth-of-type(3n){grid-column:3}
+}
+/* les deux titres du bas se ressemblent (avant : « Obsèques en cours » en titre, « APRÈS OBSÈQUES » en petites capitales) */
+@media(min-width:1180px){.bas details.apres summary b{text-transform:none;letter-spacing:-.01em;font-size:var(--pf-sous-titre,20px);color:#6e6e73}}
+/* 21/12/2026 15 h 32 (l'agence : « pourquoi Scans à ranger est plus grand que le reste ? ») : le nombre de scans devient une petite pastille
+   dans le coin de la tuile (il n'ajoute plus de ligne) et, sur ordinateur, les 6 tuiles ont toutes la même hauteur. */
+.grid a.t{position:relative}
+.grid a.t #nScan{position:absolute;top:14px;right:14px;margin:0;padding:3px 10px;border-radius:999px;background:rgba(255,159,10,.16);color:#a05a00;font-size:13px!important;font-weight:700;line-height:1.3}
+@media(min-width:1180px){.haut{grid-template-rows:auto 1fr 1fr}.haut .grid>a.t{align-self:stretch}}
+/* 21/12/2026 15 h 32 (l'agence : « assez lourd à lire… un peu de couleur ») : texte bleu nuit au lieu du noir, un fin trait de couleur
+   en haut de chaque tuile et à gauche de chaque ligne « À faire » (défunt = bleu, obsèques = orange, doublon = violet), pas d'aplat. */
+main, .t b, .fb b, h1 {color:#1f2f4d!important}
+.haut .grid>a.t{border-top:4px solid transparent}
+.haut .grid>a.t:nth-of-type(1){border-top-color:#0071e3}.haut .grid>a.t:nth-of-type(2){border-top-color:#5856d6}.haut .grid>a.t:nth-of-type(3){border-top-color:#32ade6}
+.haut .grid>a.t:nth-of-type(4){border-top-color:#ff9f0a}.haut .grid>a.t:nth-of-type(5){border-top-color:#a2845e}.haut .grid>a.t:nth-of-type(6){border-top-color:#34c759}
+.afN .fb>div{border-left:4px solid #d7e6fb!important}
+.afN .fb>div:has(i:first-child) b{font-weight:650}
+.afN .fb>div.pfg-t{border-left-color:#0071e3!important}
+.afN #fbObs>div{border-left-color:#ff9f0a!important}
+.afN #fbDbl>div{border-left-color:#af52de!important}
+.afN .fb span{color:#5b6b85!important}
+.pfg-av{background:#e8f1fd!important}
+.afN .fb>div.pfg-t:nth-of-type(2) .pfg-av{background:#fff1dc!important;color:#a05a00!important}
+.afN .fb>div.pfg-t:nth-of-type(3) .pfg-av{background:#e9f8ee!important;color:#1d7a3a!important}
+.bas h2.hc:before,.bas details.apres summary b:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#0071e3;margin-right:10px;vertical-align:3px}
+.bas details.apres summary b:before{background:#a2845e}
+.bas a b,.bas .pr b{color:#1f2f4d!important}
+</style>
+<style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
+<style>/* 21/12/2026 (l'agence : « il faut que ce soit vraiment un jeu ») : « À faire » par défunt, barre d'avancée, « Tout est fait » (lib/a-faire-jeu.js) */
+.afN{display:flex;flex-direction:column}.afN>.fb{display:contents}
+@media(max-width:1179px){.haut .colA{display:flex;flex-direction:column}.haut .colA>.fb{display:contents}.haut .colA>.porte{order:-1}}
+.fb>div.pfg-sub{display:none!important}.fb>div.pfg-sub.pfg-on{display:flex!important}
+.fb>div.pfg-t{cursor:pointer}
+.pfg-av{flex:none;width:38px;height:38px;border-radius:50%;background:#e8f1fd;color:#0071e3!important;font:700 14px/38px -apple-system,system-ui,sans-serif!important;text-align:center}
+.fb .pfg-t b em{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:20px;background:#f2f2f7;color:#6e6e73;font-size:13px;font-weight:600;font-style:normal;vertical-align:2px}
+.fb>div.pfg-t.pfg-o .pfg-b{background:#0071e3!important;color:#fff!important}
+.afN .fb>div.pfg-sub{padding-left:66px!important;background:#fafafc!important;border-top:0!important}
+@media(max-width:1179px){.fb>div.pfg-sub{margin-left:22px;border-left-width:3px!important}.fb>div.pfg-sub i{font-size:20px}}
+.fb>div.pfg-jeu,.fb>div.pfg-zen{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.fb>div.pfg-jeu{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:4px 6px!important;font-size:15px;color:#6e6e73}
+.fb .pfg-jeu b{display:inline;font-size:15px;color:#187a33!important}.fb .pfg-jeu span{display:inline;font-size:15px}
+.pfg-bar{flex:1;height:7px;border-radius:7px;background:#e5e7eb;overflow:hidden}.pfg-bar>i{display:block;height:100%;background:#34c759;border-radius:7px;transition:width .5s}
+.afN .fb>div.pfg-jeu{padding:2px 16px 8px!important}
+.fb>div.pfg-zen{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 16px!important}
+.pfg-ok{width:72px;height:72px;border-radius:50%;background:#e9f9ee;color:#34c759;font-size:38px!important;line-height:72px;font-style:normal}
+.fb .pfg-zen b{font-size:22px;color:#1d1d1f!important}.fb .pfg-zen span{font-size:16px}
+#pfgToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#fff;color:#187a33;font:600 16px/1.3 -apple-system,system-ui,sans-serif;padding:12px 20px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.14);transition:all .25s;pointer-events:none;z-index:9998}
+#pfgToast.on{opacity:1;transform:translate(-50%,0)}
+/* 23/12/2026 16 h 46 (l'agence : « ce menu, il est très bien, il faut pas le bouger, juste à faire aujourd'hui un peu plus imposant, faire plus petit les icônes ») :
+   mêmes tuiles, même ordre, même place, icônes plus petites ; la carte de droite prend 6 dixièmes de la largeur et la hauteur de l'écran ;
+   ses lignes se partagent la place : 3 lignes = 3 grandes lignes, 7 lignes = 7 lignes. */
+@media(min-width:1180px){
+ .haut{grid-template-columns:repeat(3,minmax(0,1fr)) repeat(3,minmax(0,1.45fr));min-height:clamp(600px,calc(100vh - 118px),820px)}
+ .haut .porte{padding:22px 24px}.haut .porte label{font-size:21px}
+ .haut .grid>a.t{padding:18px 18px}.haut .grid>a.t b{font-size:19px;margin-top:10px}
+ .haut .grid>a.t i{width:46px;height:46px;border-radius:13px;font-size:25px}
+ .afw>a.t{padding:18px 26px 8px}.afw>a.t b{font-size:23px;color:#1f2f4d!important;letter-spacing:-.01em}
+ .afN .fb>div:not([class*="pfg-"]),.afN .fb>a,.afN .fb>div.pfg-t{flex:1 0 auto;max-height:104px;min-height:64px;box-sizing:border-box;padding:8px 18px;gap:16px}
+ .afN .fb>div:not(.pfg-sub) i{font-size:26px;min-width:44px;text-align:center}.afN .fb .pfg-av{width:44px;height:44px;font-size:16px!important;line-height:44px!important}
+ .afN .fb>div:not(.pfg-jeu):not(.pfg-zen) b{font-size:19.5px;line-height:1.25}.afN .fb>div:not(.pfg-jeu):not(.pfg-zen) span{font-size:15.5px;line-height:1.3}
+ .afN .fb .ac a.pr,.afN .fb .ac button:not(.pfptB){font-size:16.5px;padding:9px 18px}
+ .afN .fb .pfg-jeu span,.afN .fb .pfg-jeu button{font-size:16px}.pfg-bar{height:9px}
+ .afN .fb>.pfg-ens{flex:none;min-height:0;height:46px;padding:0;box-sizing:border-box;overflow:hidden}.afN .fb>.pfg-ens button{min-height:46px;padding:0 18px;font-size:16px}
+ /* le petit plus sur une seule ligne : la place va aux choses du jour */
+ #afw #petit:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:10px 26px 12px}#afw #petit .k,#afw #petit .er{grid-column:1/-1;margin:0 0 4px}#afw #petit .l{align-items:center}#afw #petit b{font-size:18px}#afw #petit .s,#afw #petit .n{font-size:15px;margin:0}#afw #petit .a{margin:0;flex-wrap:nowrap}#afw #petit .a>*{min-height:42px;padding:0 14px}
+}
+/* téléphone : l'icône à côté du texte, une ligne de moins par carte (5 lignes au lieu de 3) */
+@media(max-width:700px){.fb>div:not([class*="pfg-"]):not(.pfpt-c),.fb>div.pfg-sub.pfg-on{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;padding:12px 16px}.fb>div:not([class*="pfg-"])>.ac,.fb>div.pfg-sub>.ac{grid-column:1/-1}.fb>div:not([class*="pfg-"])>i{align-self:start}
+ .fb>div.pfg-t{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto;padding:12px 10px 12px 16px;gap:10px}.fb>div.pfg-t>.ac{width:auto;margin:0}.fb>div.pfg-loin,.fb>div.pfz{display:none!important}}
+</style>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<body>
+<main>
+<div class="hd"><small class="m">Pompes Funèbres BURKHARD</small><span data-qui-chip></span></div>
+<h1 id="jour">Aujourd'hui</h1><!-- 21/12 (l'agence, chasse aux mots) : la date seule, sans « Bonjour » -->
+<div id="demoBar"></div>
+<!-- 16/12/2026 18 h 17 (l'agence, maquette « accueil regroupé » validée sur carte) : en haut tout le quotidien d'un coup d'œil
+     (le défunt + 6 tuiles), en bas la liste des obsèques en cours et « Plus » (Encaissements y rejoint Statistiques, Scans, Annuaire). -->
+<div class="haut">
+<div class="colA">
+<form class="porte" autocomplete="off" role="search"><label for="pq"><i class="pqI" aria-hidden="true">🕊️</i>Créer ou rechercher un défunt</label>
+<input id="pq" type="search" placeholder="Nom du défunt" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><div id="pqR" hidden></div></form>
+<div class="fb" id="fp"></div><!-- 21/12/2026 : 💌 familles à prévenir (récap, 🔔 rappel de la veille), lib/prevenir-familles.js -->
+<div class="fb" id="fbMot"></div><!-- 22/12/2026 : 💬 un mot de l'autre agence (lib/mots.js) -->
+<div class="fb" id="fb"></div>
+<div class="fb" id="fbDbl"></div><!-- 21/12/2026 : 🔁 alerte doublon du Planning (lib/doublons-planning.js) -->
+<div class="fb" id="fbObs"></div><!-- 21/12/2026 (l'agence, « dossier en béton ») : 🛡️ obsèques dans 2 jours ou moins où il manque quelque chose (lib/obseques-controle.js) -->
+<div class="fb" id="fbMai"></div><!-- 22/12/2026 : 🏛️ mail à la mairie prêt, ou réponse encore attendue (lib/mairie-suivi.js) -->
+<div class="fb" id="fbSbr"></div><!-- 22/12/2026 : 📨 le bon nom à Sarrebruck : demande, bon, nom faux (lib/sarrebruck.js) -->
+<div class="fb" id="fbOub"></div><!-- 22/12/2026 : « Rien ne s'oublie » : porteurs pas déclarés, crémation à refacturer, nouvelles de la famille, gravure à préciser (lib/rien-oublie.js) -->
+<div class="fb" id="fbFam"></div><!-- 21/12/2026 : ✉️ mails à la famille préparés au bon moment (lib/mails-familles.js) : rien ne part sans clic -->
+<div class="fb" id="fbRap"></div><!-- 21/12/2026 : 📌 rappels de l'équipe, 💶 acomptes J+28, 📰 BAT, 📬 sans réponse (lib/rappels.js) : remplacent tous les mails et rappels automatiques -->
+<!-- 21/12/2026 (l'agence) : les fiches « À reprendre » ne sont plus sur l'accueil : elles vivent seulement dans la page du défunt (dossier.html, #dCom) -->
+</div>
+<div class="grid">
+<div class="afw" id="afw"><a class="t t-af" id="ap" href="afaire/"><i>👉</i><b><span class="apO">À faire aujourd'hui</span><span class="apT">Appels et relances</span></b><span id="apS"></span></a><div class="afN" id="afN"></div><div class="afVide">Rien de nouveau</div><div id="petit" hidden></div><!-- 23/12/2026 : ☕ le petit plus du jour (lib/petit-plus.js) : une seule chose par jour et par agence, à la place de « L'urne du jour » --><button type="button" class="rapPlus" id="rapPlus" hidden>＋ Noter un rappel</button></div><!-- 👉 « À faire » : la seule porte des familles à rappeler ; toujours là, même poste non connecté -->
+<a class="t" href="planning/" data-qui><i>📅</i><b>Planning</b></a>
+<a class="t" href="suivi/" data-qui><i>📋</i><b>Suivis</b></a>
+<a class="t" href="necro/"><i>📰</i><b>Nécro &amp; avis</b></a>
+<a class="t" href="scans.html" data-qui><i>📎</i><b>Scans à ranger</b><span id="nScan"></span></a><!-- 16/12 soir (l'agence : « il est juste tout en bas ») : remonté parmi les gestes du jour -->
+<a class="t" href="porteurs.html" data-qui><i>🦺</i><b>Déclarer les porteurs</b></a>
+<a class="t" id="lienTous" href="dossier.html"><i>📂</i><b>Tous les dossiers</b></a>
+<!-- 16/12 17 h 51 (l'agence, carte « une seule entrée par geste ») : Fiches mission, Bons et commandes, Info de dossier
+     ne sont plus sur l'accueil : on tape le nom du défunt, sa page s'ouvre, on choisit. Seule exception : la Nécro. -->
+</div>
+</div>
+<div class="bas">
+<div class="colA">
+<h2 class="hc">Obsèques en cours</h2>
+<div class="card" id="pqC"></div>
+</div><div class="colB">
+<!-- 16/12 18 h 18 (l'agence) : en bas, les obsèques en cours ET les après-obsèques, côte à côte, ouvertes -->
+<details class="apres" open hidden><summary tabindex="-1"><b>Après obsèques</b><span id="pqAn"></span><em></em></summary><div class="card" id="pqA"></div></details>
+</div>
+</div>
+<!-- ce qui sert rarement : une ligne discrète tout en bas (rien n'est supprimé) -->
+<nav class="mini">
+<a href="stats/" data-qui>📊 Statistiques</a>
+<a href="annuaire/" data-qui>📒 Annuaire</a>
+<a href="stock.html" data-qui>📦 Stock</a>
+</nav>
+</main>
+<script>
+/* On s'identifie une seule fois, ici (lib/qui.js) : le prénom est mémorisé sur l'appareil et toutes les pages le lisent.
+   Venu de l'appli avec ?qui= : le prénom suit aussi dans les liens, et suit encore si on le change ici. */
+(function(){ var q=new URLSearchParams(location.search).get("qui"); if(!q) return;
+  function poser(n){ document.querySelectorAll("a[data-qui]").forEach(function(a){ var h=a.getAttribute("data-h")||a.getAttribute("href"); a.setAttribute("data-h",h);
+    a.setAttribute("href",n?h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(n):h); }); }
+  poser(q); document.addEventListener("pfqui",function(e){ poser(e.detail&&e.detail.qui); }); })();
+</script>
+<script>
+/* mode exemples : bandeau + ?demo sur tous les liens internes (le reste suit grâce à lib/qui.js) */
+(function(){ var q=new URLSearchParams(location.search); var on=q.has("demo"); try{ if(!on&&!q.has("findemo")&&sessionStorage.getItem("pfb_demo")==="1") on=true; }catch(e){} if(!on) return;
+  document.getElementById("demoBar").innerHTML='<div class="dm">👀 Exemples inventés : rien n’est lu ni envoyé.'+(/\.github\.io$/.test(location.hostname)?'<a href="index.html?findemo">Quitter les exemples</a>':'')+'</div>';   /* version d'essai (hors du site en service) : toujours en exemples, pas de « Quitter » */
+  document.querySelectorAll("main a[href]").forEach(function(a){ var h=a.getAttribute("href"); if(/^(https?:|#|index\.html\?findemo)/.test(h)||/[?&]demo/.test(h)) return;
+    var i=h.indexOf("#"), base=i<0?h:h.slice(0,i), hash=i<0?"":h.slice(i); a.setAttribute("href",base+(base.indexOf("?")<0?"?":"&")+"demo"+hash); a.setAttribute("data-h",a.getAttribute("href")); }); })();
+</script>
+<script src="lib/qui.js"></script><script src="lib/transmis.js"></script><script src="lib/navigation.js"></script><!-- 21/12/2026 : boucle Transmis → ✋ Je m'en occupe → 👍 pris en charge (mission « Un seul circuit ») -->
+<script>
+/* « 📎 Scans à ranger » : le nombre s'affiche seulement si ce poste est déjà connecté à contact@ (sans rien demander). */
+(function(){ var n=document.getElementById("nScan"); if(!n) return;
+  if(/[?&]demo/.test(location.search)){ n.textContent="3"; n.title="3 scans à ranger"; return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  var s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous";
+  s.onload=async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); APP=app; var a=app.getAllAccounts()[0]; if(!a) return;
+    var t=(await app.acquireTokenSilent({scopes:["Mail.ReadWrite"],account:a})).accessToken, G="https://graph.microsoft.com/v1.0/me/mailFolders";
+    var f=await (await fetch(G+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",{headers:{Authorization:"Bearer "+t}})).json();
+    if(!f.value||!f.value[0]) f=await (await fetch(G+"/inbox/childFolders?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",{headers:{Authorization:"Bearer "+t}})).json();
+    if(!f.value||!f.value[0]) return;
+    var depuis=new Date(Date.now()-7*864e5).toISOString();
+    var j=await (await fetch(G+"/"+encodeURIComponent(f.value[0].id)+"/messages?$filter="+encodeURIComponent("receivedDateTime ge "+depuis+" and hasAttachments eq true")+"&$select=categories&$top=200",{headers:{Authorization:"Bearer "+t}})).json();
+    var c=(j.value||[]).filter(function(m){ return !(m.categories||[]).some(function(x){ return /^📎 (Scan rangé|Pas à garder)$/.test(x); }); }).length;
+    n.textContent=c?String(c):""; n.title=c?c+" scan"+(c>1?"s":"")+" à ranger":"";   /* 21/12 : pastille = le nombre seul */
+  }catch(e){} };
+  document.head.appendChild(s); })();
+</script>
+<script src="lib/inscrire-dossier.js"></script><!-- un dossier créé est inscrit dans « Dossiers » (16/12/2026) -->
+<script>/* la date du jour, en titre */(function(){ var e=document.getElementById("jour"); if(!e) return; try{ var t=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); e.textContent=t.charAt(0).toUpperCase()+t.slice(1); }catch(x){} })();</script>
+<script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/liste-gardee.js"></script><script src="lib/porte-accueil.js"></script><script src="lib/dossier-defunt.js"></script><script src="lib/photo-defunt.js"></script><!-- 📷 16/12 : la photo du défunt à côté de son nom -->
+<script src="lib/appels.js"></script>
+<script>
+/* « 👉 À faire aujourd'hui » : LA porte des familles à rappeler (la page appels/ reste, mais n'est plus une porte de l'accueil).
+   La ligne est toujours là, écrite dans la page : « une chose à la fois », sans nombre. Si ce poste est déjà connecté à contact@
+   et que les deux sources (lib/appels.js) sont lues, le sous-titre dit en plus combien de familles attendent ;
+   si une source manque, on ne donne pas de nombre (jamais un faux compte). Icône neutre : le vert veut dire « fait ». */
+(function(){ var box=document.getElementById("ap"); if(!box||!window.PFAPPELS) return;
+  var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
+  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
+    box.href="afaire/"+suite; var sp=document.getElementById("apS"); if(sp) sp.textContent=c?c+(c>1?" familles":" famille")+" à appeler · "+quoi.slice(0,2).join(" · "):""; }
+  if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  // les missions posées au Planning par quelqu'un d'autre que ce poste
+  function go(){ (async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); APP=app; var a=app.getAllAccounts()[0]; if(!a) return;
+    var r=await PFAPPELS.lire({test:Q.has("test"),jeton:async function(sc){ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }});
+    if(!r.err.liste&&!r.err.urnes) dire(r.lignes);
+  }catch(e){} })(); }
+  /* la bibliothèque Microsoft est déjà demandée par « Scans à ranger » : on attend la même, sans la recharger */
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+<script src="lib/etat-lecture.js"></script>
+<script>
+/* 21/12/2026 (l'agence : plus aucun mail, tout dans l'appli, coché fait, par profil) : le mail « 🧰 Bon de travail » ne part plus.
+   Toute Info de dossier envoyée par QUELQU'UN D'AUTRE que la personne du poste (les 2 agences) apparaît ici : « 🧰 Bon de travail ».
+   « ✓ Fait » la retire pour cette personne (mémoire du poste, par profil). Avant : seulement « 📥 Nouveau de Forbach ».
+   Ancien texte : « 📥 Nouveau de Forbach » : une Info de dossier envoyée par Forbach apparaît ici, sans mail en plus,
+   avec la fiche de mission à imprimer en 2 clics. « ✓ Vu » la retire sur ce poste. Rien n'est lu si le poste n'est pas déjà connecté. */
+(function(){ var box=document.getElementById("fb"); if(!box) return;
+  var MOI=""; try{ MOI=localStorage.getItem("pfb_par")||""; }catch(e){}
+  var VU="pfb_forbach_vu"+(MOI?":"+MOI:""), vus={}; try{ vus=JSON.parse(localStorage.getItem(VU)||"{}"); }catch(e){}
+  var CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];
+  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  /* 16/12/2026 18 h 31 (l'agence : « le responsable de Forbach prend un rendez-vous : aucune notification ») : une mission posée au Planning par
+     quelqu'un d'autre (3 derniers jours) s'affiche ici aussi, avec « Faire la fiche » et « ✓ Vu ». */
+  var MOISC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."], JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  function suiteQ(){ return Q.has("demo")?"?demo=1":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):""; }
+  function plan(it){ var f=it.f, d=new Date(f.Quand), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||""), ty=sar?"accompagnement Sarrebruck":String(f.TypeInter||"mission").toLowerCase();
+    var h=isNaN(d)?"":JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):"");
+    var nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""), q="defunt="+encodeURIComponent(nom)+"&type="+encodeURIComponent(f.TypeInter||"")+(f.Lieu?"&lieu="+encodeURIComponent(f.Lieu):"");
+    return '<div data-id="'+esc(it.id)+'" data-quoi="fiche de mission" data-lim="'+esc(f.Quand)+'"><i>📅</i><div><b>'+esc(PFEQUIPE.nom(f.SaisiPar)||f.SaisiPar||"Quelqu'un")+' a posé : '+esc(nom)+'</b><span>'+esc([ty,h,sar?"":f.Lieu].filter(Boolean).join(" · "))+(/À confirmer/.test(f.Remarques||"")?" · ⏳ à confirmer par la mairie":"")+'</span></div>'
+      +'<div class="ac"><a class="pr" href="missions/'+suiteQ()+'#'+q+'">🖨️ Faire la fiche</a><button data-fin="muet" data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">Fait</button></div></div>'; }
+  function heure(it){ var f=it.f, c=window.PFHEURE&&PFHEURE.lire(f); if(!c) return ""; var nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,"");
+    var qui=PFEQUIPE.nom(c.par)||c.par||"Quelqu'un";
+    /* 21/12 23 h 06 (règle 3) : « Refaire la fiche » ouvre LA fiche dont l'heure a changé, plus le menu des fiches */
+    var q="defunt="+encodeURIComponent(nom)+(c.type?"&type="+encodeURIComponent(c.type)+(c.lieu||f.Lieu?"&lieu="+encodeURIComponent(c.lieu||f.Lieu):""):"&choix=1");
+    return '<div data-id="'+esc(it.id)+'" data-quoi="heure changée" data-lim="'+esc(c.apres)+'"><i>🕐</i><div><b>'+esc(qui)+' a changé l\'heure : '+esc(nom)+'</b><span>'+esc(PFHEURE.txt(c))+(it.refaire?' · fiche imprimée à refaire':'')+(it.renvoyer?' · récap famille à renvoyer':'')+'</span></div>'
+      +'<div class="ac">'+(it.refaire?'<a class="pr" href="missions/'+suiteQ()+'#'+q+'">🖨️ Refaire la fiche</a>':it.renvoyer?'<a class="pr" href="dossier.html'+suiteQ()+'#defunt='+encodeURIComponent(nom)+'">💌 Ouvrir sa page</a>':'<a class="pr" data-lu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'" href="dossier.html'+suiteQ()+'#defunt='+encodeURIComponent(nom)+'">Voir la nouvelle heure</a>')
+      +'<button data-fin="muet" data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">Fait</button></div></div>'; }
+  function montrer(L){ L=L.filter(function(it){ return vus[it.id]!==it.mod; });
+    box.innerHTML=L.slice(0,4).map(function(it){ if(it.k==="plan") return plan(it); if(it.k==="heure") return heure(it);
+      /* 21/12/2026 (mission « Un seul circuit ») : un dossier transmis = UNE ligne « 🧰 Nouveau dossier » (il manque, 🖨️ Fiches, ✋ Je m'en occupe) ;
+         chez celui qui l'a transmis : « 👍 Alix EXEMPLE s'occupe de … » (lib/transmis.js) */
+      if(it.k==="ret"&&window.PFTRANSMIS) return PFTRANSMIS.retour(it.p,{esc:esc});
+      if(window.PFTRANSMIS){ var sq=suiteQ(); return PFTRANSMIS.ligne(it,{esc:esc,page:function(n){ return "dossier.html"+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):sq)+"#defunt="+encodeURIComponent(n); },fiches:function(n){ return "missions/"+sq+"#defunt="+encodeURIComponent(n)+"&choix=1"; }}); }
+      var f=it.f, i={}; CLES.forEach(function(k){ i[k[0]]=f[k[1]]==null?"":f[k[1]]; });
+      var d=new Date(it.mod), quand=(new Date().toDateString()===d.toDateString()?"aujourd'hui":"le "+d.getDate()+"/"+(d.getMonth()+1))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
+      var obs=[f.Obseques,f.CeremonieLe&&("cérémonie "+f.CeremonieLe+(f.CeremonieA?" "+f.CeremonieA:"")),f.MEBDate&&("mise en bière "+f.MEBDate+(f.MEBHeure?" "+f.MEBHeure:""))].filter(Boolean).join(" · ");
+      return '<div data-id="'+esc(it.id)+'"><i>🧰</i><div><b>Bon de travail : '+esc(f.Title)+'</b><span>'+esc(obs||"Info de dossier")+' · '+esc(PFEQUIPE.connait(f.EnvoyePar)?"par "+PFEQUIPE.nom(f.EnvoyePar)+" ":"")+'envoyé '+quand+'</span></div>'
+        +'<div class="ac"><a class="pr" href="dossier.html'+(Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+'#defunt='+encodeURIComponent(f.Title)+'">Ouvrir sa page</a><button data-fin="muet" data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">Fait</button></div></div>'; }).join(""); }
+  var APP=null;   /* l'application Microsoft de l'accueil (go) : sert aussi à écrire « ✋ Je m'en occupe » au Journal */
+  async function jetonEcrire(sc){ var a=APP&&APP.getAllAccounts()[0]; if(!a) throw new Error("pas connecté");
+    try{ return (await APP.acquireTokenSilent({scopes:sc||["Sites.ReadWrite.All"],account:a})).accessToken; }
+    catch(e){ return (await APP.acquireTokenPopup({scopes:sc||["Sites.ReadWrite.All"],account:a})).accessToken; } }
+  box.addEventListener("click",async function(e){ var p=e.target.closest("[data-prendre]"); if(p&&window.PFTRANSMIS){ var r=p.closest("[data-id]");
+      p.disabled=true; p.textContent="…";
+      try{ await PFTRANSMIS.prendre(p,{moi:MOI,demo:Q.has("demo"),jeton:jetonEcrire});
+        vus[p.dataset.prendre]=p.dataset.mod; try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){}
+        /* 21/12/2026 13 h 05 (l'agence) : après chaque action, le grand écran de validation, le même partout ; pas de grand écran = pas fini */
+        r.remove(); if(window.PFNAV) PFNAV.fait(null,PFTRANSMIS.nom(p.dataset.pour)+" le voit sur son accueil.",null,"✅ C'est noté : vous vous en occupez"); }
+      catch(x){ if(x&&x.attente){ p.textContent="⏳ En attente"; r.querySelector("span").textContent="⚠️ Cet ordinateur n'est pas relié à contact@ : l'autre agence ne le voit pas encore. Il partira tout seul dès qu'il sera relié."; }   /* 21/12 (audit, lot béton) */
+        else { p.disabled=false; p.textContent="✋ Je m'en occupe"; r.querySelector("span").textContent="⚠️ Pas noté : "+(window.PFLU?PFLU.dire(x):"réessayez"); } }
+      return; }
+    /* 22/12 (« Faire, pas valider ») : une heure changée sans fiche ni récap à refaire = l'avoir regardée suffit */
+    var lu=e.target.closest("[data-lu]"); if(lu){ vus[lu.dataset.lu]=lu.dataset.mod; try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){} return; }
+    var b=e.target.closest("[data-vu]"); if(!b) return; vus[b.dataset.vu]=b.dataset.mod;
+    try{ localStorage.setItem(VU,JSON.stringify(vus)); }catch(x){} b.closest("[data-id]").remove();
+    if(window.PFNAV) PFNAV.fait(null,"",null,"✅ C'est noté"); });
+  var Q=new URLSearchParams(location.search);
+  if(Q.has("demo")){ var m=new Date(Date.now()-36e5);   /* exemple : envoyé il y a une heure (jamais dans le futur) */
+    var dm=new Date(); dm.setDate(dm.getDate()+1); dm.setHours(9,30,0,0);
+    var hd=new Date(); hd.setDate(hd.getDate()+1); hd.setHours(14,0,0,0); var ha=new Date(hd.getTime()-36e5);
+    var HDEMO=window.PFHEURE?[{k:"heure",id:"h-demo",mod:m.toISOString(),refaire:true,renvoyer:true,f:{Title:"Louis EXEMPLE",Libelle:PFHEURE.LIB,Motif:PFHEURE.motif({type:"Crémation",avant:ha,apres:hd}),Par:"Alix",Quand:m.toISOString()}}]:[];
+    montrer((PFEQUIPE.est(MOI,"forbach")?[{k:"ret",id:"r-demo",mod:"1",p:{id:"demo",nom:"Marie MODÈLE",par:"Alix",pour:MOI,quand:m.toISOString()}}]:[]).concat(HDEMO).concat([{k:"plan",id:"p-demo2",mod:m.toISOString(),f:{Title:"Paul MODÈLE",TypeInter:"Crémation",Lieu:"Sarrebruck",Quand:dm.toISOString(),SaisiPar:"M. Modèle"}},{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"",Repos:"Forbach",Ceremonie:"Non",FamilleTel:"06 00 00 00 07",EnvoyePar:"M. Modèle"}}])); return; }
+  var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  /* 21/12/2026 : « posees » vivait dans le bloc d'« À faire aujourd'hui » (au-dessus) et était appelée ici : erreur silencieuse depuis le 16/12,
+     « Nouveau de Forbach » et « X a posé » ne s'affichaient jamais en vrai (seulement en exemples). Elle vit maintenant ici. */
+  /* 22/12 (« Faire, pas valider ») : la ligne « X a posé » part toute seule quand LA fiche de cette étape est sortie après coup (Journal, Etape FM),
+     ou quand la mission est passée. Fiche d'une autre étape, ou Journal illisible : la ligne reste (jamais de faux vert). */
+  var FICHE={"Mise en bière":/mise en bi|\bmeb\b/i,"Cérémonie":/c[ée]r[ée]monie/i,"Crémation":/cr[ée]ma/i,"Inhumation":/inhumation(?! d.urne)/i,"Inhumation d'urne":/urne/i,"Sortie de corps":/avant mise|sortie|lev[ée]e/i,"Avant mise en bière":/avant mise/i}, FM=[];
+  function faitSeul(it){ var f=it.fields||{}, q=new Date(f.Quand); if(!isNaN(q)){ if(!q.getHours()&&!q.getMinutes()) q.setHours(23,59); if(q<Date.now()) return true; }
+    return !!window.PFHEURE&&FM.some(function(j){ var m=String(j.Motif||""); if(f.TypeInter==="Mise en bière") m=m.replace(/avant mise en bi[èe]re/ig,""); return PFHEURE.cle(j.Title)===PFHEURE.cle(f.Title)&&Date.parse(j.Quand)>Date.parse(it.createdDateTime)&&FICHE[f.TypeInter]&&FICHE[f.TypeInter].test(m); }); }
+  var RATE=false;   /* 23/12 : une des listes n'a pas répondu (avant : silence) */
+  async function json(u,t){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
+  async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
+    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques)&$top=999", P=[];
+    while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
+    return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
+        return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&!faitSeul(it); })
+      .sort(function(x,y){ return Date.parse(y.createdDateTime)-Date.parse(x.createdDateTime); })
+      .map(function(it){ return {k:"plan",id:"p-"+it.id,mod:it.createdDateTime,f:it.fields}; }); }catch(e){ RATE=true; return []; } }
+  /* 21/12/2026 (l'agence, « une heure partout ») : une heure changée par quelqu'un d'autre (Planning, Info de dossier ; 3 derniers jours)
+     s'affiche ici, avec « Refaire la fiche » si la fiche de mission était déjà imprimée (lib/heure-partout.js) */
+  async function changees(t,depuis,test){ try{ if(!window.PFHEURE) return []; var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
+    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/"+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Par,Quand)&$top=999", J=[];
+    while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ J.push(it); }); u=j["@odata.nextLink"]; }
+    var F=J.map(function(it){ return it.fields||{}; }), vu={}; FM=F.filter(function(f){ return f.Etape==="FM"; });
+    return J.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.Par||"").toLowerCase();
+        return PFHEURE.lire(f)&&Date.parse(f.Quand||it.createdDateTime)>depuis&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
+      .sort(function(x,y){ return Date.parse(y.fields.Quand)-Date.parse(x.fields.Quand); })
+      .filter(function(it){ var c=PFHEURE.lire(it.fields), k=PFHEURE.cle(it.fields.Title)+"|"+c.type; if(vu[k]) return false; vu[k]=1; return true; })   // la dernière par défunt et par étape
+      .map(function(it){ var k=PFHEURE.cle(it.fields.Title);
+        var M=F.filter(function(f){ return PFHEURE.cle(f.Title)===k; }), rc=M.filter(function(f){ return f.Libelle==="Récap envoyé à la famille"||f.Libelle==="Obsèques : famille prévenue de la date"; }).map(function(f){ return Date.parse(f.Quand)||0; }).sort(function(a,b){ return a-b; }).pop()||0;
+        var q=Date.parse(it.fields.Quand), c=PFHEURE.lire(it.fields), refaire=!!PFHEURE.aRefaire(M), renvoyer=!!rc&&rc<q&&!M.some(function(f){ return /^(Mail|Lettre) à la famille : heure changée$/.test(f.Libelle||"")&&Date.parse(f.Quand)>q; });
+        /* 22/12 : fiche ressortie ou famille prévenue depuis, ou étape passée : c'est fait, la ligne part toute seule */
+        var fini=new Date(c.apres)<Date.now()||(!refaire&&!renvoyer&&(rc>q||M.some(function(f){ return f.Etape==="FM"&&Date.parse(f.Quand)>q; })));
+        return {fini:fini,k:"heure",id:"h-"+it.id,mod:it.fields.Quand,f:it.fields,refaire:refaire,renvoyer:renvoyer}; }).filter(function(x){ return !x.fini; }); }catch(e){ RATE=true; return []; } }
+  function go(){ (async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); APP=app; var a=app.getAllAccounts()[0]; if(!a) return;
+    RATE=false; var t=(await app.acquireTokenSilent({scopes:["Sites.Read.All"],account:a})).accessToken;
+    var depuis=Math.max(Date.now()-3*864e5,Date.parse(window.PFRAPPELS&&PFRAPPELS.ZERO||0)), test=Q.get("test"),   /* 21/12 15 h 32 : à zéro (lib/rappels.js ZERO) */ u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/InfoDossier/items?$expand=fields&$top=999", L=[];
+    while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ L.push(it); }); u=j["@odata.nextLink"]; }
+    var HC=await changees(t,depuis,test);   // 21/12 : les changements d'heure passent en premier
+    var PR=window.PFTRANSMIS?await PFTRANSMIS.prises(t,test).catch(function(){ return []; }):[];   // 21/12 : « ✋ Je m'en occupe » (Journal, Etape PRISE)
+    var RET=PR.filter(function(p){ return MOI&&p.pour===MOI&&p.par!==MOI&&Date.now()-Date.parse(p.quand)<864e5; }).map(function(p){ return {k:"ret",id:"r-"+p.id,mod:"1",p:p}; });
+    montrer(RET.concat(HC).concat(L.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""); return Date.parse(it.lastModifiedDateTime)>depuis && (function(p){ return p&&p!==MOI&&!PFEQUIPE.est(MOI,"forbach","fleurs")/* 21/12 (grand audit 🟠 5) : à chacun ses choses : les nouveaux dossiers à prendre ne vont pas à la fleuriste */&&(!window.PFTRANSMIS||PFTRANSMIS.TRANSMET.indexOf(p)>=0); })(String(f.EnvoyePar||"")) && (test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)) && !(window.PFTRANSMIS&&PFTRANSMIS.prise(PR,it.id,it.lastModifiedDateTime)); })
+      .sort(function(x,y){ return Date.parse(y.lastModifiedDateTime)-Date.parse(x.lastModifiedDateTime); })
+      .map(function(it){ return {id:String(it.id),mod:it.lastModifiedDateTime,f:it.fields}; })
+      .concat(await posees(t,depuis,test)))); if(window.PFLU) PFLU[RATE?"ko":"ok"]("fb");
+  }catch(e){ console.warn("nouveaux dossiers",e); if(window.PFLU) PFLU.ko("fb"); } })(); }
+  if(window.msal) go(); else { var s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; s.onload=go; document.head.appendChild(s); }
+  setInterval(function(){ if(!Q.has("demo")&&document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script src="lib/prevenir-familles.js"></script>
+<script>
+/* 21/12/2026 (l'agence : une famille mal prévenue pour la crémation) : « 💌 Familles à prévenir ». Une ligne par crémation des 8 prochains
+   jours dont le récap n'est pas parti, ou dont le 🔔 rappel n'est pas parti la veille. Le bouton ouvre la fenêtre déjà remplie
+   dans l'Info de dossier : l'équipe relit et clique « Envoyer ». La ligne s'en va toute seule quand c'est envoyé. Rien n'est lu si le poste n'est pas connecté. */
+(function(){ var box=document.getElementById("fp"); if(!box||!window.PFPREVENIR) return;
+  var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
+  var JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."], MC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function h(q){ return q.getHours()+" h"+(q.getMinutes()?" "+String(q.getMinutes()).padStart(2,"0"):""); }
+  function montrer(L){ var A=PFPREVENIR.aFaire(L);
+    box.innerHTML=A.map(function(x){ var rap=x.recap&&x.demain&&!x.rappel, q=x.quand;
+      var quand=(x.demain?"demain":JC[q.getDay()]+" "+q.getDate()+" "+MC[q.getMonth()])+" à "+h(q)+(x.lieu?" · "+x.lieu:"");
+      var lien="info-dossier/"+suite+"#defunt="+encodeURIComponent(x.nom)+(rap?"&rappel=1":"&recap=1");
+      return '<div data-cle="'+esc((rap?"rappel:":"recap:")+x.nom+"|"+q.toISOString())+'" data-lim="'+q.toISOString()+'"><i>'+(rap?"🔔":"💌")+'</i><div><b>'+esc(x.nom)+' : '+(rap?"rappel de demain à envoyer":x.renvoyer?"l'heure a changé, récap à renvoyer":"récap pas encore envoyé")+'</b><span>Crémation '+esc(quand)+'</span></div>'
+        +'<div class="ac"><a class="pr" href="'+esc(lien)+'">'+(rap?"🔔 Envoyer le rappel":x.renvoyer?"💌 Renvoyer le récap":"💌 Envoyer le récap")+'</a>'
+        +'<button type="button" data-fin data-nom="Famille déjà prévenue" data-prev="'+esc(x.nom)+'" data-jour="'+PFPREVENIR.jma(q)+'"'+(rap?' data-rap':'')+'>Famille déjà prévenue</button></div></div>'; }).join(""); }
+  /* 23/12 : dite de vive voix : même ligne au Journal que « ✓ Prévenue » de la page du défunt, la ligne part pour toute l'équipe */
+  var APP=null;
+  async function jeton(sc){ var a=APP&&APP.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
+    try{ return (await APP.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0) throw e; return (await APP.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
+  box.addEventListener("click",async function(e){ var b=e.target.closest("[data-prev]"); if(!b||!window.PFJOURNAL) return; var rap=b.dataset.rap!=null, nom=b.dataset.prev, L=b.closest("[data-cle]"); b.disabled=true;
+    var r=await PFJOURNAL.noter({nom:(Q.has("test")?"SUPPRIMER TEST ":"")+nom,etape:"OBS",etat:"Fait",libelle:rap?PFPREVENIR.RAP:PFPREVENIR.PREV,motif:"jour="+b.dataset.jour+(b.dataset.dit?";comment="+b.dataset.dit:"")},{jeton:jeton,unique:2});
+    if(!r.ok){ b.disabled=false; if(window.PFCONFIRME) PFCONFIRME.toast("Gardé sur ce poste : noté pour l'équipe dès le retour de la connexion"); return; }
+    if(L) L.remove(); if(window.PFCONFIRME) PFCONFIRME.toast("✓ Noté : famille prévenue"); if(APP) go(); });
+  if(Q.has("demo")){ var t=new Date(); t.setDate(t.getDate()+1); t.setHours(14,0,0,0); var u=new Date(); u.setDate(u.getDate()+3); u.setHours(10,30,0,0);
+    montrer([{nom:"Paul MODÈLE",quand:t,lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:u,lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]);
+    window.PFFAITS=[{nom:"Henri LAMBERT",quoi:"Crémation faite"},{nom:"Henri LAMBERT",quoi:"Porteurs déclarés"},{nom:"Claire MODÈLE",quoi:"Mise en bière faite"},{nom:"Claire MODÈLE",quoi:"Photo posée sur le cercueil"},{nom:"Jeanne MOREAU",quoi:"Bon de commande envoyé"}]; return; }
+  var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  function go(){ (async function(){ try{
+    var app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+    if(app.initialize) await app.initialize(); APP=app; var a=app.getAllAccounts()[0]; if(!a) return;
+    montrer(await PFPREVENIR.lire({test:Q.has("test"),jeton:async function(sc){ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }})); if(window.PFLU) PFLU.ok("fp");
+  }catch(e){ console.warn("familles à prévenir",e); if(window.PFLU) PFLU.ko("fp"); } })(); }
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script src="lib/doublons-planning.js"></script>
+<script>
+/* 21/12/2026 (l'agence : « faut faire une alerte doublon ») : 🔁 « 2 crémations pour … » / 👥 « 2 défunts qui se ressemblent »
+   dans le centre de notifications. Lu seulement si ce poste est déjà connecté à contact@ (rien n'est demandé). */
+(function(){ var box=document.getElementById("fbDbl"); if(!box||!window.PFDBL) return;
+  var Q=new URLSearchParams(location.search), demo=Q.has("demo"), test=Q.has("test")?(Q.get("test")||"1"):"";
+  var par=function(){ var p=window.PFQUI&&PFQUI.get&&PFQUI.get(); return PFEQUIPE.nom(p)||p||"Accueil"; };
+  if(demo){ var j=function(n,h,m){ var d=new Date(); d.setDate(d.getDate()+n); d.setHours(h,m||0,0,0); return d.toISOString(); };
+    PFDBL.monter({box:box,demo:true,par:par,lire:async function(){ return [
+      {id:"d1",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(1,10,30),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Info de dossier"},
+      {id:"d2",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(1,0),Lieu:"Saint-Avold",Statut:"Prévu",SaisiPar:"Alix"},
+      {id:"d3",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(-4,0),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Fiche de mission"},
+      {id:"d4",Title:"Odile Rose EXEMPLE",TypeInter:"Crémation",Quand:j(2,11),Lieu:"Sarrebruck",Statut:"Prévu",Source:"Fiche de mission"},
+      {id:"d5",Title:"Claire Rose EXEMPLE",TypeInter:"Crémation",Quand:j(2,11),Lieu:"Sarrebruck",Statut:"Prévu",Source:"Info de dossier"},
+      {id:"d6",Title:"Claire Rose EXEMPLE",TypeInter:"Mise en bière",Quand:j(2,8,30),Lieu:"Behren",Statut:"Prévu",Source:"Info de dossier"}]; }});
+    return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  var app=null, m=null;
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté"); return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+  async function lire(){ var t=await jeton(["Sites.Read.All"]), L=[], u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar)&$top=999";
+    while(u){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); var j=await r.json(); (j.value||[]).forEach(function(it){ var f=it.fields||{}; f.id=it.id; L.push(f); }); u=j["@odata.nextLink"]; }
+    return L; }
+  function go(){ if(m) m.charger(); else m=PFDBL.monter({box:box,test:test,par:par,jeton:jeton,lire:lire}); }
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script src="lib/encaissements.js"></script><script src="lib/rappels.js"></script><script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/obseques-controle.js"></script>
+<script>
+/* 21/12/2026 (l'agence : « plus aucun mail, plus aucun mail de rappel, tout passe par l'application, coché fait, par les profils ») :
+   📌 rappels de l'équipe (remplacent To Do et les rappels Outlook), 💶 acomptes arrivés à J+28, 📰 BAT à valider, 📬 mails sans
+   réponse (remplacent le Point du jour et les alertes par mail). Lu seulement si ce poste est déjà connecté à contact@. */
+(function(){ var box=document.getElementById("fbRap"); if(!box||!window.PFRAPPELS) return;
+  var Q=new URLSearchParams(location.search), plus=document.getElementById("rapPlus");
+  var bo=document.getElementById("fbObs"), mo=null;
+  if(Q.has("demo")){ PFRAPPELS.monter({box:box,plus:plus,demo:true}); if(bo&&window.PFOBS) PFOBS.monter({box:bo,demo:true}); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  var app=null, m=null;
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté"); 
+    try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+    catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }   /* 23/12 : « Qui l'a fait ? » écrit au Planning */
+  function go(){ if(m) m.charger(); else m=PFRAPPELS.monter({box:box,plus:plus,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton});
+    if(bo&&window.PFOBS){ if(mo) mo.charger(); else mo=PFOBS.monter({box:bo,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton}); } }
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-inscrite.js"></script>
+<script>
+/* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
+   Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
+   Lu seulement si ce poste est déjà connecté ; la fenêtre Microsoft ne s'ouvre qu'au clic. */
+(function(){ var bm=document.getElementById("fbMot"), ba=document.getElementById("fbMai"); if(!bm||!window.PFMOTS||!window.PFMAIRIE) return;
+  var Q=new URLSearchParams(location.search), demo=Q.has("demo"), test=Q.has("test")?(Q.get("test")||"1"):"", moi=""; try{ moi=localStorage.getItem("pfb_par")||""; }catch(e){}
+  var N=function(k){ return k&&window.PFTRANSMIS?PFTRANSMIS.nom(k):k; }, app=null, M=null, A=null, O=null, U=null, mai=!PFEQUIPE.est(moi,"forbach","fleurs");
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
+    try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+    catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
+  function go(){ if(M) M.charger(); else M=PFMOTS.monter({box:bm,demo:demo,test:test,jeton:jeton,nomDe:N});
+    if(O) O.charger(); else if(window.PFOUBLI) O=PFOUBLI.monter({box:document.getElementById("fbOub"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 22/12 : rien ne s'oublie */
+    if(U) U.charger(); else if(window.PFPETIT) U=PFPETIT.monter({box:document.getElementById("petit"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 23/12 : une petite chose par jour */
+    if(window.PFURNEAUTO&&window.PFAPPELS&&!demo) PFURNEAUTO.inscrire({test:test,jeton:jeton,qui:moi}).then(function(n){ if(n&&U) U.charger(); });   /* 22/12 : crémation passée = urne au tableau, sans rien saisir */
+    if(!mai) return; if(A) A.charger(); else A=PFMAIRIE.monter({box:ba,demo:demo,test:test,jeton:jeton}); }
+  if(demo){ window.addEventListener("load",go); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  window.addEventListener("load",function(){ if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]'); if(s) s.addEventListener("load",go); } });
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal) go(); },180000);
+})();
+</script>
+
+<script src="lib/epreuve.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mail-refuse.js"></script>
+<script>
+/* 21/12/2026 (l'agence : « que les familles soient bien au courant… qu'on se rappelle qu'on doit leur envoyer les choses… pour qu'on ait
+   les preuves ») : ✉️ une ligne par famille à prévenir (urne, rendez-vous de l'urne, gravure, médaillon, travaux, ébauche), mail
+   prérempli, relu et envoyé en 1 clic depuis contact@, trace au Journal. Lu seulement si ce poste est déjà connecté. */
+(function(){ var box=document.getElementById("fbFam"); if(!box||!window.PFMAILSFAM) return;
+  var Q=new URLSearchParams(location.search), qui=""; try{ qui=localStorage.getItem("pfb_par")||""; }catch(e){}
+  if(Q.has("demo")){ PFMAILSFAM.monter({box:box,demo:true,qui:qui}); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  var app=null, m=null;
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
+    try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+    catch(e){ if(sc.indexOf("Mail.Send")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }   /* Mail.Send : une seule fenêtre Microsoft la 1re fois, au clic sur Envoyer */
+  function go(){ if(m) m.charger(); else m=PFMAILSFAM.monter({box:box,test:Q.has("test"),jeton:jeton,qui:qui}); }
+  if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
+    if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
+    s.addEventListener("load",go); }
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal&&!document.getElementById("pfmf")) go(); },180000);
+})();
+</script>
+
+<script src="lib/sarrebruck.js"></script>
+<script>
+/* 22/12/2026 (l'agence, maquette validée 8 h 52) : 📨 le bon nom à Sarrebruck, chez ceux qui font les dossiers (comme la mairie).
+   Lu seulement si ce poste est déjà connecté ; la fenêtre Microsoft ne s'ouvre qu'au clic. */
+(function(){ var box=document.getElementById("fbSbr"), moi=""; try{ moi=localStorage.getItem("pfb_par")||""; }catch(e){}
+  if(!box||!window.PFSBR||PFEQUIPE.est(moi,"forbach","fleurs")) return;
+  var Q=new URLSearchParams(location.search), app=null, m=null;
+  if(Q.has("demo")){ window.addEventListener("load",function(){ PFSBR.monter({box:box,demo:true}); }); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
+    try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+    catch(e){ if(!/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
+  function go(){ if(m) m.charger(); else m=PFSBR.monter({box:box,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton}); }
+  window.addEventListener("load",function(){ if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]'); if(s) s.addEventListener("load",go); } });
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal&&!document.getElementById("pfsb")) go(); },180000);
+})();
+</script>
+
+<script>
+/* 21/12/2026 (accueil C) : sur ordinateur, toutes les boîtes de notifications (.fb de la colonne du défunt) vont dans la carte
+   « À faire aujourd'hui » ; sur téléphone/tablette elles reprennent leur place sous la case du défunt (rien ne change). */
+(function(){ var N=document.getElementById("afN"), porte=document.querySelector(".haut .porte"); if(!N||!porte) return;
+  var mq=window.matchMedia("(min-width:1180px)"), ici=porte.parentNode;
+  function placer(){ var L=[].slice.call(document.querySelectorAll(".haut .fb"));
+    if(mq.matches) L.forEach(function(b){ if(b.parentNode!==N) N.appendChild(b); });
+    else { var apres=porte; L.forEach(function(b){ if(b.parentNode!==ici){ ici.insertBefore(b,apres.nextSibling); } apres=b; }); } }
+  placer(); if(mq.addEventListener) mq.addEventListener("change",placer); else mq.addListener(placer);
+  document.addEventListener("DOMContentLoaded",placer); })();
+</script>
+<script src="lib/plus-tard.js"></script><script src="lib/a-faire-jeu.js"></script><!-- 22/12 : « Faire, pas valider » ; la fenêtre « 🔔 Du nouveau » (« C'est vu ») est retirée -->
+</body>
+</html>

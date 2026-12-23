@@ -1,0 +1,20 @@
+# Contrôle avant mise en service (21/12/2026) : chaque proposition (PR) ouvre les pages principales
+# comme un vrai poste de l'agence (ordinateur + iPhone) et échoue si une page plante
+# ou si l'accueil perd « Obsèques en cours » / « Nouveau défunt ». Rien n'est envoyé.
+name: Contrôle des pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node controle/aucun-nom.js   # dépôt public : aucun vrai nom (23/12/2026)
+      - run: npm install --no-save playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node controle/pages-sans-erreur.js

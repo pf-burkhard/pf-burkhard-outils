@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acomptes – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<!-- 16/12/2026 (besoins 3 et 7, 2e passe) : suit la maquette validée le 14/12 (10-encaissements.html).
+     16/12/2026 (« branche les encaissements ») : en service, la page lit et écrit la liste SharePoint « Encaissements »
+     (compte contact@, Microsoft Graph) et note chaque encaissement au « Journal dossiers ». ?demo : exemples, rien n'est écrit.
+     ?test=… : lignes « SUPPRIMER TEST … » seulement.
+     22/12/2026 (l'agence) : ACOMPTES SEULEMENT ; un chèque va au coffre ou à la banque, au choix à chaque fois. Les règlements,
+     les bordereaux et le solde restent dans AVA. La page s'appelle « Acomptes » ; son adresse n'a pas changé.
+     Les règles et les blocages sont dans ../lib/encaissements.js. Aucun rouge, aucun noir en aplat. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:880px;margin:0 auto;padding:18px 24px 56px}
+a{color:#0071e3}
+.haut{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:4px 0 14px}
+.home{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;min-height:44px;border-radius:10px;background:#fff;color:#0071e3;border:1px solid #cfe3fb;font-size:15px;font-weight:700;text-decoration:none}
+.top{display:inline-flex;align-items:center;min-height:44px;color:#0071e3;text-decoration:none;font-weight:600;font-size:16px;padding:6px 2px}
+.pfEye{display:block;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px 2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+h2{margin:30px 2px 10px;font-size:20px;font-weight:700}
+.s{margin:6px 2px 18px;color:#6e6e73;font-size:17px}
+.card{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.demo{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff8e1;color:#6b5200;font-size:15px;font-weight:600}
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 20px;min-height:64px;text-decoration:none;color:#1d1d1f;border-top:1px solid #f0f0f2}
+.row:first-child{border-top:0}.row:hover{background:#f5f9ff}
+.rn{min-width:0;flex:1 1 auto}.rn b{display:block;font-size:19px;font-weight:700}.rn span{display:block;font-size:14px;color:#6e6e73;margin-top:1px}
+.row em{font-style:normal;color:#c7c7cc;font-size:24px;line-height:1}
+.traine{background:#fff4e5}.traine h2{color:#8a4b00}
+.trainebox{border-radius:24px;background:#fff4e5;overflow:hidden}.trainebox .row{border-color:#f7dfbf}.trainebox .row:hover{background:#ffedd2}
+.vide{padding:18px 22px;color:#6e6e73;font-size:16px}
+details.sold summary{cursor:pointer;list-style:none;margin:30px 2px 10px;font-size:20px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+details.sold summary::-webkit-details-marker{display:none}details.sold summary span{color:#6e6e73;font-weight:500;font-size:15px}
+/* le dossier ouvert */
+.tot{padding:20px 22px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.4px}
+.tot small{display:block;color:#6e6e73;font-size:15px;margin-top:4px}
+.lig{display:flex;align-items:baseline;gap:12px;padding:12px 22px;border-top:1px solid #f0f0f2}
+.lig b{font-size:17px;font-weight:600}.lig span{color:#6e6e73;font-size:15px}.lig .m{margin-left:auto;font-weight:700;white-space:nowrap}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:50px;font:inherit;font-size:17px;font-weight:700;border-radius:14px;padding:12px 20px;cursor:pointer;border:1.5px solid #0071e3;background:#fff;color:#0071e3}
+.btn.p{background:#0071e3;color:#fff}.btn:disabled{background:#e8e8ed;border-color:#e8e8ed;color:#86868b;cursor:not-allowed}
+.form{padding:18px 22px;margin-top:14px}
+.form label{display:block;font-size:15px;font-weight:700;margin:12px 0 6px 2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;font:inherit;font-size:16px;font-weight:600;border-radius:12px;padding:9px 16px;cursor:pointer;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f}
+.seg button[aria-pressed="true"]{border-color:#0071e3;background:#eaf3ff;color:#0058b0}
+.form input{font:inherit;font-size:20px;font-weight:600;border:1.5px solid #d2d2d7;border-radius:12px;padding:10px 14px;min-height:50px;width:100%;max-width:280px;background:#fff;color:#1d1d1f}
+.form input.lib{max-width:420px}
+.form input:focus,.btn:focus-visible,.seg button:focus-visible,.row:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:1px}
+.alerte{margin-top:14px;padding:12px 16px;border-radius:14px;background:#fff4e5;color:#8a4b00;font-size:16px;font-weight:600}
+.ok{margin-top:14px;padding:12px 16px;border-radius:14px;background:#e9f7ed;color:#187a33;font-size:16px;font-weight:600}
+.debs{padding:4px 22px 6px}
+.note{margin:18px 2px 0;color:#6e6e73;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 6px}
+.kpi{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.kpi b{display:block;font-size:30px;line-height:1.15;font-weight:700}.kpi span{color:#6e6e73;font-size:14px}.kpi.o{background:#fff4e5}.kpi.o b,.kpi.o span{color:#8a4b00}
+.rg{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:13px 20px;border-top:1px solid #f0f0f2}.rg:first-child{border-top:0}
+.rg .rn{flex:1 1 200px}.rg .m{font-weight:700;white-space:nowrap}
+.lab2{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;color:#8a4b00;background:#fff4e5}.lab2.p{color:#187a33;background:#e9f7ed}
+.sbtn{min-height:44px;font:inherit;font-size:15px;font-weight:700;border-radius:12px;padding:9px 14px;cursor:pointer;border:1.5px solid #cfe3fb;background:#fff;color:#0071e3}.sbtn.p{background:#0071e3;border-color:#0071e3;color:#fff}
+.aco{padding:18px 22px;border-top:1px solid #f0f0f2}.aco:first-child{border-top:0}.aco .mt{font-size:28px;font-weight:700;letter-spacing:-.3px;margin:8px 0 2px}.aco small{display:block;color:#6e6e73;font-size:15px}
+.aco .q{margin:14px 0 0;font-weight:700}.aco .act{margin-top:12px}.aco details{margin-top:8px}.aco summary,.form summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0071e3;font-weight:600;font-size:16px}
+.aco details .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0}.aco input{font:inherit;font-size:17px;border:1.5px solid #d2d2d7;border-radius:12px;padding:8px 12px;min-height:44px;background:#fff;color:#1d1d1f;max-width:180px}
+#recu{display:none}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body>*{display:none!important}body>#recu{display:block!important;color:#000;font:12.5pt/1.45 Arial,sans-serif}
+ #recu .ex{height:132mm;padding:6mm 2mm;box-sizing:border-box;overflow:hidden}#recu .ex+.ex{border-top:1px dashed #000}#recu h2{margin:6mm 0 4mm;font-size:21pt}#recu .so{font-size:26pt;font-weight:700;margin:3mm 0}#recu p{margin:1.5mm 0}#recu .tt{display:flex;justify-content:space-between;font-size:10.5pt}#recu .sg{display:flex;gap:10mm;margin-top:8mm}#recu .sg div{flex:1;border:1px solid #000;border-radius:2mm;height:24mm;padding:2mm 3mm;font-size:10.5pt}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:24px}#zA .row{flex-wrap:wrap;gap:6px 10px;position:relative;padding-right:40px}#zA .rn{flex:1 1 100%}#zA .row em{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.aco{padding:16px}.aco .act .btn{flex:1 1 100%}}
+[hidden]{display:none!important}.encSt.ok{margin:0;padding:4px 10px;font-size:13px}
+@media(max-width:700px){main{padding:12px 14px 44px}h1{font-size:30px}.row{padding:14px 16px}.lig{padding:12px 16px;flex-wrap:wrap}.tot,.form{padding:16px}.debs{padding:2px 16px 4px}.big{font-size:30px}}
+</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body>
+<main>
+<nav class="haut"><a class="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" id="retour" href="#" hidden>‹ Tous les acomptes</a></nav>
+<div id="bandeau"></div>
+<small class="pfEye">Pompes Funèbres BURKHARD</small>
+
+<!-- ============ Vue 1 : la maquette validée du 14/12 ============ -->
+<section id="vA" hidden>
+ <h1>Acomptes</h1>
+ <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
+ <div class="kpis" id="kpis"></div>
+ <div id="zJ"></div>
+ <div id="zN"></div>
+ <h2>⏳ Au coffre</h2>
+ <div class="card list" id="zG"></div>
+ <h2>Dossiers</h2>
+ <div class="card list" id="zA"></div>
+</section>
+
+<!-- ============ Vue 2 : un défunt ============ -->
+<section id="vB" hidden>
+ <h1 id="bN"></h1>
+ <p class="s" id="bS"></p>
+ <div class="act"><button type="button" class="btn p" id="plusE">＋ Acompte</button></div>
+ <div class="card form" id="fE" hidden>
+  <div id="zAg" hidden><label>Agence</label><div class="seg" id="sAg"><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div>
+  <label>Reçu en</label><div class="seg" id="sM"><button type="button" data-v="Chèque">Chèque</button><button type="button" data-v="Espèces">Espèces</button><button type="button" data-v="CB">Carte</button><button type="button" data-v="Virement">Virement</button></div>
+  <label for="eM">Montant (€)</label><input id="eM" type="text" inputmode="decimal" autocomplete="off">
+  <div id="zOu"><label>Où va le chèque ?</label><div class="seg" id="sO"><button type="button" data-v="coffre">🔒 Au coffre</button><button type="button" data-v="banque">🏦 À la banque</button></div></div>
+  <div class="s" id="eI" style="margin:12px 2px 0;font-size:15px" hidden></div>
+  <details id="eP"><summary>N° de chèque, autre date</summary>
+   <div id="zCh"><label for="eN">N° de chèque</label><input id="eN" inputmode="numeric" autocomplete="off"><label for="eB">Banque</label><input class="lib" id="eB" autocomplete="off"></div>
+   <label for="eD">Reçu le</label><input id="eD" type="date"></details>
+  <div class="alerte" id="eA" hidden></div>
+  <div class="act"><button type="button" class="btn" id="eNo">Annuler</button><button type="button" class="btn p" id="eOk" disabled>Enregistrer</button></div>
+ </div>
+ <div class="ok" id="bOk" hidden></div>
+ <div class="alerte" id="bKo" hidden></div>
+ <h2>Acomptes</h2>
+ <div class="card list" id="bAc"></div>
+ <div id="zPa" hidden><h2>Anciens paiements notés</h2><p class="s" style="margin:0 2px 10px;font-size:15px">Les règlements se suivent dans AVA.</p><div class="card list" id="bPa"></div></div>
+ <h2>À refacturer</h2>
+ <div class="card debs" id="bDeb"></div>
+ <div class="act"><button type="button" class="btn" id="plusD">＋ Débours</button></div>
+ <div class="card form" id="fD" hidden>
+  <label>Quoi</label><div class="seg" id="sD"><button type="button">Crémation</button><button type="button">Avis dans le journal</button><button type="button">Taxe de la mairie</button><button type="button">Fleurs</button><button type="button">Porteurs extérieurs</button></div>
+  <input class="lib" id="dL" placeholder="ou tapez le libellé" style="margin-top:10px">
+  <label for="dM">Montant avancé (€)</label><input id="dM" type="number" inputmode="decimal" min="0" step="0.01">
+  <label for="dF">Fournisseur</label><input class="lib" id="dF" placeholder="ex. Crématorium de Sarrebruck">
+  <div class="alerte" id="dA" hidden></div>
+  <div class="act"><button type="button" class="btn" id="dNo">Annuler</button><button type="button" class="btn p" id="dOk">Ajouter</button></div>
+ </div>
+</section>
+</main>
+<div id="recu" aria-hidden="true"></div>
+<script src="../lib/encaissements.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test"), E=PFENC, esc=E.esc, eur=E.eur;
+E.style();
+let L=DEMO?E.lire({demo:true}):[], CUR=null, F={mode:"",ou:"",agence:""}, PRET=DEMO, OCC=false;
+/* En service (16/12/2026) : la liste SharePoint « Encaissements », lue et écrite avec le compte contact@ (lib/encaissements.js).
+   Tant qu'elle n'est pas lue, rien ne s'affiche : une liste illisible n'est jamais une liste vide. */
+function bandeau(h){ $("bandeau").innerHTML=h||""; }
+if(DEMO) bandeau('<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet.</div>');
+async function connecter(interactive){
+  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture des acomptes…</div>'); $("vA").hidden=true; $("vB").hidden=true;
+  try{ L=await E.charger({test:TEST,interactive}); PRET=true;
+    bandeau(TEST?'<div class="demo">🧪 Mode test : les lignes notées ici commencent par « SUPPRIMER TEST » et seules celles-là sont lues. Aucun mail ne part.</div>':"");
+    route(); }
+  catch(e){ const co=!!(e&&e.connexion)||/interaction_required|login_required|no_account|pas connecté/i.test(String(e&&(e.errorCode||e.message)||e));
+    bandeau(`<div class="alerte" style="margin:0 0 14px">${co?"Connectez-vous avec le compte contact@ pour lire et noter les acomptes.":"Les acomptes n'ont pas pu être lus : rien n'est affiché pour ne pas vous tromper. "+esc(String(e&&e.message||e).slice(0,140))}</div>`
+      +`<div class="act" style="margin:0 0 14px"><button type="button" class="btn p" id="cnx">${co?"Se connecter (contact@)":"Réessayer"}</button></div>`);
+    $("cnx").onclick=()=>connecter(true); } }
+const lienD=x=>"#defunt="+encodeURIComponent(x.nom), moyen=m=>m==="CB"?"Carte":m;
+const chq=e=>e.mode==="Chèque"?`chèque ${e.num||"sans n°"}${e.banque?" · "+e.banque:""}`:moyen(e.mode).toLowerCase();
+/* une écriture à la fois : les boutons attendent la réponse, l'erreur se dit en orange */
+async function une(fn){ if(OCC) return null; OCC=true; document.body.style.cursor="progress"; try{ return await fn(); } finally{ OCC=false; document.body.style.cursor=""; } }
+function alerteListe(t){ $("zErr").textContent=t||""; $("zErr").hidden=!t; }
+
+/* ---------- un acompte et ses gestes : le même bloc dans la liste (à trancher, à noter) et dans le dossier ---------- */
+const ouEst=e=>e.etat==="garde"?(E.arrive(e)?['or','🔔 28 jours passés']:['run','🔒 Au coffre']):e.etat==="depose"?(E.aNoter(e)?['or','À noter dans AVA']:['ok','✓ Noté dans AVA']):e.etat==="rendu"?['ok','✓ Rendu à la famille']:e.etat==="detruit"?['inf','Détruit']:['inf','Rejeté'];
+/* 23/12 (l'agence : « dans combien de temps il faut les relancer ») */
+const dans=iso=>{ const [a,m,j]=String(iso||"").slice(0,10).split("-").map(Number), d=new Date(), n=Math.round((Date.UTC(a,m-1,j)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return n>1?"dans "+n+" jours, ":n===1?"demain, ":""; };
+const quand=e=>[chq(e),"reçu le "+E.dTxt(e.date),e.etat==="garde"?(e.facture?"facture du "+E.dTxt(e.facture)+", ":"")+"à trancher "+dans(E.echeance(e))+"le "+E.dTxt(E.echeance(e)):""].filter(Boolean).join(" · ");
+function acompte(x,e,liste){ const o=ouEst(e), d=`data-x="${esc(x.nom)}" data-e="${esc(e.id)}"`, b=(v,t,p)=>`<button type="button" class="btn${p?" p":""}" data-fin="${v}" ${d}>${t}</button>`;
+  return `<div class="aco">${liste?`<a href="${lienD(x)}" style="display:block;font-size:19px;font-weight:700;color:#1d1d1f;text-decoration:none;margin-bottom:8px">${esc(x.nom)} ›</a>`:""}<span class="encSt ${o[0]}">${o[1]}</span><div class="mt">${eur(e.montant)}</div><small>${esc(quand(e))}</small>`
+   +(e.etat==="garde"?`<p class="q">La facture est réglée ?</p><div class="act">${b("rendu","Oui, chèque rendu")}${b("depose","Non, chèque déposé")}</div>`
+      +`<details><summary>Autre cas</summary><div class="in"><label>Facture du <input type="date" data-fac max="${E.jIso(0)}"></label><button type="button" class="sbtn" data-dfac ${d}>28 jours à partir de là</button></div><div class="in"><button type="button" class="sbtn" data-fin="detruit" ${d}>Détruit, avec accord écrit</button></div></details>`
+     :E.aNoter(e)?`<div class="act"><button type="button" class="btn p" data-ava ${d}>C'est noté dans AVA</button></div>`:"")
+   +(liste?"":`<div class="act"><button type="button" class="sbtn" data-recu ${d}>🖨️ Reçu</button></div>`)+`</div>`; }
+/* suite(résultat, mot) : redessine puis dit ce qui s'est passé */
+function gestes(el,suite){ const q=(s,f)=>el.querySelectorAll(s).forEach(b=>b.onclick=()=>une(async()=>{ const x=CUR&&CUR.nom===b.dataset.x?CUR:E.trouver(L,b.dataset.x); b.disabled=true; await f(b,x); }));
+  q("[data-fin]",async(b,x)=>suite(await E.finAcompte(x,b.dataset.e,b.dataset.fin),{rendu:"Chèque rendu.",depose:"Chèque déposé. Il reste à le noter dans AVA.",detruit:"Chèque détruit."}[b.dataset.fin]));
+  q("[data-ava]",async(b,x)=>suite(await E.noteAva(x,b.dataset.e),"Noté dans AVA."));
+  q("[data-dfac]",async(b,x)=>{ let v=b.closest(".in").querySelector("[data-fac]").value; const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) v=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"); suite(await E.dateFacture(x,b.dataset.e,v),"Date de facture notée."); });
+  el.querySelectorAll("[data-recu]").forEach(b=>b.onclick=()=>recu(CUR,CUR.enc.find(e=>e.id===b.dataset.e))); }
+
+/* ---------- vue 1 : ce qui attend un geste, puis le coffre ---------- */
+function liste(){ const A=L.filter(x=>x.enc.length||x.deb.length).map(x=>({x,s:E.etat(x)})), G=[], J=[], N=[];
+  A.forEach(a=>{ a.s.gardes.forEach(e=>G.push({x:a.x,e})); a.s.arrives.forEach(e=>J.push({x:a.x,e})); a.s.noter.forEach(e=>N.push({x:a.x,e})); });
+  const ouv=A.reduce((t,a)=>t+a.s.ouverts.length,0), k=(n,t,o)=>`<div class="kpi${o&&n?" o":""}"><b>${n}</b><span>${t}</span></div>`;
+  $("kpis").innerHTML=k(J.length,"🔔 À trancher",1)+k(N.length,"À noter dans AVA",1)+k(G.length,"🔒 Au coffre")+k(ouv,"🧾 Débours à trancher");
+  const bloc=(t,l)=>l.length?`<h2>${t}</h2><div class="card list">${l.map(({x,e})=>acompte(x,e,true)).join("")}</div>`:"";
+  $("zJ").innerHTML=bloc("🔔 À trancher",J); $("zN").innerHTML=bloc("À noter dans AVA",N);
+  $("zG").innerHTML=G.length?G.sort((a,b)=>E.echeance(a.e)<E.echeance(b.e)?-1:1).map(({x,e})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(quand(e))}</span></span><b style="white-space:nowrap">${eur(e.montant)}</b><em aria-hidden="true">›</em></a>`).join(""):`<div class="vide">Aucun chèque au coffre.</div>`;
+  $("zA").innerHTML=A.length?A.map(({x,s})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(x.agence||"Agence ?")} · ${esc(E.resume(x,s))}</span></span>${E.pastille(s)}<em aria-hidden="true">›</em></a>`).join("")
+   :`<div class="vide">Rien de noté pour l'instant : un acompte se note depuis la page du défunt.</div>`;
+  gestes($("vA"),(r,mot)=>{ liste(); alerteListe(r.ok?(r.msg?mot+r.msg:""):r.msg); }); }
+
+/* ---------- vue 2 : un défunt ---------- */
+function dossier(){ const x=CUR, s=E.etat(x);
+  $("bN").textContent=x.nom; document.title=x.nom+" – Acomptes – Pompes Funèbres BURKHARD";
+  $("bS").innerHTML=E.pastille(s)+" <span style='margin-left:6px'>"+esc((x.agence||"Agence à choisir")+(x.domicile?` · contrat signé à domicile le ${E.dTxt(x.domicile)}`:""))+"</span>";
+  const ac=x.enc.filter(e=>e.type==="Acompte"), pa=x.enc.filter(e=>e.type==="Paiement");
+  $("bAc").innerHTML=ac.length?ac.map(e=>acompte(x,e)).join(""):`<div class="vide">Aucun acompte.</div>`;
+  gestes($("bAc"),(r,mot)=>{ dossier(); if(!r.ok) alerte(r.msg); else if(!r.msg&&window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,mot,null,"✅ C'est fait"); else dire(mot+(r.msg||"")); });   /* 23/12 : venu de « À faire » : on y revient */
+  $("zPa").hidden=!pa.length; $("bPa").innerHTML=pa.map(e=>`<div class="lig"><b>${esc(moyen(e.mode))}</b><span>${esc(chq(e))} · ${E.dTxt(e.date)}</span><span class="m">${eur(e.montant)}</span></div>`).join("");
+  $("bDeb").innerHTML=x.deb.length?E.htmlDebours(x):`<div class="vide" style="padding:16px 0">Aucun débours avancé pour la famille.</div>`;
+  E.lier($("bDeb"),x,r=>{ dossier(); if(r&&!r.ok) alerte(r.msg); else dire("Noté."+(r&&r.msg||"")); }); }
+/* 🖨️ Reçu : une A4 noir et blanc, deux moitiés (famille, agence) ; la moitié agence garde la signature du jour où le chèque est rendu */
+function recu(x,e){ const j=e.date.split("-").reverse().join("/"), F=x.agence==="Forbach", garde=e.mode==="Chèque"&&(e.etat==="garde"||e.etat==="rendu");
+  const ex=(t,ag)=>`<div class="ex"><div class="tt"><b>PF BURKHARD<br>${F?"35 rue Sainte-Croix, 57600 Forbach":"15 rue d'Etzling, 57460 Behren-lès-Forbach"}<br>03 87 87 00 21</b><span>${t}</span></div><h2>Reçu d'acompte</h2><p>Obsèques de <b>${esc(x.nom)}</b></p><p class="so">${eur(e.montant)}</p>`
+   +`<p>Reçu le ${j}, ${e.mode==="Chèque"?"par chèque"+(e.num?" n° "+esc(e.num):"")+(e.banque?", "+esc(e.banque):""):e.mode==="Espèces"?"en espèces":e.mode==="CB"?"par carte":"par virement"}.</p><p>Ce reçu ne remplace pas la facture.</p>`
+   +`<div class="sg"><div>Pour l'agence</div><div>${ag&&garde?"Chèque rendu le :<br>Signature de la famille :":"Signature de la famille"}</div></div></div>`;
+  $("recu").innerHTML=ex("Exemplaire famille")+ex("Exemplaire agence",true); window.print(); }
+function dire(t){ $("bOk").textContent=t; $("bOk").hidden=!t; $("bKo").hidden=true; }
+function alerte(t){ $("bKo").textContent=t; $("bKo").hidden=!t; $("bOk").hidden=true; }
+
+/* ＋ Acompte : le moyen, le montant, et pour un chèque où il va (rien n'est choisi d'avance). Les 2 blocages s'affichent en orange. */
+function seg(id,v){ $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v||b.textContent)===v))); }
+const montant=()=>{ const t=$("eM").value.replace(/[\s€]/g,"").replace(",","."); return /^\d+(\.\d{1,2})?$/.test(t)?+t:0; };
+function verifier(){ const m=montant(), ch=F.mode==="Chèque", b=CUR?E.blocage(CUR,F.mode,m):"", i=F.mode==="Espèces"?"1 000 € au plus par dossier, espèces déjà notées dans AVA comprises.":ch&&F.ou==="coffre"?"À trancher dans 28 jours.":"";
+  $("zCh").hidden=!ch; $("zOu").hidden=!ch; $("eI").textContent=i; $("eI").hidden=!i||!!b;
+  $("eA").textContent=b; $("eA").hidden=!b; $("eOk").disabled=!!b||!F.mode||!(m>0)||(ch&&!F.ou)||(!$("zAg").hidden&&!F.agence); }
+$("plusE").onclick=()=>{ dire(""); F={mode:"Chèque",ou:"",agence:""}; seg("sM","Chèque"); seg("sO",""); seg("sAg",""); ["eM","eN","eB"].forEach(i=>$(i).value=""); $("eD").value=E.jIso(0); $("eP").open=false;
+  $("zAg").hidden=!!(CUR&&CUR.agence); $("fE").hidden=false; verifier(); $("fE").scrollIntoView({block:"nearest"}); };
+[["sM","mode"],["sO","ou"],["sAg","agence"]].forEach(([id,k])=>$(id).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; F[k]=b.dataset.v; seg(id,F[k]); verifier(); });
+$("eM").oninput=verifier;
+$("eNo").onclick=()=>{ $("fE").hidden=true; };
+$("eOk").onclick=()=>une(async()=>{ const mt=montant(), g=F.mode==="Chèque"&&F.ou==="coffre"; let d=$("eD").value; const m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) d=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  $("eOk").disabled=true; $("eOk").textContent="Enregistrement…";
+  const r=await E.ajouterEnc(CUR,{montant:mt,mode:F.mode,ou:F.ou,date:d,num:$("eN").value,banque:$("eB").value,agence:F.agence});
+  $("eOk").textContent="Enregistrer";
+  if(!r.ok){ verifier(); $("eA").textContent=r.msg; $("eA").hidden=false; return; }   // verifier() d'abord, sinon il efface le message (audit 16/12)
+  $("fE").hidden=true; dossier(); dire(`Acompte de ${eur(mt)} noté${g?", au coffre":""}.${r.msg||""}`); });
+
+/* ＋ Débours : on touche le libellé, on tape le montant, on ajoute */
+$("plusD").onclick=()=>{ dire(""); ["dL","dM","dF"].forEach(i=>$(i).value=""); seg("sD",""); $("dA").hidden=true; $("fD").hidden=false; $("fD").scrollIntoView({block:"nearest"}); };
+$("sD").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; $("dL").value=b.textContent; seg("sD",b.textContent); $("dM").focus(); };
+$("dNo").onclick=()=>{ $("fD").hidden=true; };
+$("dOk").onclick=()=>une(async()=>{ $("dOk").disabled=true; const r=await E.ajouterDeb(CUR,{lib:$("dL").value,montant:+$("dM").value,four:$("dF").value}); $("dOk").disabled=false;
+  if(!r.ok){ $("dA").textContent=r.msg; $("dA").hidden=false; return; } $("fD").hidden=true; dossier(); dire("Débours ajouté : à trancher, refacturé ou pas."+(r.msg||"")); });
+
+function route(){ if(!PRET) return; let n=""; try{ n=new URLSearchParams(location.hash.slice(1)).get("defunt")||""; }catch(e){}
+  CUR=n?E.trouver(L,n):null;
+  if(n&&!CUR){ if(DEMO){ CUR={nom:n,agence:"Behren",enc:[],deb:[]}; L.push(CUR); } else CUR=E.nouveau(L,n.trim()); }
+  $("fE").hidden=true; $("fD").hidden=true; dire(""); alerteListe("");
+  if(CUR){ dossier(); $("vA").hidden=true; $("vB").hidden=false; $("retour").hidden=false; }
+  $("retour").style.setProperty("display",CUR?"":"none","important");   // lib/style.js impose un affichage aux liens du haut
+  if(!CUR){ document.title="Acomptes – Pompes Funèbres BURKHARD"; liste(); $("vB").hidden=true; $("vA").hidden=false; $("retour").hidden=true; } }
+$("retour").onclick=e=>{ e.preventDefault(); history.pushState(null,"",location.pathname+location.search); route(); window.scrollTo(0,0); };
+window.addEventListener("hashchange",()=>{ route(); window.scrollTo(0,0); });
+if(DEMO) route(); else connecter(false);
+</script>
+<script src="../lib/qui.js"></script>
+</body>
+</html>

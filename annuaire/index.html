@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="fr"><head>
+<script src="../lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<!-- 16/12/2026 : l'Annuaire dans le site (plus besoin d'ouvrir l'ancienne Appli Suivi). La liste
+     SharePoint « Annuaire » (719 lieux : mairies, cimetières, églises, hôpitaux, EHPAD, chambres funéraires, crématoriums…).
+     23/12/2026 (l'agence : « l'annuaire, on peut faire beaucoup mieux ») : la liste à gauche, rangée par commune ; la fiche à droite
+     (au téléphone, elle monte du bas) : ouvert ou fermé, appeler, écrire, y aller, et tout ce qu'il y a dans la même commune.
+     « Modifier » écrit dans la liste (téléphone, mail, adresse, horaires, bon à savoir), avec Annuler. ?demo : exemples inventés, rien écrit. -->
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1d2b4a;background:#f5f5f7}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 90px}
+small.m{display:block}h1{margin:2px 0 18px}
+#msg{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#fff4e5;color:#8a4b00}
+.re{position:relative}.re svg{position:absolute;left:20px;top:50%;width:22px;height:22px;margin-top:-11px;stroke:#86868b;fill:none;stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+#q{display:block;width:100%;font:400 20px inherit;font-size:20px!important;padding:14px 18px 14px 54px;border-radius:18px;border:0;background:#fff;color:inherit;min-height:62px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);-webkit-appearance:none;appearance:none}
+#q:focus{outline:3px solid rgba(0,113,227,.35)}
+.fa{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0 20px}
+.fa button{display:flex;align-items:center;gap:11px;min-height:66px;padding:10px 14px;border:0;border-radius:18px;background:#fff;font:inherit;font-size:16px;font-weight:600;line-height:1.15;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.fa button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #0071e3;background:#f2f8ff}
+.ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-size:22px;font-style:normal;line-height:1}
+.pan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.list{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);max-height:calc(100dvh - 40px);overflow:auto;position:sticky;top:20px;overscroll-behavior:contain}
+.list>:first-child{border-radius:22px 22px 0 0}.list>:last-child{border-radius:0 0 22px 22px}
+.co{position:sticky;top:0;z-index:1;margin:0;padding:12px 20px 6px;background:#fff;font-size:15px;font-weight:700;color:#6e6e73}
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:9px 20px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 62px}
+.li b{display:block;font-weight:600;line-height:1.25}.li small{display:block;font-size:15px;color:#6e6e73}
+.li .ic{width:38px;height:38px;font-size:19px;border-radius:11px}
+@media(hover:hover){.li:hover{background:#f5f5f7}}.li[aria-current=true]{background:#e8f1fd}
+.li:focus-visible,.fa button:focus-visible,.ac:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:-3px}
+.vide{padding:40px 24px;color:#6e6e73;text-align:center}
+.fi{background:#fff;border-radius:22px;padding:28px 30px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.fi .hd{display:flex;gap:18px;align-items:center}.fi .hd .ic{width:66px;height:66px;border-radius:19px;font-size:34px}
+.fi h2{margin:0;font-size:26px!important;line-height:1.15!important}
+.et{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:16px;font-weight:600;color:#6e6e73}.et::before{content:"";width:9px;height:9px;border-radius:50%;background:#b9b9c0}.et.ou{color:#1d7a35}.et.ou::before{background:#30b158}.et.bi{color:#8a4b00}.et.bi::before{background:#e39a2d}
+.acs{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px;margin:22px 0 8px}
+.ac{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 6px;border:0;border-radius:16px;background:#eef5ff;color:#0062c4;font:inherit;font-size:15px;font-weight:600;text-decoration:none;text-align:center;cursor:pointer}
+.ac svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.ac:hover{background:#dfecff}}
+.lg{padding:14px 0;border-top:1px solid #f0f0f2}.lg:first-of-type{border-top:0}
+.lg>span{display:block;font-size:15px;color:#6e6e73;margin-bottom:2px}.lg .v{font-weight:600;font-size:18px;overflow-wrap:anywhere}.lg .v.gd{font-size:24px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lg p{margin:0;font-size:17px}.lg p.n{color:#6e6e73;font-size:15px;margin-top:6px}
+.ho{display:grid;grid-template-columns:auto 1fr;gap:3px 22px;margin:4px 0 0;font-size:16px}.ho dt{color:#6e6e73}.ho dd{margin:0;font-variant-numeric:tabular-nums}.ho .au{font-weight:700;color:#1d2b4a}
+.au2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.au2 button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 10px;border:0;border-radius:14px;background:#f5f5f7;color:inherit;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.lien{border:0;background:none;color:#0071e3;font:inherit;font-size:16px;font-weight:600;min-height:48px;padding:0;cursor:pointer}
+.fi label{display:block;margin:16px 0 6px;font-size:15px;font-weight:600;color:#6e6e73}
+.fi input,.fi textarea{width:100%;min-height:52px;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;font:inherit;font-size:17px;color:inherit;background:#fff}
+.go{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.err{color:#8a4b00;font-weight:600;margin-top:12px}.err:empty{display:none}
+.fx{display:none}
+.login{padding:34px 26px;text-align:center}.login .go{max-width:300px}
+#ok{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:18px;padding:12px 14px 12px 22px;border-radius:18px;background:#fff;box-shadow:0 10px 40px rgba(20,30,60,.22);font-weight:600;white-space:nowrap}#ok[hidden]{display:none}
+@media(max-width:860px){.pan{grid-template-columns:1fr}.list{position:static;max-height:none;overflow:visible}
+ .fa{display:flex;overflow-x:auto;margin:14px -16px 16px;padding:2px 16px 6px;scrollbar-width:none}.fa button{flex:none;min-height:54px;padding:6px 14px 6px 8px}
+ .dr{position:fixed;inset:0;z-index:2147482500;display:none;align-items:flex-end;background:rgba(120,128,145,.38);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}.dr.on{display:flex}
+ .dr .fi{position:relative;width:100%;max-height:90dvh;overflow:auto;border-radius:26px 26px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom))}
+ .fx{display:block;position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:#f0f0f3;color:#424245;font-size:17px;cursor:pointer}.fi .hd{padding-right:44px}.fi .hd .ic{width:54px;height:54px;font-size:28px;border-radius:16px}.fi h2{font-size:22px!important}
+ .ac.pc{display:none}#ok{bottom:84px}}
+@media(max-width:600px){main{padding:16px 16px 100px}h1{margin-bottom:14px}.co{padding:12px 16px 4px}.li{padding:9px 16px}}
+@media(min-width:861px){.ac.tl{display:none}}
+</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+<body><main>
+<small class="m">Pompes Funèbres BURKHARD</small>
+<h1>Annuaire</h1>
+<div id="msg" hidden></div>
+<div class="re"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Forbach, église de Behren, hôpital…" autocomplete="off" aria-label="Rechercher dans l'Annuaire"></div>
+<div class="fa no-pf" id="F"></div>
+<div class="pan"><div class="list no-pf" id="L"><div class="vide">Chargement…</div></div><div class="dr" id="D"></div></div>
+</main>
+<div id="ok" class="no-pf" role="status" hidden></div>
+<script>
+"use strict";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo")||(()=>{try{return sessionStorage.getItem("pfb_demo")==="1"}catch(e){return false}})();
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const LISTE="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Adresse,Telephone,Mail,Horaires,BonASavoir,Fiabilite)&$top=999";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const cle=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+/* les familles de lieux, dans l'ordre où on les cherche le plus : nom, repère, couleur de la pastille, reconnaissance du type */
+const FAM=[["Mairies","🏛️","#e3efff",/mairie|bureau des d/i],["Églises","⛪","#fdf0dc",/glise|culte/i],["Cimetières","🪦","#e9ebf0",/cimeti/i],["Hôpitaux, EHPAD","🏥","#e0f5f6",/h[oô]pital|clinique|ehpad|retraite|mortuaire|m[ée]dico/i],["Funéraire","🕊️","#ece8fb",/fun[ée]raire|cr[ée]mat|marbrier|thanato/i],["Police","🚓","#e6eafb",/police|commissariat|gendarm/i]], AUTRE=["Autres","📍","#eeeef1"];
+const fam=t=>FAM.find(f=>f[3].test(t||""))||AUTRE, ic=x=>{ const f=fam(x.ty); return '<i class="ic" style="background:'+f[2]+'" aria-hidden="true">'+f[1]+'</i>'; };
+const type=x=>x.ty.replace(/ \/ .*| \(.*/,"");
+let TOUS=[], F="", SEL=null, MOD=false, app=null;
+const acc=()=>app&&app.getAllAccounts()[0]||null;
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app;
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("connexion Microsoft indisponible")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["Sites.Read.All"];
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+const EXEMPLES=[["Mairie de Exempleville","Mairie (état civil)","Exempleville","1 place de la Mairie, 57000 Exempleville","03 00 00 00 01","etat.civil@exempleville.example","Lun-Ven 9h-12h","🔒 Scellés : par la police municipale"],
+  ["Cimetière de Exempleville","Cimetière","Exempleville","rue du Cimetière, 57000 Exempleville","","","",""],
+  ["Église Saint-Exemple","Église / lieu de culte","Modèle-sur-Sarre","2 rue de l'Église, 57000 Modèle-sur-Sarre","","","","Clés chez le sacristain"],
+  ["EHPAD Les Exemples","EHPAD / maison de retraite","Essai-lès-Forbach","5 rue des Essais, 57000 Essai-lès-Forbach","03 00 00 00 02","","Accueil 8h-18h",""],
+  ["Crématorium Exemple","Crématorium","Exempleville","zone des Essais, 57000 Exempleville","03 00 00 00 03","","",""]];
+async function charger(interactive){
+  if(DEMO){ TOUS=(window.PFLIEUX||EXEMPLES).map((x,i)=>({id:i+1,t:x[0],ty:x[1],c:x[2],a:x[3],tel:x[4],m:x[5],h:x[6],b:x[7]})); ranger(); return true; }
+  try{ await msalInit(); }catch(e){ dire("⚠️ La connexion Microsoft ne répond pas. Vérifiez Internet puis rechargez la page."); return false; }
+  let t; try{ t=await token(interactive); }catch(e){ return null; }
+  let u=LISTE, out=[];
+  try{ while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("Annuaire "+r.status); const j=await r.json();
+      (j.value||[]).forEach(it=>{ const f=it.fields||{}; if(!f.Title) return; out.push({id:it.id,f:f.Fiabilite||"",t:f.Title,ty:f.TypeLieu||"",c:f.Commune||"",a:f.Adresse||"",tel:f.Telephone||"",m:f.Mail||"",h:f.Horaires||"",b:f.BonASavoir||""}); });
+      u=j["@odata.nextLink"]; } }
+  catch(e){ dire("⚠️ L'Annuaire n'a pas pu être lu ("+esc(String(e.message||e).slice(0,60))+"). Rechargez la page."); return false; }
+  TOUS=out; ranger(); return true; }
+function dire(t){ const m=$("msg"); m.innerHTML=t; m.hidden=!t; }
+const rang=x=>{ const i=FAM.indexOf(fam(x.ty)); return i<0?9:i; };
+const mots=t=>cle(t).replace(/\b(st|ste)\b/g,m=>m==="st"?"saint":"sainte");
+function ranger(){ TOUS.forEach(x=>{ x.k=mots(x.t+" "+x.c+" "+x.ty+" "+fam(x.ty)[0]); x.kc=mots(x.c); });
+  TOUS.sort((a,b)=>(!a.c-!b.c)||a.c.localeCompare(b.c,"fr")||rang(a)-rang(b)||a.t.localeCompare(b.t,"fr")); }
+
+/* ---------- horaires : « Lun-Jeu 8h-12h, 13h30-17h30 · Ven 8h-12h » → les 7 jours. Ce qu'on ne comprend pas reste écrit tel quel. ---------- */
+const JR=["lun","mar","mer","jeu","ven","sam","dim"], JN=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const mn=h=>{ const p=/^(\d+)h(\d*)$/.exec(h); return +p[1]*60+(+p[2]||0); }, hh=m=>Math.floor(m/60)+"\u00a0h"+(m%60?"\u00a0"+String(m%60).padStart(2,"0"):"");
+function semaine(t){ t=String(t||"").trim(); if(!t) return null; if(/^24h\/24/.test(t)) return {nuit:/^24h\/24, 7j\/7$/.test(t)};
+  const c=/^(.*?)(?: — (.*)| \((.*)\))?$/.exec(t), J=[[],[],[],[],[],[],[]];
+  for(let b of c[1].replace(/^Tous les jours/i,"Lun-Dim").split(" · ")){ const m=/^([a-z]{3})(?:-([a-z]{3}))? (?:ferm[ée]|(\d+h\d*-\d+h\d*(?:, \d+h\d*-\d+h\d*)*))$/i.exec(b.trim()); if(!m) return null;
+    const d=JR.indexOf(m[1].toLowerCase()), f=m[2]?JR.indexOf(m[2].toLowerCase()):d; if(d<0||f<d) return null; if(m[3]) for(let i=d;i<=f;i++) J[i]=J[i].concat(m[3].split(", ").map(x=>x.split("-").map(mn))); }
+  return {J,note:c[2]||c[3]||""}; }
+/* jours fériés de Moselle (droit local : Vendredi saint et 26 décembre) */
+function ferie(d){ const y=d.getFullYear(), a=y%19,b=Math.floor(y/100),c=y%100,e=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-e-c%4)%7,m=Math.floor((a+11*e+22*l)/451),n=e+l-7*m+114;
+  const p=new Date(y,Math.floor(n/31)-1,n%31+1), ec=Math.round((new Date(y,d.getMonth(),d.getDate())-p)/864e5); return [-2,1,39,50].includes(ec)||["1/1","1/5","8/5","14/7","15/8","1/11","11/11","25/12","26/12"].includes(d.getDate()+"/"+(d.getMonth()+1)); }
+function etat(s,d){ if(!s) return ""; if(s.nuit) return ["ou","Ouvert jour et nuit"]; if(!s.J||s.note||!s.J.some(x=>x.length)) return "";
+  d=d||new Date(); const j=(d.getDay()+6)%7, m=d.getHours()*60+d.getMinutes(), fe=ferie(d);
+  if(!fe){ const o=s.J[j].find(x=>m>=x[0]&&m<x[1]); if(o) return [o[1]-m<=30?"bi":"ou","Ouvert jusqu'à "+hh(o[1])]; const p=s.J[j].find(x=>x[0]>m); if(p) return ["","Fermé, ouvre à "+hh(p[0])]; }
+  for(let i=1;i<9;i++){ const n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i), h=s.J[(j+i)%7]; if(h.length&&!ferie(n)) return ["",(fe?"Jour férié, ouvre ":"Fermé, ouvre ")+(i===1?"demain":JN[(j+i)%7].toLowerCase())+" à "+hh(h[0][0])]; }
+  return ""; }
+function heures(x){ const s=semaine(x.h); if(!s||!s.J) return '<p>'+esc(x.h)+'</p>'; const G=[], j=(new Date().getDay()+6)%7, t=i=>s.J[i].map(o=>'<span style="white-space:nowrap">'+hh(o[0])+" – "+hh(o[1])+"</span>").join(" · ")||"Fermé";
+  for(let i=0;i<7;i++){ const g=G[G.length-1]; if(g&&g.t===t(i)) g.f=i; else G.push({d:i,f:i,t:t(i)}); }
+  return '<dl class="ho">'+G.map(g=>{ const au=j>=g.d&&j<=g.f?' class="au"':""; return '<dt'+au+'>'+JN[g.d]+(g.f>g.d?(g.f===g.d+1?" et ":" au ")+JN[g.f].toLowerCase():"")+'</dt><dd'+au+'>'+g.t+'</dd>'; }).join("")+'</dl>'+(s.note?'<p class="n">'+esc(s.note)+'</p>':""); }
+
+/* ---------- la liste ---------- */
+const PC=matchMedia("(min-width:861px)"), VU="pfb_annuaire_vus"+(DEMO?"_demo":"");
+const vus=()=>{ try{ return JSON.parse(localStorage.getItem(VU)||"[]").map(i=>TOUS.find(x=>String(x.id)===String(i))).filter(Boolean); }catch(e){ return []; } };
+function noter(x){ try{ localStorage.setItem(VU,JSON.stringify([x.id].concat(vus().map(y=>y.id).filter(i=>i!==x.id)).slice(0,5))); }catch(e){} }
+function puces(){ const n=new Set(TOUS.map(x=>fam(x.ty)[0])); $("F").innerHTML=FAM.concat([AUTRE]).filter(f=>n.has(f[0])).map(f=>'<button type="button" data-f="'+esc(f[0])+'" aria-pressed="'+(F===f[0])+'"><i class="ic" style="background:'+f[2]+'" aria-hidden="true">'+f[1]+'</i>'+esc(f[0])+'</button>').join(""); }
+function tel(t){ return String(t||"").replace(/[^\d+]/g,""); }
+/* « Chapelle Sainte-Croix — Forbach », déjà rangée sous Forbach → « Chapelle Sainte-Croix » */
+const court=x=>{ const i=x.t.lastIndexOf(" — "); return i>0&&x.c&&mots(x.t.slice(i+3))===x.kc?x.t.slice(0,i):x.t; };
+/* première ouverture, rien de vu encore : les mairies des deux agences */
+const ici=()=>TOUS.filter(x=>/^mairie de (behren-lès-forbach|forbach)$/i.test(x.t));
+const ligne=x=>'<button type="button" class="li" data-id="'+esc(x.id)+'" aria-current="'+(SEL===x&&PC.matches)+'">'+ic(x)+'<span><b>'+esc(court(x))+'</b><small>'+esc(x.tel||type(x))+'</small></span></button>';
+function trouver(){ const q=mots($("q").value).split(" ").filter(Boolean), L=TOUS.filter(x=>(!F||fam(x.ty)[0]===F)&&q.every(w=>x.k.includes(w)));
+  if(!q.length) return L; const p=x=>q.some(w=>x.kc.startsWith(w))?0:q.some(w=>x.kc.includes(w))?1:2; return L.map((x,i)=>[p(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(z=>z[2]); }
+function liste(haut){ const L=trouver(), libre=!$("q").value.trim()&&!F, R=libre?vus():[], V=libre&&!R.length?ici():R; let c=null, h=V.length?'<p class="co">'+(R.length?"Vus récemment":"Nos agences")+'</p>'+V.map(ligne).join(""):"";
+  L.forEach(x=>{ if(x.c!==c){ c=x.c; h+='<p class="co">'+esc(c||"Autres")+'</p>'; } h+=ligne(x); });
+  $("L").innerHTML=h||'<div class="vide">Rien trouvé. Essayez juste le nom de la commune.</div>'; if(haut) $("L").scrollTop=0; return V.concat(L); }
+
+/* ---------- la fiche ---------- */
+const SV={tel:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',map:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',copie:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/>'};
+const ac=(tag,attr,s,t,c)=>'<'+tag+' class="ac'+(c?" "+c:"")+'" '+attr+'><svg viewBox="0 0 24 24" aria-hidden="true">'+SV[s]+'</svg><span>'+t+'</span></'+tag+'>';
+const CH=[["tel","Telephone","Téléphone","tel"],["m","Mail","Mail","email"],["a","Adresse","Adresse","text"],["h","Horaires","Horaires","text"],["b","BonASavoir","Bon à savoir",""]];
+function fiche(){ const D=$("D"), x=SEL; if(!x){ D.innerHTML=""; D.classList.remove("on"); return; }
+  const e=etat(semaine(x.h)), A=TOUS.filter(y=>y!==x&&x.c&&y.c===x.c), tete='<button type="button" class="fx" data-x="1" aria-label="Fermer">✕</button><div class="hd">'+ic(x)+'<div><h2>'+esc(court(x)===x.t?x.t:court(x)+", "+x.c)+'</h2>'+(e?'<span class="et '+e[0]+'">'+e[1]+'</span>':'')+'</div></div>';
+  if(MOD) D.innerHTML='<form class="fi">'+tete+CH.map(c=>'<label for="c_'+c[0]+'">'+c[2]+'</label>'+(c[3]&&c[0]!=="h"?'<input id="c_'+c[0]+'" type="'+c[3]+'" autocomplete="off" value="'+esc(x[c[0]])+'">':'<textarea id="c_'+c[0]+'" rows="'+(c[0]==="h"?'2" placeholder="Lun-Ven 8h-12h, 14h-17h · Sam 9h-12h"':'3"')+'>'+esc(x[c[0]])+'</textarea>')).join("")+'<button type="submit" class="go">Enregistrer</button><button type="button" class="lien" data-m="0">Annuler</button><div class="err" role="alert"></div></form>';
+  else D.innerHTML='<div class="fi">'+tete+'<div class="acs no-pf">'
+    +(x.tel?ac("a",'href="tel:'+esc(tel(x.tel))+'"',"tel","Appeler","tl")+ac("button",'type="button" data-copie="'+esc(x.tel)+'"',"tel","Copier le numéro","pc"):"")
+    +(/mairie/i.test(x.ty)?ac("a",'href="../mairie.html"',"mail","Écrire"):"")+(x.m?ac("button",'type="button" data-copie="'+esc(x.m)+'"',"copie","Copier le mail"):"")
+    +(x.a?ac("a",'href="https://maps.apple.com/?q='+encodeURIComponent(x.a)+'" target="_blank" rel="noopener"',"map","Itinéraire"):"")+'</div>'
+    +'<div class="lg"><span>Téléphone</span>'+(x.tel?'<div class="v gd">'+esc(x.tel)+'</div>':'<button type="button" class="lien" data-m="tel">Ajouter le téléphone</button>')+'</div>'
+    +(x.m?'<div class="lg"><span>Mail</span><div class="v">'+esc(x.m)+'</div></div>':"")
+    +(x.a?'<div class="lg"><span>Adresse</span><div class="v">'+esc(x.a)+'</div></div>':"")
+    +(x.h&&!(semaine(x.h)||{}).nuit?'<div class="lg"><span>Horaires</span>'+heures(x)+'</div>':"")
+    +(x.b?'<div class="lg"><span>Bon à savoir</span><p>'+esc(x.b)+'</p></div>':"")
+    +(A.length?'<div class="lg"><span>Aussi à '+esc(x.c)+'</span><div class="au2 no-pf">'+A.slice(0,14).map(y=>'<button type="button" data-id="'+esc(y.id)+'">'+fam(y.ty)[1]+' '+esc(court(y)!==y.t?court(y):y.t.replace(new RegExp("\\s*(—|-|de|d'|à)?\\s*"+y.c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$","i"),"")||y.t)+'</button>').join("")+'</div></div>':"")
+    +'<button type="button" class="lien" data-m="1">Modifier</button></div>'; }
+function ouvrir(id,vu){ const x=TOUS.find(y=>String(y.id)===String(id)); if(!x) return; SEL=x; MOD=false; fiche(); if(vu) noter(x); $("D").classList.add("on"); document.querySelectorAll("#L .li").forEach(b=>b.setAttribute("aria-current",String(PC.matches&&b.dataset.id===String(id)))); const f=$("D").firstElementChild; if(f&&!PC.matches) f.scrollTop=0; else if(vu&&PC.matches&&$("D").getBoundingClientRect().top<0) $("D").scrollIntoView({block:"start"}); }
+function fermer(){ $("D").classList.remove("on"); MOD=false; if(!PC.matches) SEL=null; else fiche(); }
+function premier(L){ if(PC.matches){ if(!L.includes(SEL)) SEL=L[0]||null; MOD=false; fiche(); document.querySelectorAll("#L .li").forEach(b=>b.setAttribute("aria-current",String(!!SEL&&b.dataset.id===String(SEL.id)))); } }
+
+/* ---------- corriger un lieu : écrit dans la liste SharePoint, seulement les cases changées, avec Annuler ---------- */
+async function ecrire(x,ch){ if(DEMO) return; const t=await token(true,["Sites.ReadWrite.All"]), c={}; CH.forEach(k=>{ if(k[0] in ch) c[k[1]]=ch[k[0]]; }); if("f" in ch) c.Fiabilite=ch.f;
+  const r=await fetch(LISTE.split("?")[0]+"/"+encodeURIComponent(x.id)+"/fields",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(c)}); if(!r.ok) throw new Error("Pas enregistré (Microsoft "+r.status+"). Réessayez."); }
+let to=0; function bravo(t,annuler){ const o=$("ok"); clearTimeout(to); o.innerHTML='<span>'+esc(t)+'</span>'+(annuler?'<button type="button" class="lien">Annuler</button>':""); o.hidden=false; if(annuler) o.querySelector("button").onclick=annuler; to=setTimeout(()=>{ o.hidden=true; },annuler?9000:2200); }
+async function poser(x,ch){ await ecrire(x,ch); Object.assign(x,ch); MOD=false; liste(); if(SEL===x) fiche(); }
+$("D").addEventListener("submit",async e=>{ e.preventDefault(); const x=SEL, ch={}, av={}, go=e.target.querySelector(".go"), er=e.target.querySelector(".err"); if(go.disabled) return;
+  CH.forEach(c=>{ const v=$("c_"+c[0]).value.replace(/\s*\n\s*/g,c[0]==="h"?" · ":"\n").trim(); if(v!==x[c[0]]){ ch[c[0]]=v; av[c[0]]=x[c[0]]; } }); if(!Object.keys(ch).length){ MOD=false; fiche(); return; }
+  if(!DEMO){ ch.f="✅ Confirmé (chez nous)"; av.f=x.f; } go.disabled=true; er.textContent="";
+  try{ await poser(x,ch); bravo("✅ Enregistré",async()=>{ try{ await poser(x,av); bravo("Remis comme avant"); }catch(y){ bravo("⚠️ "+(y.message||y)); } }); }
+  catch(y){ console.warn(y); er.textContent="⚠️ "+(y.message||y); go.disabled=false; } });
+$("D").addEventListener("click",e=>{ if(e.target===$("D")&&!PC.matches){ if(!MOD) fermer(); return; } const b=e.target.closest("button"), s=b&&b.dataset; if(!b) return;
+  if(s.x) fermer(); else if(s.id) ouvrir(s.id,true); else if(s.copie) navigator.clipboard&&navigator.clipboard.writeText(s.copie).then(()=>bravo("✓ Copié : "+s.copie));
+  else if(s.m!==undefined){ MOD=s.m!=="0"; fiche(); if(s.m==="tel") $("c_tel").focus(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("D").classList.contains("on")&&!PC.matches) fermer(); });
+$("q").addEventListener("input",()=>premier(liste(true)));
+$("F").addEventListener("click",e=>{ const b=e.target.closest("button[data-f]"); if(!b) return; F=F===b.dataset.f?"":b.dataset.f; puces(); premier(liste(true)); });
+$("L").addEventListener("click",e=>{ const b=e.target.closest(".li"); if(b) ouvrir(b.dataset.id,true); });
+PC.addEventListener("change",()=>{ if(TOUS.length){ $("D").classList.remove("on"); premier(liste()); } });
+async function go(interactive){ const r=await charger(interactive);
+  if(r===null){ $("L").innerHTML='<div class="login"><h2>Se connecter à contact@</h2><p style="color:#6e6e73">Une seule fois sur ce poste.</p><button type="button" class="go" id="co">Se connecter</button></div>'; $("co").onclick=()=>go(true); return; }
+  if(!r){ $("L").innerHTML='<div class="vide">L\'Annuaire n\'est pas là.<br><button type="button" class="lien" onclick="location.reload()">Réessayer</button></div>'; return; } puces(); premier(liste()); if(PC.matches) $("q").focus(); }
+go(false);
+</script>
+<script src="../lib/dossier-barre.js"></script>
+</body></html>
