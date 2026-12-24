@@ -693,7 +693,7 @@ async function lireAnnuaire(interactive){
 /* 24/12/2026 : « Madame ou Monsieur » noté dans l'Info de dossier n'est plus redemandé. Deux fiches au même nom qui se contredisent : on laisse la question. */
 let CIV={};
 const cleCiv=(nom,prenom)=>cle(nom+" "+prenom).split(" ").sort().join(" ");
-function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s) D.sexe=s; }
+function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s){ D.sexe=s; setTimeout(()=>document.dispatchEvent(new Event("pfnav-maj")),0); } }   /* la barre du bas ne le redemande plus */
 async function lireCivilites(){
   if(DEMO){ CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
   const t=await token(["Sites.Read.All"],false), C={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite)&$top=999";
