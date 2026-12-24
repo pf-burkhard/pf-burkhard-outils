@@ -42,8 +42,9 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#f
 /* 1. l'arrivée : 4 tuiles, la forme de celles de l'accueil ; elles prennent tout l'écran */
 #list{flex:1;display:flex;flex-direction:column;min-width:0}
 .sv .bts{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:18px}
-.sv .boite{display:flex;flex-direction:column;justify-content:space-evenly;background:#fff;border-top:5px solid var(--k);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 22px rgba(20,30,60,.05);cursor:pointer;transition:box-shadow .15s}
-#app#app#app .boite,#app#app#app .bloc,#app#app#app .ded{border-radius:26px!important}
+.sv :is(.boite,.sce){display:flex;flex-direction:column;justify-content:space-evenly;background:#fff;border-top:5px solid var(--k);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 22px rgba(20,30,60,.05);cursor:pointer;transition:box-shadow .15s}
+.sv .bts:has(>.sce){grid-template-rows:auto}.sv .sce{grid-column:1/-1}   /* 24/12 : les scellés, une bande au-dessus des 4 boîtes (Behren) */
+#app#app#app :is(.boite,.sce,.bloc,.ded){border-radius:26px!important}
 .sv .bgo{display:flex;align-items:center;gap:22px;width:100%;padding:16px 30px;border-radius:22px}
 .sv .tx{flex:1;min-width:0}.sv .tx b{display:block;font-size:32px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
 .sv .ph{display:block;font-size:20px;color:var(--gris);margin-top:4px}.sv .ph i{display:inline-block}.sv .ph.ok{color:var(--vert);font-weight:600}
@@ -89,7 +90,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#f
 .sv .st .nx i,.sv .st .na i{background:#e8e8ed;border-color:#a1a1a6;color:#3a3a3c}.sv .st small{display:block;font-weight:600}   /* étape famille passée sans appel noté : jamais verte */
 .sv .det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin-top:16px}.sv .det div{font-size:16px;overflow-wrap:anywhere}.sv .det span{display:block;font-size:14px;color:var(--gris)}.sv .det .tout{grid-column:1/-1}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1d2b4a;box-shadow:0 10px 36px rgba(20,30,60,.22);border-radius:16px;padding:13px 20px;font-weight:600;display:none;z-index:10002;max-width:92vw}#toast.err{background:#fff4e5;color:#8a4b00;cursor:pointer}   /* échec : orange foncé, jamais rouge */
-@media(hover:hover){.sv .boite:hover{box-shadow:0 2px 4px rgba(0,0,0,.04),0 12px 30px rgba(20,30,60,.11)}.boite .ronds button:hover em,.sv .tard:hover,.sv .lk:hover,.sv .li:hover b{color:var(--bleu)}.boite .ronds button:hover .av{transform:scale(1.08)}}
+@media(hover:hover){.sv :is(.boite,.sce):hover{box-shadow:0 2px 4px rgba(0,0,0,.04),0 12px 30px rgba(20,30,60,.11)}.boite .ronds button:hover em,.sv .tard:hover,.sv .lk:hover,.sv .li:hover b{color:var(--bleu)}.boite .ronds button:hover .av{transform:scale(1.08)}}
 @media(min-width:1001px){
  /* une boîte ouverte tient dans l'écran : seules ses deux parties défilent, s'il le faut */
  body.ouv{height:100dvh}.ouv #app,.ouv #list,.bts.ouv{min-height:0}
@@ -114,7 +115,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#f
  .sv .haut{gap:8px;margin-bottom:16px;flex-wrap:wrap}.sv .haut .pl{padding:0 14px}.sv .haut .titre{font-size:30px;order:8;flex:1 1 100%}.sv #q{order:9;width:100%;flex:1 1 100%}
  /* au téléphone, la boîte se déplie sous le doigt ; les autres restent au-dessus et en dessous */
  .sv .bts{flex:none;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:12px}.sv .boite{scroll-margin-top:8px}.sv .att{scroll-margin-top:8px}
- .sv .bgo{padding:14px 16px;gap:14px}.sv .past{width:58px;height:58px;border-radius:17px;font-size:31px}.sv .tx b{font-size:22px}.sv .ph{font-size:16px;margin-top:1px;line-height:1.3}.sv .bgo .pl:not(.re){display:none}.sv .bgo .re{min-height:44px;padding:0 14px;font-size:16px}.boite:not(.la) .bgo::after{content:"";width:11px;height:11px;margin:-6px 8px 0 0;border:solid #a1a1a6;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.boite:has(.re) .bgo::after{display:none}
+ .sv .bgo{padding:14px 16px;gap:14px}.sv .past{width:58px;height:58px;border-radius:17px;font-size:31px}.sv .tx b{font-size:22px}.sv .ph{font-size:16px;margin-top:1px;line-height:1.3}.sv .bgo .pl:not(.re){display:none}.sv .bgo .re{min-height:44px;padding:0 14px;font-size:16px}.boite:not(.la) .bgo::after,.sce .bgo::after{content:"";width:11px;height:11px;margin:-6px 8px 0 0;border:solid #a1a1a6;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.sce .bgo::after{margin:0 10px 0 0;transform:rotate(-45deg)}.boite:has(.re) .bgo::after{display:none}
  .boite .ronds{flex-wrap:wrap;gap:6px;padding:0 16px 14px}.boite .ronds button{flex:none;padding:0}.boite .ronds em{display:none}.boite .ronds .av{margin:0;width:44px;height:44px;font-size:15px}
  #app#app#app .boite.la{border-radius:26px 26px 0 0!important;box-shadow:none}#app#app#app .ded{border-radius:0 0 26px 26px!important;border-top:0;margin-top:-12px;padding:4px 16px 16px;clip-path:inset(0 -40px -40px)}
  .sv .un .ronds{gap:6px;margin:2px 0 16px;min-height:48px}.sv button.av{width:44px;height:44px;font-size:15px}.sv .av.ok{font-size:18px}.sv .un .av.la{outline-width:3px;outline-offset:1px;margin:0 3px;transform:none}
@@ -367,7 +368,7 @@ function arriver(t){
 
 // ===================== À l'écran =====================
 const suite=()=>DEMO?"demo=1&":TEST?"test="+encodeURIComponent(TEST)+"&":"", jeS=n=>n>1?"s":"";
-const dosLien=n=>"../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(n), bonG=r=>"../commander.html?c=g&"+suite()+"#defunt="+encodeURIComponent(r.nom);
+const dosPage=h=>"../dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(TEST):"")+h, dosLien=n=>dosPage("#defunt="+encodeURIComponent(n)), bonG=r=>"../commander.html?c=g&"+suite()+"#defunt="+encodeURIComponent(r.nom);
 const teinte=t=>`style="--c:${TYPES[t].c};--k:${TYPES[t].l}"`, past=t=>`<span class="past" aria-hidden="true" ${teinte(t)}>${TYPES[t].ico}</span>`;
 const ini=n=>n.split(/\s+/).filter(x=>/^\p{L}/u.test(x)).map(x=>x[0]).join("").slice(0,2).toUpperCase(), nomSeul=n=>n.split(/\s+/).filter(x=>x.length>1&&x===x.toUpperCase()).join(" ")||n.split(/\s+/).pop(), titre=t=>`<div class="titre" role="heading" aria-level="1">${t}</div>`;
 /* un bouton : [texte, geste, valeur] ; un lien : [texte, {h: adresse, x: nouvel onglet, f: le geste se fait là-bas}] */
@@ -384,7 +385,10 @@ const sous=r=>[r.q.s,r.r?"Relancé le "+jm(r.r.quand):""].filter(Boolean).join("
    Une phrase, et les familles à voir : toucher un nom ouvre la boîte sur cette famille (✓ vert = faite aujourd'hui sur ce poste) */
 const COMBIEN={appel:n=>`${n} famille${jeS(n)} à appeler`,date:n=>`${n} date${jeS(n)} à fixer`,bon:n=>`${n} bon${jeS(n)} à envoyer`,dt:n=>`${n} photo${jeS(n)} à envoyer`,pose:n=>n+" à poser",rel:n=>n+" à relancer"};
 const dire=L=>{ const c={}; L.forEach(r=>c[r.q.g]=(c[r.q.g]||0)+1); return Object.keys(c).map((g,i,a)=>`<i>${COMBIEN[g](c[g])}${i<a.length-1?",":""}</i>`).join(" "); };
-function boites(){ const F=faits(), O=TY!=="a"; return `<div class="bts${O?" ouv":""}">${QUATRE.map((t,n)=>{ const T=TYPES[t], la=t===TY, lu=!!VIS[t]&&!ERR[t], A=lu?aNous(t):[], D=lu?VIS[t].filter(r=>fait(r,F)):[], p=dire(A);
+/* 24/12/2026 (l'agence : « soit on rentre par les urnes, soit par un défunt ») : les scellés aussi, une famille par ligne ; ils se suivent sur la page des défunts.
+   Behren seulement (« c'est pas à Forbach de le compléter »), et sans nombre : c'est là-bas qu'on les compte. */
+const scelles=()=>PFEQUIPE.est(par(),"forbach")?"":`<a class="sce" href="${esc(dosPage("#sujet=scelles"))}" style="--c:#fdf0e0;--k:#c96f00"><span class="bgo"><span class="past" aria-hidden="true">🔏</span><span class="tx"><b>Scellés</b></span><span class="pl">Ouvrir</span></span></a>`;
+function boites(){ const F=faits(), O=TY!=="a"; return `<div class="bts${O?" ouv":""}">${O?"":scelles()}${QUATRE.map((t,n)=>{ const T=TYPES[t], la=t===TY, lu=!!VIS[t]&&!ERR[t], A=lu?aNous(t):[], D=lu?VIS[t].filter(r=>fait(r,F)):[], p=dire(A);
   const L=O?[]:D.slice(0,Math.max(0,7-A.length)).concat(A).slice(0,7), ph=ERR[t]?`<span class="ph">Pas lu pour l'instant</span>`:!lu?`<span class="ph">Un instant…</span>`:p?`<span class="ph">${p}</span>`:`<span class="ph ok">✓ C'est tout</span>`;
   return `<section class="boite${la?" la":""}" data-v="${t}" ${teinte(t)} aria-label="${T.nom}"><button type="button" class="bgo" data-do="${ERR[t]&&!O?"relire":"boite"}" data-v="${t}" aria-expanded="${la}">${past(t)}<span class="tx"><b>${T.nom}</b>${ph}</span>${la?`<span class="x" aria-hidden="true">✕</span>`:O?"":`<span class="pl${ERR[t]?" re":""}">${ERR[t]?"Réessayer":"Ouvrir"}</span>`}</button>`
     +(L.length?`<div class="ronds">${L.map(r=>{ const m=nomL(r), ok=!r.nous; return `<button type="button" data-do="boite" data-v="${t}" data-k="${esc(r.k)}"><i class="av${ok?" ok":""}${r.k===FRAIS?" neuf":""}">${ok?"✓":esc(ini(m))}</i><em>${esc(nomSeul(m))}</em></button>`; }).join("")}</div>`:"")+`</section>`+(la?`<div class="ded" ${teinte(t).replace('"',`"--n:${n};`)}>${TAB==="ou"?`<div class="tr"><button type="button" class="bk" data-do="fintour">‹ Retour</button><div class="sst" role="heading" aria-level="2">Où sont les urnes ?</div><div id="tour"></div></div>`:serieVue()+attente()}</div>`:""); }).join("")}</div>`; }
@@ -686,6 +690,7 @@ window.PFLIEU={nom:()=>TY==="a"?"Suivis":TYPES[TY].nom, etat:()=>({v:5,ty:TY,tab
     else { TY=TYPES[x.ty]?x.ty:"a"; TAB=x.tab||""; RUN=x.run; SUR=x.sur; chercher(x.fil||""); OUVRE=null; RETOUR=true; if(FIL||RUN&&(RUN.h==="fini"||/^a/.test(RUN.v))) archives(); }
     QUATRE.forEach(t=>{ if(VIS[t]||ERR[t]) arriver(t); }); dessiner(); }};
 addEventListener("pageshow",e=>{ if(e.persisted) recharger(false); });
+["pfqui","pfequipe"].forEach(n=>document.addEventListener(n,()=>{ if(TY==="a") dessiner(); }));   // la bande des scellés suit la personne choisie
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&!DEMO&&LULE&&Date.now()-LULE>6e5&&!OPT.size) recharger(false); });   // page restée ouverte : relue au retour
 
 if(OUVRE) history.replaceState(history.state,"",adr("")); else if(TY!=="a"&&!TAB) RUN={t:TY,l:null,i:0,v:"",h:""};

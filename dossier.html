@@ -403,11 +403,11 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <p class="note" id="noteB"></p>
 </section>
 
-<!-- ============ Vue 3 (24/12/2026) : un seul sujet (les scellés, les médaillons, les gravures), une famille par ligne ============ -->
+<!-- ============ Vue 3 (24/12/2026) : un seul sujet (les scellés), une famille par ligne ; on y vient depuis « Suivis » ============ -->
 <section id="vS" hidden>
- <nav class="haut" style="display:flex;align-items:center"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a></nav>
+ <nav class="haut" style="display:flex;align-items:center"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" href="suivi/">‹ Suivis</a></nav>
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
- <h1 id="sjT"></h1>
+ <h1 id="sjT" style="margin-bottom:18px"></h1>
  <div id="dSujet" hidden></div>
  <p class="note" id="noteS"></p>
 </section>
@@ -1600,11 +1600,11 @@ const NEUF={};   // ce qu'on vient de dire dans la fiche « Nouveau défunt » :
 
 /* ===================== Aiguillage : le dièse dit quel dossier est ouvert ===================== */
 function lire(){ let H; try{ H=new URLSearchParams(location.hash.slice(1)); }catch(e){ return null; } const n=sansNee(H.get("defunt")||""); return n?{nom:n,id:+H.get("id")||0}:null; }
-/* 24/12/2026 (l'agence : « soit on rentre sur les urnes et là on a le détail de tous les dossiers avec les urnes, soit on rentre sur un profil ») : #sujet=scelles… */
-function lireSujet(){ const m=/(?:^|[#&])sujet=(scelles|medaillon|gravure)(?:&|$)/.exec(location.hash); return m?m[1]:""; }
+/* 24/12/2026 (l'agence : « soit on rentre sur les urnes et là on a le détail de tous les dossiers avec les urnes, soit on rentre sur un profil ») : #sujet=scelles, depuis « Suivis » */
+function lireSujet(){ const m=/(?:^|[#&])sujet=(scelles)(?:&|$)/.exec(location.hash); return m?m[1]:""; }
 function montrerVue(v){ ["vA","vB","vS"].forEach(x=>{ $(x).hidden=x!==v; }); }
-let VU_K="";
-function route(){ const h=lire(); SUJET=h?"":lireSujet();
+let VU_K="", VIENT="";   // VIENT : le sujet d'où l'on a ouvert ce défunt (« ‹ Scellés »)
+function route(){ const h=lire(); VIENT=h?SUJET||VIENT:""; SUJET=h?"":lireSujet();
   if(/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : la fiche s'ouvre ; le dossier est créé à « Créer le dossier » (jamais en ?demo)
     const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
     history.replaceState(history.state,"",location.pathname+location.search+(String(H)?"#"+String(H):""));
@@ -1616,8 +1616,8 @@ function route(){ const h=lire(); SUJET=h?"":lireSujet();
   else{ CUR=null; document.title="Tous les dossiers – Pompes Funèbres BURKHARD"; liste(); montrerVue("vA"); }
   majRet(); note(); }
 /* 21/12 23 h 06 (règles de retour) : le « ‹ » de la page du défunt porte le nom du lieu d'où l'on vient ; sans lieu : « ‹ Tous les dossiers » */
-function majRet(){ const a=document.querySelector("#vB a.top")||document.querySelector("nav.haut a.top"), R=CUR&&window.PFNAV&&PFNAV.lieu.retour(); if(!a) return;
-  a.textContent="‹ "+(R?R.nom:"Tous les dossiers"); a.href=R?R.url:"#"; if(R) a.dataset.pfret="1"; else delete a.dataset.pfret; }
+function majRet(){ const a=document.querySelector(SUJET?"#vS a.top":"#vB a.top"), R=(CUR&&!VIENT||SUJET)&&window.PFNAV&&PFNAV.lieu.retour(); if(!a) return;
+  a.textContent="‹ "+(R?R.nom:SUJET?"Suivis":VIENT?"Scellés":"Tous les dossiers"); a.href=R?R.url:SUJET?"suivi/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):""):VIENT?"#sujet="+VIENT:"#"; if(R) a.dataset.pfret="1"; else delete a.dataset.pfret; }
 document.addEventListener("pfnav-pret",majRet);
 window.PFLIEU={etat:()=>({q:$("nq").value}), poser:x=>{ if(!CUR&&x&&x.q){ $("nq").value=x.q; liste(); } }};
 window.addEventListener("hashchange",()=>{ try{ $("pBons").close(); }catch(e){} route(); window.scrollTo(0,0); if(!CUR){ $("nq").value=""; INV=false; liste(); } });
