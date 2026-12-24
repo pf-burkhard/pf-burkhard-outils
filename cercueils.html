@@ -46,8 +46,8 @@ button:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
 .ph img.entier{height:100%!important;object-fit:contain;transform:none;background:#fff}.ph.cap img{transform:translateY(-18.6%)}
 .ph svg{position:absolute;inset:0;margin:auto;width:46%;height:auto;stroke:#c7c7cf;fill:none;stroke-width:2;stroke-linejoin:round}
 .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.ti{display:block;width:100%;padding:0 0 14px;border:2px solid transparent;border-radius:18px;overflow:hidden;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
-.ti .ph{border-radius:0}.ti b{display:block;padding:10px 14px 0;font-size:17px;font-weight:650}.ti small{display:block;padding:0 14px;color:#6e6e73;font-size:15px}.ti small.a{color:#0060c0;font-weight:600;margin-top:4px}
+.ti{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0 0 14px;border:2px solid transparent;border-radius:18px;overflow:hidden;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.ti .ph{flex:none;border-radius:0}.ti b{display:block;padding:10px 14px 0;font-size:17px;font-weight:650}.ti small{display:block;padding:0 14px;color:#6e6e73;font-size:15px}.ti small.a{color:#0060c0;font-weight:600;margin-top:4px}
 .ti[aria-pressed=true]{border-color:#0071e3}
 /* choisir la famille */
 .fa{display:grid;gap:10px;max-width:720px}
@@ -177,7 +177,7 @@ async function lire(interactif){ $("app").innerHTML='<div class="card"><p style=
     S.photos(sc=>token(false,sc)).then(x=>{ if(Object.keys(x).length){ PH=x; dessiner(); } }); }
   catch(e){ console.warn(e); D=null; const co=/pas connect|interaction|login|popup/i.test(String(e.message||e)+(e.errorCode||""));
     $("app").innerHTML=`<div class="card"><h2>${co?"Se connecter à contact@":"Chiffres indisponibles"}</h2><p>${co?"Une seule fois sur ce poste.":"Microsoft ne répond pas. Rien n'est perdu."}</p><button type="button" class="go" data-f="relire">${co?"Se connecter":"Réessayer"}</button></div>`; } }
-if(DEMO) $("bar").innerHTML='<div class="dm no-pf">Exemples inventés : ni nos ventes, ni nos prix.</div>';
+if(DEMO) $("bar").innerHTML='<div class="dm no-pf">'+(window.PFVENTES?"Essai : vraies ventes, vrais prix. Les familles sont inventées.":"Exemples inventés : ni nos ventes, ni nos prix.")+"</div>";
 </script>
 <script src="lib/dossier-barre.js"></script>
 <script src="lib/navigation.js"></script>
