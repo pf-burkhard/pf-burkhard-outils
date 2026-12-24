@@ -610,6 +610,7 @@ function avisHTML(){
   return `<div id="avBesoin">${besoinHTML()}</div>
    <div class="blk"><h3>🪧 L'avis</h3>
    ${PFAVIS.boutons("avPrint")}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
+   ${PFAVIS.localites().length||AV_EDIT?"":'<button class="link" type="button" id="avLoc" style="min-height:44px">＋ Ajouter une localité</button>'}
    <details class="blk" id="avEd" ${AV_EDIT?"open":""} style="margin-top:22px;background:#fafafa"><summary style="cursor:pointer;font-weight:800">✏️ Cas rare : modifier le texte à la main${A.edited||d.locMain?" (modifié à la main)":""}</summary>
    <p class="kbd" style="margin:6px 0">Chaque ligne de l'avis, modifiable. Videz une ligne pour la faire disparaître.</p>
    <label>Localités, 5 au plus (Forbach, Spicheren…)</label><input data-loc spellcheck="true" lang="fr" value="${esc(PFAVIS.localites().join(", "))}">
