@@ -53,6 +53,7 @@ p.s{color:#6e6e73;margin:0 0 16px;font-size:15.5px}
 .li{display:block;height:44px;margin-top:8px;border:0;background:none;padding:0;color:#0071e3;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
 .rec{background:#fff;border-radius:20px;padding:12px 18px;font-weight:600;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:64px}
 .rec input{width:104px;margin-left:6px;height:44px;border:1px solid #d2d2d7;border-radius:12px;text-align:center;background:#fff;font:inherit;font-weight:600}
+.rec .dd{color:#14612c}.rec .ddc{color:#7c2d12}
 .info{color:#5f5f66;font-size:15.5px;margin:0 0 12px}
 details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summary{min-height:54px;line-height:54px;color:#0071e3;font-weight:600;cursor:pointer}
 .ap{padding-bottom:18px;font-size:15.5px}.ap dl{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;margin:0 0 10px}.ap dt{color:#5f5f66}.ap dd{margin:0;font-weight:600;word-break:break-word}.ap pre{margin:0;white-space:pre-wrap;font:inherit}
@@ -80,7 +81,7 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 .a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd,.a4 td.nd{font-weight:400;font-size:1.25cqw;color:#5f6677}.a4 td.nd{font-size:1.5cqw;white-space:nowrap}.a4 td.nd i{display:inline-block;width:1.7cqw;height:1.7cqw;border:1px solid #000;margin:0 .5cqw 0 .9cqw;vertical-align:-.25cqw}.a4 .to{text-align:right;padding-right:1cqw}
 #ptgP{display:none}@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff}body>*{display:none!important}body>#ptgP{display:block!important}#ptgP .a4{border:0;padding:0;width:100%;height:190mm;aspect-ratio:auto;overflow:hidden;break-after:page;break-inside:avoid}#ptgP .a4:last-child{break-after:auto}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script></head>
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
@@ -142,14 +143,32 @@ async function lire(interactive){
   const tout=async u=>{ const out=[]; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
   // les deux lectures partent ensemble ; les porteurs sont gardés même si le Planning ne répond pas
   const [ca,pl,jo]=await Promise.allSettled([tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200"),tout(G+"Planning/items?$expand=fields&$top=999"),
-    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Etat,Motif,Quand)&$top=999")]);
+    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Etat,Libelle,Motif,Preuve,Par,Quand)&$top=999")]);
   lirePorteurs(ca);
   if(pl.status!=="fulfilled"){ PL="erreur"; PLMSG=String(pl.reason&&pl.reason.message||pl.reason||""); return false; }
   const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   LINES=pl.value.map(it=>{ const f=it.fields||{}; return ligne(+it.id,f); }).filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
-  TLU=jo.status==="fulfilled"; if(TLU) lireTaches(jo.value.map(it=>it.fields||{}));
+  TLU=jo.status==="fulfilled"; if(TLU){ JOU=jo.value.map(it=>it.fields||{}); lireTaches(JOU); }
   unir(); reprendreBrouillon();
   PL="ok"; return true; }
+// ===================== Déjà déclaré ? (24/12/2026) =====================
+/* « que les porteurs soient attribués une fois, et qu'on puisse les modifier » : la dernière déclaration du jour (Journal, étape PORT) est comparée à
+   ce qui est choisi. Rien de changé : rien à envoyer. Changé : le mail dit seulement ce qui change, et donne la liste à jour. */
+let JOU=[]; const RENV={};
+const jouP=()=>(DEMO?PFJOURNAL.demoLignes():JOU).filter(f=>/SUPPRIMER/i.test(f.Title||"")===ENTEST);
+const duJourTout=()=>LINES.filter(l=>iso(l.start)===SELJ);   // les missions déjà faites aujourd'hui comptent toujours comme déclarées
+const base=()=>duJourTout().filter(l=>l.q.some(versPrestim)&&(l.start.getHours()||l.start.getMinutes())).map(l=>hhmm(rdvP(l))).sort()[0]||"";
+function dejaDit(){ const d=TLU&&PFMISSION.declare(jouP(),SELJ); if(!d) return null; const m=k=>PFMISSION.motif(d.Motif,k)||PFMISSION.motif(d.Preuve,k);
+  const H={}; PFMISSION.motif(d.Preuve,"heures").split("|").filter(Boolean).forEach(g=>{ const [h,N]=g.split(">"); String(N||"").split(",").forEach(n=>H[norm(n)]=h); });
+  return {quand:new Date(d.Quand),par:String(d.Par||"").trim(),noms:PFDEF.noms(m("porteurs")).map(n=>{ const x=prestim(n); return x?nomPlein(x):n; }),base:m("base"),a:m("a"),H,su:!!d.Preuve}; }
+/* null = jamais déclaré ; sinon {d, plus, moins, heures:[[nom, avant, après]], rien} */
+function ecart(){ const d=dejaDit(); if(!d||RENV[SELJ]) return null; const N=tous(), F=duJourTout().filter(l=>l.statut==="Fait").flatMap(l=>l.q.map(versPrestim)).filter(Boolean), s=PFMISSION.sans;
+  const H={}; parHeure().forEach(([h,L])=>L.forEach(n=>H[norm(n)]=h)); const fini=F.length>0;   // une mission du matin est faite : l'heure de départ a compté, on ne la rejoue pas
+  const heures=fini&&d.base===base()?[]:N.filter(n=>d.H[norm(n)]&&H[norm(n)]&&d.H[norm(n)]!==H[norm(n)]).map(n=>[n,d.H[norm(n)],H[norm(n)]]);
+  const plus=d.noms.length||d.su?s(N,d.noms):[], moins=s(d.noms,N.concat(F)); return {d,plus,moins,heures,rien:!plus.length&&!moins.length&&!heures.length}; }
+/* l'heure changée à la main lors de la déclaration est reprise tant que le Planning n'a pas bougé */
+function reprendreHeure(){ const d=dejaDit(); if(d&&d.a&&!HM[SELJ]&&d.base&&d.base===base()&&d.a!==d.base&&/^\d\d:\d\d$/.test(d.a)) HM[SELJ]=d.a; }
+const preuveP=()=>"base="+base()+";a="+(tous().length?heure()||"-":"aucun")+";heures="+parHeure().map(([h,N])=>h+">"+N.map(x=>x.replace(/[;,=|>]/g," ")).join(",")).join("|");
 // ===================== Autres tâches =====================
 /* Journal dossiers : Title « Autre tâche », Etape TACHE, Motif « jour=…;tache=…;heure=…;porteurs=… » ; la dernière ligne d'un jour et d'une tâche dit tout.
    Jamais au Planning, et pas comptées dans l'équilibre (des missions seulement). */
@@ -201,7 +220,11 @@ function lirePorteurs(ca){ PORTEURS=[];
 // une seule porte pour la connexion : au démarrage (sans fenêtre) puis au bouton « Se connecter » ou « Réessayer »
 function demarrer(interactive){
   return lire(interactive).catch(()=>{ PL="deconnecte"; LISTE="deconnecte"; PORTEURS=[]; }).then(()=>{ const l=ligneSel(); if(l&&l.tache&&!l.q.length) SEL=null; choisirJour(SELJ||DEPART); }); }
-function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return d; };
+/* exemples : le Planning ouvert juste avant suit ici (mêmes missions, mêmes porteurs), et ce qu'on choisit y retourne */
+function demoSuivi(o){ PORTEURS=PFMISSION.demo.porteurs; EQUIPE=["Camille"]; PFDEF.lire([{fields:{Title:"reglages",Json:'{"defaut":{"sarre":["Camille"],"urne":["Luc"]}}'}}]);
+  LINES=o.plan.map(f=>ligne(f._id,f)).filter(l=>l.start&&l.statut!=="Annulé"); unir(); reprendreBrouillon(); }
+function demoGarder(){ const o=PFMISSION.demo.lire(); if(!o) return; PFMISSION.demo.ecrire(o.plan.map(f=>{ const l=LINES.find(x=>x.id===f._id); return l?{...f,[l.sar?"Accompagnant":"PorteursNoms"]:l.q0}:f; })); }
+function demo(){ const o=PFMISSION.demo.lire(); if(o) return demoSuivi(o); const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h),Math.round((h%1)*60),0,0); return d; };
   PFDEF.lire([{fields:{Title:"reglages",Json:'{"defaut":{"sarre":["Marc"],"urne":["Hugo"]}}'}}]); EQUIPE=["Camille"]; let id=1;
   const mk=(Title,TypeInter,q,Lieu,PorteursNoms)=>ligne(id++,{Title,TypeInter,Quand:q.toISOString(),Lieu,PorteursNoms});
   LINES=[mk("Anne EXEMPLE","Mise en bière",at(1,10),"Behren",""),mk("Louis ESSAI","Crémation",at(1,14),"Sarrebruck",""),
@@ -230,7 +253,7 @@ function jours(){ const L=[]; for(let i=0;i<8;i++){ const d=addJ(AUJ,i); if(i<2|
 function dessinerJours(){
   $("days").innerHTML=jours().map(d=>{ const i=Math.round((jour0(d)-jour0(AUJ))/864e5); return `<button type="button" class="no-pf${SELJ===iso(d)?" on":""}" data-j="${iso(d)}">${i===0?"Aujourd'hui":i===1?"Demain":NJ[d.getDay()]+" "+d.getDate()}</button>`; }).join("")
     +(AUTREJ?`<input type="text" id="date" class="no-garde" inputmode="numeric" placeholder="JJ/MM" aria-label="Autre jour" autocomplete="off">`:`<button type="button" class="no-pf" data-autre>Autre jour</button>`); }
-function choisirJour(j){ if(j!==SELJ) SEL=null; SELJ=j; dessiner(); }
+function choisirJour(j){ if(j!==SELJ) SEL=null; SELJ=j; reprendreHeure(); dessiner(); }
 const quoi=l=>(l.sar?"Accompagnement Sarrebruck":l.type)+" · "+hTxt(l.start)+(l.suite&&!l.split?" puis "+l.suite.type.toLowerCase()+" "+hTxt(l.suite.start):"");
 /* ✓ vert = la personne par défaut, déjà mise : rien à faire */
 const doffice=l=>l.q.length>0&&cleL(l.q)===cleL(PFDEF.qui({TypeInter:l.type,Lieu:l.lieu}));
@@ -283,16 +306,28 @@ function parHeure(){ const H={}, G={};
 const hLue=v=>{ const m=String(v||"").trim().match(/^(\d{1,2})\s*(?:[h:.]\s*(\d{1,2})?|(\d{2}))?$/i), mn=m?+(m[2]||m[3]||0):0; return m&&+m[1]<24&&mn<60?pad(+m[1])+":"+pad(mn):""; };
 const hAff=v=>v?+v.slice(0,2)+" h"+(v.slice(3)==="00"?"":" "+v.slice(3)):"";
 function contenu(){ const jour=jourSel().toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit"});
-  const G=parHeure(), liste=N=>N.map(x=>"- "+x).join("\n"), un=G.length<2;
+  const G=parHeure(), liste=N=>N.map(x=>"- "+x).join("\n"), un=G.length<2, E=ecart(); if(E&&!E.rien) return contenuCh(E,jour,G,liste);
   const sujet=(ENTEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Déclaration porteurs Pompes Funèbres BURKHARD – "+jour;
   const corps="Bonjour,\n\nPourriez-vous déclarer ces porteurs pour les Pompes Funèbres BURKHARD, le "+jour+(un?" à partir de "+(G[0]||[""])[0].replace(":","h"):"")+" ?\n"
     +(un?liste(tous()):G.map(([h,N])=>"\nÀ partir de "+h.replace(":","h")+" :\n"+liste(N)).join("\n"))+"\n\nMerci beaucoup et belle journée !\nBien cordialement,";
   return {sujet,corps}; }
-const pret=()=>!!(tous().length&&SELJ&&parHeure().every(g=>g[0]));
-function maj(){ const ok=pret(), c=contenu(), n=tous().length, r=$("rec");
+/* le mail d'un changement : PRESTIM voit d'un coup d'œil ce qui bouge. Toujours sans le motif (jour, heure, noms seulement). */
+function contenuCh(E,jour,G,liste){ const hh=h=>h.replace(":","h"), un=E.heures.length&&E.heures.every(x=>x[1]===E.heures[0][1]&&x[2]===E.heures[0][2]), H={}; G.forEach(([h,N])=>N.forEach(n=>H[n]=h));
+  const L=["Bonjour,","Il y a un changement sur les porteurs déclarés pour les Pompes Funèbres BURKHARD, le "+jour+"."];
+  if(E.plus.length) L.push("À ajouter :\n"+E.plus.map(n=>"- "+n+(H[n]?", à partir de "+hh(H[n]):"")).join("\n"));
+  if(E.moins.length) L.push("À retirer :\n"+liste(E.moins));
+  if(E.heures.length) L.push(un?"Nouvelle heure : à partir de "+hh(E.heures[0][2])+" au lieu de "+hh(E.heures[0][1])+(E.heures.length<tous().length-E.plus.length?" pour :\n"+liste(E.heures.map(x=>x[0])):"."):"Nouvelles heures :\n"+E.heures.map(x=>"- "+x[0]+", à partir de "+hh(x[2])+" au lieu de "+hh(x[1])).join("\n"));
+  L.push(tous().length?"La liste à jour :\n"+G.map(([h,N])=>N.map(n=>"- "+n+", à partir de "+hh(h)).join("\n")).join("\n"):"Il n'y a plus de porteur à déclarer ce jour-là.");
+  return {sujet:(ENTEST?"TEST ":"")+"PRESTIM – "+iso(AUJ)+" – Modification porteurs Pompes Funèbres BURKHARD – "+jour, corps:L.join("\n\n")+"\n\nMerci beaucoup et belle journée !\nBien cordialement,"}; }
+const pret=()=>{ const E=ecart(); return !!(SELJ&&(tous().length||E&&!E.rien)&&parHeure().every(g=>g[0])); };
+/* ce qui a été envoyé, ce qui change ; le bouton d'envoi disparaît quand il n'y a rien à envoyer */
+function dit(E){ if(!E) return ""; const q=E.d.quand, h=[E.heures.length?"à partir de "+hAff(E.heures[0][2])+" au lieu de "+hAff(E.heures[0][1]):"",E.plus.length?"en plus : "+E.plus.join(", "):"",E.moins.length?"en moins : "+E.moins.join(", "):""].filter(Boolean);
+  return `<span class="dd">✓ Envoyé à PRESTIM le ${pad(q.getDate())}/${pad(q.getMonth()+1)}${E.d.par?" par "+esc(E.d.par):""}</span>`+(E.rien?"":`<span class="ddc">Changé depuis : ${esc(h.join(" · "))}</span>`); }
+function boutonEnvoi(E){ const b=document.querySelector("#pfNav .ev"); if(!b) return; b.style.display=E&&E.rien?"none":""; b.querySelector(".lg").textContent=E?"Envoyer le changement à PRESTIM":"Envoyer à PRESTIM"; b.querySelector(".ct").textContent=E?"Envoyer le changement":"Envoyer"; }
+function maj(){ const E=ecart(), ok=pret(), c=contenu(), n=tous().length, r=$("rec"); boutonEnvoi(E);
   const deMis=missions().some(l=>l.q.some(versPrestim));   /* seule l'heure des missions se change ici ; celle d'une tâche, sur la tâche */
-  if(r&&!r.contains(document.activeElement)) r.innerHTML=n?parHeure().map(([h,N])=>`<span>${N.length} porteur${N.length>1?"s":""} à partir de ${deMis&&h===heure()?`<input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(h))}">`:hAff(h)}</span>`).join(""):`<span>Choisissez les porteurs</span>`;
-  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
+  if(r&&!r.contains(document.activeElement)) r.innerHTML=dit(E)+(n?parHeure().map(([h,N])=>`<span>${N.length} porteur${N.length>1?"s":""} à partir de ${deMis&&h===heure()?`<input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(h))}">`:hAff(h)}</span>`).join(""):E&&E.d.noms.length?"":`<span>Choisissez les porteurs</span>`);
+  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>${E&&E.rien?`<button type="button" class="li no-pf" data-renv>Envoyer encore ce mail</button>`:""}`;
   try{ document.dispatchEvent(new Event("pfnav-maj")); }catch(e){} }
 
 const ligneSel=()=>cartes().concat(taches(SELJ)).find(l=>l.id===SEL);
@@ -311,6 +346,7 @@ document.querySelector("main").addEventListener("click",e=>{ const b=e.target.cl
   else if("ote" in d){ OTE={id:l.id,q:l.q.slice()}; poserQ(l,[]); dessiner(); }
   else if("remet" in d){ poserQ(l,OTE.q); OTE=null; dessiner(); }
   else if("plus" in d) ajouterAutre();
+  else if("renv" in d){ RENV[SELJ]=1; dessiner(); $("ml").open=true; }
   else if(d.split){ const t=l.tete||l; t.split=d.split==="1"; if(t.split) SEL=t.suite.id; else { poserQ(t,t.q.slice()); SEL=t.id; } dessiner(); } });
 document.querySelector("main").addEventListener("change",e=>{
   if(e.target.id==="hT"){ const l=ligneSel(), v=hLue(e.target.value); HLIB=false; if(v) l.h=v; else if(!l.h) l.h=hMise(l.jour); e.target.value=hAff(l.h); document.querySelector(`[data-a="${l.id}"]`).innerHTML=puce(l); maj(); }   /* sans tout redessiner : le toucher suivant n'est pas perdu */
@@ -322,7 +358,7 @@ mq.addEventListener("change",()=>dessiner());
 // ===================== Enregistrer au Planning =====================
 async function ecrirePlanning(){ const L=LINES.filter(change); if(!L.length) return true; const t=DEMO?null:await token(true,SC_W);
   for(const l of L){ const v=l.q.join(", "); if(!DEMO) await gx("PATCH",GR+"sites/"+SITE+"/lists/Planning/items/"+l.id+"/fields",t,{[l.sar?"Accompagnant":"PorteursNoms"]:v}); l.q0=v; }
-  return true; }
+  if(DEMO) demoGarder(); return true; }
 async function enregistrer(){ if(PL!=="ok") throw new Error("Planning pas lu : rien n'est enregistré"); if(!missions().length&&!LINES.some(change)&&!toutesT().some(changeT)) throw new Error("Choisissez une tâche et une personne : rien à enregistrer");
   await ecrirePlanning(); await ecrireTaches(false); return true; }
 /* 21/12/2026 : ENVOI DEPUIS L'APPLI (comme mairie, bons, crémas) : brouillon dans contact@ (signature + logo), puis envoi.
@@ -336,14 +372,15 @@ async function logo(){ try{ const b=await (await fetch("logo-signature.png",{cac
 async function gx(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
   if(!r.ok){ let d=""; try{ d=(await r.text()).slice(0,120); }catch(x){} throw new Error("Microsoft "+r.status+(d?" "+d:"")); }
   return r.status===202||r.status===204?null:r.json().catch(()=>null); }
-function noterJournal(){ if(!window.PFJOURNAL) return;
+function noterJournal(E){ if(!window.PFJOURNAL) return;
   const d=jourSel(), jj=pad(d.getDate())+"/"+pad(d.getMonth()+1), vus=new Set();
   /* 23/12/2026 (l'agence : « j'ai déclaré, et ça reste dans À faire ») : personne sur aucune mission (noms écrits à part) = noté sur toutes, pour que la ligne parte */
   const L=duJour(d), avec=L.filter(l=>l.q.length), sansCre=L.filter(l=>l.type!=="Crémation");
-  if(!avec.length&&taches(SELJ).some(l=>l.q.length)) return;   /* seulement d'autres tâches : aucune mission n'est déclarée pour autant */
+  const preuve=preuveP(), lib=E?"Changement envoyé à PRESTIM pour le "+jj+(tous().length?", à partir de "+hAff((parHeure()[0]||[""])[0]):""):"Déclaration des porteurs envoyée à PRESTIM pour le "+jj;
+  if(!avec.length&&!E&&taches(SELJ).some(l=>l.q.length)) return;   /* seulement d'autres tâches : aucune mission n'est déclarée pour autant */
   (avec.length?avec:sansCre.length?sansCre:L).forEach(l=>{ const k=norm(l.title); if(vus.has(k)) return; vus.add(k);
-    PFJOURNAL.noter({nom:l.title,etape:"PORT",libelle:"Déclaration des porteurs envoyée à PRESTIM pour le "+jj,etat:"Fait",
-      motif:"jour="+SELJ+";porteurs="+tous().map(x=>x.replace(/[;,=]/g," ")).join(",")},{app:()=>app,unique:30}).catch(x=>console.warn("journal",x)); }); }
+    PFJOURNAL.noter({nom:l.title,etape:"PORT",libelle:lib,etat:"Fait",preuve,
+      motif:"jour="+SELJ+";porteurs="+tous().map(x=>x.replace(/[;,=]/g," ")).join(",")},{app:()=>app,unique:30}).then(r=>{ if(r&&r.f&&!DEMO) JOU.unshift(r.f); if(!DEMO&&r&&r.attente) JOU.unshift({Title:l.title,Etape:"PORT",Etat:"Fait",Quand:new Date().toISOString(),Motif:"jour="+SELJ+";porteurs="+tous().join(","),Preuve:preuve}); }).catch(x=>console.warn("journal",x)); }); }
 /* le Planning d'abord ; s'il refuse, la déclaration part quand même (elle est obligatoire) et on le dit. Le même mail ne part jamais deux fois. */
 let PARTI="";
 async function envoyerTout(){ let pb=null; if(PL==="ok") try{ await ecrirePlanning(); }catch(x){ pb=x; console.warn("planning",x); }
@@ -356,8 +393,9 @@ let envoiEnCours=false;
 async function envoyer(){
   if(envoiEnCours||!pret()) return false;
   if(!DEST) throw new Error("Essai sans adresse @pf-burkhard.fr : rien n'est parti");
+  const E=ecart(); if(E&&E.rien) return false;
   const c=contenu(), texte=c.corps.replace(/\n*Bien cordialement,\s*$/,"");
-  if(DEMO){ await new Promise(r=>setTimeout(r,300)); noterJournal(); return true; }   // exemples : rien ne part
+  if(DEMO){ await new Promise(r=>setTimeout(r,300)); noterJournal(E); delete RENV[SELJ]; return true; }   // exemples : rien ne part
   envoiEnCours=true;
   try{ const t=await token(true,["Mail.ReadWrite"]);
     const html=esc(texte).replace(/\n/g,"<br>");
@@ -365,7 +403,7 @@ async function envoyer(){
       toRecipients:[{emailAddress:{address:DEST}}],attachments:await logo()});
     try{ await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/send",await token(true,["Mail.Send"])); }
     catch(x){ console.warn("envoi",x); throw new Error("Envoi direct refusé : le mail est gardé dans contact@ › Brouillons, envoyez-le de là"); }
-    noterJournal(); return true; }
+    noterJournal(E); delete RENV[SELJ]; return true; }
   finally{ envoiEnCours=false; } }
 
 // ===================== 🖨️ Feuilles de pointage =====================

@@ -61,6 +61,7 @@ iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:
 </div>
 <div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
+<script src="../lib/journal.js"></script><script src="../lib/mission-suivi.js"></script>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -94,6 +95,7 @@ async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.p
 // ===================== Les données =====================
 // Info de dossier → clés de la fiche (mêmes clés que le Planning et l'Info de dossier : ficheMissionURL)
 const CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];
+let JT=[], PRESTIM=null;   // 24/12 : tout le Journal et la liste PRESTIM : dire, une fois la fiche sortie, si les porteurs restent à déclarer
 let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, neuf}
 async function charger(interactive){
   if(DEMO){ demo(); PRET=true; return; }
@@ -101,15 +103,16 @@ async function charger(interactive){
   const [dos,inf,pl,jou]=await Promise.all([tout(G+"Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut)&$top=999",t).catch(()=>[]),
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",t).catch(()=>[]),
-    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Quand)&$top=999",t).catch(()=>[])]);
+    tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Etat,Libelle,Motif,Preuve,Par,Quand)&$top=999",t).catch(()=>[])]);
   /* 16/12 18 h 41 (l'agence) : les prénoms des porteurs (Annuaire de l'appli, « Cache appli » › contacts, groupe Porteurs) pour les proposer dès qu'on tape */
   /* 21/12 : ATTENDU avant d'ouvrir une fiche (sinon la fiche ouverte depuis le Planning partait sans la ⭐ personne par défaut ni les prénoms) */
-  await tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ if(window.PFDEF) PFDEF.lire(ca);   // 21/12 : ⭐ personne par défaut par type de fiche
+  await tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ if(window.PFDEF) PFDEF.lire(ca);
+    try{ const p=ca.find(it=>norm((it.fields||{}).Title)==="prestim"), k=Object.keys(p.fields).find(x=>/^json$/i.test(x)), L=JSON.parse(p.fields[k]).filter(x=>Array.isArray(x)&&x[0]&&x[1]); if(L.length) PRESTIM=L; }catch(x){}   // 21/12 : ⭐ personne par défaut par type de fiche
     const c=ca.find(it=>norm((it.fields||{}).Title)==="contacts"); if(!c) return;
     const k=Object.keys(c.fields).find(x=>/^json$/i.test(x)), L=JSON.parse(c.fields[k]||"[]").filter(x=>x&&x.g==="Porteurs"&&x.n).map(x=>String(x.n).trim().split(/\s+/)[0]);
     if(L.length) PRENOMS=[...new Set(L)]; }).catch(()=>{});
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);   // 16/12 : défini AVANT d'être utilisé (sinon « Cannot access 'garde' before initialization » et faux « Se connecter »)
-  JOU=jou.map(it=>it.fields||{}).filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
+  JT=jou.map(it=>it.fields||{}); JOU=JT.filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title));
   DOS=dos.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; });
   PLAN=pl.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title));
@@ -135,8 +138,10 @@ function demo(){   // exemples inventés : rien n'est lu ni écrit
   INFO={}; INFO[cle("Jeanne EXEMPLE")]={Title:"Jeanne EXEMPLE",Civilite:"Madame",Repos:"Behren",MEBDate:"17/12/2026",MEBHeure:"9h",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Martin, Behren",CeremonieLe:"17/12/2026",CeremonieA:"10h",Obseques:"Crémation",Crema:"Saint-Avold",CremaLe:"17/12/2026",CremaA:"14h",Cercueil:"TALLYS",Options:"fleurs;registre",Famille:"Paul EXEMPLE (fils)",FamilleTel:"06 00 00 00 00"};
   INFO[cle("Louis MODÈLE")]={Title:"Louis MODÈLE",Civilite:"Monsieur",Repos:"Forbach",Ceremonie:"Oui",CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"14h",Obseques:"Inhumation",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"15h",MEBDate:"18/12/2026",MEBHeure:"13h"};
   PLAN=[{id:7,Title:"Jeanne EXEMPLE",TypeInter:"Cérémonie",Quand:"2026-12-17T09:00:00Z",Lieu:"Église Saint-Martin, Behren",Statut:"Prévu"}]; JOU=[{Title:"Louis MODÈLE",Etape:"FM",Motif:"Avant mise en bière",Quand:"2026-12-15T10:00:00Z"}];
+  /* venu du Planning d'exemple : les mêmes missions, telles qu'on vient de les changer (lib/mission-suivi.js) */
+  const X0=PFMISSION.demo.lire(); if(X0){ PLAN=X0.plan.map(f=>({...f,id:f._id})); Object.entries(X0.info||{}).forEach(([k,f])=>{ INFO[k]=f; }); PRESTIM=PFMISSION.demo.porteurs; JOU=JOU.concat(PFJOURNAL.demoLignes().filter(f=>f.Etape==="FM")); }
   /* venu de la page d'un défunt d'exemple (dossier.html) : ses jours, ses heures et ses porteurs à lui */
-  try{ const X=JSON.parse(sessionStorage.getItem("pfb_demo_defunt")||"null"); if(X&&X.dos){ DOS=DOS.filter(d=>cle(d.Defunt)!==cle(X.dos.Defunt)).concat(X.dos); if(X.info) INFO[cle(X.dos.Defunt)]={...X.info,Title:X.dos.Defunt}; PLAN=PLAN.concat(X.plan||[]); if(window.PFJOURNAL&&PFJOURNAL.demoLignes) JOU=JOU.concat(PFJOURNAL.demoLignes().filter(f=>f.Etape==="FM")); } }catch(e){} }
+  try{ const X=JSON.parse(sessionStorage.getItem("pfb_demo_defunt")||"null"); if(X&&X.dos){ DOS=DOS.filter(d=>cle(d.Defunt)!==cle(X.dos.Defunt)).concat(X.dos); if(X.info) INFO[cle(X.dos.Defunt)]={...X.info,Title:X.dos.Defunt}; PLAN=PLAN.filter(p=>!(X.plan||[]).length||cle(p.Title)!==cle(X.dos.Defunt)).concat(X.plan||[]); if(!X0&&window.PFJOURNAL&&PFJOURNAL.demoLignes) JOU=JOU.concat(PFJOURNAL.demoLignes().filter(f=>f.Etape==="FM")); } }catch(e){} }
 const tousNoms=()=>{ const m=new Map(); [...DOS.map(d=>d.Defunt||d.Title),...Object.values(INFO).map(f=>f.Title),...PLAN.map(p=>p.Title)].forEach(n=>{ if(n&&!m.has(cle(n))) m.set(cle(n),n); }); return [...m.values()].sort(); };
 function beauNom(s){ const w=String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").split(" ").filter(Boolean);
   let N=w.filter(x=>x.length>1&&x===x.toUpperCase()&&/\p{Lu}/u.test(x)), P=w.filter(x=>!N.includes(x));
@@ -185,7 +190,7 @@ function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   return [c]; }
 const prochaine=m=>{ const L=SUITE.length>1?SUITE:conseils(), i=L.indexOf(m); return i>=0?L[i+1]||null:null; };
 const LIEU=()=>window.PFNAV&&PFNAV.lieu.depart();   // 21/12 23 h 06 : le point de départ de cette fiche (Planning, À faire, sa page, l'accueil)
-let AT=null, SUITE=[], CUR=null, JOU=[], POR="", HCONF=false, PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+let TYPE="", AT=null, SUITE=[], CUR=null, JOU=[], POR="", HCONF=false, PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (l'agence : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -225,8 +230,22 @@ $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if
 function quiPlan(T,champ){ const p=PLAN.filter(x=>cle(x.Title)===cle(DEF.nom)&&T.includes(x.TypeInter)&&x.Statut!=="Annulé"&&x.Statut!=="Fait"&&String(x[champ||"PorteursNoms"]||"").trim()).sort((a,b)=>Date.parse(a.Quand||0)-Date.parse(b.Quand||0))[0]; return p?PN(p[champ||"PorteursNoms"]):""; }
 function dejaChoisis(m){ const o={}, meb=["meb","i01","mbt","mbi"].includes(m)?quiPlan(["Mise en bière"]):"", por=quiPlan({i01:["Cérémonie","Convoi"],inh:["Inhumation"],mbi:["Inhumation"],i02:["Transfert","Crémation"],amb:["Sortie de corps"],urne:["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"]}[m]||[]), acc=m==="sarre"?quiPlan(["Crémation"],"Accompagnant"):"";
   if(meb) o.porMeb=meb; if(por||meb&&m!=="i01") o.por=por||meb; if(acc) o.acc=acc; return o; }
+/* 24/12/2026 (l'agence : « que les fiches soient faites une fois, et qu'on puisse les modifier ») : ce que le Planning sait AUJOURD'HUI de cette mission,
+   avec les noms des cases de la fiche. La fiche le prend s'il a changé depuis qu'elle a été remplie (fiche-mission.html › planGagne) ;
+   avant, rouvrir une fiche remettait l'ancienne heure et l'ancien porteur au Planning. */
+function duPlan(m){ const L=PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand).sort((a,b)=>Date.parse(a.Quand)-Date.parse(b.Quand)), sar=p=>/sarre|saar/i.test(p.Lieu||"");
+  const t=(...T)=>L.find(p=>T.includes(p.TypeInter)&&(p.TypeInter!=="Crémation"||(m==="sarre")===sar(p)))||null, o={}, j=p=>{ const d=new Date(p.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }, h=p=>{ const d=new Date(p.Quand); return d.getHours()||d.getMinutes()?d.getHours()+"h"+pad(d.getMinutes()):""; };
+  const met=(p,kj,kh,kl,kq)=>{ if(!p) return; o[kj]=j(p); o[kh]=h(p); if(kl) o[kl]=String(p.Lieu||"").trim(); if(kq) o[kq]=PN(kq==="acc"?p.Accompagnant:p.PorteursNoms); };
+  if(m==="meb"||m==="i01") met(t("Mise en bière"),"j","rdv","repos","porMeb");
+  if(m==="i01"){ const c=t("Cérémonie"), i=t("Inhumation"); met(c,"j2","cer","egl","por"); if(c&&i&&memeJ(new Date(c.Quand),new Date(i.Quand))){ o.inh=h(i); o.cim=String(i.Lieu||"").trim(); } }
+  if(m==="inh") met(t("Inhumation"),"j","inh","cim","por");
+  if(m==="i02") met(t("Crémation"),"jour","creh","","por");
+  if(m==="sarre") met(t("Crémation"),"rdv","creh","","acc");
+  if(m==="urne") met(t(...URNES),"j","h","cim","por");
+  if(m==="amb") met(t("Sortie de corps"),"j","rdv","lev","por");
+  return o; }
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
-  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m):[],...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...dejaChoisis(m),...(POR?{por:POR}:{})}; const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT) d.at=AT; if(HCONF) d.hc=1; { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m):[],...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR&&!(m==="i01"&&TYPE==="Mise en bière")?{por:POR}:{}),...dejaChoisis(m),pl:duPlan(m)}; const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT) d.at=AT; if(HCONF) d.hc=1; { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
   $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (l'agence) : la bonne fiche par défaut, mais on peut la changer ici */
@@ -266,7 +285,7 @@ function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut
 const memeJ=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
 async function versPlanning(nom,m,fiche,d){
   const dejaLa=x=>PLAN.some(p=>cle(p.Title)===cle(nom)&&p.TypeInter===x.type&&(p.Statut!=="Annulé"||(x.q&&p.Quand&&memeJ(new Date(p.Quand),x.q))));   // annulée le même jour : c'est un choix, elle ne revient pas
-  const L=missions(m,d).filter(x=>!x.siAbsente||!dejaLa(x)), sans=L.filter(x=>!x.q), ok=L.filter(x=>x.q), faits=[];
+  const L=missions(m,d).filter(x=>!x.siAbsente||!dejaLa(x)), sans=L.filter(x=>!x.q), ok=L.filter(x=>x.q), faits=[], sorties=[];
   const titre=(TEST&&!/SUPPRIMER/i.test(nom)?"SUPPRIMER TEST ":"")+nom;
   let t=null; if(!DEMO) t=await token(SC_WRITE,true);
   for(const x of ok){
@@ -287,15 +306,27 @@ async function versPlanning(nom,m,fiche,d){
     /* 21/12/2026 (« une heure partout ») : la fiche change l'heure d'une mission déjà notée → « Heure changée » au Journal (l'autre agence le voit) ;
        l'Info de dossier suit avec versDossier() ; la fiche sort juste après, donc elle n'est pas « à refaire » */
     const hAv=ex&&!garderH&&ex.Quand&&ex.Statut!=="Fait"&&window.PFHEURE&&PFHEURE.CH[x.type]&&!PFHEURE.memeMinute(ex.Quand,x.q)?ex.Quand:"";
+    const porAv=ex?PN(ex.PorteursNoms):""; let lig=ex;
     if(ex){ if(!DEMO) await gsend("PATCH",G+"Planning/items/"+ex.id+"/fields",t,f); Object.assign(ex,f); faits.push("✏️ "+x.type);
       if(hAv&&!DEMO&&window.PFJOURNAL){ const c={type:x.type,avant:hAv,apres:x.q.toISOString()}; PFJOURNAL.noter({nom,dossierId:DEF&&DEF.dos?DEF.dos.id:0,etape:"N0",etat:"Info",libelle:PFHEURE.LIB+" : "+PFHEURE.txt(c),motif:PFHEURE.motif(c)+";page=Fiche de mission"},{jeton:sc=>token(sc,false)}).catch(()=>{}); } }
     else { let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
       const F={Title:titre,TypeInter:x.type,Statut:"Prévu",Agence:ag,SaisiPar:QUI||"Fiches mission",Source:"Fiche mission",...f};
-      let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}); id=+r.id; } PLAN.push({id,...F}); faits.push("＋ "+x.type); } }
+      let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}); id=+r.id; } lig={id,...F}; PLAN.push(lig); faits.push("＋ "+x.type); }
+    /* cérémonie + inhumation (ou convoi) le même jour = la même équipe, comme au Planning ; une équipe déjà différente n'est pas touchée */
+    const suite=x.type==="Cérémonie"?PLAN.find(p=>cle(p.Title)===cle(nom)&&["Inhumation","Convoi"].includes(p.TypeInter)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand&&memeJ(new Date(p.Quand),x.q)):null;
+    if(suite&&x.por&&PN(suite.PorteursNoms)!==x.por&&(!PN(suite.PorteursNoms)||PN(suite.PorteursNoms)===porAv)){ if(!DEMO) await gsend("PATCH",G+"Planning/items/"+suite.id+"/fields",t,{PorteursNoms:x.por}); suite.PorteursNoms=x.por; }
+    if(!(m==="i01"&&x.type==="Crémation")) sorties.push({type:lig.TypeInter,quand:lig.Quand,lieu:lig.Lieu,por:sar?PFDEF.qui(lig):PFDEF.noms(lig.PorteursNoms),suite:suite?{type:suite.TypeInter,quand:suite.Quand,lieu:suite.Lieu}:null}); }
+  const preuve=PFMISSION.trace(sorties);   // ce que dit la feuille : le Planning saura dire « changé depuis la fiche »
   if(!DEMO){ const now=new Date().toISOString(), dosId=DEF&&DEF.dos?DEF.dos.id:0;
-    await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
-  else if(window.PFJOURNAL) PFJOURNAL.noter({nom,dossierId:DEF&&DEF.dos?DEF.dos.id:0,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:fiche},{}).catch(()=>{});   // exemples : la page du défunt voit que la fiche est sortie
-  return {faits,sans}; }
+    await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Preuve:preuve,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
+  else if(window.PFJOURNAL) PFJOURNAL.noter({nom,dossierId:DEF&&DEF.dos?DEF.dos.id:0,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:fiche,preuve},{}).catch(()=>{});   // exemples : la page du défunt voit que la fiche est sortie
+  if(DEMO&&PFMISSION.demo.lire()) PFMISSION.demo.ecrire(PLAN.map(({id,...f})=>({...f,_id:id})),INFO);
+  return {faits,sans,sorties}; }
+/* la suite d'une fiche sortie : les porteurs à déclarer (ou le changement à dire) pour le jour de cette mission ; sinon la mission au Planning */
+function ensuite(L){ const auj=new Date(); auj.setHours(0,0,0,0); const q=DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"", J=DEMO?PFJOURNAL.demoLignes():JT;
+  const jours=[...new Set(L.filter(x=>x.quand&&new Date(x.quand)>=auj&&x.por.length).map(x=>PFMISSION.iso(new Date(x.quand))))].sort();
+  for(const j of jours){ const p=PRESTIM&&PFMISSION.prestim({jour:j,plan:PLAN,J,liste:PRESTIM}); if(p&&(p.etat==="afaire"||p.etat==="change")) return `<a class="suiteP no-pf" href="../porteurs.html${q}#jour=${j}">👷 ${p.etat==="change"?"Prévenir PRESTIM du changement":"Envoyer à PRESTIM"} ›</a>`; }
+  return `<a href="../planning/${q}#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a>`; }
 /* 16/12/2026 19 h 12 (l'agence : « quand tu remplis la fiche, ça se remplit dans le dossier automatiquement ») :
    à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */
 const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():""; };
@@ -334,7 +365,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
   try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
-    E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · <a href="../planning/#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a></div>`
+    E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${ensuite(r.sorties)}</div>`
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }
@@ -346,7 +377,7 @@ if(TEST) $("testBar").innerHTML=`<div class="att">🧪 Mode test : ce qui est po
 menu();
 (async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
-  const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); HCONF=H.get("heure")==="attente"; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
+  const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); TYPE=H.get("type")||""; HCONF=H.get("heure")==="attente"; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ const b=await brouillon(n); if(b) INFO[cle(n)]=b;
     choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
     SUITE=String(H.get("fiche")||"").split(",").filter(x=>FI[x]); const k=SUITE.length?SUITE[0]:H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
@@ -354,7 +385,7 @@ menu();
        Info de dossier envoyée → la fiche conseillée s'ouvre déjà remplie ; « ‹ » ramène au choix des fiches */
     const c=k||(H.get("choix")?null:conseil()); if(c){ if(LIEU()) document.body.classList.add("direct"); ouvrir(c); } } })();
 </script>
-<script src="../lib/defauts.js"></script><script src="../lib/inscrire-dossier.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script>
+<script src="../lib/defauts.js"></script><script src="../lib/inscrire-dossier.js"></script><script src="../lib/heure-partout.js"></script>
 <script src="../lib/dossier-barre.js"></script>
 </body>
 </html>

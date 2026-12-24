@@ -956,7 +956,7 @@ function questions(){ const F=$("fmF"), old=document.createElement("div"); old.i
 /* ce qui est déjà connu à l'ouverture (Info de dossier, Nécro, Planning, fiche précédente, Annuaire) : jamais affiché ni redemandé.
    On regarde toutes les questions possibles (inhumation ET crémation) pour qu'un choix fait ici ne fasse pas réapparaître ce qui était connu. */
 function connus(){ const o=FD.obs, K=new Set(); for(const ob of ["Inhumation","Crémation",o]){ FD.obs=ob; specs().forEach(q=>{ if(val(q.k)&&repond(Object.assign({},q,{opt:0}))) K.add(q.k); }); } FD.obs=o; return K; }
-const montrees=s=>specs().filter(q=>q.s===s&&(QM.all===s||q.ty==="por"||!QM.known.has(q.k)));   // 21/12 : « Qui y va ? » toujours montré (attribuer une personne)
+const montrees=s=>specs().filter(q=>q.s===s&&(QM.all===s||(q.ty==="por"?!(D.pl&&String(D.pl[q.k]??"").trim()&&QM.known.has(q.k)):!QM.known.has(q.k))));   // 24/12 (l'agence) : les porteurs s'attribuent UNE fois : déjà choisis au Planning, ils ne sont plus redemandés (l'étape reste ouvrable en haut)   // 21/12 : « Qui y va ? » toujours montré (attribuer une personne)
 const etapes=()=>[...new Set(specs().map(x=>x.s))];
 const manque=s=>montrees(s).filter(q=>!repond(q));
 // une étape où il ne reste que du facultatif (heure du RDV, porteurs) est sautée aussi : on peut toujours l'ouvrir à droite
@@ -1101,6 +1101,23 @@ async function sarreJour(){ FM="sarre"; REMPLI=true; document.body.classList.add
    les fiches de mission d'UN jour, ouvertes par le Planning : #{m:"jour",L:[{m,part,n,i,x,por,j,h,…}],print}. Chaque fiche = la MÊME que
    sur la page Fiches mission (Info de dossier, puis ce qui a été tapé sur la fiche) ; 2 demi-fiches par A4 (taille normale), ciseaux au milieu.
    I01 : la moitié du jour seulement (mise en bière OU cérémonie). Le jour de la ligne du Planning remplit la date si elle manque. */
+/* 24/12/2026 (l'agence : « qu'on puisse les modifier, parce que des fois il y a des modifications ») : la mission changée au Planning APRÈS la fiche
+   doit se voir sur la fiche. pl = ce que dit le Planning, avec les noms des cases ; av = ce qu'il disait quand la fiche a été remplie (d._pl).
+   Pas bougé depuis : ce qui a été tapé sur la fiche reste. Bougé (ou fiche d'avant le 24/12) : le Planning gagne. Les heures qui en
+   découlent suivent (rendez-vous au dépôt, sur place au crématorium). Le lieu ne change que s'il a vraiment bougé au Planning. */
+const LIEU_PL=["repos","egl","cim","lev"], repPl=v=>({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick"})[low(v)]||v;
+function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").trim(), DJ=["j","j2","jour"].concat(m==="sarre"?["rdv"]:[]);
+  for(const k of Object.keys(pl)){ const v=String(pl[k]??"").trim(), a=av?String(av[k]??"").trim():null; if(a===v&&!vide(d[k])||!v&&!a) continue;
+    if(LIEU_PL.includes(k)){ if(vide(d[k])||(a!=null&&a!==v&&v)) d[k]=k==="repos"?repPl(v):v; continue; }
+    if(k==="jour"&&m==="i02"&&!vide(d.crJ)&&!vide(d.jour)&&jour(d.crJ)!==jour(d.jour)){ if(v) d.crJ=jour(v); continue; }   // transfert la veille : c'est la crémation qui est au Planning
+    if(/^(por|porMeb|acc)$/.test(k)){ d[k]=v; continue; } if(!v) continue;
+    const w=DJ.includes(k)?jour(v):heure(v), h0=hNum(d[k]), h1=hNum(w); if(d[k]===w) continue; d[k]=w;
+    if(k==="cer"){ d._rdv2Main=0; if(h1!=null) d.rdv2=hFmt(h1-60); }
+    if(k==="creh"&&m==="i02"){ d._hdMain=false; d.hd=avantCrema(d.creh,d.recF); }
+    if(!DJ.includes(k)&&(k==="inh"&&m==="inh"||k==="h"&&m==="urne")&&h0!=null&&h1!=null&&hNum(d.rdv)!=null) d.rdv=hFmt(hNum(d.rdv)+h1-h0); }
+  if("h" in d&&m==="amb"&&pl.rdv) d.h=d.rdv;
+  d._pl=pl; return d; }
+const PLJ={meb:["j","rdv","repos","porMeb"],i01:["j","rdv","repos","porMeb"],i02:["jour","creh","","por"],inh:["j","inh","cim","por"],urne:["j","h","cim","por"],amb:["j","rdv","lev","por"]};
 const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"]};
 async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   const m=x.m, n=String(x.n??"").trim(), G0=D;
@@ -1113,6 +1130,8 @@ async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   const d={...base,...b}; if(!String(d.n??"").trim()) d.n=n;   // le nom de l'Info de dossier (avec « Madame »), sinon celui du Planning
   if(String(x.por??"").trim()&&!String(b.por??"").trim()) d.por=x.por;
   if(m==="meb"&&!String(d.porMeb??"").trim()) d.porMeb=d.por;
+  { const K=m==="i01"&&x.part?["j2","cer","egl","por"]:PLJ[m], pl={}; if(K) [x.j,x.h,x.lieu,x.por].forEach((v,i)=>{ if(K[i]) pl[K[i]]=v||""; }); if(m==="i01"&&x.part&&x.ih){ pl.inh=x.ih; pl.cim=x.il||""; }   // les fiches du jour : le Planning gagne toujours (sauf le lieu, s'il n'a pas bougé)
+    const lx=b._pl||{}, av={}; LIEU_PL.forEach(k=>{ if(k in pl&&k in lx) av[k]=lx[k]; }); for(const k in pl) if(!(k in av)) av[k]=LIEU_PL.includes(k)?pl[k]:pl[k]?"\u0000":""; planGagne(m,d,pl,av); }
   if(m==="i01"&&!x.i&&d._auto2) d.note2=[d._auto2,d.note2].filter(Boolean).join("\n");
   ["rdv","rdv2"].forEach(q=>{ if(/^\s*(behren|forbach)\s*·?\s*$/i.test(String(d[q]??""))) d[q]=""; });   // « Behren · » : le dépôt ne s'écrit pas
   const k=m==="i01"?(x.part?["j2","cer"]:["j","rdv"]):DATE_J[m];
@@ -1151,6 +1170,7 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
      au Planning doit se voir sur la fiche. Le reste du brouillon (tél, recueil, discours, accompagnant…) est gardé. */
   const datesPlan=()=>{ if(PLAN&&FM==="sarre") for(const k of ["rdv","creh"]) if(String(PLAN[k]??"").trim()) FD[k]=PLAN[k]; };
   const datesPropres=()=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.e==="📅"&&String(FD[c.k]??"").trim()) FD[c.k]=jour(FD[c.k]); if(FD.crD) FD.crD=jour(FD.crD); };
+  { const av=FD._pl; planGagne(FM,FD,D.pl,av); }
   datesPlan(); datesPropres();
   if(FM==="i02"&&!HEUREV(FD.hd)) FD.hd=avantCrema(FD.creh,FD.recF);   // 21/12 16 h 14 (l'agence) : sur place 2 h avant le recueil, modifiable
   reposRepris();
