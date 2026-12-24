@@ -9,13 +9,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vue d'ensemble – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
 <!-- 23/12/2026 (l'agence, maquette validée le même jour, carte « Ta vue d'ensemble ») : la page de ceux qui dirigent, à part de l'accueil.
-     3 choses au premier regard : sa journée, ce qui coince (« À reprendre »), les 2 agences. Le détail en touchant.
+     3 choses au premier regard : ce qui coince, sa journée, les 2 agences. Le détail en touchant.
      L'accueil de l'équipe ne change pas : seul le lien « Vue d'ensemble › » s'y ajoute, chez les personnes qui y ont droit.
 
      QUI L'OUVRE : lib/verrou.js, avec le compte Microsoft de la personne (pas celui de l'agence). Les comptes autorisés sont chez Microsoft.
      CE QU'ELLE LIT : les mêmes listes que l'accueil, avec le compte de l'agence. Elle n'écrit RIEN à l'ouverture. Elle n'écrit qu'au toucher :
        « ✋ Je m'en occupe » (liste « Cache appli », lib/plus-tard.js) et « Passer à Behren » (un mot au Journal, lib/mots.js). Les deux s'annulent.
-     « À REPRENDRE » : les lignes de l'accueil quand elles n'avancent plus. La règle est dans lib/coince.js. Les listes sont lues dans #boites (caché),
+     « CE QUI COINCE » : en premier, 5 lignes au plus, les chiffres juste dessous (choix de l'agence, 23/12/2026 au soir).
+       Ce sont les lignes de l'accueil quand elles n'avancent plus. La règle est dans lib/coince.js. Les listes sont lues dans #boites (caché),
        par les mêmes fichiers que l'accueil : le bouton bleu ouvre la même fenêtre ou la même page.
      JAMAIS ICI : un euro, un compte ou un classement par personne, un nom hiérarchique. On suit le dossier, pas la personne.
      #chiffres : la place des cartes de chiffres (compta, stock), plus tard. Elles se liront avec PFVERROU.jeton(), dans un espace à part.
@@ -40,7 +41,7 @@ main .ent{animation:ent .22s ease both}@keyframes ent{from{opacity:0;transform:t
 @media(prefers-reduced-motion:reduce){main .ent{animation:none}}
 main .p{display:inline-block;border-radius:20px;padding:3px 11px;font-size:15px;font-weight:600;white-space:nowrap;background:#eef0f4;color:var(--gris)}
 main .p.v{background:var(--vertC);color:var(--vert)}main .p.a{background:var(--ambC);color:var(--amb)}
-main .ct{display:flex;align-items:center;justify-content:space-between;gap:12px}
+main .ct{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
 /* ma journée */
 main .jour{padding:20px;background:linear-gradient(165deg,#e3eefd,#fff 62%);display:flex;flex-direction:column}
 main .pro{display:flex;gap:16px;align-items:flex-start;margin-top:16px}
@@ -53,15 +54,15 @@ main .ch{flex:none;width:20px;height:20px;display:flex;align-items:center;justif
 main .bg a{display:flex;gap:10px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid var(--trait);font-size:16px}main .bg i{flex:none;width:24px;text-align:center;font-style:normal}
 main .rien{padding:18px 0 6px;font-size:17px;font-weight:600;color:var(--vert)}main .rien small{display:block;font-weight:400;font-size:15px;color:var(--gris);margin-top:2px}
 main .pb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0 6px;font-size:16px;font-weight:600;color:var(--amb)}
-/* à reprendre */
+/* ce qui coince */
 main .rep,main .liste{overflow:clip}main .lb:focus-visible{outline-offset:-3px;border-radius:14px}
-main .rep{padding:20px 0 6px}main .rep>.ct{padding:0 20px 10px}main .rep .rien,main .rep .pb,main .liste .rien,main .liste .pb{padding:20px;border-top:1px solid var(--trait)}
+main .rep{padding:20px 0 6px}main .rep>.ct{padding:0 20px 10px}main .rep>.lig{border-top:1px solid var(--trait);min-height:52px;padding:8px 18px 8px 20px}main .rep .rien,main .rep .pb,main .liste .rien,main .liste .pb{padding:20px;border-top:1px solid var(--trait)}
 main .l{border-top:1px solid var(--trait)}
 main .lb{display:flex;align-items:center;gap:13px;width:100%;padding:13px 18px 13px 20px;text-align:left;min-height:72px}
 main button.lb:hover,main a.lb:hover{background:#fafbfd}
 main .ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--ambC)}
 main .l.urg .ic{background:var(--rouC)}main .l.pris .ic{background:var(--vertC)}
-main .tx{flex:1;display:block}
+main .tx{flex:1;display:block;overflow-wrap:anywhere}
 main .nm{display:block;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre)}main .nm b{font-weight:inherit;margin-right:4px}main .nm em{font-style:normal;font-weight:500;font-size:15px;color:var(--gris);white-space:nowrap}
 main .qu{display:block;font-size:16px;line-height:1.35;color:var(--amb);font-weight:500;margin-top:2px}main .l.urg .qu{color:var(--rou)}main .l.pris .qu,main .qu.ok{color:var(--vert)!important}
 main .dt{display:block;font-size:15px;line-height:1.35;color:var(--gris);margin-top:2px}
@@ -83,11 +84,11 @@ main .a4 .ct{border-bottom:1.5px solid #111;padding-bottom:10px}main .a4 .ct b{f
 main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13px 0;border-bottom:1px solid #c9ccd4;font-size:17px;line-height:1.35}main .a4 li:before{content:"";width:18px;height:18px;border:1.5px solid #111;border-radius:3px;margin-top:2px}main .a4 li b{display:block}
 @media(min-width:860px){
  main{padding:26px 28px 70px}
- main .grille{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
- main .jour{padding:24px}main .pro .h{font-size:52px}main .pro b{font-size:19px}
- main .rep{padding:24px 0 6px}main .rep>.ct{padding:0 24px 12px}main .rep .lb{padding-left:24px}main .rep .ac{padding-left:83px}main .rep .rien,main .rep .pb{padding:22px 24px}
- main .duo{grid-column:1/-1;gap:20px}main .ag{padding:22px}main .ag .n{font-size:46px}
- main #chiffres{grid-column:1/-1}
+ main .grille{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
+ main .jour{order:1;padding:24px}main .pro .h{font-size:52px}main .pro b{font-size:19px}
+ main .rep{padding:24px 0 6px}main .rep>.ct{padding:0 24px 12px}main .rep>.lig{padding-left:24px}main .rep .lb{padding-left:24px}main .rep .ac{padding-left:83px}main .rep .rien,main .rep .pb{padding:22px 24px}
+ main .duo{order:3;grid-column:1/-1;gap:20px}main .ag{padding:22px}main .ag .n{font-size:46px}
+ main #chiffres{order:2;grid-column:1/-1}
  main .liste .lb{padding:16px 24px}
  main .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}main .det .a4{margin-top:0}
 }
@@ -98,7 +99,7 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
 <main class="no-pf">
 <section id="verrou"></section>
 <div id="vue" hidden><header id="tete"></header>
-<div class="grille" id="grille"><section class="c jour" id="zJour"></section><section class="c rep" id="zRep"></section><section class="duo" id="zDuo"></section><section id="chiffres" hidden></section></div>
+<div class="grille" id="grille"><section class="c rep" id="zRep"></section><section id="chiffres" hidden></section><section class="c jour" id="zJour"></section><section class="duo" id="zDuo"></section></div>
 <div id="zAgence" hidden></div></div>
 <!-- les listes de l'accueil, lues par les mêmes fichiers ; jamais montrées ici -->
 <div id="boites" hidden><div class="fb" id="fbObs"></div><div class="fb" id="fbMai"></div><div class="fb" id="fbSbr"></div><div class="fb" id="fbOub"></div><div class="fb" id="fbFam"></div><div class="fb" id="fbRap"></div><div class="fb" id="fp"></div></div>
@@ -122,7 +123,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
  var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
 
- var QUI=null, D=null, DOS=null, LU={obs:"",dos:""}, V={ouv:null,bouge:false,a4:false}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
+ var QUI=null, D=null, DOS=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
  var APP=null;
@@ -198,7 +199,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   return (DOS||[]).filter(function(f){ return f.cree&&new Date(f.cree)>=a; }).map(function(f){ var n=sansTest(f.Defunt||f.Title); return {i:"🆕",nom:n,t:"Nouveau dossier"+(f.Agence?" à "+S(f.Agence):"")+" : "+n}; })
    .concat((window.PFFAITS||[]).map(function(x){ var i=I.filter(function(y){ return y[0].test(x.quoi); })[0]; return {i:i?i[1]:"✓",nom:x.nom,t:x.quoi+" : "+x.nom}; })); }
 
- /* ---------- à reprendre ---------- */
+ /* ---------- ce qui coince ---------- */
  var QUOI={mail:"Le mail à la famille n'est jamais arrivé",nom:"Nom faux au crématorium",heure:"L'heure a changé, la famille n'est pas reprévenue",mairie:"Papier de la mairie manquant",port:"Pas déclarés",enc:"Crémation pas refacturée"};
  var ICO={mail:"📭",nom:"✏️",heure:"⏰",mairie:"🏛️",port:"👷",enc:"🧾",appel:"📞"};
  /* le mot reçu par l'agence : ce qu'il y a à faire, sans reproche */
@@ -212,7 +213,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function suite(c){ if(!D) return ""; var L=plan(c).filter(date).sort(function(a,b){ return date(a)-date(b); }), V=L.filter(function(f){ return date(f)>=new Date(); }), p=V.filter(function(f){ return CLE.test(f.TypeInter); })[0]||V[0], d=L.filter(function(f){ return CLE.test(f.TypeInter); }).pop();
   return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+S(p.Lieu):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
  function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(su?" : ":"")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=l.x.querySelector(".ac .pr"), occ=OCC[l.k]?" disabled":"", h;
-  var nom=l.d?l.d.nom:t==="port"?S(su.replace(/\s*pas déclarés.*$/i,"")):su, det=[l.d&&suite(l.d.c),rt?maj(S(rt[2].replace(/^\s*·\s*/,""))):(t==="mail"?"Objet : ":"")+S((l.x.querySelector("div:not(.ac) span")||{}).textContent)].filter(Boolean);
+  var nom=l.d?l.d.nom:t==="port"?S(su.replace(/\s*pas déclarés.*$/i,"")):t==="mail"?S(su.replace(/^mail pas arrivé\s*:\s*/i,"")):su, det=[l.d&&suite(l.d.c),rt?maj(S(rt[2].replace(/^\s*·\s*/,""))):(t==="mail"?"Objet : ":"")+S((l.x.querySelector("div:not(.ac) span")||{}).textContent)].filter(Boolean);
   if(!l.d&&t!=="port") qu=QUOI[t]||(rt?rt[1]:l.r.txt);
   h='<li class="l '+(l.pris?"pris":l.r.urgent?"urg":"")+'"><button type="button" class="lb" data-k="l|'+esc(l.k)+'" data-a="ouvre" data-l="'+esc(l.k)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+(ICO[t]||S((l.x.querySelector("i")||{}).textContent)||"⏳")+'</span><span class="tx"><span class="nm"><b>'+esc(nom)+'</b>'+(l.d&&l.d.ag?'<em>'+esc(l.d.ag)+'</em>':'')+'</span>'
    +'<span class="qu">'+(l.pris?(l.pris.par===QUI.k?"✋ C'est pour moi, l'équipe le voit":"✋ "+esc(PFEQUIPE.dit(l.pris.par))+" s'en occupe"):esc(qu))+'</span>'+(P&&!l.pris?'<span class="dt">Passé à '+esc(P.a)+" "+esc(jourMot(new Date(P.le)))+', toujours pas réglé</span>':'')
@@ -222,10 +223,13 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
     +(l.pris&&l.pris.par===QUI.k?'<button type="button" class="k d" data-k="pr" data-a="lache" data-l="'+esc(l.k)+'"'+occ+'>Finalement non</button>':'<button type="button" class="k" data-k="pr" data-a="prend" data-l="'+esc(l.k)+'"'+occ+'>✋ Je m\'en occupe</button>')
     +(MOT[t]||t==="report"?cible:[]).map(function(a){ return '<button type="button" class="k d" data-k="pa'+a+'" data-a="passe" data-v="'+a+'" data-l="'+esc(l.k)+'"'+occ+'>Passer à '+a+'</button>'; }).join("")+'</div>'; }
   return h+'</li>'; }
+ var MAX=5, loin=function(L){ return L.slice(MAX).some(function(l){ return l.k===V.ouv; }); };
  function rep(){ var L=reprendre(), v=PFCOINCE.verifie(), T=PFRAPPELS.tard()||{}, att=!v&&Date.now()-DEP<45e3, passes=Object.keys(T).some(function(k){ return T[k].passe&&Date.parse(T[k].passe.q)>Date.now(); });
   if(V.ouv===null&&L.length&&(v||!att)) V.ouv=L[0].k;   /* la première est ouverte : on voit tout de suite ce qu'on peut faire */
-  return '<div class="ct"><h2>À reprendre</h2>'+(L.length?'<span class="p">'+L.length+'</span>':'')+'</div>'+(L.length?'<ul>'+L.map(ligne).join("")+'</ul>':'')
-   +(att?'<p class="rien" style="color:var(--gris)">Vérification en cours…</p>':!v?PANNE("Vérification incomplète"):L.length?'':'<p class="rien">✓ Rien à reprendre'+(passes?'<small>Ce que vous avez passé revient ici si ça n\'avance pas.</small>':'')+'</p>'); }
+  if(loin(L)) V.tout=true;   /* la ligne ouverte ne se cache jamais toute seule */
+  return '<div class="ct"><h2>Ce qui coince</h2>'+(L.length?'<span class="p">'+L.length+'</span>':'')+'</div>'+(L.length?'<ul>'+(V.tout?L:L.slice(0,MAX)).map(ligne).join("")+'</ul>':'')
+   +(L.length>MAX?'<button type="button" class="lig" data-k="tout" data-a="tout" aria-expanded="'+V.tout+'"><span>'+(V.tout?"Replier":"Encore "+(L.length-MAX))+'</span><span class="ch" aria-hidden="true">›</span></button>':'')
+   +(att?'<p class="rien" style="color:var(--gris)">Vérification en cours…</p>':!v?PANNE("Vérification incomplète"):L.length?'':'<p class="rien">✓ Rien ne coince'+(passes?'<small>Ce que vous avez passé revient ici si ça n\'avance pas.</small>':'')+'</p>'); }
  var PANNE=function(t){ return '<div class="pb"><span>⚠️ '+t+'</span><button type="button" class="k d" data-k="re" data-a="relire">Réessayer</button></div>'; };
 
  /* ---------- les 2 agences ---------- */
@@ -269,7 +273,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(a==="agence"){ DEDANS=true; return; }
   if(b.tagName==="A") ev.preventDefault();
   if(a==="retour"){ if(DEDANS) history.back(); else { history.replaceState(null,"",location.pathname+location.search); change(); } return; }
-  if(a==="bouge") V.bouge=!V.bouge; else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4;
+  if(a==="bouge") V.bouge=!V.bouge; else if(a==="tout"){ V.tout=!V.tout; if(!V.tout&&loin(reprendre())) V.ouv=""; } else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4;
   else if(a==="imprimer"){ window.print(); return; }
   else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
   else if(!l) return;
@@ -279,7 +283,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   else if(a==="passe"){ agir(k,function(){ return passer(l,b.dataset.v); }); return; }
   rendre(); });
  /* lib/navigation.js : au retour d'un dossier, la page est comme on l'avait laissée */
- window.PFLIEU={etat:function(){ return {ouv:V.ouv,bouge:V.bouge}; },poser:function(e){ V.ouv=e.ouv; V.bouge=!!e.bouge; if(QUI) rendre(); },nom:function(){ var a=ou(); return a&&a!=="sans"?a:"Vue d'ensemble"; }};
+ window.PFLIEU={etat:function(){ return {ouv:V.ouv,tout:V.tout,bouge:V.bouge}; },poser:function(e){ V.ouv=e.ouv; V.tout=!!e.tout; V.bouge=!!e.bouge; if(QUI) rendre(); },nom:function(){ var a=ou(); return a&&a!=="sans"?a:"Vue d'ensemble"; }};
 
  /* ---------- exemples inventés (?demo) : les mêmes défunts que l'accueil, rien n'est lu ni écrit ---------- */
  var exemples=(function(){
