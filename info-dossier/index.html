@@ -305,7 +305,7 @@ function dIn(k,ph){ return `<div class="dwrap"><input class="t" data-k="${k}" da
 const depart=()=>d.depK?{k:d.depK,le:(pDate(d.depD,true)||{}).d||null}:null;
 const cadreR=()=>PFREGLES.cadre({deces:(pDate(d.deces,true)||{}).d||null,depart:depart(),type:d.type,crema:d.crema});
 function regleDe(k){ const p=pDate(d[k]); if(!p||!/^(mebD|cerD|crD|inD)$/.test(k)) return ""; const j=k==="mebD"||k==="cerD"&&d.type==="Crémation"?null:PFREGLES.juger(p.d,cadreR()); const r=PFREGLES.repos(p.d); return j&&(j.n!=="juste"||!r)?j.t:r; }
-function dH(k){ const p=d[k]&&pDate(d[k],k==="deces"||k==="depD"||k==="naiss"); if(!p) return ""; const r=regleDe(k); return `<div class="hint">✅ ${fdc(d[k])}</div>`+(r?`<div class="hint reg" role="status">${esc(r)}</div>`:""); }
+function dH(k){ const p=d[k]&&pDate(d[k],k==="deces"||k==="depD"||k==="naiss"); if(!p) return ""; const r=regleDe(k); return r?`<div class="hint reg" role="status">${esc(fdc(d[k]))} · ${esc(r)}</div>`:`<div class="hint">✅ ${fdc(d[k])}</div>`; }
 const majDH=()=>document.querySelectorAll("[data-dh]").forEach(e=>{ const h=dH(e.dataset.dh); if(e._h!==h){ e.innerHTML=h; e._h=h; } });
 /* le dernier jour, là où on choisit la date ; le délai part parfois d'un autre jour (procureur, étranger) */
 const DEP_L={procureur:"Accord du procureur, le",etranger:"Arrivée en France, le"};
