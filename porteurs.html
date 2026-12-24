@@ -23,20 +23,20 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f5f7;color:#1d1d1f;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:22px 16px 46px}
+main{max-width:1360px;margin:0 auto;padding:22px 24px 46px}
 small.m{display:block;color:#86868b;font-weight:600;font-size:13px}
 h1{margin:2px 0 4px;font-size:34px;font-weight:700;letter-spacing:-.02em}
 p.s{color:#6e6e73;margin:0 0 16px;font-size:15.5px}
 .days{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
 .days button,.days input{height:48px;padding:0 18px;border:0;border-radius:14px;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#1d1d1f}
 .days button.on{background:#0071e3;color:#fff}.days input{width:auto;border:1px solid #d2d2d7}
-.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
 .mis{background:#fff;border-radius:20px;margin-bottom:10px;overflow:hidden}.mis.on{box-shadow:0 0 0 3px #0071e3}
 .mis>button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;min-height:84px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .mis i{font-style:normal;font-size:27px}.tx{flex:1;min-width:0}.tx b{display:block;font-size:19px}.tx span{display:block;color:#5f5f66;font-size:16px}
 .tx strong{display:block;color:#0071e3;margin-top:3px}.tx strong.vd{color:#b3261e}.tx strong.of{color:#1c7a37}
 /* 23/12/2026 : la carte « Autre tâche » */
-@media(min-width:761px){.cols>.pan{position:sticky;top:12px}}   /* les personnes et l'heure restent en vue quand on descend jusqu'aux tâches */
+@media(min-width:761px){.cols>.dro{position:sticky;top:12px;display:grid;gap:12px}.dro details{margin:0}.dro .pan .g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.dro .g button{min-height:66px!important;font-size:18px}.mis>button{min-height:76px;padding:11px 16px}}   /* les personnes et l'heure restent en vue quand on descend jusqu'aux tâches */
 .tch{padding:14px 16px 16px}.tch h2{display:flex;align-items:center;gap:14px;font-size:19px;margin:0 0 12px}.tch h2 i{font-weight:400}
 .tcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tcg button:nth-child(4){grid-column:span 2}@media(max-width:1000px){.tcg{grid-template-columns:repeat(2,minmax(0,1fr))}.tcg button:nth-child(4){grid-column:auto}.tcg button:nth-child(5){grid-column:span 2}}
 .tcg button{min-height:58px!important;min-width:0;padding:7px 4px;border:0;border-radius:15px;background:#f1f1f5;color:#1d1d1f;font:inherit;font-size:16px;font-weight:600;line-height:1.2;cursor:pointer;overflow-wrap:anywhere}
@@ -58,7 +58,13 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 .ap{padding-bottom:18px;font-size:15.5px}.ap dl{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;margin:0 0 10px}.ap dt{color:#5f5f66}.ap dd{margin:0;font-weight:600;word-break:break-word}.ap pre{margin:0;white-space:pre-wrap;font:inherit}
 .sec{display:inline-block;border:0;background:none;color:#0071e3;font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0}
 .test{background:#fff7ed;color:#9a3412;border-radius:12px;padding:9px 14px;font-weight:700;margin-bottom:14px;font-size:15px}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
+@media(max-width:760px){main{padding-inline:16px}.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}
+ /* 24/12/2026 : au téléphone, les deux boutons sur une ligne, les jours sur une ligne, et des noms assez grands pour le pouce */
+ .hdB{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);flex:1 1 100%}.hdB .ptg{padding:0 6px;font-size:15px;white-space:nowrap}.days{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:6px}.days button,.days input{padding:0 2px;font-size:15px;white-space:nowrap;width:100%;min-width:0}
+ .g button:not(#a):not(#b){min-height:58px!important}.tcg button:not(#a):not(#b){min-height:52px!important}}
+/* 24/12/2026 (l'agence : « toujours possibilité de supprimer, de revenir en arrière ») */
+.pan .tete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.pan .tete h2{margin:0}
+.ote{min-height:44px;border:0;background:none;padding:0 4px;color:#5f5f66;font:inherit;font-weight:600;font-size:16px;cursor:pointer;white-space:nowrap}.ote:hover{color:#0071e3}
 /* 21/12/2026 15 h 52 (l'agence : « quand je vais dans Déclarer les porteurs, qu'en 2 clics je puisse imprimer les feuilles pour les porteurs ») */
 .hdP{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.hdP h1{margin-bottom:0}
 .hdB{display:flex;gap:8px;flex-wrap:wrap}
@@ -150,7 +156,8 @@ async function lire(interactive){
 const TACHES=["Démarches","Déchetterie","Voitures","Livraison de fleurs","Autre"], T={}; let TLU=true;
 const taches=j=>T[j]||(T[j]=TACHES.map(n=>({id:"t:"+n,tache:n,jour:j,title:n,type:"Autre tâche",q:[],q0:"",h:"",h0:""})));
 /* l'heure d'une tâche est déjà mise : le matin (l'après-midi si on est aujourd'hui après midi). « À partir de » large = la personne est couverte. */
-const HEURES=[["08:00","Matin"],["14:00","Après-midi"]]; let HLIB=false;
+const HEURES=[["08:00","Matin"],["14:00","Après-midi"]]; let HLIB=false, OTE=null;   // OTE : ce qu'on vient d'enlever d'un coup, pour le remettre
+
 const hMise=j=>HEURES[j===iso(AUJ)&&new Date().getHours()>=12?1:0][0];
 const changeT=l=>cleL(l.q)!==cleL(PFDEF.noms(l.q0))||(l.q.length>0&&l.h!==l.h0);
 const toutesT=()=>Object.values(T).flat();
@@ -240,9 +247,10 @@ const nomP=k=>{ const x=/^p\d+$/.test(k)&&PORTEURS[+k.slice(1)]; if(x) return co
 const equilibre=()=>PFEQ.compter(LINES,{cle:cleP,tout:DEMO});
 function heuresT(l){ const h=l.h||hMise(l.jour), lib=HLIB||!HEURES.some(x=>x[0]===h);
   return `<div class="thr no-pf" role="group" aria-label="À partir de">${HEURES.map(([v,n])=>`<button type="button" class="no-pf${!lib&&v===h?" on":""}" data-h="${v}" aria-pressed="${!lib&&v===h}">${n}<small>${hAff(v)}</small></button>`).join("")}${lib?`<input type="text" id="hT" class="no-garde on" inputmode="numeric" autocomplete="off" aria-label="Autre heure" placeholder="10 h 30" value="${HLIB?"":esc(hAff(h))}">`:`<button type="button" class="no-pf" data-hlib>Autre heure</button>`}</div>`; }
-function dessinerPan(l){ const E=PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; return `<div class="pan">${mq.matches?"":`<h2>${esc(l.title)}</h2>`}${l.tache?heuresT(l):""}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
+function dessinerPan(l){ const E=PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; const R=OTE&&OTE.id===l.id&&!l.q.length, ote=l.q.length||R?`<button type="button" class="ote no-pf" ${R?"data-remet":"data-ote"}>${R?"↩ Remettre "+esc(OTE.q.join(", ")):"Tout enlever"}</button>`:"";
+  return `<div class="pan">${mq.matches?"":`<div class="tete"><h2>${esc(l.title)}</h2>${ote}</div>`}${l.tache?heuresT(l):""}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
   ${MO.length?`<p class="eqL">En bleu clair : les moins pris sur 30 jours.</p>`:""}
-  <div class="aut"><input id="autre" class="no-garde" aria-label="Autre porteur" placeholder="Autre porteur (Prénom NOM)" autocomplete="off"><button type="button" class="no-pf" data-plus>Ajouter</button></div>
+  <div class="aut"><input id="autre" class="no-garde" aria-label="Autre porteur" placeholder="Autre porteur (Prénom NOM)" autocomplete="off"><button type="button" class="no-pf" data-plus>Ajouter</button></div>${mq.matches?ote:""}
   ${l.suite&&!l.split?`<button type="button" class="li no-pf" data-split="1">Pas la même équipe à ${l.suite.type==="Convoi"?"la suite":"l'inhumation"}</button>`:(l.suite&&l.split)||(l.tete&&l.tete.split)?`<button type="button" class="li no-pf" data-split="0">Même équipe pour les deux</button>`:""}</div>`; }
 const puce=x=>x.tache+(x.q.length?`<small>${esc((x.h?hAff(x.h)+" · ":"")+x.q.join(", "))}</small>`:"");
 const mq=matchMedia("(max-width:760px)");
@@ -254,7 +262,7 @@ function dessiner(){ $("eqB").disabled=PL!=="ok"; const C=cartes(), TJ=taches(SE
   if(PL==="ok"&&!TLU) $("etatP").innerHTML+=`<p class="info">⚠️ Autres tâches déjà notées : pas lues.</p>`;
   const tch=`<div class="mis${l.tache?" on":""}"><div class="tch"><h2><i>🧰</i>Autre tâche</h2><div class="tcg no-pf">${TJ.map(x=>`<button type="button" class="no-pf${x===l?" on":""}" data-a="${x.id}" aria-pressed="${x===l}">${puce(x)}</button>`).join("")}</div></div>${mq.matches&&l.tache?dessinerPan(l):""}</div>`;
   const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div></details>`;
-  $("corps").innerHTML=`<div>${C.map(x=>`<div class="mis${x===l?" on":""}"><button type="button" class="no-pf" data-a="${x.id}" aria-expanded="${x===l}"><i>${ICO[x.type]||"📌"}</i><span class="tx"><b>${esc(x.title)}</b><span>${esc(quoi(x))}</span><strong class="${doffice(x)?"of":x.q.length?"":"vd"}">${x.q.length?(doffice(x)?"✓ ":"")+esc(x.q.join(", ")):"Personne"}</strong></span></button>${mq.matches&&x===l?dessinerPan(x):""}</div>`).join("")}${tch}${bas}</div>${mq.matches?"":dessinerPan(l)}`;
+  $("corps").innerHTML=`<div>${C.map(x=>`<div class="mis${x===l?" on":""}"><button type="button" class="no-pf" data-a="${x.id}" aria-expanded="${x===l}"><i>${ICO[x.type]||"📌"}</i><span class="tx"><b>${esc(x.title)}</b><span>${esc(quoi(x))}</span><strong class="${doffice(x)?"of":x.q.length?"":"vd"}">${x.q.length?(doffice(x)?"✓ ":"")+esc(x.q.join(", ")):"Personne"}</strong></span></button>${mq.matches&&x===l?dessinerPan(x):""}</div>`).join("")}${tch}${mq.matches?bas:""}</div>${mq.matches?"":`<div class="dro">${dessinerPan(l)}${bas}</div>`}`;
   maj(); }
 
 // ===================== Porteurs + mail (texte identique à la v11) =====================
@@ -297,7 +305,11 @@ document.querySelector("main").addEventListener("click",e=>{ const b=e.target.cl
   else if(d.h){ l.h=d.h; HLIB=false; dessiner(); }
   else if("hlib" in d){ HLIB=true; dessiner(); $("hT").focus(); }
   else if(d.a){ HLIB=false; SEL=+d.a||d.a; dessiner(); }
-  else if(d.n){ poserQ(l,l.q.some(n=>meme(n,d.n))?l.q.filter(n=>!meme(n,d.n)):l.q.concat(d.n)); dessiner(); }
+  else if(d.n){ OTE=null; poserQ(l,l.q.some(n=>meme(n,d.n))?l.q.filter(n=>!meme(n,d.n)):l.q.concat(d.n));
+    AJ=AJ.filter(a=>!meme(a,d.n)||LINES.concat(toutesT()).some(x=>x.q.some(n=>meme(n,a))));   /* un nom écrit à la main puis enlevé de partout disparaît (faute de frappe) */
+    dessiner(); }
+  else if("ote" in d){ OTE={id:l.id,q:l.q.slice()}; poserQ(l,[]); dessiner(); }
+  else if("remet" in d){ poserQ(l,OTE.q); OTE=null; dessiner(); }
   else if("plus" in d) ajouterAutre();
   else if(d.split){ const t=l.tete||l; t.split=d.split==="1"; if(t.split) SEL=t.suite.id; else { poserQ(t,t.q.slice()); SEL=t.id; } dessiner(); } });
 document.querySelector("main").addEventListener("change",e=>{
