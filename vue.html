@@ -19,6 +19,10 @@
        Ce sont les lignes de l'accueil quand elles n'avancent plus. La règle est dans lib/coince.js. Les listes sont lues dans #boites (caché),
        par les mêmes fichiers que l'accueil : le bouton bleu ouvre la même fenêtre ou la même page.
      JAMAIS ICI : un euro, un compte ou un classement par personne, un nom hiérarchique. On suit le dossier, pas la personne.
+     SES RACCOURCIS (24/12/2026, demande de l'agence), tout en bas, sous les 2 agences : des pages à elle, ailleurs que dans l'appli.
+       Chaque personne ne voit que les siens, une fois reconnue par Microsoft. Rangés chez Microsoft, jamais dans ce dépôt public : liste
+       « Cache appli », ligne Titre « raccourcis », colonne Json = {"v":1,"p":{clé de la personne:[{"i":icône,"t":nom,"u":adresse https}]}}.
+       Aucune autre page ne les montre, rien n'en reste sur l'appareil. Les exemples (?demo) n'en ont pas.
      #chiffres : la place des cartes de chiffres (compta, stock), plus tard. Elles se liront avec PFVERROU.jeton(), dans un espace à part.
      ?demo : exemples inventés, rien n'est lu ni écrit (?demo&acces=2 : la 2e personne autorisée). -->
 <style>
@@ -75,6 +79,9 @@ main .ag{padding:18px;display:flex;flex-direction:column;gap:3px}main .ag:hover{
 main .ag .n{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--encre);margin-top:8px}main .ag small{font-size:15px;color:var(--gris)}
 main .pas{display:flex;gap:3px;margin:12px 0 8px;min-height:8px}main .pas i{flex:1;height:8px;border-radius:8px;background:#d5d9e3}main .pas i.v{background:var(--vertV)}main .pas i.a{background:var(--ambV)}
 main .sans{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;min-height:48px;padding:0 18px;font-size:16px;font-weight:600;color:var(--bleuT)}
+/* ses raccourcis */
+main .rac{overflow:clip}main .ra{display:flex;align-items:center;gap:13px;min-height:72px;padding:12px 18px 12px 20px}main .ra+.ra{border-top:1px solid var(--trait)}main .ra:hover{background:#fafbfd}main .ra:focus-visible{outline-offset:-3px;border-radius:14px}
+main .ra b{flex:1;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre);overflow-wrap:anywhere}
 /* une agence */
 main .liste{padding:4px 0}main .liste .l:first-child{border-top:0}
 main .gt{margin:22px 6px 10px}main .suite{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}main .suite .p{display:inline-flex;align-items:center;min-height:44px;font-size:16px;padding:0 15px}
@@ -89,6 +96,7 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
  main .rep{padding:24px 0 6px}main .rep>.ct{padding:0 24px 12px}main .rep>.lig{padding-left:24px}main .rep .lb{padding-left:24px}main .rep .ac{padding-left:83px}main .rep .rien,main .rep .pb{padding:22px 24px}
  main .duo{order:3;grid-column:1/-1;gap:20px}main .ag{padding:22px}main .ag .n{font-size:46px}
  main #chiffres{order:2;grid-column:1/-1}
+ main .rac{order:4;grid-column:1/-1}main .ra{padding-left:24px}
  main .liste .lb{padding:16px 24px}
  main .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}main .det .a4{margin-top:0}
 }
@@ -99,7 +107,7 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
 <main class="no-pf">
 <section id="verrou"></section>
 <div id="vue" hidden><header id="tete"></header>
-<div class="grille" id="grille"><section class="c rep" id="zRep"></section><section id="chiffres" hidden></section><section class="c jour" id="zJour"></section><section class="duo" id="zDuo"></section></div>
+<div class="grille" id="grille"><section class="c rep" id="zRep"></section><section id="chiffres" hidden></section><section class="c jour" id="zJour"></section><section class="duo" id="zDuo"></section><section class="c rac" id="zRac" hidden></section></div>
 <div id="zAgence" hidden></div></div>
 <!-- les listes de l'accueil, lues par les mêmes fichiers ; jamais montrées ici -->
 <div id="boites" hidden><div class="fb" id="fbObs"></div><div class="fb" id="fbMai"></div><div class="fb" id="fbSbr"></div><div class="fb" id="fbOub"></div><div class="fb" id="fbFam"></div><div class="fb" id="fbRap"></div><div class="fb" id="fp"></div></div>
@@ -123,7 +131,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
  var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
 
- var QUI=null, D=null, DOS=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
+ var QUI=null, D=null, DOS=null, RAC=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
  var APP=null;
@@ -138,12 +146,19 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   catch(e){ console.warn("dossiers",e); LU.dos="ko"; } dessiner(); }
  async function familles(){ var b=$("fp"); if(DEMO){ b.innerHTML=PFPREVENIR.lignes(exemples.familles(),SUITE); window.PFFAITS=exemples.faits; return; }
   try{ b.innerHTML=PFPREVENIR.lignes(await PFPREVENIR.lire({test:!!TEST,jeton:jeton}),SUITE); PFLU.ok("fp"); }catch(e){ console.warn("familles à prévenir",e); PFLU.ko("fp"); } dessiner(); }
+ /* ses raccourcis : lus une fois, seulement ici, seulement les siens. Illisibles : la page marche sans, et on réessaie à la relecture suivante */
+ async function raccourcis(){ if(DEMO){ RAC=exemples.raccourcis[QUI.k]||[]; dessiner(); return; }
+  try{ var t=await jeton(["Sites.Read.All"]), u=G+"Cache%20appli/items?$expand=fields&$top=200", f=null;
+   while(u&&!f){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error("Cache appli "+r.status); var j=await r.json(); f=((j.value||[]).filter(function(x){ return bas((x.fields||{}).Title)==="raccourcis"; })[0]||{}).fields; u=j["@odata.nextLink"]; }
+   var c=Object.keys(f||{}).filter(function(x){ return /^json$/i.test(x); })[0], P=(JSON.parse(c&&f[c]||"{}")||{}).p||{}, L=Object.prototype.hasOwnProperty.call(P,QUI.k)?P[QUI.k]:[];
+   RAC=(Array.isArray(L)?L:[]).filter(function(x){ return x&&S(x.t)&&/^https:\/\/[^\s]+$/i.test(S(x.u)); }); }
+  catch(e){ console.warn("raccourcis",e); } dessiner(); }
  function brancher(){ var o=function(id,plus){ return Object.assign({box:$(id),demo:DEMO,test:TEST,jeton:jeton,qui:QUI.k},plus); }, M;
   if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]);
   new MutationObserver(dessiner).observe($("boites"),{childList:true,subtree:true,characterData:true}); document.addEventListener("vue-change",dessiner);
   M=[PFOBS.monter(o("fbObs",{plus:exemples.planning,lu:function(d){ if(d){ D=d; LU.t=Date.now(); } LU.obs=d?"ok":"ko"; dessiner(); }})),PFRAPPELS.monter(o("fbRap",{lecture:true})),PFOUBLI.monter(o("fbOub")),PFMAIRIE.monter(o("fbMai",{veille:true})),PFMAILSFAM.monter(o("fbFam",{test:!!TEST})),PFSBR.monter(o("fbSbr"))];
-  familles(); dossiers(); DERNIERE=Date.now();
-  RELIRE=function(){ DERNIERE=Date.now(); M.forEach(function(m){ if(m&&m.charger) m.charger(); }); familles(); dossiers(); };
+  familles(); dossiers(); raccourcis(); DERNIERE=Date.now();
+  RELIRE=function(){ DERNIERE=Date.now(); M.forEach(function(m){ if(m&&m.charger) m.charger(); }); familles(); dossiers(); if(!RAC) raccourcis(); };
   var fenetre=function(){ return document.querySelector("#pfmf,#pfou,#pfsb,#pfqf,#pfpt,dialog[open]"); };
   if(!DEMO){ setInterval(function(){ if(document.visibilityState==="visible"&&!fenetre()) RELIRE(); },180000);
    document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&Date.now()-DERNIERE>60000&&!fenetre()) RELIRE(); }); }
@@ -251,6 +266,8 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   L.forEach(function(x){ if(x.st==="a") add(x.nom,x.tout,x.ty+" "+quandMot(x.q)); else if(x.st==="q") add(x.nom,"À noter comme faite",x.ty+" "+quandMot(x.q)); });
   return '<div class="a4 ent"><div class="ct"><b>'+a+'</b><span>'+maj(leJour(new Date()))+'</span></div>'+(F.length?'<ul>'+F.map(function(x){ return '<li><div><b>'+esc(x.n)+'</b>'+(x.q?esc(x.q)+'<br>':'')+x.T.map(esc).join("<br>")+'</div></li>'; }).join("")+'</ul>':'<p style="padding:16px 0">Rien à régler aujourd\'hui.</p>')+'</div>'; }
 
+ var raccourci=function(x){ return '<a class="ra" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+(S(x.i)?'<span class="ic" aria-hidden="true">'+esc(x.i)+'</span>':'')+'<b>'+esc(x.t)+'</b><span class="ch" aria-hidden="true">›</span></a>'; };
+
  /* ---------- affichage ---------- */
  function typo(r){ var w=document.createTreeWalker(r,4), n; while(n=w.nextNode()){ var t=n.nodeValue, u=t.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|jours?|fois|appels?)\b/g,"$1\u00a0$2").replace(/\u00a0h (\d)/g,"\u00a0h\u00a0$1"); if(u!==t) n.nodeValue=u; } }
  function mettre(el,h){ if(el._h===h) return; el._h=h; var a=document.activeElement, k=a&&el.contains(a)?a.getAttribute("data-k"):""; el.innerHTML=h; typo(el); if(k){ var e=[].filter.call(el.querySelectorAll("[data-k]"),function(x){ return x.getAttribute("data-k")===k; })[0]; if(e) e.focus({preventScroll:true}); } }
@@ -259,7 +276,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function rendre(){ var a=ou(), O; connaitre(); O=obseques();
   mettre($("tete"),'<div class="hd">'+(a?'<a class="ret" data-k="ret" data-a="retour" href="vue.html'+SUITE+'">‹ Vue d\'ensemble</a>':'<a class="ret" data-k="ret" href="./'+SUITE+'">‹ Accueil</a>')+'<span class="q">🔒 '+esc(QUI.n)+'</span></div><div class="tt"><h1 tabindex="-1">'+(a==="sans"?"Sans agence notée":a||"Vue d'ensemble")+'</h1><p class="sous">'+(a?"Les obsèques des 7 prochains jours":maj(leJour(new Date())))+'</p></div>');
   $("grille").hidden=!!a; $("zAgence").hidden=!a;
-  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); } }
+  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); mettre($("zRac"),(RAC||[]).map(raccourci).join("")); $("zRac").hidden=!(RAC||[]).length; } }
  function change(){ V.a4=false; $("zAgence")._h=null; rendre(); scrollTo(0,0); var h=$("tete").querySelector("h1"); if(h) h.focus({preventScroll:true}); }
  addEventListener("hashchange",change);
 
@@ -304,7 +321,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    q=j(1,9,30); b=j(0,11); pose("Hélène MODÈLE",{Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(q),CeremonieA:"9:30",Obseques:"Inhumation",Cimetiere:"Forbach",InhumLe:jm(q),MEBDate:jm(b),MEBHeure:"11:00",Repos:"Forbach"},[["Mise en bière",b,"Forbach","Alex, Hugo","Fait"],["Cérémonie",q,"église Saint-Rémi · Forbach","Jean, Paul, Camille, Luc"],["Inhumation",j(1,10,30),"Forbach","Jean, Paul, Camille, Luc"]],[["N4","Marbrier prévenu"],pret[2],["OBS","Obsèques : photo posée"],["OBS","Obsèques : avis en vitrine"]]);
    q=j(-4,14); P.push({Title:"Émile MODÈLE",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Sarrebruck",Statut:"Fait"}); q=j(-7,14); P.push({Title:"Henri MOREAU",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Saint-Avold",Statut:"Fait"}); P.push({Title:"Lucie SPÉCIMEN",TypeInter:"Columbarium",Quand:j(10,10).toISOString(),Lieu:"Forbach",Statut:"Prévu"});
    return {info:d.info.concat(I),plan:d.plan.concat(P),jou:d.jou.concat(J),gens:d.gens}; }
-  return {planning:planning,
+  return {planning:planning, raccourcis:{},
    dossiers:function(){ return [].concat.apply([],AGENCES.map(function(a){ return AG[a].map(function(n){ var f={Defunt:n,Agence:a,cree:(n==="Jeanne MODÈLE"?new Date():j(-9,10)).toISOString()}; (COURS[n]||[]).forEach(function(c){ f[c]="⏳ En cours"; }); return f; }); })); },
    familles:function(){ return [{nom:"Paul MODÈLE",quand:j(1,14),lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:j(3,10,30),lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]; },
    faits:[{nom:"Claire MODÈLE",quoi:"Mise en bière faite"},{nom:"Claire MODÈLE",quoi:"Photo posée sur le cercueil"},{nom:"Henri LAMBERT",quoi:"Porteurs déclarés"},{nom:"Jeanne MOREAU",quoi:"Bon de commande envoyé"}]}; })();
