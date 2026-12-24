@@ -646,7 +646,7 @@ function suiviLignes(ty,tb,r){ const V=r&&r.values||[], X=r&&r.text||[], h=(V[0]
       const fini=ferme||/termin/i.test(statut);
       return {t:ty,tb,nom,c:geste(v,tx,fini,statut),fini,clos:false,action,lib:[T(v,iP)||"Travaux au cimetière",ferme?(pose?"posé le ":"fermé le ")+T(tx,iF):ouvert?"ouverture le "+T(tx,iO):""].filter(Boolean).join(" · ")}; }
     const etape=T(v,iE), clos=/^✖/.test(etape), plein=/^●+\s/.test(etape)&&!/○/.test(etape), iC=col("dernier appel"), iK=col("clôturé le"), fini=clos||plein||/termin/i.test(statut);
-    return {t:ty,tb,nom,c:geste(v,tx,fini,statut),fini,clos,action,lib:(tb.indexOf("Monuments")===0?"Monument · ":"")+(sansPoints(etape)||"Étape à choisir"),
+    return {t:ty,tb,nom,c:geste(v,tx,fini,statut),fini,clos,pas:(etape.match(/^●+/)||[""])[0].length,action,lib:(tb.indexOf("Monuments")===0?"Monument · ":"")+(sansPoints(etape)||"Étape à choisir"),
       appel:iC>=0&&typeof v[iC]==="number",cloture:iK>=0&&typeof v[iK]==="number"?v[iK]:0}; }); }
 
 /* exemples inventés (?demo) : rien n'est lu ni enregistré. Six défunts, six moments d'un dossier :
@@ -1320,12 +1320,13 @@ function filDe(d){ if(!PLUS.jou) return null;
 /* 22/12 : la trace d'un appel et de son écrit en clair (« 📞 · ✉️ adresse ») au lieu des codes du Journal */
 function ecritDe(f){ if(!/(^|;)\s*(mail|lettre|remise|ecrit|appel|refus|jour|sig|nouvelles)=/.test(f.Motif||"")) return f.Motif; const M=PFMAILSFAM.motif, m=M(f.Motif,"mail");
   return [M(f.Motif,"appel")&&"📞 par téléphone",m&&"✉️ "+m,M(f.Motif,"lettre")&&"🖨️ lettre imprimée",M(f.Motif,"ecrit")==="non"&&"sans écrit"].filter(Boolean).join(" · "); }
+const O_CHOIX=f=>PFETAPES.outils.maj(PFETAPES.enClair(f.Motif));   /* 24/12 : « Médaillon oui · gravure non » */
 function voirFil(d){ const el=$("dFil"), L=filDe(d);
   if(!L||!L.length){ el.hidden=true; el.innerHTML=""; return L; }
   const vus=FILTOUT?L:L.slice(0,6);
   el.innerHTML=`<h2>Ce qui a été fait</h2><div class="card fil">`+vus.map(({f,q})=>{ const cs=f.Etape===SC_ETAPE, an=f.Etat==="Annulé", pb=f.Etat==="Pas besoin"||cs&&/rep=non/.test(f.Motif||""), par=String(f.Par||"").trim();
       const qui=quiNom(par)||(/^mail/i.test(f.Origine||"")?"mail de contact@":"");
-      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR|SERVICES)$/.test(f.Etape||"")?`<small>${esc(ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
+      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR|SERVICES)$/.test(f.Etape||"")?`<small>${esc(f.Etape==="CHOIX"&&window.PFETAPES?O_CHOIX(f):ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
     +(L.length>vus.length?`<button type="button" class="plus" id="filPlus">Tout afficher (${L.length})</button>`:"")+`</div>`;
   el.hidden=false; const b=$("filPlus"); if(b) b.onclick=()=>{ FILTOUT=true; voirFil(d); }; return L; }
 
