@@ -171,7 +171,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
 async function gx(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
 // ===================== Les lignes =====================
 /* une ligne = {k, cat, ico, titre, texte, tags[], tel, who, age(jours), go:"fait"|"ouvrir", url, src} */
-const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"]];
+const CATS=[["fam","📞","Familles à rappeler"],["tra","⏳","Ça traîne un peu"],["pb","📌","Pense-bêtes"],["ver","🔎","À vérifier"]];
 const ROOT="../";
 const dossierUrl=n=>ROOT+"dossier.html"+suite+"#defunt="+encodeURIComponent(n);
 const PN=n=>PFAPPELS.prenomNom?PFAPPELS.prenomNom(n):n;   /* « DURAND Paul » → « Paul DURAND » */
@@ -179,6 +179,11 @@ function deAppels(L){ return PFAPPELS.aFaire(L,false).map(l=>({k:"a:"+l.k,cat:"f
   titre:"Appeler la famille de "+PN(l.defunt||l.nom),
   texte:(l.motif||"Des nouvelles à donner")+(l.depuis?" · "+PFAPPELS.depuisTxt(l):""),   /* 21/12 (l'agence, chasse aux mots) */
   tags:[["b","📞 Famille à rappeler"],["","Après les obsèques"]],tel:l.tel||"",who:l.contact||"",age:l.depuis?Math.max(0,Math.round((Date.now()-l.depuis)/864e5)):0,go:"fait",url:dossierUrl(PN(l.defunt||l.nom))})); }
+/* 24/12/2026 : un mail du graveur ou de Keskastel sans nom de défunt (relance, relevé de compte) : pas une famille à appeler, on le regarde une fois */
+const MAILDE={JS:["JS Gravure","g"],Keskastel:["Keskastel","k"]};
+function aVoir(L){ return PFAPPELS.aVerifier(L).map(l=>{ const q=MAILDE[l.source]||["un fournisseur","g"]; return {k:"v:"+l.k,cat:"ver",ico:"🔎",src:"verif",l,nom:"",titre:"Un mail de "+q[0]+", sans nom de défunt",
+  texte:"« "+l.brut+" »"+(l.depuis?", reçu "+PFAPPELS.depuisTxt(l).replace(/^depuis /,""):"")+". Est-ce qu'un travail est fini pour une famille ?",tags:[["","🔎 À vérifier"]],tel:"",who:"",age:0,go:"fait",bouton:"C'est vu",
+  lien:q[1]==="g"?"Voir les gravures ›":"Voir les travaux ›",url:ROOT+"suivi/"+(suite?suite+"&":"?")+"t="+q[1]}; }); }
 /* « Cette semaine : N familles appelées » : les appels réellement notés (PFAPPELS.faits), 7 derniers jours */
 const semaineDe=L=>PFAPPELS.faits(L).filter(l=>+l.faitLe>=Date.now()-7*864e5).length;
 const SUIVIS={g:["🪦","la gravure"],m:["🖼️","le médaillon"],k:["🪨","la Marbrerie de Keskastel"]};
@@ -245,10 +250,10 @@ const TARD=new Set();
    grises, jamais vertes, jamais comptées comme faites. CONF = la carte qu'on vient de relancer, montrée grise jusqu'à « Carte suivante ». */
 let RELS=[], CONF=null;   /* « Plus tard » : seulement pour cette ouverture de la page, rien n'est gardé */
 const PB="pfb_pensebetes";
-function trier(a){ const rang={fam:0,tra:1,pb:2}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
+function trier(a){ const rang={fam:0,tra:1,pb:2,ver:3}; return a.sort((x,y)=>rang[x.cat]-rang[y.cat]||y.age-x.age); }
 /* ordre du jour : 1) la famille qui attend depuis le plus longtemps 2) ce qui traîne le plus 3) le pense-bête du jour */
 function ordre(a){ const out=[], par={}; a.forEach(l=>(par[l.cat]=par[l.cat]||[]).push(l));
-  const tours=["fam","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } return out; }
+  const tours=["fam","tra","pb"]; let reste=true; while(reste){ reste=false; tours.forEach(c=>{ const x=par[c]&&par[c].shift(); if(x){ out.push(x); reste=true; } }); } a.filter(l=>l.cat==="ver").forEach(l=>out.push(l)); return out; }   /* à vérifier : après tout le reste */
 const vus=a=>{ const v={}; return a.filter(l=>v[l.k]?false:(v[l.k]=1)); };
 const rang=()=>[...L.filter(l=>!TARD.has(l.k)),...L.filter(l=>TARD.has(l.k))];   /* les « Plus tard » passent en fin de liste */
 
@@ -256,10 +261,10 @@ async function charger(){
   const pbs=mem.get(PB,[]).filter(p=>!p.fait&&p.pour<=jour()).map(pense);
   if(DEMO){ const r=await PFAPPELS.lire({demo:true}); SEMA=semaineDe(r.lignes);
     const RM=(await PFRETOUR.lire({demo:true})).missions, rm=[...PFRETOUR.sansFiche(RM).map(deFiche)];   // 21/12 13 h 26 (l'agence) : plus de fiche retour
-    return ordre(trier(vus(await taire([...deAppels(r.lignes),...exemples(),...rm,...pbs])))); }
+    return ordre(trier(vus(await taire([...deAppels(r.lignes),...aVoir(r.lignes),...exemples(),...rm,...pbs])))); }
   let t; try{ t=await token(["Files.ReadWrite","Sites.Read.All"],false); }catch(e){ return null; }
   const out=[...pbs];
-  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes));
+  try{ const r=await PFAPPELS.lire({demo:false,qui:qui(),jeton:sc=>token(sc,false)}); out.push(...deAppels(r.lignes),...aVoir(r.lignes));
     const eu=r.err&&r.err.urnes, el=r.err&&r.err.liste, eg=r.err&&r.err.gm;
     if(eu) ERR.push("urnes"); if(el) ERR.push("gravures et travaux terminés"); if(eg) ERR.push("gravures et médaillons à appeler");
     SEMA=eu||el?null:semaineDe(r.lignes); }               // compte partiel = pas de compte
@@ -298,13 +303,13 @@ function carte(l){ return `<div class="card" aria-live="polite">
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
   ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
   ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
-  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"📞 Appeler":"Je l'ai fait"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">${esc(l.bouton||"Ouvrir le suivi ›")}</a>`}
+  <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"📞 Appeler":esc(l.bouton||"Je l'ai fait")}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">${esc(l.bouton||"Ouvrir le suivi ›")}</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
-   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
+   ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">${esc(l.lien||"Ouvrir le dossier ›")}</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
   ${l.src==="pense"?`<p class="loc">Noté sur ce poste seulement : l'autre agence ne le voit pas encore.</p>`:""}</div>`; }
 function rangee(l,chip){ return `<button class="row" data-voir="${esc(l.k)}"><span class="ic">${l.ico}</span><span class="t">${esc(l.titre)}</span>${chip}</button>`; }
 function rangeeRel(l){ return `<div class="row rel"><span class="ic">✉️</span><span class="t">${esc(l.titre)}</span><span class="chip">relancé le ${esc(String(l.rel.quand.getDate()).padStart(2,"0")+"/"+String(l.rel.quand.getMonth()+1).padStart(2,"0"))}</span></div>`; }
-function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.src==="fiche"?`<span class="chip o">à imprimer</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.l&&l.l.delai?`<span class="chip o">⚱️ délai d'un an</span>`:`<span class="chip">famille</span>`; }   /* 21/12 (grand audit) : l'échéance 1 an des urnes, qui n'était que sur la page À appeler (CGCT L. 2223-18-1) */
+function chipDe(l){ return TARD.has(l.k)?`<span class="chip">plus tard</span>`:l.src==="fiche"?`<span class="chip o">à imprimer</span>`:l.cat==="tra"?`<span class="chip o">${l.age} jour${l.age>1?"s":""}</span>`:l.cat==="pb"?`<span class="chip">pense-bête</span>`:l.cat==="ver"?`<span class="chip">à vérifier</span>`:l.l&&l.l.delai?`<span class="chip o">⚱️ délai d'un an</span>`:`<span class="chip">famille</span>`; }   /* 21/12 (grand audit) : l'échéance 1 an des urnes, qui n'était que sur la page À appeler (CGCT L. 2223-18-1) */
 const fs=n=>n+" "+(n>1?"faites":"faite");
 function fini(){ const m=L.filter(l=>TARD.has(l.k)).length, v=VUS.size, rl=RELS.length, bilan=fs(FAITS)+(m?" · "+m+(m>1?" remises":" remise")+" à plus tard":"")+(v?" · "+v+(v>1?" ouvertes":" ouverte")+" dans le suivi":"")+(rl?" · "+rl+(rl>1?" relances en attente":" relance en attente"):"");
   let ok="", h, p;
@@ -323,7 +328,7 @@ function dessiner(){
   $("tl").hidden=!L.length&&!RELS.length; $("tlN").textContent="Toute la liste ("+(L.length+RELS.length)+")";
   $("tlB").setAttribute("aria-expanded",OUV?"true":"false"); $("tlP").hidden=!OUV;
   const n=c=>L.filter(l=>l.cat===c).length+(c==="tra"?RELS.length:0);
-  $("cats").innerHTML=CATS.map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
+  $("cats").innerHTML=CATS.filter(c=>c[0]!=="ver"||n("ver")).map(c=>`<button class="cat${CAT===c[0]?" on":""}" data-cat="${c[0]}"><span>${c[1]} ${c[2]}</span><em>${n(c[0])}</em></button>`).join("");
   $("catL").innerHTML=CAT?(R.filter(l=>l.cat===CAT).map(l=>rangee(l,chipDe(l))).join("")+(CAT==="tra"?RELS.map(rangeeRel).join(""):"")||`<p class="note">Rien ici.</p>`):""; }
 function connexion(){ $("tl").hidden=true; $("main").innerHTML=`<div class="login"><h2>Se connecter à contact@</h2><p>Une seule fois sur ce poste : ensuite la liste arrive toute seule.</p><button class="go" id="co">Se connecter</button><p id="coE" role="alert" style="color:#8a5a00;font-weight:600"></p></div>`;
   $("co").onclick=async()=>{ $("coE").textContent=""; $("co").disabled=true;
@@ -355,9 +360,9 @@ async function confirmer(k,btn){ const x=L.find(y=>y.k===k), a=x&&x.src==="appel
 async function fait(k,btn){ let l=L.find(x=>x.k===k); if(!l) return;
   if($("msg").dataset.k===k) $("msg").textContent="";   /* on refait le geste qui avait échoué */
   /* réel : le jeton d'écriture est demandé ICI, dans le clic (la fenêtre Microsoft n'est pas bloquée), avant les 5 s */
-  if(l.src==="appel"&&!DEMO){ if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
+  if((l.src==="appel"||l.src==="verif")&&!DEMO){ const dit=btn&&btn.textContent; if(btn){ btn.disabled=true; btn.textContent="Un instant…"; }
     try{ await token(PFAPPELS.SC.ecrire,true); }
-    catch(e){ if(btn){ btn.disabled=false; btn.textContent="📞 Appeler"; }
+    catch(e){ if(btn){ btn.disabled=false; btn.textContent=dit; }
       $("msg").textContent=(l.nom?l.nom+" : ":"")+"pas noté. La fenêtre Microsoft s'est fermée ou a été bloquée : réessayez, et autorisez la fenêtre si on vous le demande."; $("msg").dataset.k=k; return; }
     l=L.find(x=>x.k===k); if(!l) return; }
   if(PEND){ const p=PEND; clearInterval(p.t); PEND=null; ecrire(p.l,true); }   /* un 2e geste pendant les 5 s : le 1er s'enregistre d'abord, jamais ignoré */
@@ -379,6 +384,7 @@ async function ecrire(l,discret){ if(!discret){ $("undoB").hidden=true; $("undoT
           +` <a href="${esc(ROOT+"suivi/"+(suite?suite+"&":"?")+"t=g#defunt="+encodeURIComponent(l.nom))}">Ouvrir le suivi des gravures ›</a>`:"")
           +(fil?" "+esc("Le fil du dossier (Journal) n'a pas pu être écrit."):""); $("msg").dataset.k=""; }
       if(r.ok&&SEMA!==null) SEMA++; }
+    else if(l.src==="verif") await PFAPPELS.verifie(l.l,{demo:DEMO,qui:qui(),jeton:sc=>token(sc,true)});
     else if(l.src==="pense"){ const P=mem.get(PB,[]); const p=P.find(x=>x.id===l.p.id); if(p){ p.fait=jour(); p.par=qui(); } mem.set(PB,P); msg="Pense-bête rayé (sur ce poste)."; }
   }catch(e){ ok=false; msg="Pas enregistré : réessayez."; }
   ATT--; if(!ok){ L.unshift(l); FAITS--; $("msg").textContent=(l.nom?l.nom+" : ":"")+msg; $("msg").dataset.k=l.k; }
