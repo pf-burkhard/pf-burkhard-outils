@@ -67,6 +67,26 @@
   .card.now>h2>.pfIc:not(#pf){--t:46px;margin-right:14px}
   [data-page=info-dossier] .card.now>h2:not(#pf):not(#pf_){font-size:26px!important;margin-bottom:16px}
 
+  /* ---------- les autres pages ---------- */
+  /* lavande = le défunt : la barre à son nom, partout (Info de dossier garde sa barre blanche) */
+  html:not([data-page=info-dossier]) #pfdBan:not(#pf):not(#pf_){background:#efebfa!important;border-color:#ddd5f3!important}
+  :is(label,.kpi>span,.c>.l,.pfdH,.grp,.tag,.daDate,.score,.pfdSeul>span,.tt>p,.ci,.dhint,.issue,.meta>span,.ptitle>span,.actions>b,.box>p,.step>.ico)>.pfIn[data-ic]:not(#pf):not(#pf_){--ct:var(--co)}
+  .pfdSeul>span>.pfIn[data-ic]:not(#pf):not(#pf_){font-size:20px!important}
+  /* Suivis : quatre portes, chacune sa couleur (--k) */
+  .sv .boite:not(#pf):not(#pf_){border-top:0!important;position:relative;overflow:hidden}
+  .sv .boite:not(.la):not(#pf)::after{content:"";position:absolute;right:-30px;bottom:-30px;width:190px;height:190px;background:var(--k);opacity:.1;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;pointer-events:none}
+  .sv .boite .past:not(#pf):not(#pf_){background:linear-gradient(160deg,color-mix(in srgb,var(--k) 74%,#fff),var(--k))!important;box-shadow:0 4px 12px color-mix(in srgb,var(--k) 30%,transparent)}
+  .sv .past>.pfIn[data-ic]:not(#pf):not(#pf_){--ct:#fff}
+  .bts.ouv .boite:not(#pf)::after{display:none}
+  .sv :is(.pl,button.b,a.b):has(>.pfIn):not(#pf){display:inline-flex;align-items:center;justify-content:center}
+  /* les fenêtres : le même voile clair partout */
+  :is(.dr,#sur .vo,#pfmf,.dblP,#pfJet,#pfpt,.rapP,#pfou,#pfsb,#pfusV):not(#pf_):not(#pf__){background:rgba(232,235,242,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  :is(#rdv,.pfj,html[data-page=stock] dialog)::backdrop{background:rgba(232,235,242,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  /* les chiffres : Statistiques, Acomptes */
+  .big>.c:not(#pf){position:relative;overflow:hidden}
+  .big>.c[data-motif]:not(#pf)::after{content:"";position:absolute;right:-18px;bottom:-18px;width:96px;height:96px;background:var(--mc);opacity:.12;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;pointer-events:none}
+  .pick>span.e[data-ic]:not(#pf):not(#pf_){--t:24px;vertical-align:middle;margin-right:4px;background:none!important}.pick>span.e[data-ic]:not(#pf):not(#pf_)::before{width:100%;height:100%}
+  [data-page=stats] div>i[data-ic]:not(#pf):not(#pf_){--t:36px}
   /* ---------- les étapes guidées : UNE forme pour tout le site ----------
      <div class="pfEt" data-etat="fait|encours|attente|bloque|autre"><span class="pfEtR">2</span><div><b>titre</b><small>une ligne</small></div> bouton</div>
      fait = coche verte · encours = la seule en grand, avec le bouton bleu · attente = on attend une réponse (horloge orange) · bloque = cadenas, dit ce qui manque avant · autre = l'autre agence s'en occupe */
@@ -107,6 +127,8 @@
   .pfEt{padding:10px 12px;gap:12px}.pfEt[data-etat=encours]{flex-wrap:wrap;padding:18px 16px}.pfEt[data-etat=encours]>:is(a,button){width:100%}
 }
 @media screen and (max-width:700px){
+  .big>.c[data-motif]:not(#pf)::after{display:none}
+  .sv .boite:not(.la):not(#pf)::after{width:84px;height:84px;right:-12px;bottom:-16px}
   [data-page=accueil] .haut .grid>a.t:not(#pf)::after{width:86px;height:86px;right:-16px;top:-14px;bottom:auto}
   [data-page=accueil] .fb>div:not([class*="pfg-"])>i[data-ic]:not(#pf):not(#pf_),[data-page=accueil] .fb>.pfg-sub i[data-ic]:not(#pf):not(#pf_){--t:30px}
 }
