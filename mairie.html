@@ -338,7 +338,7 @@ function decoupe(s){ const w=String(s||"").replace(/^(monsieur|madame|mademoisel
   w.forEach(x=>(x.length>1&&x===x.toUpperCase()&&/\p{L}/u.test(x)?N:P).push(x));
   if(!N.length&&w.length>1) return {prenom:w.slice(0,-1).join(" "),nom:w[w.length-1]};
   return {prenom:P.join(" "),nom:N.join(" ")}; }
-function poserDefunt(x,src){ D.sexe=x.sexe==="F"||x.sexe==="M"?x.sexe:(D.sexe||""); D.prenom=x.prenom||""; D.nom=x.nom||""; D.dossier=x; if(src==="porte") D.deLaPorte=true;
+function poserDefunt(x,src){ D.sexe=x.sexe==="F"||x.sexe==="M"?x.sexe:(D.sexe||""); D.prenom=x.prenom||""; D.nom=x.nom||""; D.dossier=x; if(src==="porte") D.deLaPorte=true; civConnue();
   $("prenom").value=cap(D.prenom); $("nom").value=D.nom.toUpperCase(); $("dq").value=""; $("dSug").innerHTML="";
   // ce que le dossier sait déjà sert de point de départ (modifiable)
   if(x.cim&&!V.cim) V.cim=x.cim;
@@ -690,6 +690,17 @@ async function lireAnnuaire(interactive){
       else if(/marbrier/i.test(f.TypeLieu||"")&&f.Title) mb.push(f.Title); });
     u=j["@odata.nextLink"]; }
   L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MAIRIES=L; MARBRIERS=mb; }
+/* 24/12/2026 : « Madame ou Monsieur » noté dans l'Info de dossier n'est plus redemandé. Deux fiches au même nom qui se contredisent : on laisse la question. */
+let CIV={};
+const cleCiv=(nom,prenom)=>cle(nom+" "+prenom).split(" ").sort().join(" ");
+function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s) D.sexe=s; }
+async function lireCivilites(){
+  if(DEMO){ CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
+  const t=await token(["Sites.Read.All"],false), C={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite)&$top=999";
+  while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}, s=f.Civilite==="Madame"?"F":f.Civilite==="Monsieur"?"M":""; if(!s||!f.Title||/SUPPRIMER/i.test(f.Title)) return;
+      const n=PFDOS.split(f.Title), k=cleCiv(n.n,n.p); C[k]=k in C&&C[k]!==s?"":s; });
+    u=j["@odata.nextLink"]; }
+  CIV=C; }
 async function lireDefunts(){
   if(DEMO){ DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre"},{sexe:"M",prenom:"Paul",nom:"MODÈLE",dd:"2026-12-22"}]; return; }
   let reg=[]; try{ const t=await token(["Files.ReadWrite"],false); const r=await fetch(GR+"me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(r.ok){ const l=await r.json(); if(Array.isArray(l)) reg=l; } }catch(e){ console.warn("registre",e); }
@@ -702,8 +713,9 @@ async function charger(interactive){
   try{ await lireAnnuaire(interactive); quiSuisJe(); if($("msg").className==="err") dire(""); }
   catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(String(e&&e.message||e).slice(0,70))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
   try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
+  try{ await lireCivilites(); }catch(e){ console.warn("civilité",e); }
   try{ await lireScansRecus(); }catch(e){ console.warn("scans reçus",e); }
-  retrouver(); mairiesVite();
+  retrouver(); civConnue(); mairiesVite();
   { const h=new URLSearchParams(location.hash.slice(1)), rp=h.get("rep"); if(rp){ try{ await lireReponse(rp,h.get("ou")||""); }catch(e){ console.warn("réponse",e); dire("⚠️ La réponse de la mairie n'a pas pu être lue ici. Elle est dans Outlook (contact@).",true); } } }
   try{ await scanArrive(); }catch(e){ console.warn("scan",e); }
   if(REL&&!M&&REL.ou){ const k=cle(REL.ou), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
