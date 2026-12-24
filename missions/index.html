@@ -325,7 +325,7 @@ async function versPlanning(nom,m,fiche,d){
 /* la suite d'une fiche sortie : les porteurs à déclarer (ou le changement à dire) pour le jour de cette mission ; sinon la mission au Planning */
 function ensuite(L){ const auj=new Date(); auj.setHours(0,0,0,0); const q=DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"", J=DEMO?PFJOURNAL.demoLignes():JT;
   const jours=[...new Set(L.filter(x=>x.quand&&new Date(x.quand)>=auj&&x.por.length).map(x=>PFMISSION.iso(new Date(x.quand))))].sort();
-  for(const j of jours){ const p=PRESTIM&&PFMISSION.prestim({jour:j,plan:PLAN,J,liste:PRESTIM}); if(p&&(p.etat==="afaire"||p.etat==="change")) return `<a class="suiteP no-pf" href="../porteurs.html${q}#jour=${j}">👷 ${p.etat==="change"?"Prévenir PRESTIM du changement":"Envoyer à PRESTIM"} ›</a>`; }
+  for(const j of jours){ const p=PRESTIM&&PFMISSION.prestim({jour:j,plan:PLAN,J,liste:PRESTIM}); if(p&&(p.etat==="afaire"||p.etat==="change")) return `<a class="suiteP no-pf" href="../porteurs.html${q}#jour=${j}">👷 ${p.etat==="change"?"Dire le changement à PRESTIM":"Envoyer à PRESTIM"} ›</a>`; }
   return `<a href="../planning/${q}#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a>`; }
 /* 16/12/2026 19 h 12 (l'agence : « quand tu remplis la fiche, ça se remplit dans le dossier automatiquement ») :
    à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */

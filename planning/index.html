@@ -702,7 +702,7 @@ function prochain(l,S){ const fi=fiche(l), A=(h,t,x)=>`<a class="go no-pf" href=
   if(S.i&&!S.fi) return A(fi.url,"🖨️ Faire la fiche de mission");
   if(S.fi&&S.fi.change) return A(feuilleUne(l),"🖨️ Réimprimer la fiche",` target="_blank" rel="noopener" data-refi="${l.id}"`);
   if(S.pr&&S.pr.etat==="afaire") return A(lienPor(l.start),"👷 Envoyer à PRESTIM");
-  if(S.pr&&S.pr.etat==="change") return A(lienPor(l.start),"👷 Prévenir PRESTIM du changement");
+  if(S.pr&&S.pr.etat==="change") return A(lienPor(l.start),"👷 Dire le changement à PRESTIM");
   return ""; }
 const changeP=p=>PFMISSION.phrase({plus:p.plus,moins:p.moins,heure:null,lieu:null})+(p.heure?(p.plus.length||p.moins.length?" · ":"")+"rendez-vous "+[p.heure.avant,p.heure.apres].map(h=>hTxt(+h.slice(0,2)+(+h.slice(3))/60)).join(" → "):"");
 function changement(l,S){ const f=S.fi&&S.fi.change, p=S.pr&&S.pr.etat==="change"; if(l.statut==="Fait"||!f&&!p) return "";
