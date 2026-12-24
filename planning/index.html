@@ -513,7 +513,7 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
     mk("Anne ESSAI","Mise en bière",4,14,"Forbach",["Camille"]),mk("Marc ESSAI","Inhumation d'urne",4,15,"Behren",["Luc"],{source:"Planning"})];
   const inf=(Title,o)=>INFO[cleD(Title)]={Title,Civilite:"Madame",Repos:"Behren",Ceremonie:"Oui",Obseques:"Inhumation",MEBDate:"17/12/2026",MEBHeure:"16h",Cercueil:"TALLYS",...o};
   inf("Hélène MODÈLE",{CeremonieLieu:"Église Saint-Rémi, Forbach",CeremonieLe:"18/12/2026",CeremonieA:"9h30",Cimetiere:"Forbach",InhumLe:"18/12/2026",InhumA:"10h30",MEBHeure:"8h"});
-  inf("Louis MODÈLE",{Civilite:"Monsieur",CeremonieLieu:"Église Saint-Blaise, Behren",CeremonieLe:"18/12/2026",CeremonieA:"14h",Cimetiere:"Behren",InhumLe:"18/12/2026",InhumA:"15h"});
+  inf("Louis MODÈLE",{Civilite:"Monsieur",CeremonieLieu:"Église Saint-Blaise, Behren",CeremonieLe:"18/12/2026",CeremonieA:"14h",Cimetiere:"Behren",InhumLe:"18/12/2026",InhumA:"15h",Cercueil:"Tallys",Capiton:"Edelweiss",Embleme:"CRB 500 · Croix Bois Eco",Options:"fleurs",PresenceFamille:"Oui",FamilleArrive:"15:30",Famille:"Zoé EXEMPLE",FamilleTel:"06 00 00 00 31",TransportApresMEB:"Non",BoiteDons:"Oui"});
   inf("Paul MODÈLE",{Civilite:"Monsieur",Ceremonie:"Non",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"17/12/2026",CremaA:"11h30",MEBDate:"16/12/2026",MEBHeure:"9h"});
   PORTEURS=["Alex","Sam","Camille","Luc","Alix","Sacha"].map((n,i)=>({n,t:"06 00 00 00 0"+i}));   // prénoms inventés en exemple
   /* récap famille (16/12) : Hélène MODÈLE l'a eu ; Paul MODÈLE l'a eu AVANT que l'heure de crémation change → « à renvoyer » */
@@ -552,7 +552,7 @@ async function basculer(l,nom){ const k=norm(nom), a=l.por.some(p=>norm(p)===k),
   const S=soeurs(l).filter(x=>!x.por.length||memes(x.por,avant));
   const ok=await ecrire(l,{PorteursNoms:por.join(", ")},{por});
   if(ok) for(const x of S) await ecrire(x,{PorteursNoms:por.join(", ")},{por:por.slice()});
-  if(ok&&S.length) toast("✓ Mêmes porteurs pour la "+S.map(x=>x.type.toLowerCase()).join(" et la "));
+  if(ok&&S.length) toast("✓ Mêmes porteurs pour "+S.map(x=>(/^[aeiouéh]/i.test(x.type)?"l'":"la ")+x.type.toLowerCase()).join(" et "));
   return ok; }
 const accompagne=(l,nom)=>{ const k=norm(nom), A=accs(l), v=(A.some(p=>norm(p)===k)?A.filter(p=>norm(p)!==k):[...A,nom]).join(", "); return ecrire(l,{Accompagnant:v},{acc:v}); };   // 21/12 : on coche / décoche, plusieurs possibles
 /* 21/12/2026 16 h 01 (l'agence : « quand une mission est terminée, qu'il y ait bien les personnes qui l'ont effectuée… savoir qui fait quoi »),
