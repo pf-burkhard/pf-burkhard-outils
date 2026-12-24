@@ -19,6 +19,7 @@ egal("2 jours après : rien à dire", P.juger("12/12/2026", c("10/12/2026")), nu
 egal("Sarrebruck, le lendemain : trop tôt", n(P.juger("11/12/2026", c("10/12/2026", SAR))), "tot");
 egal("Sarrebruck, 2 jours après : pas avant l'heure du décès", n(P.juger("12/12/2026", c("10/12/2026", SAR))), "juste");
 egal("Saint-Avold : 24 h comme partout en France", n(P.juger("11/12/2026", c("10/12/2026", { type: "Crémation", crema: "Saint-Avold" }))), "juste");
+egal("Sarrebourg est en Moselle : 24 h, pas le délai de Sarrebruck", n(P.juger("11/12/2026", c("10/12/2026", { type: "Crémation", crema: "Sarrebourg" }))), "juste");
 egal("procureur : 14 jours après son accord", T(c("01/12/2026", { depart: P.depart("Avant mise en bière : Non\nDépart du délai : procureur 05/12/2026") }).lim), "19/12/2026");
 egal("procureur, pas encore d'accord : pas de dernier jour", [c("01/12/2026", { depart: P.depart("Départ du délai : procureur") }).lim, P.alerte({ cadre: c("01/12/2026", { depart: P.depart("Départ du délai : procureur") }), now: new Date(2026, 11, 20) })], [null, { quoi: "depart", k: "procureur" }]);
 egal("étranger : 14 jours après l'arrivée, sans minimum", (x => [T(x.lim), x.min])(c("01/12/2026", { depart: P.depart("Départ du délai : étranger 08/12/2026") })), ["22/12/2026", null]);

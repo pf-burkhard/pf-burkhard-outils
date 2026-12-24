@@ -826,7 +826,7 @@ async function plRemplir(){ if(rappelOK()||!d.nom.trim()||(d.type&&d.type!=="Cr�
   if(!d.type) d.type="Crémation";
   if(!pDate(d.crD)) d.crD=`${pad(q.getDate())}/${pad(q.getMonth()+1)}/${q.getFullYear()}`;
   if(!rH(d.crH)) d.crH=`${q.getHours()}h${pad(q.getMinutes())}`;
-  if(!d.crema) d.crema=/sarre|saar/i.test(lieu)?"Sarrebruck":/avold/i.test(lieu)?"Saint-Avold":""; }
+  if(!d.crema) d.crema=/sarre?br|saarbr/i.test(lieu)?"Sarrebruck":/avold/i.test(lieu)?"Saint-Avold":""; }
 (()=>{ const rp=(/(^|[#&])rappel=1(&|$)/.test(location.hash)?"rappel":""); if(!rp&&!/(^|[#&])recap=1(&|$)/.test(location.hash)) return; let n=0; const k=setInterval(()=>{ n++; if(n>40){ clearInterval(k); return; }
   if(RECAP_ON&&d&&d.nom&&d.nom.trim()){ clearInterval(k); setTimeout(async()=>{ await plRemplir().catch(()=>{}); recapOuvrir(rp||"recap"); RC_RET=true; },1200);   /* 21/12 grand audit : le récap aussi reprend le Planning (avant : seulement le rappel) */ } },250); })();   // 21/12 : #…&rappel=1 ouvre le 🔔 rappel   // 1,2 s : le temps de reprendre l'Info de dossier du défunt
 document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-recap]"); if(!a) return; ev.preventDefault(); recapOuvrir(); });

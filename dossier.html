@@ -972,7 +972,7 @@ function duPlanning(d,r){ const k=r.k, z=n=>String(n).padStart(2,"0"), jj=q=>z(q
   const met=(c,v)=>{ if(!String(k[c]||"").trim()&&v){ k[c]=v; pl.push(c); } };
   const cr=P("Crémation"), inh=P("Inhumation"), meb=P("Mise en bière"), cer=P("Cérémonie");
   if(!k.type) met("type",cr?"Crémation":inh?"Inhumation":"");
-  if(k.type==="Crémation"&&cr){ met("crD",jj(cr.quand)); met("crH",hh(cr.quand)); met("crema",/sarre|saar/i.test(cr.lieu)?"Sarrebruck":/avold/i.test(cr.lieu)?"Saint-Avold":""); }
+  if(k.type==="Crémation"&&cr){ met("crD",jj(cr.quand)); met("crH",hh(cr.quand)); met("crema",/sarre?br|saarbr/i.test(cr.lieu)?"Sarrebruck":/avold/i.test(cr.lieu)?"Saint-Avold":""); }
   if(k.type==="Inhumation"&&inh){ met("inD",jj(inh.quand)); met("inH",hh(inh.quand)); }
   if(meb){ met("mebD",jj(meb.quand)); met("mebH",hh(meb.quand)); }
   if(cer&&k.cer!=="Non"){ met("cerD",jj(cer.quand)); met("cerH",hh(cer.quand)); met("cerL",cer.lieu); if(!k.cer&&pl.includes("cerD")) met("cer","Oui"); }
