@@ -526,7 +526,7 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
       try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
       R=null; REL=null; PJ=[]; OUI={}; GARDE={}; MAIN.s=MAIN.t=false; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
-      dire((g.demo?"Exemple : rien n'est parti (mode démonstration).":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
+      dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
   finally{ occupe=false; maj(); } });
@@ -691,7 +691,7 @@ async function lireAnnuaire(interactive){
     u=j["@odata.nextLink"]; }
   L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MAIRIES=L; MARBRIERS=mb; }
 async function lireDefunts(){
-  if(DEMO){ DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre"}]; return; }
+  if(DEMO){ DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre"},{sexe:"M",prenom:"Paul",nom:"MODÈLE",dd:"2026-12-22"}]; return; }
   let reg=[]; try{ const t=await token(["Files.ReadWrite"],false); const r=await fetch(GR+"me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(r.ok){ const l=await r.json(); if(Array.isArray(l)) reg=l; } }catch(e){ console.warn("registre",e); }
   let appli=[]; try{ appli=await PFDOS.get(app,acc(),false)||[]; }catch(e){ appli=[]; }
   DEFUNTS=PFDOS.mix(reg,appli).filter(d=>d&&d.nom&&!/SUPPRIMER/i.test(d.nom+" "+(d.prenom||""))||(TQ&&d&&d.nom)); }
