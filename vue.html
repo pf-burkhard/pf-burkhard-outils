@@ -28,6 +28,7 @@
      #chiffres : la place des cartes de chiffres (compta, stock), plus tard. Elles se liront avec PFVERROU.jeton(), dans un espace à part.
      « L'ENTREPRISE » (24/12/2026, demande de l'agence : l'appli pilote aussi le marketing, les achats, la compta et les contrats obsèques) :
        une ligne par domaine, la prochaine chose à faire, rien d'autre. Fait : la suivante du même domaine arrive.
+       L'appli ne doit pas se charger (l'agence, 24/12) : un domaine sans rien à décider n'a pas de ligne, et le bloc entier disparaît quand tout est réglé.
        EN ESSAI, exemples seulement : hors ?demo le bloc n'existe pas, parce que la source n'est pas choisie. Elle devra être lue avec
        PFVERROU.jeton(), dans un espace que le compte de l'agence n'ouvre pas : ces lignes ne sont pas pour toute l'équipe. Aucun montant.
      ?demo : exemples inventés, rien n'est lu ni écrit (?demo&acces=2 : la 2e personne autorisée). -->
@@ -80,7 +81,7 @@ main .ac{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 16px 79px}
 main .k{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:13px;font-weight:600;font-size:16px;background:var(--bleuC);color:var(--bleuT);white-space:nowrap}
 main .k:hover{background:#dbe9fc}main .k.d{background:#eef0f4;color:var(--encre)}main .k.d:hover{background:#e4e7ee}main .k.pl{background:var(--bleu);color:#fff}main .k.pl:hover{background:#0a7cf0}main .k:disabled{opacity:.5;cursor:progress}
 /* l'entreprise */
-main .ents .ic{background:var(--bleuC)}main .ents .qu{color:var(--encre)}main .ents .l.fini .ic{background:var(--vertC)}
+main .ents .ic{background:var(--bleuC)}main .ents .qu{color:var(--encre)}
 /* les 2 agences */
 main .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 main .ag{padding:18px;display:flex;flex-direction:column;gap:3px}main .ag:hover{box-shadow:0 1px 2px rgba(29,43,74,.06),0 10px 28px rgba(29,43,74,.11)}
@@ -115,7 +116,7 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
  main .haut{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:24px}main .haut>header{display:contents}main .haut .hd{grid-column:1/-1}
  main .duo{order:3;grid-column:1/-1;gap:20px}main .ag{padding:22px}main .ag .n{font-size:46px}
  main #chiffres,main #zEnt{order:2;grid-column:1/-1}
- main .ents{display:grid;grid-template-columns:1fr 1fr}main .ents .l:nth-child(odd){border-right:1px solid var(--trait)}
+ main .ents{display:grid;grid-template-columns:1fr 1fr}main .ents .l:nth-child(odd):not(:last-child){border-right:1px solid var(--trait)}main .ents .l:nth-child(odd):last-child{grid-column:1/-1}
  main .liste .lb{padding:16px 24px}
  main .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}main .det .a4{margin-top:0}
 }
@@ -286,9 +287,9 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   return '<div class="a4 ent"><div class="ct"><b>'+a+'</b><span>'+maj(leJour(new Date()))+'</span></div>'+(F.length?'<ul>'+F.map(function(x){ return '<li><div><b>'+esc(x.n)+'</b>'+(x.q?esc(x.q)+'<br>':'')+x.T.map(esc).join("<br>")+'</div></li>'; }).join("")+'</ul>':'<p style="padding:16px 0">Rien à régler aujourd\'hui.</p>')+'</div>'; }
 
  /* ---------- l'entreprise : par domaine, une seule chose à la fois. La page du domaine s'ouvre si elle est dans ses pages ---------- */
- function entreprise(){ return '<div class="ct"><h2>L\'entreprise</h2></div><ul class="ents">'+ENT.map(function(e){ var x=e.L[0], o=V.ent===e.t, u=((RAC||[]).filter(function(r){ return r.t===e.page; })[0]||{}).u;
-   return '<li class="l'+(x?"":" fini")+'"><button type="button" class="lb" data-k="en|'+esc(e.t)+'" data-a="ent" data-v="'+esc(e.t)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+e.i+'</span><span class="tx"><span class="nm">'+esc(e.t)+'</span><span class="qu'+(x?"":" ok")+'">'+(x?esc(x.t):"✓ Rien à décider")+'</span>'+(x&&x.q?'<span class="dt">'+esc(x.q)+'</span>':'')+'</span><span class="ch" aria-hidden="true">›</span></button>'
-    +(o?'<div class="ac ent">'+(x?'<button type="button" class="k" data-k="ef" data-a="entfait" data-v="'+esc(e.t)+'">✓ C\'est fait</button>':'')+(u?'<a class="k'+(x?" d":"")+'" data-k="eo" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir '+esc(e.page)+'</a>':'')+(!x&&!u?'<span class="dt">Rien d\'autre pour l\'instant.</span>':'')+'</div>':'')+'</li>'; }).join("")+'</ul>'; }
+ function entreprise(){ return '<div class="ct"><h2>L\'entreprise</h2></div><ul class="ents">'+ENT.filter(function(e){ return e.L[0]; }).map(function(e){ var x=e.L[0], o=V.ent===e.t, u=((RAC||[]).filter(function(r){ return r.t===e.page; })[0]||{}).u;
+   return '<li class="l"><button type="button" class="lb" data-k="en|'+esc(e.t)+'" data-a="ent" data-v="'+esc(e.t)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+e.i+'</span><span class="tx"><span class="nm">'+esc(e.t)+'</span><span class="qu">'+esc(x.t)+'</span>'+(x.q?'<span class="dt">'+esc(x.q)+'</span>':'')+'</span><span class="ch" aria-hidden="true">›</span></button>'
+    +(o?'<div class="ac ent">'+'<button type="button" class="k" data-k="ef" data-a="entfait" data-v="'+esc(e.t)+'">✓ C\'est fait</button>'+(u?'<a class="k d" data-k="eo" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir '+esc(e.page)+'</a>':'')+'</div>':'')+'</li>'; }).join("")+'</ul>'; }
 
  /* ---------- ses pages : la vue où l'on est, puis les siennes, dans un nouvel onglet ---------- */
  function pages(){ var L=(RAC||[]).slice(0,4); return !L.length?"":[{i:"🏢",t:"Agence",u:"vue.html"+SUITE,ici:true}].concat(L).map(function(x){
@@ -302,7 +303,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function rendre(){ var a=ou(), O, P=pages(); connaitre(); O=obseques();
   mettre($("tete"),'<div class="hd">'+(a?'<a class="ret" data-k="ret" data-a="retour" href="vue.html'+SUITE+'">‹ Vue d\'ensemble</a>':'<a class="ret" data-k="ret" href="./'+SUITE+'">‹ Accueil</a>')+'<span class="q">🔒 '+esc(QUI.n)+'</span></div><div class="tt"><h1 tabindex="-1">'+(a==="sans"?"Sans agence notée":a||"Vue d'ensemble")+'</h1><p class="sous">'+(a?"Les obsèques des 7 prochains jours":maj(leJour(new Date())))+'</p></div>');
   mettre($("zPo"),P); $("zPo").hidden=!P; $("grille").hidden=!!a; $("zAgence").hidden=!a;
-  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); $("zEnt").hidden=!ENT; if(ENT) mettre($("zEnt"),entreprise()); } }
+  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); var E=!!ENT&&ENT.some(function(e){ return e.L.length; }); $("zEnt").hidden=!E; mettre($("zEnt"),E?entreprise():""); } }
  function change(){ V.a4=false; $("zAgence")._h=null; rendre(); scrollTo(0,0); var h=$("tete").querySelector("h1"); if(h) h.focus({preventScroll:true}); }
  addEventListener("hashchange",change);
 
@@ -320,8 +321,9 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(a==="bouge") V.bouge=!V.bouge; else if(a==="tout"){ V.tout=!V.tout; if(!V.tout&&loin(reprendre())) V.ouv=""; } else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4;
   else if(a==="imprimer"){ window.print(); return; }
   else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
+  else if((a==="ent"||a==="entfait")&&Date.now()-V.fait<700) return;   /* double toucher : une seule chose cochée, la voisine ne s'ouvre pas */
   else if(a==="ent") V.ent=V.ent===b.dataset.v?"":b.dataset.v;
-  else if(a==="entfait"){ if(Date.now()-V.fait<700) return; V.fait=Date.now(); /* double toucher : une seule chose cochée */ var e=ENT.filter(function(x){ return x.t===b.dataset.v; })[0], f=e&&e.L.shift(); if(f) PFPLUS.annulable("✓ C'est fait",function(){ e.L.unshift(f); rendre(); }); }   /* exemples : rien n'est écrit */
+  else if(a==="entfait"){ V.fait=Date.now(); var e=ENT.filter(function(x){ return x.t===b.dataset.v; })[0], f=e&&e.L.shift(); if(f) PFPLUS.annulable("✓ C'est fait",function(){ e.L.unshift(f); rendre(); }); }   /* exemples : rien n'est écrit */
   else if(!l) return;
   else if(a==="fait"){ var o=l.x.querySelector(".ac .pr"); if(o) o.click(); return; }   /* la même fenêtre que sur l'accueil */
   else if(a==="prend"){ agir(k,async function(){ PFPLUS.annulable("✓ L'équipe le voit",await PFPLUS.noter(k,function(e){ e.pris={par:QUI.k,le:new Date().toISOString()}; })); }); return; }
