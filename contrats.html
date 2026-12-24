@@ -16,6 +16,8 @@
        - aucun prix, aucun nom d'assureur : le contrat se présente et se signe avec la personne habilitée, qui remet son conseil par écrit
          (Code des assurances, L521-4) ;
        - aucun nom demandé ni gardé : la feuille se remplit à la main et reste à la personne.
+     Les questions des gens et les réponses justes viennent de lib/contrats-questions.js, la seule version : l'aide de droite et l'entraînement
+     (« S'entraîner ») les reprennent. L'entraînement ne garde rien : aucun score, aucun nom, ce n'est pas un contrôle.
      Le compteur (reçues, signés, par agence) n'existe qu'en exemples (?demo) : où le ranger reste à décider avec l'agence. -->
 <style>
 *{box-sizing:border-box}
@@ -41,6 +43,9 @@ ol.fa b{display:block;font-size:18px}ol.fa span{color:#5b6b85}
 .ag{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 18px;align-items:center;margin-top:14px}
 .ag b{font-size:18px}.ag .h{font-size:15px;color:#5b6b85;text-align:center}.ag .n{font-size:28px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;min-width:44px}
 .ag .bt{min-height:48px;padding:0 14px;font-size:16px}
+details.qu{border-top:1px solid #f0f0f2}details.qu:first-of-type{margin-top:12px}details.qu summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:12px;align-items:center;min-height:52px;padding:8px 0;font-weight:600}details.qu summary::-webkit-details-marker{display:none}
+details.qu summary::after{content:"›";color:#0071e3;font-size:22px;transition:transform .15s}details.qu[open] summary::after{transform:rotate(90deg)}details.qu>div{padding:0 0 16px}.rep{margin:0!important;font-size:19px;line-height:1.4;color:#1d2b4a!important;font-weight:500}
+.bulle{margin:14px 0 0!important;padding:18px 20px;border-radius:18px 18px 18px 4px;background:#eef5ff;color:#1d2b4a!important;font-size:22px;line-height:1.35;font-weight:600}.non{margin-top:14px!important}.non b{color:#1d2b4a}#app .rep{margin-top:20px!important;font-size:21px}
 #ok{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:18px;padding:12px 14px 12px 22px;border-radius:18px;background:#fff;box-shadow:0 10px 40px rgba(20,30,60,.22);font-weight:600;white-space:nowrap}#ok[hidden]{display:none}#ok button{border:0;background:none;color:#0071e3;font:inherit;font-weight:650;min-height:48px;padding:0 10px;cursor:pointer}
 /* la feuille « Mes volontés » : A4, noir et blanc, sans aplat ; à l'écran elle se voit en petit, telle qu'elle s'imprime */
 .cadre{margin-top:18px;border:1px solid #d2d2d7;border-radius:10px;overflow:hidden;background:#fff;container-type:inline-size}
@@ -68,12 +73,14 @@ ol.fa b{display:block;font-size:18px}ol.fa span{color:#5b6b85}
 </main>
 <div id="ok" role="status" hidden></div>
 <script src="lib/qui.js"></script>
+<script src="lib/contrats-questions.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), DEMO=new URLSearchParams(location.search).has("demo")||(()=>{ try{ return sessionStorage.getItem("pfb_demo")==="1"; }catch(e){ return false; } })();
 const KC="pfb_demo_contrats", AG=["Behren","Forbach"];
 let CPT=(()=>{ try{ return JSON.parse(sessionStorage.getItem(KC))||null; }catch(e){ return null; } })()||{Behren:{r:2,s:0},Forbach:{r:3,s:1}};
 let R={a:"",v:""}, NOTE=false, T=0;
+const QR=window.PFCONTRATQ||{relais:"",liste:[]}; let E=null, VUE="";   // E : l'entraînement en cours {f: file des questions, vu: réponse montrée, r: à revoir} ; VUE : la question ouverte à droite
 const L=(t,n)=>Array.from({length:n||1},(_,i)=>`<div class="l">${i?"":`<span>${t}</span>`}<u></u></div>`).join(""), C=x=>x.map(y=>`<i class="q"></i>${y}`).join("");
 const FEUILLE=`<div class="page"><p class="ti">Mes volontés</p><p class="in">Pour mes obsèques. À remplir à la main, à garder avec mes papiers. Un proche en a une copie.</p>
 ${L("Prénom, nom, nom de naissance")}${L("Né(e) le, à")}
@@ -91,9 +98,16 @@ ${L("Prénom, nom, téléphone")}${L("À prévenir aussi",2)}
 <p class="no">Pour que ces volontés s'imposent, les recopier entièrement à la main sur une feuille, avec la date et la signature. Elles peuvent être changées à tout moment.</p>
 <p class="bas">Pompes Funèbres BURKHARD · Behren-lès-Forbach et Forbach</p></div>`;
 const bt=(k,v,i,b,s)=>`<button type="button" data-${k}="${v}"><i aria-hidden="true">${i}</i><span><b>${b}</b><small>${s}</small></span><em aria-hidden="true">›</em></button>`;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const li=(i,b,s)=>`<li><i aria-hidden="true">${i}</i><div><b>${b}</b><span>${s}</span></div></li>`;
+/* s'entraîner : la question comme la personne la pose, on cherche sa réponse, puis on compare. « À revoir » la remet à la fin, une fois. */
+function entrainer(A){ const q=E.f[0], fin=!q, x=q&&QR.liste.find(y=>y.id===q);
+  if(fin){ A.innerHTML=`<div class="card"><h2 tabindex="-1">${E.r.length?"C'est vu":"Bravo, tout est su"} 👏</h2><p>${E.r.length?"À relire de temps en temps :":"Vous pouvez répondre sans chercher."}</p>${E.r.length?`<ol class="fa">${E.r.map(i=>li("💬",esc(QR.liste.find(y=>y.id===i).question),"")).join("")}</ol>`:""}<div class="bs"><button type="button" class="go" data-f="finir">Terminé</button><button type="button" class="bt" data-f="entrainer">Recommencer</button></div></div>`; return; }
+  A.innerHTML=`<div class="card"><p class="pas">${E.f.length>1?"Encore "+E.f.length+" questions":"Dernière question"}</p><h2 tabindex="-1">${E.vu?"La réponse":"On vous demande :"}</h2><p class="bulle">« ${esc(x.question)} »</p>${E.vu?`<p class="rep">« ${esc(x.court)} »</p><p>${esc(x.suite)}</p><p class="non">🚫 <b>À ne pas dire :</b> ${esc(x.eviter.replace(/ \/ /g," Ni : "))}</p><div class="bs"><button type="button" class="go" data-e="su">Je savais</button><button type="button" class="bt" data-e="revoir">À revoir</button></div>`
+    :`<p style="margin-top:16px">Répondez à voix haute, avec vos mots.</p><div class="bs"><button type="button" class="go" data-e="voir">Voir la réponse</button></div>`}<button type="button" class="re" data-f="finir">Arrêter</button></div>`; }
 function dessiner(){ const A=$("app");
-  if(!R.a) A.innerHTML=`<div class="card"><p class="pas">Question 1 sur 2</p><h2 tabindex="-1">A-t-elle déjà un contrat obsèques ?</h2><div class="ch">${bt("a","non","🙂","Non","Elle en est sûre")}${bt("a","oui","📄","Oui","À la banque, chez un assureur, ailleurs")}${bt("a","nsp","🔎","Elle ne sait pas","Un prélèvement ancien, un doute")}</div></div>`;
+  if(E) entrainer(A);
+  else if(!R.a) A.innerHTML=`<div class="card"><p class="pas">Question 1 sur 2</p><h2 tabindex="-1">A-t-elle déjà un contrat obsèques ?</h2><div class="ch">${bt("a","non","🙂","Non","Elle en est sûre")}${bt("a","oui","📄","Oui","À la banque, chez un assureur, ailleurs")}${bt("a","nsp","🔎","Elle ne sait pas","Un prélèvement ancien, un doute")}</div></div>`;
   else if(!R.v) A.innerHTML=`<div class="card"><p class="pas">Question 2 sur 2</p><h2 tabindex="-1">Que veut-elle prévoir ?</h2><div class="ch">${bt("v","vol","✍️","Dire ses volontés","Gratuit, sans engagement")}${bt("v","pay","💶","Prévoir aussi le paiement","Avec la personne habilitée")}</div><button type="button" class="re" data-f="retour">‹ Question d'avant</button></div>`;
   else { const F=[li("✍️","Lui remettre « Mes volontés »","Elle la remplit chez elle, tranquillement.")];
     if(R.a==="oui") F.push(li("📄",R.v==="pay"?"Relire d'abord son contrat":"Son contrat reste valable",R.v==="pay"?"Il suffit peut-être. Pas de deuxième contrat sans l'avoir lu.":"Elle peut écrire ses volontés en plus."));
@@ -103,19 +117,24 @@ function dessiner(){ const A=$("app");
   cote(); }
 function cote(){ const compte=DEMO?`<div class="card"><h2>Cette semaine</h2>${R.v&&!NOTE?`<p>Noter cette visite, sans aucun nom :</p><div class="bs" style="margin-top:12px">${AG.map(a=>`<button type="button" class="bt" data-r="${a}">＋ ${a}</button>`).join("")}</div>`:""}
    <div class="ag"><span></span><span class="h">Reçues</span><span class="h">Signés</span><span></span>${AG.map(a=>`<b>${a}</b><span class="n">${CPT[a].r}</span><span class="n">${CPT[a].s}</span><button type="button" class="bt" data-s="${a}" aria-label="Un contrat signé à ${a}">＋ Signé</button>`).join("")}</div></div>`:"";
+  const aide=QR.liste.length?`<div class="card"><h2>Ce qu'on nous demande</h2>${QR.liste.map(x=>`<details class="qu" name="qr" data-q="${x.id}"${VUE===x.id?" open":""}><summary>${esc(x.question)}</summary><div><p class="rep">« ${esc(x.court)} »</p><p>${esc(x.suite)}</p></div></details>`).join("")}<p class="non">Pour aller plus loin : « ${esc(QR.relais)} »</p><button type="button" class="re" data-f="entrainer">S'entraîner, 2 minutes</button></div>`:"";
   const dire=`<div class="card"><h2>Pour en parler simplement</h2><p class="dire">« Si vous voulez noter vos volontés, nous avons une feuille. C'est gratuit, et cela aide vos proches. »</p><p>Jamais à une famille en deuil : on attend 2 mois et 1 jour.</p></div>`;
-  $("cote").innerHTML=compte+dire; }
+  $("cote").innerHTML=E?"":aide+dire+compte; }
 function garder(){ try{ sessionStorage.setItem(KC,JSON.stringify(CPT)); }catch(e){} }
 function dire(t,f){ const o=$("ok"); clearTimeout(T); o.innerHTML=`<span></span><button type="button">Annuler</button>`; o.firstChild.textContent=t; o.lastChild.onclick=()=>{ f(); garder(); o.hidden=true; cote(); }; o.hidden=false; T=setTimeout(()=>{ o.hidden=true; },7000); }
 const titre=()=>{ const h=$("app").querySelector("h2"); if(h) h.focus({preventScroll:true}); if(scrollY>200) scrollTo({top:0}); };
 document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
-  if(d.a){ R.a=d.a; dessiner(); titre(); }
+  if(d.e){ const q=E.f[0]; if(d.e==="voir") E.vu=true; else { E.f.shift(); E.vu=false; if(d.e==="revoir"&&!E.r.includes(q)){ E.r.push(q); E.f.push(q); } } dessiner(); titre(); }
+  else if(d.f==="entrainer"){ E={f:QR.liste.map(x=>x.id).sort(()=>Math.random()-.5).slice(0,5),vu:false,r:[]}; dessiner(); titre(); scrollTo({top:0}); }
+  else if(d.f==="finir"){ E=null; dessiner(); titre(); }
+  else if(d.a){ R.a=d.a; dessiner(); titre(); }
   else if(d.v){ R.v=d.v; NOTE=false; dessiner(); titre(); }
   else if(d.r){ if(NOTE) return; NOTE=true; CPT[d.r].r++; garder(); cote(); dire("Visite notée pour "+d.r,()=>{ CPT[d.r].r--; NOTE=false; }); }
   else if(d.s){ if(b.disabled) return; CPT[d.s].s++; garder(); cote(); document.querySelectorAll("[data-s]").forEach(x=>{ x.disabled=true; }); setTimeout(()=>document.querySelectorAll("[data-s]").forEach(x=>{ x.disabled=false; }),700); dire("Contrat signé à "+d.s,()=>{ CPT[d.s].s--; }); }
   else if(d.f==="retour"){ if(R.v) R.v=""; else R.a=""; dessiner(); titre(); }
   else if(d.f==="neuf"){ R={a:"",v:""}; NOTE=false; dessiner(); titre(); }
   else if(d.f==="imprimer") window.print(); });
+$("cote").addEventListener("toggle",e=>{ const x=e.target; if(x.dataset&&x.dataset.q){ if(x.open) VUE=x.dataset.q; else if(VUE===x.dataset.q) VUE=""; } },true);
 if(DEMO) $("bar").innerHTML='<div class="dm">👀 Exemples inventés : rien n\'est lu ni enregistré.</div>';
 dessiner();
 </script>
