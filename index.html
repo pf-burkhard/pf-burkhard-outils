@@ -588,7 +588,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-inscrite.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/nouvelles.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-inscrite.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
@@ -600,7 +600,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
       if(app.initialize) await app.initialize(); }
     var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
     try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
-    catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
+    catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0&&sc.indexOf("Mail.Send")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
   function go(){ if(M) M.charger(); else M=PFMOTS.monter({box:bm,demo:demo,test:test,jeton:jeton,nomDe:N});
     if(O) O.charger(); else if(window.PFOUBLI) O=PFOUBLI.monter({box:document.getElementById("fbOub"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 22/12 : rien ne s'oublie */
     if(U) U.charger(); else if(window.PFPETIT) U=PFPETIT.monter({box:document.getElementById("petit"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 23/12 : une petite chose par jour */

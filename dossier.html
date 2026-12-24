@@ -1400,7 +1400,7 @@ function filDe(d){ if(!PLUS.jou) return null;
   return PLUS.jou.concat(SC_LOC.filter(f=>!PLUS.jou.includes(f))).filter(f=>garde(f.Title)&&!(f.Etape===SC_ETAPE&&/rep=(tard|annule)/.test(f.Motif||""))&&!(f.Etape==="MOT"&&/^vu=/.test(f.Motif||""))&&!doubleMail(f)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })
     .sort((a,b)=>(b.q?+b.q:0)-(a.q?+a.q:0)); }
 /* 22/12 : la trace d'un appel et de son écrit en clair (« 📞 · ✉️ adresse ») au lieu des codes du Journal */
-function ecritDe(f){ if(!/(^|;)\s*(mail|lettre|remise|ecrit|appel|refus|jour|sig)=/.test(f.Motif||"")) return f.Motif; const M=PFMAILSFAM.motif, m=M(f.Motif,"mail");
+function ecritDe(f){ if(!/(^|;)\s*(mail|lettre|remise|ecrit|appel|refus|jour|sig|nouvelles)=/.test(f.Motif||"")) return f.Motif; const M=PFMAILSFAM.motif, m=M(f.Motif,"mail");
   return [M(f.Motif,"appel")&&"📞 par téléphone",m&&"✉️ "+m,M(f.Motif,"lettre")&&"🖨️ lettre imprimée",M(f.Motif,"ecrit")==="non"&&"sans écrit"].filter(Boolean).join(" · "); }
 function voirFil(d){ const el=$("dFil"), L=filDe(d);
   if(!L||!L.length){ el.hidden=true; el.innerHTML=""; return L; }

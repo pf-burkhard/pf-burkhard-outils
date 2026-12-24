@@ -138,7 +138,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 <div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <script src="../lib/qui.js"></script><script src="../lib/navigation.js"></script>
 <script src="../lib/appels.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><script src="../lib/rappels.js"></script><script src="../lib/plus-tard.js"></script><!-- 22/12 : l'appel se confirme par écrit -->
-<script src="../lib/relance.js"></script><script src="../lib/retours.js"></script><!-- fiches retour de mission à reporter (16/12) --><!-- « Préparer la relance » (besoins 5-6) -->
+<script src="../lib/relance.js"></script><script src="../lib/nouvelles.js"></script><script src="../lib/retours.js"></script><!-- fiches retour de mission à reporter (16/12) --><!-- « Préparer la relance » (besoins 5-6) -->
 <script>
 {
 // ===================== Réglages =====================
@@ -401,7 +401,8 @@ function relancer(k){ const l=L.find(x=>x.k===k); if(!l||!l.f) return; if($("msg
   PFRELANCE.ouvrir(l,{demo:DEMO,qui:qui(),jeton:(sc,i)=>token(sc,i)},r=>{
     if(r.rel){ l.rel=r.rel; l.msgRel=r.demo||r.deja?r.msg:""; L=L.filter(x=>x.k!==k); TARD.delete(k); RELS.push(l); CONF=k; }
     else{ TARD.add(k); $("msg").textContent=l.nom+" : "+r.msg; $("msg").dataset.k=k; }
-    window.scrollTo({top:0,behavior:"smooth"}); dessiner(); }); }
+    window.scrollTo({top:0,behavior:"smooth"}); dessiner();
+    PFNOUV.apresRelance(l,r,{demo:DEMO,test:Q.get("test")||"",qui:qui(),jeton:sc=>token(sc,true)}); }); }   /* 23/12 : le graveur est relancé, la famille a des nouvelles dans la foulée */
 
 // ===================== Pense-bêtes =====================
 let POUR=plusJ(1);
