@@ -233,7 +233,7 @@ function dejaChoisis(m){ const o={}, meb=["meb","i01","mbt","mbi"].includes(m)?q
 /* 24/12/2026 (l'agence : « que les fiches soient faites une fois, et qu'on puisse les modifier ») : ce que le Planning sait AUJOURD'HUI de cette mission,
    avec les noms des cases de la fiche. La fiche le prend s'il a changé depuis qu'elle a été remplie (fiche-mission.html › planGagne) ;
    avant, rouvrir une fiche remettait l'ancienne heure et l'ancien porteur au Planning. */
-function duPlan(m){ const L=PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand).sort((a,b)=>Date.parse(a.Quand)-Date.parse(b.Quand)), sar=p=>/sarre|saar/i.test(p.Lieu||"");
+function duPlan(m){ const L=PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand).sort((a,b)=>Date.parse(a.Quand)-Date.parse(b.Quand)), sar=p=>/sarre?br|saarbr/i.test(p.Lieu||"");
   const t=(...T)=>L.find(p=>T.includes(p.TypeInter)&&(p.TypeInter!=="Crémation"||(m==="sarre")===sar(p)))||null, o={}, j=p=>{ const d=new Date(p.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }, h=p=>{ const d=new Date(p.Quand); return d.getHours()||d.getMinutes()?d.getHours()+"h"+pad(d.getMinutes()):""; };
   const met=(p,kj,kh,kl,kq)=>{ if(!p) return; o[kj]=j(p); o[kh]=h(p); if(kl) o[kl]=String(p.Lieu||"").trim(); if(kq) o[kq]=PN(kq==="acc"?p.Accompagnant:p.PorteursNoms); };
   if(m==="meb"||m==="i01") met(t("Mise en bière"),"j","rdv","repos","porMeb");

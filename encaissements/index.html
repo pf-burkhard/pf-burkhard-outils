@@ -15,6 +15,8 @@
      24/12/2026 (l'agence : « les fameux trucs d'encaissement, pour les remises de chèques », carte « Chèques et espèces ») : on note aussi
      un règlement reçu en chèque ou en espèces, et tout ce qui va à la banque passe par une remise (../lib/remise.js) : #remise la prépare,
      #remise=B-2026-01 la montre. La page redevient « Encaissements » ; carte et virement des règlements restent dans AVA.
+     24/12/2026 (l'agence : « un tableau de suivi, toute l'espèce qui est rentrée… un suivi en béton ») : #suivi montre le mois, les espèces
+     et chaque remise famille par famille, et l'imprime pour la comptable (../lib/caisse.js) ; la fiche de remise se remplit à chaque paiement noté.
      Les règles et les blocages sont dans ../lib/encaissements.js. Aucun rouge, aucun noir en aplat. -->
 <style>
 *{box-sizing:border-box}
@@ -73,6 +75,7 @@ details.sold summary::-webkit-details-marker{display:none}details.sold summary s
 .aco details .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0}.aco input{font:inherit;font-size:17px;border:1.5px solid #d2d2d7;border-radius:12px;padding:8px 12px;min-height:44px;background:#fff;color:#1d1d1f;max-width:180px}
 /* la banque */
 .banque{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;padding:20px 22px;margin:0 0 16px}.banque .tx{flex:1 1 260px}.banque b{display:block;font-size:30px;font-weight:700;letter-spacing:-.4px;line-height:1.15}.banque small{display:block;font-size:15px;color:#6e6e73;margin-top:3px}.banque small.o{color:#8a4b00;font-weight:600}.banque .btn{flex:0 0 auto}
+.fic{flex:1 1 100%;list-style:none;margin:0;padding:0}.fic li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #f0f0f2;font-size:17px}.fic li b{display:inline;font-size:17px;letter-spacing:0;white-space:nowrap}.fic i{font-style:normal;color:#6e6e73;font-size:15px}.ficP{flex:1 1 100%;margin-top:-12px}.ficP summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0071e3;font-weight:600;font-size:16px}
 .tet{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .cli{display:flex;align-items:center;gap:14px;padding:12px 20px;min-height:66px;border-top:1px solid #f0f0f2}.cli:first-child{border-top:0}
 .cli input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:#0071e3}.cli label{flex:1 1 auto;min-width:0;cursor:pointer}.cli b{display:block;font-size:18px;font-weight:700}.cli small{display:block;font-size:14.5px;color:#6e6e73;margin-top:1px}.cli small.o{color:#8a4b00;font-weight:600}.cli .m{font-weight:700;font-size:18px;white-space:nowrap}
@@ -106,7 +109,7 @@ body.remise #pfRetour{display:none!important}
 
 <!-- ============ Vue 1 : la maquette validée du 14/12 ============ -->
 <section id="vA" hidden>
- <div class="tet"><h1>Encaissements</h1><button type="button" class="sbtn" id="plusN">＋ Chèque ou espèces</button></div>
+ <div class="tet"><h1>Encaissements</h1><span style="display:flex;flex-wrap:wrap;gap:10px"><a class="sbtn" id="versS" href="#suivi" style="display:inline-flex;align-items:center;text-decoration:none">Suivi du mois</a><button type="button" class="sbtn" id="plusN">＋ Chèque ou espèces</button></span></div>
  <div class="card form" id="fN" hidden style="margin:0 0 16px"><label for="nQ" style="margin-top:0">Pour les obsèques de</label><input class="lib" id="nQ" autocomplete="off" placeholder="Prénom NOM"><div class="sug" id="nS"></div><div class="act"><button type="button" class="btn" id="nNo">Annuler</button></div></div>
  <div class="ok" id="zOk" hidden style="margin:0 0 14px"></div>
  <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
@@ -130,6 +133,13 @@ body.remise #pfRetour{display:none!important}
  <div class="ok" id="cOk" hidden style="margin:0 0 14px"></div>
  <div class="alerte" id="cKo" hidden style="margin:0 0 14px"></div>
  <div id="cC"></div>
+</section>
+
+<!-- ============ Le suivi du mois : #suivi ============ -->
+<section id="vS" hidden>
+ <div class="tet"><h1 id="sT"></h1><button type="button" class="btn p" id="sImp">🖨️ Imprimer</button></div>
+ <div class="tet"><div class="seg"><button type="button" id="sAv" aria-label="Mois d'avant">‹</button><button type="button" id="sAp" aria-label="Mois d'après">›</button></div><div class="seg" id="sAgs"><button type="button" data-v="">Les deux</button><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div>
+ <div class="cs" id="sC"></div>
 </section>
 
 <!-- ============ Vue 2 : un défunt ============ -->
@@ -170,18 +180,18 @@ body.remise #pfRetour{display:none!important}
 </section>
 </main>
 <div id="recu" aria-hidden="true"></div>
-<script src="../lib/encaissements.js"></script><script src="../lib/remise.js"></script>
+<script src="../lib/encaissements.js"></script><script src="../lib/remise.js"></script><script src="../lib/caisse.js"></script>
 <script>
 "use strict";
-const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test"), E=PFENC, R=PFREMISE, esc=E.esc, eur=E.eur;
-E.style(); R.style();
+const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test"), E=PFENC, R=PFREMISE, C=PFCAISSE, esc=E.esc, eur=E.eur;
+E.style(); R.style(); C.style();
 let L=DEMO?E.lire({demo:true}):[], CUR=null, F={quoi:"",mode:"",ou:"",agence:""}, PRET=DEMO, OCC=false;
 /* En service (16/12/2026) : la liste SharePoint « Encaissements », lue et écrite avec le compte contact@ (lib/encaissements.js).
    Tant qu'elle n'est pas lue, rien ne s'affiche : une liste illisible n'est jamais une liste vide. */
 function bandeau(h){ $("bandeau").innerHTML=h||""; }
 if(DEMO) bandeau('<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet.</div>');
 async function connecter(interactive){
-  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture des encaissements…</div>'); $("vA").hidden=$("vB").hidden=$("vC").hidden=true;
+  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture des encaissements…</div>'); $("vA").hidden=$("vB").hidden=$("vC").hidden=$("vS").hidden=true;
   try{ L=await E.charger({test:TEST,interactive}); PRET=true;
     bandeau(TEST?'<div class="demo">🧪 Mode test : les lignes notées ici commencent par « SUPPRIMER TEST » et seules celles-là sont lues. Aucun mail ne part.</div>':"");
     route(); }
@@ -223,9 +233,11 @@ function gestes(el,suite){ const q=(s,f)=>el.querySelectorAll(s).forEach(b=>b.on
 let PLATEAU=0;
 const vers=h=>{ history.pushState(null,"",location.pathname+location.search+(h||"")); route(); window.scrollTo(0,0); };
 const ilya=iso=>{ const n=Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(iso+"T12:00:00"))/864e5); return n<1?"aujourd'hui":n===1?"hier":"il y a "+n+" jours"; };
+/* la fiche de remise en cours : chaque paiement noté y est déjà, famille par famille */
+const fiche=l=>{ const li=k=>`<li><span>${esc(k.x.nom)} <i>${esc(moyen(k.e.mode).toLowerCase())}</i></span><b>${eur(k.e.montant)}</b></li>`, n=6; return `<ul class="fic">${l.slice(0,n).map(li).join("")}</ul>${l.length>n?`<details class="ficP"><summary>${l.length-n} de plus</summary><ul class="fic">${l.slice(n).map(li).join("")}</ul></details>`:""}`; };
 function banque(){ const l=R.plateau(L), t=R.resume(l), rs=R.remises(L), at=rs.filter(r=>r.etat!=="finie"), fi=rs.filter(r=>r.etat==="finie"); PLATEAU=l.length+at.length;
   const ags=["Behren","Forbach"].filter(a=>l.some(k=>k.agence===a)), vieux=l.length?Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(l[0].e.date+"T12:00:00"))/864e5):0;
-  $("zB").innerHTML=(l.length?`<div class="card banque"><div class="tx"><b>${eur(t.total)}</b><small>${esc(R.mots(t))} à déposer à la banque</small>${ags.length>1?`<small>${ags.map(a=>a+" : "+eur(R.resume(R.plateau(L,a)).total)).join(" · ")}</small>`:""}<small class="${vieux>7?"o":""}">Le plus ancien : reçu ${ilya(l[0].e.date)}</small></div><button type="button" class="btn p" data-prep>Préparer la remise</button></div>`:"")
+  $("zB").innerHTML=(l.length?`<div class="card banque"><div class="tx"><b>${eur(t.total)}</b><small>${esc(R.mots(t))} à déposer à la banque</small>${ags.length>1?`<small>${ags.map(a=>a+" : "+eur(R.resume(R.plateau(L,a)).total)).join(" · ")}</small>`:""}<small class="${vieux>7?"o":""}">Le plus ancien : reçu ${ilya(l[0].e.date)}</small></div><button type="button" class="btn p" data-prep>Préparer la remise</button>${fiche(l)}</div>`:"")
     +(at.length?`<div class="card list" style="margin:0 0 16px">${at.map(r=>`<a class="row" href="#remise=${encodeURIComponent(r.num)}"><span class="rn"><b>Remise ${esc(r.num)}</b><span>${eur(r.total)} · ${esc(R.mots(r))}</span></span><span class="encSt or">${r.etat==="prete"?"À porter à la banque":"À noter dans AVA"}</span><em aria-hidden="true">›</em></a>`).join("")}</div>`:"");
   $("zB").querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>vers("#remise"));
   $("zR").innerHTML=fi.length?`<details class="sold"><summary>✓ Remises terminées <span>${fi.length}</span></summary><div class="card list">${fi.map(r=>`<a class="row" href="#remise=${encodeURIComponent(r.num)}"><span class="rn"><b>Remise ${esc(r.num)}</b><span>${eur(r.total)} · ${esc(R.mots(r))} · à la banque le ${E.dTxt(r.deposeLe)}</span></span><em aria-hidden="true">›</em></a>`).join("")}</div></details>`:"";
@@ -301,6 +313,15 @@ function voirRemise(num){ const r=R.remise(L,num); $("cA").hidden=true; $("cT").
   g("cAva",()=>R.noterAva(L,num),"Terminé : la remise est rangée.");
   g("cDef",()=>R.defaire(L,num),"",()=>{ vers(""); direListe("Remise défaite : tout attend de nouveau d'être déposé."); }); }
 
+/* ---------- le suivi du mois ---------- */
+let SU={ym:E.jIso(0).slice(0,7),ag:""};
+function suivi(){ const m=C.mois(L,SU.ym,SU.ag), t=C.nomMois(SU.ym); $("sT").textContent=t[0].toUpperCase()+t.slice(1); document.title="Suivi de "+t+" – Pompes Funèbres BURKHARD";
+  $("sAp").disabled=SU.ym>=E.jIso(0).slice(0,7); $("sAp").style.opacity=$("sAp").disabled?".35":""; $("sAgs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===SU.ag)));
+  $("sC").innerHTML=C.html(m,r=>"#remise="+encodeURIComponent(r.num)); }
+$("sAv").onclick=()=>{ SU.ym=C.decale(SU.ym,-1); suivi(); }; $("sAp").onclick=()=>{ SU.ym=C.decale(SU.ym,1); suivi(); };
+$("sAgs").onclick=e=>{ const b=e.target.closest("button"); if(b){ SU.ag=b.dataset.v; suivi(); } };
+$("sImp").onclick=()=>{ $("recu").innerHTML=C.feuille(C.mois(L,SU.ym,SU.ag)); window.print(); };
+
 /* ---------- vue 2 : un défunt ---------- */
 function dossier(){ const x=CUR, s=E.etat(x);
   $("bN").textContent=x.nom; document.title=x.nom+" – Encaissements – Pompes Funèbres BURKHARD";
@@ -340,7 +361,7 @@ $("eOk").onclick=()=>une(async()=>{ const mt=montant(), g=F.mode==="Chèque"&&F.
   const r=await E.ajouterEnc(CUR,{quoi:F.quoi,payeur:$("eS").value,montant:mt,mode:F.mode,ou:F.ou,date:d,num:$("eN").value,banque:$("eB").value,agence:F.agence});
   $("eOk").textContent="Enregistrer";
   if(!r.ok){ verifier(); $("eA").textContent=r.msg; $("eA").hidden=false; return; }   // verifier() d'abord, sinon il efface le message (audit 16/12)
-  $("fE").hidden=true; dossier(); dire(`${q} de ${eur(mt)} noté${g?", au coffre":bq?" : il attend la prochaine remise":""}.${r.msg||""}`); $("bNx").hidden=!bq; });
+  $("fE").hidden=true; dossier(); dire(`${q} de ${eur(mt)} noté${g?", au coffre":bq?" : il est sur la fiche de remise":""}.${r.msg||""}`); $("bNx").hidden=!bq; });
 $("bNm").onclick=()=>{ ouvrirForm(F.quoi); }; $("bNs").onclick=()=>{ vers(""); $("plusN").click(); };   // une pile de chèques : on enchaîne
 
 /* ＋ Débours : on touche le libellé, on tape le montant, on ajoute */
@@ -350,9 +371,10 @@ $("dNo").onclick=()=>{ $("fD").hidden=true; };
 $("dOk").onclick=()=>une(async()=>{ $("dOk").disabled=true; const r=await E.ajouterDeb(CUR,{lib:$("dL").value,montant:+$("dM").value,four:$("dF").value}); $("dOk").disabled=false;
   if(!r.ok){ $("dA").textContent=r.msg; $("dA").hidden=false; return; } $("fD").hidden=true; dossier(); dire("Débours ajouté : à trancher, refacturé ou pas."+(r.msg||"")); });
 
-function route(){ if(!PRET) return; let n="", rm=null; try{ const h=new URLSearchParams(location.hash.slice(1)); n=h.get("defunt")||""; rm=h.get("remise"); const ag=h.get("agence"); if(ag==="Behren"||ag==="Forbach") RM.ag=ag; }catch(e){}
-  document.body.classList.toggle("remise",rm!==null&&!n);
+function route(){ if(!PRET) return; let n="", rm=null, su=false; try{ const h=new URLSearchParams(location.hash.slice(1)); su=h.has("suivi"); n=h.get("defunt")||""; rm=h.get("remise"); const ag=h.get("agence"); if(ag==="Behren"||ag==="Forbach") RM.ag=ag; }catch(e){}
+  document.body.classList.toggle("remise",(rm!==null||su)&&!n);
   $("fN").hidden=true; direListe(""); motC("");
+  $("vS").hidden=!su||!!n; if(su&&!n){ CUR=null; $("vA").hidden=$("vB").hidden=$("vC").hidden=true; $("retour").hidden=false; $("retour").style.removeProperty("display"); suivi(); return; }
   if(rm!==null&&!n){ CUR=null; $("vA").hidden=$("vB").hidden=true; $("vC").hidden=false; $("retour").hidden=false; $("retour").style.removeProperty("display"); if(rm) voirRemise(rm); else preparer(); return; }
   $("vC").hidden=true;
   CUR=n?E.trouver(L,n):null;

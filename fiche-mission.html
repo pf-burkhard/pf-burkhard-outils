@@ -500,8 +500,8 @@ function depuisInfo(m,i,premiere){
   const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
   // i.pap, i.emp, i.mar = colonnes Papiers, Emplacement, Marbrier de l'Info de dossier ; i.trLe / i.trA = transfert vers Saint-Avold.
   // Les notes peuvent aussi les porter, une par ligne : « Transfert Saint-Avold : JJ/MM/AAAA 15h00 », « Papiers : … », « Emplacement : … », « Marbrier : … »
-  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA) : (.+)$/;   // 21/12 (l'agence) : « Avant mise en bière : … » (Info de dossier) n'est pas une remarque, jamais imprimé
-  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
+  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai) : (.+)$/;   // 21/12 (l'agence) : « Avant mise en bière : … » (Info de dossier) n'est pas une remarque, jamais imprimé
+  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
   const recI=cr?(recNon(X["Recueil de la famille"]||t("rec"))?"Non":recOui(X["Recueil de la famille"]||t("rec"))?"Oui":""):"";   // 21/12 : Info de dossier « Recueil de la famille : Oui|Non »
   const trf=(X["Transfert Saint-Avold"]||"").match(/^(\S+)(?:\s+(.+))?$/)||[], trLe=t("trLe")||trf[1]||"", trA=t("trA")||trf[2]||"";
   const transfert=cr&&trLe&&"Transfert au crématorium : "+jour(trLe)+(trA?" à "+heure(trA):"");
