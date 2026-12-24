@@ -323,13 +323,13 @@ function checks(d,o,today,hasPhoto){
   if(d.sexe&&!d.repose) add("warn","Avis de décès : où repose le défunt ?",["repose"]);
   if(d.repose==="morgue"&&!clean(d.morgueCom)) add("err","Avis de décès : commune de la morgue vide",["morgueCom"]);
   if(d.repose==="autre"&&!clean(d.reposeTxt)) add("err","Avis de décès : lieu de repos vide",["reposeTxt"]);
-  if(d.repose&&d.repose!=="non"&&d.reposeQuand==="oui"&&!d.reposeDes) add("err","Avis de décès : à partir de quel jour ?",["repose"]);
+  { const m=d.repose&&publicManque(d); if(m) add("warn","Avis de décès : "+m.t,[m.k]); } /* orange : retient l'avis (publicOk), jamais la nécro et son heure limite */
   if(d.repose==="cf"&&!clean(d.reposeCom)) add("err","Avis de décès : commune de la chambre funéraire vide",["reposeCom"]);
   return R;
 }
 const isMiss=c=>/champs à remplir|À remplir/.test(c.m);
 const MISSLAB={suite:"Inhumation ou crémation",ceremType:"Type d'obsèques",photo:"Avec ou sans photo",entree:"Phrase d'entrée",sortie:"Phrase de sortie",sexe:"Monsieur ou Madame",prenom:"Prénom",nom:"NOM",dod:"Date du décès",parCommune:"Commune de parution",parDate:"Date de parution",cerDate:"Date des obsèques",cerHeure:"Heure des obsèques",cerLieu:"Lieu des obsèques",cerCommune:"Commune des obsèques",cimetiere:"Commune du cimetière",repose:"Lieu de repos",mDate:"Date de parution",mPhoto:"Avec ou sans photo",mAg:"Agence qui signe l'avis"};
-function goField(k){ goStep(stepOf(k)); setTimeout(()=>{ const e=document.querySelector(`[name="${k}"],#${k},[data-k="${k}"]`); if(e){ e.scrollIntoView({block:"center",behavior:"smooth"}); try{ e.focus(); }catch(x){} e.style.outline="3px solid #a8874a"; setTimeout(()=>e.style.outline="",2500); } },150); }
+function goField(k){ goStep(stepOf(k)); setTimeout(()=>{ const e=document.querySelector(`[name="${k}"],#${k},[data-k="${k}"],[data-dk="${k}"]`); if(e){ e.scrollIntoView({block:"center",behavior:"smooth"}); try{ e.focus(); }catch(x){} e.style.outline="3px solid #a8874a"; setTimeout(()=>e.style.outline="",2500); } },150); }
 document.addEventListener("click",ev=>{ const g=ev.target.closest&&ev.target.closest("[data-gof]"); if(g) goField(g.dataset.gof); });
 const acked=c=>c.t==="err"&&!isMiss(c)&&!!(d.ack&&d.ack[c.m]);
 const blocking=C=>C.filter(c=>c.t==="err"&&!acked(c));
@@ -339,6 +339,13 @@ function score(C,d){ let s=100; C.forEach(c=>s-=c.t==="err"&&!acked(c)?15:4); if
 const REPOSE={behren:{t:"Chambre funéraire de Behren",p:"à la chambre funéraire de Behren-lès-Forbach"},pax:{t:"Chambre funéraire PAX de Forbach",p:"à la chambre funéraire PAX de Forbach"},hab:{t:"Chambre funéraire du Habsterdick",p:"à la chambre funéraire du Habsterdick"},morgue:{t:"Morgue d'une commune",p:""},dom:{t:"À son domicile",p:"à son domicile"},autre:{t:"Autre lieu",p:""},cf:{t:"Autre chambre funéraire",p:""},non:{t:"Ne repose pas en chambre funéraire",p:""}};
 /* 21/12 l'agence : avis toujours écrits pareil → 3 chambres, une autre chambre (commune seule) ou rien ; morgue, domicile et texte libre ne se proposent plus (gardés pour les avis déjà commencés) */
 const reposeOui=d=>d.reposeQuand==="oui"||(!d.reposeQuand&&!!d.reposeDes); /* un avis déjà commencé avec une date = Oui */
+/* 24/12/2026 l'agence : « à partir du » devient OBLIGATOIRE, Oui ou Non (remplace le bouton facultatif du 22/12). Oui = jour et heure d'ouverture au PUBLIC. Sans réponse, l'avis ne part pas et ne s'imprime pas ; la nécro, elle, part.
+   Un avis déjà parti sans cette ligne vaut « Non » : on peut toujours le corriger. */
+const publicParti=d=>!!(d._doneAv&&d._avant)&&["repose","reposeDes","reposeHeure"].every(k=>(d._avant[k]||"")===(d[k]||""));
+const publicRep=d=>d.reposeQuand||(d.reposeDes?"oui":publicParti(d)?"non":"");
+function publicManque(d){ if(!d.repose) return {k:"repose",t:"où repose le défunt ?"}; if(d.repose==="non") return null; const r=publicRep(d);
+  if(r!=="oui"&&r!=="non") return {k:"reposeQuand",t:"« à partir du », Oui ou Non ?"}; if(r==="non") return null;
+  if(!d.reposeDes) return {k:"reposeDes",t:"à partir de quel jour ?"}; return d.reposeHeure||publicParti(d)?null:{k:"reposeHeure",t:"à partir de quelle heure ?"}; }
 const REPOSE_VUS=["behren","pax","hab","cf","non"];
 /* 22/12/2026 : les mots du lieu toujours en minuscules, « Eglise Protestante de » → « église protestante de » */
 const lieuAvis=s=>s.replace(/(^|[\s'’])[eé]glise(?=\s|$)/gi,"$1église").replace(/^(temple|chapelle|basilique|cathédrale|crématorium|cimetière|salle)(?=\s|$)/i,x=>x.toLowerCase()).replace(/\s(protestante?|catholique|évangélique|réformée?|luthérienne?|paroissiale)(?=\s|$)/gi,x=>x.toLowerCase());
@@ -370,7 +377,7 @@ function avis(d){
     if(d.repose==="morgue"){ const m=clean(d.morgueCom); p=`à la morgue ${m?(voy(m)?"d'":"de ")+cap(m):"de [commune]"}`; }
     if(d.repose==="autre"){ if(!x) p="à [lieu]"; else if(/^(à|au|aux|chez|en)\s/i.test(x)) p=x; else { const pr=placeOf(x); p=`${pr}${pr.endsWith("'")?"":" "}${x}`; } }
     const who=`${civ} ${nom||"[NOM]"}`; /* 15/12 l'agence : toujours civilité + NOM */ A.repose=`${who} repose ${p}.`;
-    /* 22/12/2026 l'agence : 1re ligne au présent, avec un point ; dessous « À partir du [jour] à [heure] », seulement si on a touché « ＋ Ajouter « à partir de » » */
+    /* 22/12/2026 l'agence : 1re ligne au présent, avec un point ; dessous « À partir du [jour] à [heure] », seulement si la réponse est Oui */
     if(reposeOui(d)&&d.reposeDes){ const j=fdLong(d.reposeDes).replace(/\s\d{4}$/,""); if(j) A.repose+=`\nÀ partir du ${j}${d.reposeHeure?` à ${fHeure(d.reposeHeure)}`:""}`; } }
   A.autoLines={nom:A.nom,sous1:A.sous[0]||"",sous2:A.sous[1]||"",deces:A.deces,cer1:A.cer[0]||"",cer2:A.cer[1]||"",cer3:A.cer[2]||"",suite:A.suite||"",repose:A.repose||""};
   const O=d.avisOv||{}, has=k=>Object.prototype.hasOwnProperty.call(O,k);
@@ -428,6 +435,8 @@ function publicApres(j,h){ if(!/^\d{4}-\d{2}-\d{2}$/.test(j||"")||!/^\d{2}:\d{2}
   const x=new Date(j+"T12:00:00"); x.setDate(x.getDate()+1); return {j:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`,h:"09:00"}; }
 function publicPropose(){ const f=window.PFNECINFO&&PFNECINFO.famille&&PFNECINFO.famille(d.prenom,d.nom), o=f&&publicApres(f.j,f.h); if(!o||(d.reposeDes===o.j&&d.reposeHeure===o.h)) return "";
   return `<div class="sugg"><button type="button" data-pub="${o.j}|${o.h}">Proposé : ${fdLong(o.j).replace(/\s\d{4}$/,"")} à ${fHeure(o.h)}</button></div>`; }
+function publicHTML(){ if(!d.reposeQuand) d.reposeQuand=publicRep(d);
+  return `<label>Mettre « À partir du » sur l'avis ?</label>${MODE==="mort"?"":`<p class="rsxReq" style="margin:0 0 10px">Obligatoire pour envoyer l'avis</p>`}<div class="rsx">${pick("reposeQuand",[{v:"oui",e:"",t:"Oui"},{v:"non",e:"",t:"Non"}])}</div>`+(d.reposeQuand!=="oui"?"":`<label>Ouvert au public</label>`+publicPropose()+dateIn("reposeDes","📅 À partir du")+`<label>🕐 À quelle heure</label><input data-k="reposeHeure" type="time" value="${esc(d.reposeHeure||"")}" style="max-width:200px">`); }
 const dateIn=(key,lab)=>`<label>${lab}</label><div class="dwrap"><input data-dk="${key}" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="${toFr(d[key])}" autocomplete="off"><button type="button" class="cal" data-cal="${key}" title="Choisir dans le calendrier">📅</button><input type="date" class="hd" data-hd="${key}" value="${d[key]||""}" tabindex="-1"></div><div class="dhint" data-dh="${key}">${d[key]?"✅ "+fdLong(d[key]):"⌨️ Tapez les chiffres (ex. 02051930) ou cliquez sur 📅"}</div>`;
 function parseFr(v){ const g=v.replace(/\D/g,"").slice(0,8); let f=g; if(g.length>4) f=g.slice(0,2)+"/"+g.slice(2,4)+"/"+g.slice(4); else if(g.length>2) f=g.slice(0,2)+"/"+g.slice(2); let iso="",ok=false; if(g.length===8){ const dd=+g.slice(0,2),mm=+g.slice(2,4),yy=+g.slice(4); const t=new Date(yy,mm-1,dd); ok=t.getFullYear()===yy&&t.getMonth()===mm-1&&t.getDate()===dd&&yy>1880&&yy<2100; if(ok) iso=`${yy}-${String(mm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`; } return {f,g,iso,ok}; }
 // ---------- les étapes ----------
@@ -436,6 +445,8 @@ const badge=w=>""; const badge0=w=>w==="n"?'<span class="pb n">📰 Nécro</span
 /* 16/12 (l'agence) : « l'avis paraît-il sur Facebook / les réseaux ? » = question obligatoire. Sans réponse, l'avis ne part pas
    (l'agence 16/12 12 h 01 : on ne parle plus du papier à signer). Le choix est écrit
    dans l'objet et en haut du mail de l'avis (agence + marketing) et noté au Journal du dossier. */
+function publicOk(){ return !publicManque(d); }
+function publicBloque(){ const m=publicManque(d); if(!m) return; toast("🔒 Avis de décès : "+m.t,9000); try{ goField(m.k); }catch(x){} }
 function reseauxOk(){ return d.reseaux==="non"||d.reseaux==="oui"; }
 function reseauxBloque(){ toast("🔒 Choisissez d'abord : parution sur les réseaux sociaux, Oui ou Non",9000); try{ const i=STEPS.findIndex(x=>x.keys&&x.subs&&x.subs.some(y=>y.id==="reseaux")); goStep(i<0?STEPS.length-1:i); }catch(x){} }
 function reseauxLib(){ return d.reseaux==="oui"?"Réseaux : Oui":"Réseaux : Non"; }
@@ -503,12 +514,12 @@ const SUB=[
  {id:"photo",t:"La photo",ico:"📷",keys:["photo","photoDrop"],ok:()=>!!(d.photo&&(d.photo==="0"||photoURL)),
    html:()=>`${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🕊️",t:"Sans photo (colombe)"}])}
    ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}`},
- {id:"repose",t:"Où repose le défunt ?",ico:"🏛️",keys:["repose","reposeTxt","reposeCom","morgueCom","reposeQuand","reposeDes","reposeHeure","tRepose"],ok:()=>!!d.repose&&(d.repose!=="cf"||!!clean(d.reposeCom))&&(d.repose!=="morgue"||!!clean(d.morgueCom))&&(d.repose!=="autre"||!!clean(d.reposeTxt))&&(d.repose==="non"||d.reposeQuand!=="oui"||!!d.reposeDes),
+ {id:"repose",t:"Où repose le défunt ?",ico:"🏛️",keys:["repose","reposeTxt","reposeCom","morgueCom","reposeQuand","reposeDes","reposeHeure","tRepose"],ok:()=>!!d.repose&&(d.repose!=="cf"||!!clean(d.reposeCom))&&(d.repose!=="morgue"||!!clean(d.morgueCom))&&(d.repose!=="autre"||!!clean(d.reposeTxt))&&(MODE==="mort"||publicOk()),
   html:()=>`${MODE==="avis"||MODE==="mort"?"":`<div class="only">🪧 Pour l'avis de décès seulement · n'apparaît jamais dans la nécro</div>`}<label>Où repose ${F()?"Madame":"Monsieur"} ?</label>${pick("repose",Object.entries(REPOSE).filter(([v])=>REPOSE_VUS.includes(v)||d.repose===v).map(([v,r])=>({v,e:{behren:"🏛️",pax:"🏛️",hab:"🏛️",cf:"🏛️",non:"🚫",morgue:"⚰️",dom:"🏠",autre:"✏️"}[v],t:r.t,s:v==="non"?"la ligne n'apparaît pas":""})))}
     ${d.repose==="cf"?inp("reposeCom","Chambre funéraire de (commune)","Sarreguemines"):""}
     ${d.repose==="morgue"?inp("morgueCom","Morgue de (commune)","Morsbach"):""}
     ${d.repose==="autre"?inp("reposeTxt","Repose… (fin de la phrase)","à la chambre funéraire de Sarreguemines"):""}
-    ${d.repose&&d.repose!=="non"?(reposeOui(d)?`<label>Ouvert au public</label>`+publicPropose()+dateIn("reposeDes","📅 À partir du")+`<label>🕐 À quelle heure</label><input data-k="reposeHeure" type="time" value="${esc(d.reposeHeure||"")}" style="max-width:200px"><div class="actions" style="margin-top:12px"><button class="btn" type="button" data-public="non">✕ Enlever « à partir de »</button></div>`:`<div class="actions" style="margin-top:14px"><button class="btn" type="button" data-public="oui">＋ Ajouter « à partir de »</button></div>`):""}`},
+    ${d.repose&&d.repose!=="non"?publicHTML():""}`},
  {id:"reseaux",t:"Parution sur les réseaux sociaux",ico:"📱",keys:[],ok:()=>reseauxOk(),
   html:()=>reseauxHTML()},
  {id:"avis",t:"L'avis de décès",ico:"🪧",keys:[],ok:()=>true,
@@ -610,23 +621,27 @@ async function necroDocx(){
 async function wordNecro(){ try{ const dl=await getDl(), b=await necroDocx(); await dl.save({filename:`Nécro – ${up(d.nom)||"NOM"} ${cap(d.prenom)||"Prénom"}.docx`,data:b}); toast("✅ Ouvrez le fichier en haut du navigateur : la nécro s'ouvre dans Word"); }catch(x){ toast("Ouverture annulée"); } }
 async function wordAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));
-  if(E.length){ toast("🔒 "+E[0].m); return; }
+  if(E.length){ toast("🔒 "+E[0].m); return; } if(!publicOk()){ publicBloque(); return; }
   const dl=await getDl(); 
   try{ const b=await makeDocx(); await dl.save({filename:avis(d).file+".docx",data:b}); toast("✅ Cliquez sur « "+avis(d).file+".docx » en haut du navigateur : il s'ouvre dans Word"); }
   catch(x){ toast("Ouverture annulée"); }
 }
 async function copyAvis(){ try{ const c=await drawAvis(); const png=await new Promise(r=>c.toBlob(r,"image/png")); await navigator.clipboard.write([new ClipboardItem({"image/png":png})]); toast("✅ Avis copié : Ctrl+V dans Word, le mail ou Facebook"); }catch(x){ toast("Copie refusée par le navigateur"); } }
 let AV_EDIT=false; /* 21/12 : la retouche à la main reste repliée, l'aperçu ne se modifie qu'une fois « ✏️ Cas rare » ouvert */
-function avisHTML(){
-  const A=avis(d), {C}=state();
+/* ce qu'il manque à l'avis : à part, pour suivre l'heure pendant qu'on la tape (sans redessiner la case) */
+function besoinHTML(){
   const has=k=>!!clean(d[k]);
   const NEC=[["Parution (commune, date, photo)",has("parCommune")&&has("parDate")&&d.photo!==""],["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Date du décès",has("dod")],["Âge ou naissance",has("dob")||has("ageMan")],["Famille, vie (facultatif)",true],["Obsèques (encart du bas)",!!d.ceremType]];
-  const AV=[["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Née / Dit (facultatif)",true],["Photo ou colombe",d.photo!==""&&(d.photo==="0"||!!photoURL)],["Décès : date, âge, commune",has("dod")],["Cérémonie : type, date, heure, lieu",!!d.ceremType&&(["none","intim"].includes(d.ceremType)||(has("cerDate")&&has("cerHeure")&&has("cerLieu")))],["Où repose le défunt",!!d.repose&&(d.repose!=="morgue"||has("morgueCom"))&&(d.repose!=="autre"||has("reposeTxt"))&&(d.repose!=="cf"||has("reposeCom"))]];
+  const AV=[["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Née / Dit (facultatif)",true],["Photo ou colombe",d.photo!==""&&(d.photo==="0"||!!photoURL)],["Décès : date, âge, commune",has("dod")],["Cérémonie : type, date, heure, lieu",!!d.ceremType&&(["none","intim"].includes(d.ceremType)||(has("cerDate")&&has("cerHeure")&&has("cerLieu")))],["Où repose le défunt",!!d.repose&&(d.repose!=="morgue"||has("morgueCom"))&&(d.repose!=="autre"||has("reposeTxt"))&&(d.repose!=="cf"||has("reposeCom"))],...(d.repose&&d.repose!=="non"?[["« À partir du » (ouvert au public)",publicOk()]]:[])];
   const rows=L=>L.map(([t,ok])=>`<tr><td>${ok?"✅":"❌"}</td><td>${t}</td></tr>`).join("");
   const okA=AV.every(x=>x[1]);
   return `
    ${MODE==="avis"?(okA?"":`<div class="blk" style="margin-top:0"><h3>🪧 L'avis a besoin de</h3><table class="tri">${rows(AV.filter(x=>!x[1]))}</table></div>`):`<div class="row"><div class="blk" style="margin-top:0"><h3>📰 La nécro a besoin de</h3><table class="tri">${rows(NEC)}</table></div><div class="blk" style="margin-top:0"><h3>🪧 L'avis a besoin de</h3><table class="tri">${rows(AV)}</table></div></div>`}
-   ${okA?"":`<div class="issue warn" data-goto="${stepOf(clean(d.repose)?"ceremType":"repose")}">🟠 Il manque une info pour l'avis → compléter</div>`}
+   ${okA?"":`<div class="issue warn" data-goto="${stepOf(clean(d.repose)&&publicOk()?"ceremType":"repose")}">🟠 Il manque une info pour l'avis → compléter</div>`}`;
+}
+function avisHTML(){
+  const A=avis(d), {C}=state();
+  return `<div id="avBesoin">${besoinHTML()}</div>
    <div class="blk"><h3>🪧 L'avis</h3>
    ${MODE==="avis"?`<button class="olbig" type="button" id="avPrint" style="background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">🖨 Imprimer l'avis</button>`:`<div class="actions" style="margin-top:10px"><button class="btn" type="button" id="avWord">📝 Ouvrir l'avis dans Word</button></div><p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
    <details class="blk" id="avEd" ${AV_EDIT?"open":""} style="margin-top:22px;background:#fafafa"><summary style="cursor:pointer;font-weight:800">✏️ Cas rare : modifier le texte à la main${A.edited?" (modifié à la main)":""}</summary>
@@ -660,7 +675,7 @@ function envoiHTML(){
   <div class="blk" style="border:0;padding:0;background:none">
    ${MODE==="both"?`<a class="olbig${r.ok?"":" locked"}${d._doneNec?" done":""}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${!r.ok?"🔒 Encore : "+r.why.join(" · "):d._doneNec?"✅ ① Nécro partie au Républicain Lorrain · "+hhmm(d._doneNec)+" <small>(recliquer = renvoyer une correction)</small>":d._brNec?"📝 ① Nécro en brouillon dans Outlook · "+hhmm(d._brNec)+" : pas encore partie <small>(recliquer = l'envoyer d'ici)</small>":"① 📰 Envoyer la nécro au Républicain Lorrain"}</a>${r.ok&&!d._doneNec&&d._brNec?`
    <button class="olbig" type="button" id="necOk" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">✓ Je l'ai envoyée depuis Outlook</button>`:""}
-   <button class="olbig${d._doneNec&&reseauxOk()?"":" locked"}${d._doneAv?" done":""}" type="button" id="avMail2" style="margin-top:10px">${d._doneAv?"✅ ② Avis parti à l'agence + marketing · "+hhmm(d._doneAv)+" <small>(recliquer = renvoyer une correction)</small>":d._doneNec&&d._brAv&&reseauxOk()?"📝 ② Avis en brouillon dans Outlook · "+hhmm(d._brAv)+" : pas encore parti <small>(recliquer = l'envoyer d'ici)</small>":d._doneNec?(reseauxOk()?"② 🪧 Envoyer l'avis de décès (agence + marketing)":"② 🔒 Avis : répondez d'abord « Parution sur les réseaux sociaux » (étape L'avis de décès)"):"② 🪧 Avis de décès : après la nécro"}</button>${d._doneNec&&!d._doneAv&&d._brAv&&reseauxOk()?`
+   <button class="olbig${d._doneNec&&publicOk()&&reseauxOk()?"":" locked"}${d._doneAv?" done":""}" type="button" id="avMail2" style="margin-top:10px">${d._doneAv?"✅ ② Avis parti à l'agence + marketing · "+hhmm(d._doneAv)+" <small>(recliquer = renvoyer une correction)</small>":d._doneNec&&d._brAv&&publicOk()&&reseauxOk()?"📝 ② Avis en brouillon dans Outlook · "+hhmm(d._brAv)+" : pas encore parti <small>(recliquer = l'envoyer d'ici)</small>":d._doneNec?(!publicOk()?"② 🔒 Avis : "+publicManque(d).t:reseauxOk()?"② 🪧 Envoyer l'avis de décès (agence + marketing)":"② 🔒 Avis : répondez d'abord « Parution sur les réseaux sociaux » (étape L'avis de décès)"):"② 🪧 Avis de décès : après la nécro"}</button>${d._doneNec&&!d._doneAv&&d._brAv&&reseauxOk()?`
    <button class="olbig" type="button" id="avOk" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">✓ Je l'ai envoyé depuis Outlook</button>`:""}`:aRL}
    <p class="olnote">${MODE==="both"?"":(d._sent?"✅ Déjà préparé · ":"")}${MODE==="both"?"Nécro d'abord, puis l'avis : Word et photo déjà joints.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p>${MODE!=="necro"?`<button class="olbig" type="button" id="avPrint2" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">🖨 Imprimer l'avis</button>`:""}</div>
   <details class="blk"><summary style="cursor:pointer;font-weight:800">Plus d'options <span style="font-weight:400;color:#6b7280">· relecture par la famille, Word seul, copier le texte</span></summary>
@@ -711,7 +726,7 @@ function renderSide(){
 }
 function liveIssues(C){ const B=$("stepBox"); if(!B||!STEPS[cur]) return; B.querySelectorAll(".fmsg").forEach(x=>x.remove()); B.querySelectorAll(".fbad,.fwarn").forEach(x=>x.classList.remove("fbad","fwarn"));
   const ks=STEPS[cur].keys, act=document.activeElement, shown=new Set();
-  C.filter(c=>!isMiss(c)&&c.f.some(k=>ks.includes(k))).forEach(c=>{ const k=c.f.find(k=>ks.includes(k)); const el=B.querySelector(`input[data-k="${k}"],textarea[data-k="${k}"],select[data-k="${k}"],input[data-dk="${k}"]`)||B.querySelector(`[data-k="${k}"]`); if(!el) return;
+  C.filter(c=>!isMiss(c)&&c.f[0]!=="reposeQuand"&&c.f.some(k=>ks.includes(k))).forEach(c=>{   /* reposeQuand : « Obligatoire » est déjà écrit dessous */ const k=c.f.find(k=>ks.includes(k)); const el=B.querySelector(`input[data-k="${k}"],textarea[data-k="${k}"],select[data-k="${k}"],input[data-dk="${k}"]`)||B.querySelector(`[data-k="${k}"]`); if(!el) return;
     if(c.t==="warn"&&el===act) return; if(shown.has(c.m)) return; shown.add(c.m);
     if(el.matches("input,textarea,select")) el.classList.add(c.t==="err"&&!acked(c)?"fbad":"fwarn");
     const host=el.closest(".dwrap,.ac,.picks")||el; const m=document.createElement("div"); m.className="fmsg"+(c.t==="err"&&!acked(c)?"":" w"); m.textContent=(c.t==="err"&&!acked(c)?"🔴 ":"🟠 ")+c.m; host.insertAdjacentElement("afterend",m); }); }
@@ -732,11 +747,12 @@ function renderStep(focusKey){
 }
 function goStep(i){ seen.add(cur); cur=Math.max(0,Math.min(STEPS.length-1,i)); renderStep(); window.scrollTo({top:0,behavior:"smooth"}); }
 function next(){ if(STEPS[cur].ok()&&cur<STEPS.length-1){ const c=CHEERS[Math.floor(Math.random()*CHEERS.length)]; goStep(cur+1); const ch=$("cheer"); if(ch) ch.textContent=c; } else goStep(cur+1); }
-function set(k,v,rerender){ d[k]=v; if(rerender) renderStep(k); else { renderSide(); const nb=$("next"); if(nb) nb.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; refreshVars(); } }
+function set(k,v,rerender){ d[k]=v; if(rerender) renderStep(k); else { renderSide(); const nb=$("next"); if(nb) nb.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; const be=$("avBesoin"); if(be){ be.innerHTML=besoinHTML(); lierGoto(be); } refreshVars(); } }
 function refreshVars(){ const B=$("stepBox"); const tmp=document.createElement("div"); tmp.innerHTML=STEPS[cur].html(); const nv=[...tmp.querySelectorAll(".var")], ov=[...B.querySelectorAll(".var")];
   const pos=new Map(ov.map(o=>[o.dataset.vk,o]));
   if(nv.every(n=>pos.has(n.dataset.vk))) nv.forEach(n=>pos.get(n.dataset.vk).replaceWith(n)); else { renderStep(); return; }   /* jamais en bas de l'étape : à sa place, sinon on redessine */
   B.querySelectorAll(".var .pick").forEach(p=>p.onclick=()=>{ d[p.dataset.k]=p.dataset.v; renderStep(); }); }
+const lierGoto=B=>B.querySelectorAll("[data-goto]").forEach(x=>{ x.style.cursor="pointer"; x.onclick=()=>goStep(+x.dataset.goto); });
 function bind(){
   const B=$("stepBox");
   B.querySelectorAll(".pick").forEach(p=>p.onclick=()=>{ d[p.dataset.k]=p.dataset.v; if(p.dataset.k==="redacteur"){ try{ localStorage.setItem("burkhard-redacteur",p.dataset.v); }catch(x){} showQui=false; } if(p.dataset.k==="relecteur"){ d.okRel=false; } renderStep(); if(p.dataset.auto) setTimeout(next,250); });
@@ -759,9 +775,9 @@ function bind(){
   });
   B.querySelectorAll(".tags").forEach(t=>t.onclick=ev=>{ if(ev.target===t) t.querySelector("input").focus(); });
   B.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{ const [k,i]=x.dataset.del.split("|"); const a=prenoms(d[k]); a.splice(+i,1); d[k]=a.join(", "); renderStep(); });
-  B.querySelectorAll("[data-goto]").forEach(x=>{ x.style.cursor="pointer"; x.onclick=()=>goStep(+x.dataset.goto); });
-  /* 22/12/2026 l'agence : « des fois on va le mettre, des fois pas » → un bouton facultatif ; l'avis suit (une ou deux lignes), même si la ligne avait été retouchée à la main */
-  B.querySelectorAll("[data-public]").forEach(b=>b.onclick=()=>{ d.reposeQuand=b.dataset.public; d.reposeDes=""; d.reposeHeure=""; if(d.avisOv) delete d.avisOv.repose; save(); renderStep(); });
+  lierGoto(B);
+  /* « à partir du » : l'avis suit la réponse (une ou deux lignes), même si la ligne avait été retouchée à la main. Le jour et l'heure tapés restent, si on revient sur Oui. */
+  B.querySelectorAll('.pick[data-k="reposeQuand"]').forEach(b=>b.onclick=()=>{ if(d.reposeQuand===b.dataset.v) return; d.reposeQuand=b.dataset.v; if(d.avisOv) delete d.avisOv.repose; save(); renderStep(); });
   B.querySelectorAll("[data-pub]").forEach(b=>b.onclick=()=>{ [d.reposeDes,d.reposeHeure]=b.dataset.pub.split("|"); save(); renderStep(); });
   B.querySelectorAll("[data-egl]").forEach(b=>b.onclick=()=>{ const [l,c]=b.dataset.egl.split("|"); d.cerLieu=l; d.cerCommune=c; renderStep("cerHeure"); });
   B.querySelectorAll("input[data-ac]").forEach(acBind);
@@ -1077,6 +1093,7 @@ async function outlookMort(){
 async function outlookAvis(){
   const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","photoDrop","cimetiere"].includes(k)));
   if(E.length){ toast("🔒 "+E[0].m); return; }
+  if(!publicOk()){ publicBloque(); return; }
   if(!reseauxOk()){ reseauxBloque(); return; }
   if(!await verifie()) return;
   if(!sendGuard("avis")) return;
@@ -1091,7 +1108,7 @@ async function outlookAvis(){
   const ok=await sendDraft({kind:"avis",to:BOX+";"+MKT_MAIL,subject:rsTag+(d._cor?"RECTIFICATION – ":"")+A.objet,text:body,body:rsHtml+html(body0),fileName,images:{[fileName]:(await drawAvis()).toDataURL("image/jpeg",.92)},attachments:[{Name:fileName,ContentBytes:await b64(await makeDocx())}],apres:()=>jouNecro("Avis de décès envoyé (contact@ et marketing) · "+reseauxLib())},w,()=>{ (async()=>{ try{ const dl=await getDl(); await dl.save({filename:A.file+".docx",data:await makeDocx()}); }catch(x){} })(); },compose(BOX,rsTag+A.objet,body)); if(ok===true){ d._doneAv=Date.now(); figer(); d._brAv=0; save(); } else if(ok==="brouillon"){ d._brAv=Date.now(); save(); }   /* 16/12 : la réponse Réseaux part dans la ligne « Avis de décès envoyé » (une seule ligne ; reseauxJournal plantait : GRAPH_ON absent) */ if(ok&&ok!=="modif"&&await avisCopie(fileName)) toast("📁 Avis rangé : OneDrive › 11 - APPLI BURKHARD › Avis de décès › "+new Date().getFullYear()+" · 🖨 bouton Imprimer l'avis juste en dessous",9000);
 }
 // 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page
-async function printAvis(){ if(!await verifie()) return; const w=window.open("","_blank"); if(w&&GRAPH_ON&&gAccount()){ try{
+async function printAvis(){ if(!publicOk()){ publicBloque(); return; } if(!await verifie()) return; const w=window.open("","_blank"); if(w&&GRAPH_ON&&gAccount()){ try{
     w.document.write('<meta charset="utf-8"><title>Avis de décès</title><body style="font-family:-apple-system,Segoe UI,Arial;padding:40px">⏳ Préparation de l\'avis (identique au Word)…</body>');
     const t=(await msalApp.acquireTokenSilent({scopes:["Files.ReadWrite"],account:gAccount()})).accessToken, A=avis(d), dt=new Date(), M=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"], tq=new URLSearchParams(location.search).get("test");
     const path=PFDOSSIER.fichier({nom:d.nom,prenom:d.prenom},"Avis de décès","docx");
@@ -1121,12 +1138,12 @@ document.addEventListener("click",ev=>{
   if(GRAPH_ON&&msalApp&&!gAccount()&&!a.classList.contains("locked")){ ev.preventDefault(); ev.stopImmediatePropagation();
     gLogin().then(r=>toast("✅ Connecté à Outlook ("+(r&&r.account?r.account.username:"")+"). Recliquez sur le bouton : le brouillon se crée directement.",10000)).catch(e=>{ const c=String(e&&e.errorCode||e); if(/popup/i.test(c)){ toast("Connexion Microsoft…"); msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); } else toast("Connexion annulée : "+c.slice(0,60)); }); return; }
   if(a.id==="aAll"){ ev.preventDefault(); ev.stopImmediatePropagation(); const r=ready(); if(!r.ok){ if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } return; }
-    if(!reseauxOk()){ reseauxBloque(); return; }
+    if(!publicOk()){ publicBloque(); return; } if(!reseauxOk()){ reseauxBloque(); return; }
     const g=GRAPH_ON&&gAccount(); if(g&&!SEND_ON) window.open("https://outlook.office.com/mail/drafts","_blank");
     if((d._doneNec||d._doneAv)&&!confirm("La nécro et l'avis de ce défunt sont déjà partis. Renvoyer une correction des deux ? (les fichiers rangés seront remplacés)")) return;
     (async()=>{ window._quiet=true; try{ if(await outlookRL()===false) return; await new Promise(z=>setTimeout(z,1500)); d._sentAvis=Date.now(); save(); await outlookAvis(); }finally{ window._quiet=false; }
       toast(g&&SEND_ON?"✅ Nécro RL + avis : terminé.":g?"✅ 2 brouillons prêts dans Outlook › Brouillons (RL + avis), avec les pièces jointes. Relisez, puis Envoyer.":"✅ 2 mails téléchargés (RL + avis) : cliquez sur chacun en haut à droite du navigateur.",14000); renderStep(); })(); return; }
-  if(a.classList.contains("locked")){ if(a.id==="avMail2"){ ev.preventDefault(); ev.stopImmediatePropagation(); if(!reseauxOk()) reseauxBloque(); else toast("① Envoyez d'abord la nécro au Républicain Lorrain"); } return; } // l'ancien contrôle affiche l'erreur
+  if(a.classList.contains("locked")){ if(a.id==="avMail2"){ ev.preventDefault(); ev.stopImmediatePropagation(); if(!publicOk()) publicBloque(); else if(!reseauxOk()) reseauxBloque(); else toast("① Envoyez d'abord la nécro au Républicain Lorrain"); } return; } // l'ancien contrôle affiche l'erreur
   ev.preventDefault(); ev.stopImmediatePropagation();
   if(a.id==="aRL") outlookRL().then(()=>renderStep()); else if(a.id==="aFam") outlookFam(); else { d._sentAvis=Date.now(); save(); outlookAvis().then(()=>renderStep()); }
 },true);
@@ -1264,7 +1281,7 @@ var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n
         if(MODE==="mort"){ necEnvoi.mort().then(()=>renderStep()); return false; }
         const a=$("aRL"), b=$("avMail2");
         if(MODE!=="avis"&&a&&!d._doneNec&&!a.classList.contains("locked")) a.click();
-        else if(b&&!d._doneAv&&!b.classList.contains("locked")) b.click();
+        else if(b&&!d._doneAv) b.click();   /* 24/12 : l'avis attend une réponse (« à partir du », réseaux) → il la demande, au lieu de renvoyer la nécro */
         else if(a&&!a.classList.contains("locked")) a.click();
         return false; }}});
   let avant=fini(); const ici=()=>Date.now()-Math.max(+d._doneNec||0,+d._doneAv||0,+d._doneMort||0)<60000;   /* 22/12 : seulement un envoi fait à l'instant, pas une nécro déjà partie qu'on rouvre pour la corriger */
