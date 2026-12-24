@@ -23,7 +23,8 @@
        sous le pouce ; sur ordinateur, à droite du titre : « Ce qui coince » reste en premier. Un nom et une icône, jamais un chiffre.
        Chaque personne ne voit que les siennes, une fois reconnue par Microsoft ; qui n'en a pas n'a pas la barre. Rangées chez Microsoft,
        jamais dans ce dépôt public : liste « Cache appli », ligne Titre « raccourcis », colonne Json =
-       {"v":1,"p":{clé de la personne:[{"i":icône,"t":nom,"u":adresse https}]}}, 4 au plus.
+       {"v":1,"p":{clé de la personne:[{"i":icône,"t":nom,"u":adresse https}]}}, 4 au plus. Plusieurs pages derrière un même bouton : à la place de "u",
+       "l":[{"t":nom,"u":adresse https}], 4 au plus. Le bouton ouvre alors un petit menu ; toucher ailleurs ou Échap le referme, sans rien faire d'autre.
        Aucune autre page ne les montre, rien n'en reste sur l'appareil. Les exemples (?demo) n'en ont pas.
      #chiffres : la place des cartes de chiffres (compta, stock), plus tard. Elles se liront avec PFVERROU.jeton(), dans un espace à part.
      « L'ENTREPRISE » (24/12/2026, demande de l'agence : l'appli pilote aussi le marketing, les achats, la compta et les contrats obsèques) :
@@ -90,18 +91,23 @@ main .ag .n{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.0
 main .pas{display:flex;gap:3px;margin:12px 0 8px;min-height:8px}main .pas i{flex:1;height:8px;border-radius:8px;background:#d5d9e3}main .pas i.v{background:var(--vertV)}main .pas i.a{background:var(--ambV)}
 main .sans{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;min-height:48px;padding:0 18px;font-size:16px;font-weight:600;color:var(--bleuT)}
 /* ses pages */
-main .po{display:flex;gap:2px;padding:5px;margin-bottom:18px;border-radius:20px;background:#fff;box-shadow:var(--ombre)}
-main .po a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 15px;border-radius:15px;font-size:16px;font-weight:600;color:var(--encre);white-space:nowrap}
-main .po a:hover{background:#f3f5f9}main .po a[aria-current]{background:var(--bleuC);color:var(--bleuT)}main .po a:focus-visible{outline-offset:-3px;border-radius:15px}
+main .po{position:relative;z-index:50;display:flex;gap:2px;padding:5px;margin-bottom:18px;border-radius:20px;background:#fff;box-shadow:var(--ombre)}
+main .pt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 15px;border-radius:15px;font-size:16px;font-weight:600;color:var(--encre);white-space:nowrap}
+main .pt:hover{background:#f3f5f9}main .pt[aria-current]{background:var(--bleuC);color:var(--bleuT)}main .pt[aria-expanded=true]{background:#eaedf3}main .po :focus-visible{outline-offset:-3px;border-radius:15px}
 main .po i{flex:none;font-style:normal;font-size:19px;line-height:1}main .po span{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+main .pc{position:relative;display:flex}main .pc .pt:after{content:"";flex:none;width:7px;height:7px;margin:-4px 0 0 1px;border:solid var(--gris);border-width:0 2px 2px 0;transform:rotate(45deg)}
+main .pm{position:absolute;right:-5px;top:calc(100% + 13px);min-width:260px;padding:5px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(29,43,74,.06),0 12px 40px rgba(29,43,74,.22);animation:pm .16s ease-out}
+main .pm a{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;padding:0 15px;border-radius:15px;font-size:17px;font-weight:600;color:var(--encre);white-space:nowrap}main .pm a:hover{background:#f3f5f9}main .pm a span:first-child{max-width:none}
+@keyframes pm{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){main .pm{animation:none}}@media screen and (max-width:899px){main .pc .pt:after{display:none}}
 @media screen and (max-width:859px){
  main .po{position:fixed;z-index:50;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:430px;margin:0 auto;border-radius:24px;box-shadow:0 0 0 1px rgba(29,43,74,.06),0 8px 30px rgba(29,43,74,.2)}
- main .po a{flex:1 1 auto;flex-direction:column;gap:2px;min-height:58px;padding:0 5px;border-radius:19px;font-size:15px;letter-spacing:-.01em}
+ main .pt{flex:1 1 auto;flex-direction:column;gap:2px;min-height:58px;padding:0 5px;border-radius:19px;font-size:15px;letter-spacing:-.01em}
+ main .pc{position:static;flex:1 1 auto}main .pm{left:0;right:0;top:auto;bottom:calc(100% + 10px);border-radius:24px}main .pm a{min-height:58px;padding:0 18px;border-radius:19px;font-size:18px}
  /* la barre ne cache ni la fin de la page, ni les petits messages du bas */
  main:has(.po:not([hidden])){padding-bottom:calc(100px + env(safe-area-inset-bottom))}html:has(.po:not([hidden])){scroll-padding-bottom:96px}
  body:has(.po:not([hidden]))>:is(#pfptT,#pfqfT,#pfRefBarre,#pfFin,#pfDemoGarde,[role=status]:not([id]):not([class])){bottom:calc(90px + env(safe-area-inset-bottom))!important}
 }
-@media screen and (min-width:560px) and (max-width:859px) and (max-height:480px){main .po a{flex-direction:row;gap:7px;min-height:44px}}   /* téléphone couché */
+@media screen and (min-width:560px) and (max-width:859px) and (max-height:480px){main .pt{flex-direction:row;gap:7px;min-height:44px}main .pm a{min-height:48px}}   /* téléphone couché */
 /* une agence */
 main .liste{padding:4px 0}main .liste .l:first-child{border-top:0}
 main .gt{margin:22px 6px 10px}main .suite{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}main .suite .p{display:inline-flex;align-items:center;min-height:44px;font-size:16px;padding:0 15px}
@@ -152,7 +158,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
  var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
 
- var QUI=null, D=null, DOS=null, RAC=null, ENT=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false,ent:"",fait:0}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
+ var QUI=null, D=null, DOS=null, RAC=null, ENT=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false,po:"",ent:"",fait:0}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
  var APP=null;
@@ -168,11 +174,13 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  async function familles(){ var b=$("fp"); if(DEMO){ b.innerHTML=PFPREVENIR.lignes(exemples.familles(),SUITE); window.PFFAITS=exemples.faits; return; }
   try{ b.innerHTML=PFPREVENIR.lignes(await PFPREVENIR.lire({test:!!TEST,jeton:jeton}),SUITE); PFLU.ok("fp"); }catch(e){ console.warn("familles à prévenir",e); PFLU.ko("fp"); } dessiner(); }
  /* ses pages : lues une fois, seulement ici, seulement les siennes. Illisibles : la vue marche sans, et on réessaie à la relecture suivante */
- async function raccourcis(){ if(DEMO){ RAC=exemples.raccourcis[QUI.k]||[]; dessiner(); return; }
+ var bonne=function(x){ return !!S(x&&x.t)&&/^https:\/\/[^\s]+$/i.test(S(x.u)); };
+ var ranger=function(L){ return (Array.isArray(L)?L:[]).map(function(x){ x=x||{}; var l=(Array.isArray(x.l)?x.l:[]).filter(bonne).slice(0,4); return {i:x.i,t:x.t,u:l.length?l[0].u:x.u,l:l.length>1?l:null}; }).filter(bonne); };   /* "u" : la première page */
+ async function raccourcis(){ if(DEMO){ RAC=ranger(exemples.raccourcis[QUI.k]); dessiner(); return; }
   try{ var t=await jeton(["Sites.Read.All"]), u=G+"Cache%20appli/items?$expand=fields&$top=200", f=null;
    while(u&&!f){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error("Cache appli "+r.status); var j=await r.json(); f=((j.value||[]).filter(function(x){ return bas((x.fields||{}).Title)==="raccourcis"; })[0]||{}).fields; u=j["@odata.nextLink"]; }
    var c=Object.keys(f||{}).filter(function(x){ return /^json$/i.test(x); })[0], P=(JSON.parse(c&&f[c]||"{}")||{}).p||{}, L=Object.prototype.hasOwnProperty.call(P,QUI.k)?P[QUI.k]:[];
-   RAC=(Array.isArray(L)?L:[]).filter(function(x){ return x&&S(x.t)&&/^https:\/\/[^\s]+$/i.test(S(x.u)); }); }
+   RAC=ranger(L); }
   catch(e){ console.warn("raccourcis",e); } dessiner(); }
  function brancher(){ var o=function(id,plus){ return Object.assign({box:$(id),demo:DEMO,test:TEST,jeton:jeton,qui:QUI.k},plus); }, M;
   if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]);
@@ -292,9 +300,11 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    return '<li class="l"><button type="button" class="lb" data-k="en|'+esc(e.t)+'" data-a="ent" data-v="'+esc(e.t)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+e.i+'</span><span class="tx"><span class="nm">'+esc(e.t)+'</span><span class="qu">'+esc(x.t)+'</span>'+(x.q?'<span class="dt">'+esc(x.q)+'</span>':'')+'</span><span class="ch" aria-hidden="true">›</span></button>'
     +(o?'<div class="ac ent">'+'<button type="button" class="k" data-k="ef" data-a="entfait" data-v="'+esc(e.t)+'">✓ C\'est fait</button>'+(u?'<a class="k d" data-k="eo" href="'+esc(u)+'" target="_blank" rel="noopener">Ouvrir '+esc(e.page)+'</a>':'')+'</div>':'')+'</li>'; }).join("")+'</ul>'; }
 
- /* ---------- ses pages : la vue où l'on est, puis les siennes, dans un nouvel onglet ---------- */
+ /* ---------- ses pages : la vue où l'on est, puis les siennes, dans un nouvel onglet ; plusieurs pages derrière un bouton : un petit menu ---------- */
  function pages(){ var L=(RAC||[]).slice(0,4); return !L.length?"":[{i:"🏢",t:"Agence",u:"vue.html"+SUITE,ici:true}].concat(L).map(function(x){
-  return '<a data-k="po|'+esc(x.t)+'" href="'+esc(x.u)+'" '+(x.ici?'data-a="haut" aria-current="page"':'target="_blank" rel="noopener"')+'>'+(S(x.i)?'<i aria-hidden="true">'+esc(x.i)+'</i>':'')+'<span>'+esc(x.t)+'</span></a>'; }).join(""); }
+  var k='class="pt" data-k="po|'+esc(x.t)+'"', d=(S(x.i)?'<i aria-hidden="true">'+esc(x.i)+'</i>':'')+'<span>'+esc(x.t)+'</span>', o=!!x.l&&V.po===S(x.t);
+  if(!x.l) return '<a '+k+' href="'+esc(x.u)+'" '+(x.ici?'data-a="haut" aria-current="page"':'target="_blank" rel="noopener"')+'>'+d+'</a>';
+  return '<div class="pc"><button type="button" '+k+' data-a="porte" data-v="'+esc(x.t)+'" aria-expanded="'+o+'">'+d+'</button>'+(o?'<div class="pm">'+x.l.map(function(y){ return '<a data-k="pl|'+esc(y.t)+'" href="'+esc(y.u)+'" target="_blank" rel="noopener"><span>'+esc(y.t)+'</span><span class="ch" aria-hidden="true">›</span></a>'; }).join("")+'</div>':'')+'</div>'; }).join(""); }
 
  /* ---------- affichage ---------- */
  function typo(r){ var w=document.createTreeWalker(r,4), n; while(n=w.nextNode()){ var t=n.nodeValue, u=t.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|jours?|fois|appels?)\b/g,"$1\u00a0$2").replace(/\u00a0h (\d)/g,"\u00a0h\u00a0$1"); if(u!==t) n.nodeValue=u; } }
@@ -319,7 +329,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(b.tagName==="A") ev.preventDefault();
   if(a==="haut"&&!ou()){ scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); return; }   /* on y est déjà : tout en haut */
   if(a==="retour"||a==="haut"){ if(DEDANS) history.back(); else { history.replaceState(null,"",location.pathname+location.search); change(); } return; }
-  if(a==="bouge") V.bouge=!V.bouge; else if(a==="tout"){ V.tout=!V.tout; if(!V.tout&&loin(reprendre())) V.ouv=""; } else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4;
+  if(a==="bouge") V.bouge=!V.bouge; else if(a==="tout"){ V.tout=!V.tout; if(!V.tout&&loin(reprendre())) V.ouv=""; } else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4; else if(a==="porte"){ if(ev.detail<2) V.po=V.po===b.dataset.v?"":b.dataset.v; }   /* double toucher : le menu reste ouvert */
   else if(a==="imprimer"){ window.print(); return; }
   else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
   else if((a==="ent"||a==="entfait")&&Date.now()-V.fait<700) return;   /* double toucher : une seule chose cochée, la voisine ne s'ouvre pas */
@@ -331,6 +341,9 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   else if(a==="lache"){ agir(k,async function(){ PFPLUS.annulable("✓ C'est retiré",await PFPLUS.noter(k,function(e){ delete e.pris; })); }); return; }
   else if(a==="passe"){ agir(k,function(){ return passer(l,b.dataset.v); }); return; }
   rendre(); });
+ /* le menu d'un bouton est ouvert : toucher ailleurs le referme, et ne fait rien d'autre ; un choix ou Échap aussi (le clavier revient alors sur le bouton) */
+ document.addEventListener("click",function(ev){ if(!V.po) return; if(!ev.target.closest("#zPo")){ ev.preventDefault(); ev.stopPropagation(); } if(!ev.target.closest('[data-a="porte"]')){ V.po=""; dessiner(); } },true);
+ document.addEventListener("keydown",function(ev){ if(ev.key!=="Escape"||!V.po) return; var b=$("zPo").querySelector("[aria-expanded=true]"); if(b) b.focus({preventScroll:true}); V.po=""; rendre(); });
  /* lib/navigation.js : au retour d'un dossier, la page est comme on l'avait laissée */
  window.PFLIEU={etat:function(){ return {ouv:V.ouv,tout:V.tout,bouge:V.bouge}; },poser:function(e){ V.ouv=e.ouv; V.tout=!!e.tout; V.bouge=!!e.bouge; if(QUI) rendre(); },nom:function(){ var a=ou(); return a&&a!=="sans"?a:"Vue d'ensemble"; }};
 
