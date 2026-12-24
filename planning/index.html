@@ -282,7 +282,7 @@ const sansHeure=l=>l.start&&l.start.getHours()===0&&l.start.getMinutes()===0;
 const court=t=>{ const w=String(t||"").trim().split(/\s+/); const maj=w.filter(x=>x.length>1&&x===x.toUpperCase()); return (maj[0]||w[w.length-1]||"").slice(0,14); };
 
 // ===================== État =====================
-let JOU=null, W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], F="", VUE="sem", JT=0, SEL=null, SMS=false, PRET=false, PRESTIM=null, PORO=null;   // PRESTIM : ses porteurs [[Prénom, NOM]] ; PORO : la mission dont le choix des porteurs est ouvert
+let JOU=null, JOUKO=false, W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({n,t:""})), DOSNOMS=[], F="", VUE="sem", JT=0, SEL=null, SMS=false, PRET=false, PRESTIM=null, PORO=null;   // PRESTIM : ses porteurs [[Prénom, NOM]] ; PORO : la mission dont le choix des porteurs est ouvert
 
 // ===================== Règles =====================
 const estSarre=l=>l.type==="Crémation"&&/sarre|saar/i.test(l.lieu||"");
@@ -450,7 +450,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
     throw e; } }
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
-async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200)); return r.status===204?{}:r.json(); }
+async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok){ console.warn(m,r.status,(await r.text()).slice(0,200)); throw new Error(r.status>=500||r.status===429?"Microsoft ne répond pas, réessayez dans un instant":"refusé par Microsoft ("+r.status+")"); } return r.status===204?{}:r.json(); }
 async function tout(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; }
 
 // ===================== Lecture =====================
@@ -485,7 +485,7 @@ async function charger(interactive){
     tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).catch(()=>[]),
     tout(G+"Dossiers/items?$expand=fields($select=Defunt)&$top=999",t).catch(()=>[])]);
   /* 16/12 : le Journal (lignes « Récap envoyé à la famille ») pour dire sur chaque mission si la famille a son récap ; sans lui on ne dit rien */
-  tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Etat,Libelle,Par,Quand,Motif,Preuve)&$top=999",t).then(j=>{ JOU=j.map(it=>it.fields||{}); if(SEL) panneau(); }).catch(()=>{ JOU=null; });
+  tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Etat,Libelle,Par,Quand,Motif,Preuve)&$top=999",t).then(j=>{ JOU=j.map(it=>it.fields||{}); JOUKO=false; if(SEL) panneau(); }).catch(()=>{ JOU=null; JOUKO=true; if(SEL) panneau(); });
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
   LINES=pl.map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&garde(l.title));
   INFO={}; inf.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title) INFO[cleD(f.Title)]=f; });
@@ -707,7 +707,7 @@ function prochain(l,S){ const fi=fiche(l), A=(h,t,x)=>`<a class="go no-pf" href=
 const changeP=p=>PFMISSION.phrase({plus:p.plus,moins:p.moins,heure:null,lieu:null})+(p.heure?(p.plus.length||p.moins.length?" · ":"")+"rendez-vous "+[p.heure.avant,p.heure.apres].map(h=>hTxt(+h.slice(0,2)+(+h.slice(3))/60)).join(" → "):"");
 function changement(l,S){ const f=S.fi&&S.fi.change, p=S.pr&&S.pr.etat==="change"; if(l.statut==="Fait"||!f&&!p) return "";
   return `<div class="chgB" role="status"><b>Changé depuis ${f?"la fiche":"la déclaration"}</b><span>${esc(f?PFMISSION.phrase(f):changeP(S.pr))}</span>${f?`<button type="button" class="no-pf" data-a="revenir">↩︎ Remettre comme avant</button>`:""}</div>`; }
-function fini(l,S){ if(l.statut==="Fait") return ""; const L=[];
+function fini(l,S){ if(l.statut==="Fait") return ""; const L=[]; if(JOUKO&&!JOU) return `<p class="okL ko">⚠️ Fiche et PRESTIM : pas pu vérifier si c'est déjà fait</p>`;
   if(S.fi&&!S.fi.change) L.push(`✓ Fiche imprimée <a class="no-pf" target="_blank" rel="noopener" data-refi="${l.id}" href="${esc(feuilleUne(l))}">Réimprimer</a>`);
   if(S.pr&&S.pr.etat==="ok") L.push(`✓ PRESTIM prévenu`);
   return L.length?`<p class="okL">${L.join("<br>")}</p>`:""; }

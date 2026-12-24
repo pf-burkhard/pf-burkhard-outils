@@ -995,7 +995,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
       <div class="qN"><button type="button" class="qP" id="qP">‹ Étape précédente</button></div></div>`;
     $("qP").onclick=revenir; if(!etapeAvant(null)) $("qP").hidden=true;
     if(!$("qVal")){ W.insertAdjacentHTML("beforeend",`<div class="qV">${D.nx||rb?`<button type="button" class="qG sec" id="qNx">${esc(rb?"Transfert crématorium":D.nx)} ›</button>`:""}<button type="button" class="qG" id="qVal">Enregistrer › ${esc(D.ret||"Dossier")}</button></div>`);
-      $("qVal").onclick=()=>{ try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){} window.parent.postMessage({t:"pfb_fiche_valider",m:FM,fiche:MODELES[FM].nom,d:FD},location.origin); $("qVal").textContent="Enregistrement…"; };
+      $("qVal").onclick=()=>{ try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){} window.parent.postMessage({t:"pfb_fiche_valider",m:FM,fiche:MODELES[FM].nom,d:FD,va:IMPRIMEE===null?"":IMPRIMEE===JSON.stringify(FD)?"direct":"apres"},location.origin); if(IMPRIMEE===null||IMPRIMEE!==JSON.stringify(FD)) $("qVal").textContent="Enregistrement…"; };
       if($("qNx")) $("qNx").onclick=()=>window.parent.postMessage({t:"pfb_fiche_suivante",m:retourBehren()?"i02":null},location.origin); }
     return; }
   W.hidden=true; const s=cur, L=montrees(s), i=E.indexOf(s), m=manque(s).length, nx=etapeApres(s);
@@ -1117,6 +1117,9 @@ function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").tr
     if(!DJ.includes(k)&&(k==="inh"&&m==="inh"||k==="h"&&m==="urne")&&h0!=null&&h1!=null&&hNum(d.rdv)!=null) d.rdv=hFmt(hNum(d.rdv)+h1-h0); }
   if("h" in d&&m==="amb"&&pl.rdv) d.h=d.rdv;
   d._pl=pl; return d; }
+/* 24/12 : fiche imprimée et déjà au Planning, des porteurs restent à déclarer → le bouton du bas y mène tout droit (missions/index.html › suite) */
+let IMPRIMEE=null;
+window.addEventListener("message",e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_suite"||!$("qVal")) return; IMPRIMEE=JSON.stringify(FD); $("qVal").textContent=e.data.txt+" ›"; $("fPrint").classList.remove("p"); $("fPrint").textContent="🖨️ Réimprimer"; const pv=$("pfSv"); if(pv) pv.style.display="none"; });   // « Envoyé » (la fiche) ne se lit pas à côté de « Envoyer à PRESTIM »
 const PLJ={meb:["j","rdv","repos","porMeb"],i01:["j","rdv","repos","porMeb"],i02:["jour","creh","","por"],inh:["j","inh","cim","por"],urne:["j","h","cim","por"],amb:["j","rdv","lev","por"]};
 const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"]};
 async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};

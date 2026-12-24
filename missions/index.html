@@ -190,7 +190,7 @@ function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   return [c]; }
 const prochaine=m=>{ const L=SUITE.length>1?SUITE:conseils(), i=L.indexOf(m); return i>=0?L[i+1]||null:null; };
 const LIEU=()=>window.PFNAV&&PFNAV.lieu.depart();   // 21/12 23 h 06 : le point de départ de cette fiche (Planning, À faire, sa page, l'accueil)
-let TYPE="", AT=null, SUITE=[], CUR=null, JOU=[], POR="", HCONF=false, PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+let APRES=null, TYPE="", AT=null, SUITE=[], CUR=null, JOU=[], POR="", HCONF=false, PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (l'agence : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -325,8 +325,11 @@ async function versPlanning(nom,m,fiche,d){
 /* la suite d'une fiche sortie : les porteurs à déclarer (ou le changement à dire) pour le jour de cette mission ; sinon la mission au Planning */
 function ensuite(L){ const auj=new Date(); auj.setHours(0,0,0,0); const q=DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"", J=DEMO?PFJOURNAL.demoLignes():JT;
   const jours=[...new Set(L.filter(x=>x.quand&&new Date(x.quand)>=auj&&x.por.length).map(x=>PFMISSION.iso(new Date(x.quand))))].sort();
-  for(const j of jours){ const p=PRESTIM&&PFMISSION.prestim({jour:j,plan:PLAN,J,liste:PRESTIM}); if(p&&(p.etat==="afaire"||p.etat==="change")) return `<a class="suiteP no-pf" href="../porteurs.html${q}#jour=${j}">👷 ${p.etat==="change"?"Dire le changement à PRESTIM":"Envoyer à PRESTIM"} ›</a>`; }
-  return `<a href="../planning/${q}#defunt=${encodeURIComponent(DEF.nom)}">Voir ›</a>`; }
+  for(const j of jours){ const p=PRESTIM&&PFMISSION.prestim({jour:j,plan:PLAN,J,liste:PRESTIM}); if(p&&(p.etat==="afaire"||p.etat==="change")) return {url:"../porteurs.html"+q+"#jour="+j,txt:p.etat==="change"?"Dire le changement à PRESTIM":"Envoyer à PRESTIM"}; }
+  return null; }
+const lienPlan=()=>"../planning/"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
+/* un vrai lien touché : « ‹ » sait revenir ici (lib/navigation.js) */
+function partir(u){ const a=document.createElement("a"); a.href=u; a.className="no-pf"; a.hidden=true; document.body.appendChild(a); a.click(); a.remove(); }
 /* 16/12/2026 19 h 12 (l'agence : « quand tu remplis la fiche, ça se remplit dans le dossier automatiquement ») :
    à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */
 const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():""; };
@@ -353,11 +356,13 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||!DEF) return;
   if(e.data.t==="pfb_fiche_suivante"){ const px=FI[e.data.m]?e.data.m:prochaine(CUR); if(px) ouvrir(px); return; }
   if(e.data.t!=="pfb_fiche_valider") return;
+  if(e.data.va==="direct"&&APRES) return partir(APRES.url);
   const E=$("etat"); let r; try{ r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Pas noté au Planning : ${esc(x.message||x)}. Réessayez.</div>`; return; }
   /* 22/12/2026 : une date écrite mais pas comprise ne passe plus sous silence : on reste sur la fiche et on le dit */
   const flou=r.sans.filter(x=>x.brut); if(flou.length){ E.innerHTML=`<div class="att">⚠️ Pas au Planning : ${esc(flou.map(x=>x.type.toLowerCase()+", date pas comprise « "+x.brut+" »").join(" ; "))}. Écrivez par ex. 23/12.</div>`;
     try{ const b=$("fr").contentDocument.getElementById("qVal"); if(b) b.textContent="Enregistrer"; }catch(x){} return; }
+  if(e.data.va==="apres"){ const s=ensuite(r.sorties); return partir(s?s.url:lienPlan()); }
   const P="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
   /* 20/12 (règle de navigation, point 4) : « ✅ C'est fait » 2 secondes, puis le profil du défunt */
   if(window.PFNAV) PFNAV.fait(P,"Retour à la page de "+DEF.nom); else location.href=P; });
@@ -365,7 +370,8 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
   try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
-    E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${ensuite(r.sorties)}</div>`
+    APRES=ensuite(r.sorties); let gros=false; if(APRES) try{ const f=$("fr"); gros=!!f.contentDocument.getElementById("qVal"); if(gros) f.contentWindow.postMessage({t:"pfb_fiche_suite",txt:APRES.txt},location.origin); }catch(x){}
+    E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${APRES&&!gros?`<a href="${esc(APRES.url)}">${APRES.txt} ›</a>`:`<a href="${esc(lienPlan())}">Voir ›</a>`}</div>`
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }
