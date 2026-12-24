@@ -439,7 +439,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 
 <script src="lib/cimetieres.js"></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/liste-gardee.js"></script>
-<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script><script src="lib/suivis-geste.js"></script><!-- 24/12 : gravure, médaillon, caveau : à nous, on attend, fini (la règle de Suivis) -->
@@ -669,7 +669,9 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"12",fields:{Defunt:"Émile EXEMPLE",DateDeces:iso(j(-84)),DateObseques:iso(j(-80,10,0)),Cimetiere:"Forbach",TypeObseques:"Inhumation"}},
       /* 24/12 (le chemin) : Sarrebruck. Paul MODÈLE = tout est à préparer (mairie, scellés, laissez-passer) ; Simone SPÉCIMEN = le jour même, la crémation est demain */
       {id:"14",fields:{Defunt:"Paul MODÈLE",DateDeces:iso(j(-3)),DateObseques:iso(j(2,10,30)),TypeObseques:"Crémation"}},
-      {id:"15",fields:{Defunt:"Simone SPÉCIMEN",DateDeces:iso(j(-4)),DateObseques:iso(j(1,14,0)),TypeObseques:"Crémation"}}],
+      {id:"15",fields:{Defunt:"Simone SPÉCIMEN",DateDeces:iso(j(-4)),DateObseques:iso(j(1,14,0)),TypeObseques:"Crémation"}},
+      /* 24/12 (lib/laissez-passer.js) : part à l'étranger, le lieu écrit suffit à le savoir */
+      {id:"16",fields:{Defunt:"Sacha SPÉCIMEN",DateDeces:iso(j(-3)),DateObseques:iso(j(4,11,0)),Cimetiere:"Porto (Portugal)",TypeObseques:"Inhumation"}}],
     info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Notes:"Avant mise en bière : Hôpital de Forbach → Chambre funéraire de Behren",Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
         Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",TransportApresMEB:"Église Saint-Rémi, Forbach",Habits:"Au lieu de repos",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Modèle",PrisLe:iso(j(-1,16,40))}},
       {id:"2",fields:{Title:"Rose DÉMO",DossierID:4,Repos:"Behren",MEBDate:jm(j(-3)),MEBHeure:"10:00",PresenceFamille:"Non",Ceremonie:"Oui",CeremonieLieu:"salle de cérémonie · Behren-lès-Forbach",CeremonieLe:jm(j(-3)),CeremonieA:"14:30",
@@ -677,7 +679,9 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"3",fields:{Title:"Paul MODÈLE",DossierID:14,Notes:"Avant mise en bière : Non",Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"15:00",PresenceFamille:"Oui",FamilleArrive:"14:30",Ceremonie:"Oui",CeremonieLieu:"salle de cérémonie · Behren-lès-Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:00",
         Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(2)),CremaA:"10:30",UrneModele:"Urne en bois clair",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"Mme Léa MODÈLE",FamilleTel:"06 00 00 00 14",EnvoyePar:"Alix",PrisLe:iso(j(-2,10,15))}},
       {id:"4",fields:{Title:"Simone SPÉCIMEN",DossierID:15,Notes:"Avant mise en bière : Non",Repos:"Behren",MEBDate:jm(tot),MEBHeure:tot.getHours()+":00",PresenceFamille:"Non",Ceremonie:"Non",
-        Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(1)),CremaA:"14:00",UrneModele:"Urne en bois clair",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Hugo SPÉCIMEN",FamilleTel:"06 00 00 00 15",EnvoyePar:"Alix",PrisLe:iso(j(-3,9,40))}}],
+        Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(1)),CremaA:"14:00",UrneModele:"Urne en bois clair",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Hugo SPÉCIMEN",FamilleTel:"06 00 00 00 15",EnvoyePar:"Alix",PrisLe:iso(j(-3,9,40))}},
+      {id:"5",fields:{Title:"Sacha SPÉCIMEN",DossierID:16,Notes:"Avant mise en bière : Non",Repos:"Behren",MEBDate:jm(j(-1)),MEBHeure:"10:00",PresenceFamille:"Oui",FamilleArrive:"9:45",Ceremonie:"Non",
+        Obseques:"Inhumation",Cimetiere:"Porto (Portugal)",InhumLe:jm(j(4)),InhumA:"11:00",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"Mme Rose SPÉCIMEN",FamilleTel:"06 00 00 00 16",EnvoyePar:"Alix",PrisLe:iso(j(-2,9,40))}}],
     plan:[{id:"21",fields:{Title:"Jean DUPONT",TypeInter:"Sortie de corps",Quand:iso(j(-1,8,30)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Fait"}},
       {id:"1",fields:{Title:"Jean DUPONT",TypeInter:"Mise en bière",Quand:iso(j(1,14,0)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
       {id:"2",fields:{Title:"Jean DUPONT",TypeInter:"Cérémonie",Quand:iso(j(2,9,30)),Lieu:"église Saint-Rémi · Forbach",Statut:"Prévu"}},
@@ -690,12 +694,15 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"9",fields:{Title:"Paul MODÈLE",TypeInter:"Cérémonie",Quand:iso(j(2,9,0)),Lieu:"salle de cérémonie · Behren-lès-Forbach",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
       {id:"10",fields:{Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:iso(j(2,10,30)),Lieu:"Sarrebruck",Statut:"Prévu"}},
       {id:"11",fields:{Title:"Simone SPÉCIMEN",TypeInter:"Mise en bière",Quand:iso(tot),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
-      {id:"12",fields:{Title:"Simone SPÉCIMEN",TypeInter:"Crémation",Quand:iso(j(1,14,0)),Lieu:"Sarrebruck",Accompagnant:"Alex",Statut:"Prévu"}}],
+      {id:"12",fields:{Title:"Simone SPÉCIMEN",TypeInter:"Crémation",Quand:iso(j(1,14,0)),Lieu:"Sarrebruck",Accompagnant:"Alex",Statut:"Prévu"}},
+      {id:"13",fields:{Title:"Sacha SPÉCIMEN",TypeInter:"Mise en bière",Quand:iso(j(-1,10,0)),Lieu:"Behren",PorteursNoms:"Alex, Sam",Statut:"Fait"}},
+      {id:"15",fields:{Title:"Sacha SPÉCIMEN",TypeInter:"Transfert",Quand:iso(j(2,6,0)),Lieu:"Porto (Portugal)",PorteursNoms:"Alex, Sam",Statut:"Prévu"}},
+      {id:"14",fields:{Title:"Sacha SPÉCIMEN",TypeInter:"Inhumation",Quand:iso(j(4,11,0)),Lieu:"Porto (Portugal)",PorteursNoms:"Alex, Sam",Statut:"Prévu"}}],
     reg:[{prenom:"Jean",nom:"DUPONT",outils:["Nécro"]},{prenom:"Marie",nom:"MARTIN",outils:["Nécro"]},{prenom:"Rose",nom:"DÉMO",outils:["Nécro","Urne"]},
       {prenom:"Lucie",nom:"EXEMPLE",outils:["Nécro","Urne"]},{prenom:"Louis",nom:"EXEMPLE",outils:["Nécro","Gravure","Médaillon","Bon Keskastel"]},
       {prenom:"Anne",nom:"EXEMPLE",outils:["Nécro","Gravure","Médaillon","Bon Keskastel"]},{prenom:"Henri",nom:"EXEMPLE",outils:["Nécro","Urne","Gravure","Médaillon"]},
       {prenom:"Odile",nom:"EXEMPLE",outils:["Nécro","Urne","Médaillon"]},{prenom:"Marc",nom:"EXEMPLE",outils:["Nécro","Urne","Médaillon","Bon Keskastel"]},
-      {prenom:"Émile",nom:"EXEMPLE",outils:["Nécro","Gravure"]},{prenom:"Paul",nom:"MODÈLE",outils:["Nécro"]},{prenom:"Simone",nom:"SPÉCIMEN",outils:["Nécro"]}],lu:{info:true,plan:true,reg:true}};
+      {prenom:"Émile",nom:"EXEMPLE",outils:["Nécro","Gravure"]},{prenom:"Paul",nom:"MODÈLE",outils:["Nécro"]},{prenom:"Simone",nom:"SPÉCIMEN",outils:["Nécro"]},{prenom:"Sacha",nom:"SPÉCIMEN",outils:["Nécro"]}],lu:{info:true,plan:true,reg:true}};
   PLUS={fini:true,
     jou:[{Title:"Jean DUPONT",DossierID:1,Etape:"N0",Libelle:"Info de dossier complétée",Etat:"Info",Par:"M. Modèle",Quand:iso(j(-1,16,40)),Origine:"Appli"},
       {Title:"Jean DUPONT",DossierID:1,Etape:"N0",Libelle:"Récap envoyé à la famille",Etat:"Info",Par:"Alix",Quand:iso(j(-1,17,5)),Origine:"Appli"},
@@ -718,6 +725,9 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {Title:"Simone SPÉCIMEN",DossierID:15,Etape:"OBS",Libelle:"Obsèques : scellés prévus",Motif:"rdv="+loc(tot)+";par=police;meb="+loc(tot),Etat:"Fait",Par:"Alix",Quand:iso(j(-2,15,10)),Origine:"Appli"},
       {Title:"Simone SPÉCIMEN",DossierID:15,Etape:"OBS",Libelle:"Obsèques : laissez-passer demandé",Etat:"Fait",Par:"Alix",Quand:iso(j(-2,15,20)),Origine:"Appli"},
       {Title:"Simone SPÉCIMEN",DossierID:15,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:"Mise en bière",Etat:"Fait",Par:"Alix",Quand:iso(j(-1,17,0)),Origine:"Fiches mission"},
+      {Title:"Sacha SPÉCIMEN",DossierID:16,Etape:"N0",Libelle:"Info de dossier complétée",Etat:"Info",Par:"Alix",Quand:iso(j(-2,9,40)),Origine:"Appli"},
+      {Title:"Sacha SPÉCIMEN",DossierID:16,Etape:"N0",Libelle:"Récap envoyé à la famille",Etat:"Info",Par:"Alix",Quand:iso(j(-2,10,0)),Origine:"Appli"},
+      {Title:"Sacha SPÉCIMEN",DossierID:16,Etape:"MAI",Libelle:"Reçu de la mairie : acte de décès, fermeture du cercueil",Motif:"recu=acte de décès,fermeture du cercueil",Etat:"Fait",Par:"Alix",Quand:iso(j(-2,15,0)),Origine:"Appli"},
       /* 21/12 (« une heure partout ») : la fiche de mise en bière imprimée, puis l'heure changée au Planning → « Refaire la fiche de mission » */
       {Title:"Jean DUPONT",DossierID:1,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:"Avant mise en bière",Etat:"Fait",Par:"Alix",Quand:iso(j(-1,17,30)),Origine:"Fiches mission"},
       ...(window.PFHEURE?[{Title:"Jean DUPONT",DossierID:1,Etape:"N0",Libelle:PFHEURE.LIB+" : "+PFHEURE.txt({type:"Mise en bière",avant:iso(j(1,11,0)),apres:iso(j(1,14,0))}),Motif:PFHEURE.motif({type:"Mise en bière",avant:iso(j(1,11,0)),apres:iso(j(1,14,0))})+";page=Planning",Etat:"Info",Par:"Sacha",Quand:iso(j(-1,18,0)),Origine:"Appli"}]:[])],
@@ -1477,10 +1487,10 @@ function suiteAppel(d){ const S=sait(d), k=S.k, now=new Date(), J=jouDe(d), M=PF
    {demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",jeton:s=>token(s,true),papiers:()=>envoyerPapiers(d,true),
     noter:async c=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:PFCONFIRME.libelle(c.l.type,c.voie),etat:"Fait",motif:c.motif},{jeton:s=>token(s,true)}); await relireJou(); }}); }
 /* 24/12/2026 (l'agence : « des mails prédéfinis et adaptés ») : 📎 Envoyer des papiers (lib/papiers-envoi.js). Le dossier donne le nom, la date, l'adresse, les papiers. */
-function envoyerPapiers(d,tel){ const S=sait(d), J=jouDe(d);
+function envoyerPapiers(d,tel,pref){ const S=sait(d), J=jouDe(d);
   PFPAPIERS.ouvrir({defunt:nomDe(d),nom:{prenom:d.prenom||"",nom:d.nom||""},qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),civ:civDe(d),deces:d.dd||"",salut:PFMAILSFAM.salut(S.k.fam||""),mail:PFMAILSFAM.adresse(J),
-    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),tel:!!tel},
-   {demo:DEMO,test:TEST,jeton:s=>token(s,true),noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); }}); }
+    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),tel:!!tel,...(pref?{pour:"prefecture",prefecture:pref,exemples:["Certificat de décès","Acte de décès","Autorisation de la mairie","Déclaration de transport"]}:{})},
+   {demo:DEMO,test:TEST,jeton:s=>token(s,true),noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); if(pref) pref.apres(); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); }}); }
 /* 24/12/2026 (l'agence, « Mails rangés par dossier ») : ✉️ les mails de ce défunt. Sa ligne n'apparaît que si la boîte contact@ a pu être lue ou si la lecture a échoué
    (un autre compte : rien). Les mails qui sont peut-être pour lui se montrent à part, et une personne tranche. */
 let MLS=null, MDOUX=true;
