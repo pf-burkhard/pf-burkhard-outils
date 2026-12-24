@@ -1255,11 +1255,12 @@ var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n
     jeterTexte:"Ce qui est tapé pour "+(MODE==="mort"?"cet avis mortuaire et la nécro":MODE==="avis"?"cet avis":"cette nécro")+" est effacé. Ce qui est déjà parti ne bouge pas.",
     annuler:async()=>{ try{ window.PFSAISIE&&await PFSAISIE.jeter(); }catch(x){} $("mYes").click(); },
     enregistrer:async()=>{ if(!nomN()){ goStep(stepOf("nom")); throw new Error("Tapez d'abord le nom du défunt : la nécro est gardée en attendant"); } save(); try{ window.PFSAISIE&&await PFSAISIE.maintenant(true); }catch(x){} return true; },
-    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier(),
+    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":MODE==="mort"&&window.PFLIBRA&&PFLIBRA.ordi()?"Remplir sur Libra Memoria":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier(),
       manque:()=>{ if(rap()) return PFNECRAP.manque(); const r=ready(); const M=r.ok?[]:window.PFNECMANQUE?PFNECMANQUE():[]; return r.ok?[]:M.length?M:[r.E.length+" correction"+(r.E.length>1?"s":"")]; },
       montrer:()=>{ if(rap()) return PFNECRAP.montrer(); const b=$("fixFirst"); if(b&&dernier()) b.click(); else goStep(STEPS.length-1); },
       faire:()=>{ if(rap()) return PFNECRAP.faire(); if(!dernier()){ goStep(STEPS.length-1); return false; }
         if(MODE==="avis"){ Promise.resolve(window.mailAvis()).then(()=>renderStep()); return false; }   /* 21/12 : en « Avis seul », l'envoi part d'ici (il n'y a plus de bouton dans la page) */
+        if(MODE==="mort"&&window.PFLIBRA&&PFLIBRA.ordi()){ PFLIBRA.ouvrir(); return false; }   /* 24/12 : sur ordinateur, on passe par le site */
         if(MODE==="mort"){ necEnvoi.mort().then(()=>renderStep()); return false; }
         const a=$("aRL"), b=$("avMail2");
         if(MODE!=="avis"&&a&&!d._doneNec&&!a.classList.contains("locked")) a.click();
