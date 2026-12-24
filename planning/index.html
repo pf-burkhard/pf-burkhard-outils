@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .m{display:flex;flex-direction:column;gap:1px;width:100%;box-sizing:border-box;border-radius:14px;padding:8px 11px;font-size:13.5px;line-height:1.3;cursor:pointer;background:#f2f2f7;color:#3f3f45;border:0;text-align:left;min-width:0}
 .m:hover{filter:brightness(.97)}.m:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .m .hr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:17px;font-weight:700;color:var(--k,#3a3a3c)}
-.m .hr span{white-space:nowrap}.m .hr i{flex:none;width:20px;height:20px;border-radius:50%;background:#1f9d47;color:#fff;font:800 12px/20px Arial,sans-serif;text-align:center}
+.m .hr span{white-space:nowrap}
 .m b{font-size:15.5px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
 .famT .m{border-radius:11px;padding:6px 9px}.famT .m .hr{font-size:14.5px}
 .m.acf{outline:2px dashed #6366f1;outline-offset:-2px}
@@ -165,7 +165,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 /* 23/12 : panneau ouvert par-dessus la page = « Accueil » flottant caché (il couvrait « Déclarer à PRESTIM » et « ✓ C'est fait ») ; ✕ le ramène */
 @media(max-width:1100px){body:has(#panel:not([hidden])) #pfRetour{display:none!important}aside{position:fixed;right:10px;top:10px;bottom:10px;z-index:20;width:min(400px,94vw)}}
 @media(max-width:700px){body{padding:12px 10px 8px}html,body{height:auto}body{min-height:100vh}.body{flex:none}}
-@media print{body{padding:0}.top button,.top .vues,.vw,aside,.aj,.mqB,.sarJ{display:none!important}.ag{overflow:visible!important}.sem,.famT{min-width:0!important}
+@media print{.ti{background:none!important}body{padding:0}.top button,.top .vues,.vw,aside,.aj,.mqB,.sarJ{display:none!important}.ag{overflow:visible!important}.sem,.famT{min-width:0!important}
   /* 21/12 (l'agence 18 h 53 : garder les couleurs, le moins d'encre) : à l'impression, plus d'aplats ; la couleur du type reste sur le trait de gauche et le nom */
   html,body,.ag,.m,.hd,.hd *,.sem .j,.famT .c,.ps1 em{background:#fff!important}.hd .t h2,.famT .tt .t h2{color:#000!important}.m{border:.5pt solid #bbb!important;border-left:5px solid var(--k,#8e8e93)!important}
   .m.sb b{color:#0369A1}.m.sa b{color:#C2410C}.m.me b{color:#6D28D9}.m.ce b{color:#A16207}.m.ur b{color:#047857}.m.in b{color:#3730A3}}
@@ -198,23 +198,67 @@ body.attente .top .nb,body.attente .vues,body.attente .vw{display:none!important
 .bj button{min-height:64px;border:0;border-radius:15px;padding:6px 0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
 .bj small{font-size:13px;line-height:1.15}.bj b{font-size:20px;line-height:1.15}.bj .t{background:#dcebfd}.bj .f{color:#5f5f66}.bj .on{background:var(--blue);color:#fff}
 .agL h2{margin:0 0 10px;font-size:26px;letter-spacing:-.02em}.agL h2 small{font-size:16px;font-weight:600;color:#5f5f66;letter-spacing:0;margin-left:6px}
-.agL .m{margin:0 0 9px;padding:12px 14px;border-radius:18px;font-size:15.5px;gap:2px}.agL .m .hr{font-size:19px}.agL .m .hr i{width:24px;height:24px;line-height:24px;font-size:14px}.agL .m b{font-size:18px}
+.agL .m{margin:0 0 9px;padding:12px 14px;border-radius:18px;font-size:15.5px;gap:2px}.agL .m .hr{font-size:19px}.agL .m b{font-size:18px}
 .agL .ps1 em,.agL .mqB{font-size:15px;padding:1px 11px}.agL .ps1{gap:4px;margin-top:4px}.agL .mqB{margin-top:6px;padding:4px 14px}
 .agL .fa{background:#fff;border-radius:18px;padding:14px 16px 8px;margin:0 0 12px}.agL .fa h3{margin:0;font-size:19px}.agL .fa h3 a{color:var(--ink);text-decoration:none;display:flex;justify-content:space-between;min-height:30px}.agL .fa h3 a::after{content:"›";color:#8e8e93}
 .agL .mo .et.cur{background:none}
 .agL .rien{color:#5f5f66;font-size:17px;text-align:center;margin:34px 0}.agL .login{margin:10px 0}
 .agL .basL{display:flex;gap:8px;margin:14px 0 6px}.agL .basL button{flex:1;min-height:46px;border:0;border-radius:14px;background:#fff;color:var(--blue);font-weight:600;font-size:15.5px}
 .agL .aj{display:block;width:100%;min-height:48px;border:1px dashed #c7c7cc;border-radius:14px;background:none;color:var(--blue);font-weight:600;font-size:16px;margin:0 0 6px}}
+
+/* 24/12/2026 : UNE ligne en haut, le planning prend toute la page ; l'icône de chaque mission sur sa couleur, les filtres servent aussi de légende */
+body{padding:12px 16px 10px}
+.top{flex-wrap:wrap;gap:8px 10px;margin:0 0 10px}.top #pfdNav{padding:0!important;margin:0}
+.sm{display:flex;align-items:center;gap:2px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #e3e6ec}.sm .nb:not(#pf):not(#pf_){border:0!important;box-shadow:none!important;background:none!important;min-width:44px;min-height:46px;font-size:22px;padding:0!important}
+.top #wk{min-width:138px;font-size:18px;white-space:nowrap}.top .vues{margin:0}.vues button{padding:0 16px}
+.top .sp{flex:1}.top .nb.rdvB{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 20px!important;min-height:48px;font-size:17px!important}.rdvB span{display:none}.top #print,.top #reload{min-width:46px;padding:0 10px}.top #print .pfIn{margin:0!important}
+.vw{margin:0;gap:6px;flex-wrap:nowrap}.vw button{position:relative;min-height:46px;padding:0 11px 0 6px;gap:8px;border-radius:14px;background:#fff;color:#3a3a3c;font-size:16px;box-shadow:0 0 0 1px #e3e6ec;white-space:nowrap;cursor:pointer}
+.vw:empty{display:none!important}.vw .nm2{display:none}.vw button.on{background:var(--f);color:var(--k);box-shadow:0 0 0 2px var(--k)}.vw button.on .nm2{display:inline}.vw em{position:absolute;right:-5px;top:-7px;font-size:12.5px;padding:0 6px}
+.ti{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-style:normal;font-size:19px;line-height:1;background:linear-gradient(160deg,color-mix(in srgb,var(--k,#53637d) 76%,#fff),var(--k,#53637d));color:#fff}
+.ti .pfIn[data-ic]:not(#pf):not(#pf_){--ct:#fff;margin:0;font-size:20px!important}
+.sb{--k:#0369A1;--f:#e0f2fe}.sa{--k:#b03a0b;--f:#ffedd5}.me{--k:#6D28D9;--f:#f1ebfe}.ce{--k:#8a5a00;--f:#fef3c7}.ur{--k:#046b4c;--f:#d1fae5}.in{--k:#3730A3;--f:#e0e7ff}
+.m .hr{justify-content:flex-start;gap:9px}.m .hr .okI{flex:none;margin-left:auto;width:24px;height:24px;border-radius:50%;background:#1f9d47;color:#fff;font:800 14px/24px Arial,sans-serif;text-align:center}
+.sem .m .hr{margin-bottom:3px;font-size:18px}.famT .ti{width:26px;height:26px;border-radius:8px}.famT .ti .pfIn[data-ic]:not(#pf):not(#pf_){font-size:16px!important}
+/* faite : la carte s'éclaircit, ce qui reste à faire ressort */
+.m.fait{background:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k,#8e8e93) 26%,#fff)}.m.fait .ti{background:color-mix(in srgb,var(--k,#53637d) 14%,#fff)}.m.fait .ti .pfIn[data-ic]:not(#pf):not(#pf_){--ct:var(--k)}
+.m.fait .ps1 em{background:#e3f5e8}.m.fait.sel{box-shadow:0 0 0 3px var(--blue)}
+.sem .hd{padding:12px 12px 8px}.hd h2{font-size:20px}.hd .jr small{font-size:13.5px}
+.gp{display:flex;flex-direction:column;gap:8px;min-width:0}.gp.vd .mt{visibility:hidden}
+@supports(grid-template-rows:subgrid){
+  .sem .j{display:grid;grid-row:1/-1;grid-template-rows:subgrid;row-gap:0;align-content:stretch;padding-bottom:6px}
+  .gp{position:relative;background:inherit;padding:19px 8px 10px;margin:0 -8px;border-top:1px solid #e3e6ec}
+  .gp .mt,.gp.vd .mt{visibility:visible;position:absolute;left:12px;top:2px;padding:0;line-height:16px}.gp .mt.sui{display:none}
+  .sem .aj{align-self:end;min-height:38px;margin:0!important}
+}
+.ag.grand .sem .m{font-size:15px;padding:9px 12px 10px;gap:1px}.ag.grand .sem .m b{font-size:17.5px}.ag.grand .sem .m .hr{font-size:21px;margin-bottom:3px}.ag.grand .sem .ti{width:38px;height:38px;border-radius:12px}.ag.grand .sem .ti .pfIn[data-ic]:not(#pf):not(#pf_){font-size:24px!important}.ag.grand .hd h2{font-size:22px}
+.test.dm{margin:-4px 0 6px;padding:0 4px;background:none;font-size:13px;font-weight:600;line-height:1.3}
+.top.s1 .pfdHome:not(#pf){gap:0;width:50px;padding:0!important;justify-content:center}.top.s1 .pfdHome b,.top.s1 .rdvB b{display:none}.top.s1 .rdvB span{display:inline;font-size:26px;line-height:1}.top.s1 .nb.rdvB{width:52px;padding:0!important}
+.top.s2{gap:8px 6px}.top.s2 .vues button{padding:0 10px}.top.s2 #wk{min-width:112px;font-size:17px}.top.s2 .vw{gap:4px}.top.s2 .vw button{padding:0 8px 0 5px;gap:5px}.top.s2 .vw .nm2{display:none}.top.s2 #today{padding:0 10px}
+/* le panneau d'une mission passe au-dessus de la barre du défunt (sa croix était cachée au téléphone) */
+@media screen and (max-width:1100px){body:has(#panel:not([hidden])) #pfdBan:not(#pf){z-index:10!important}}
+@media screen and (max-width:700px){.top .pfdHome b,.rdvB b{display:none}.rdvB span{display:inline;font-size:26px;line-height:1}.top .nb.rdvB{padding:0!important}}
+@media screen and (max-width:700px){
+  body{padding:8px 10px 8px}.top{gap:8px;margin-bottom:8px}.top .sp{display:none}
+  .sm{flex:1 1 150px;min-width:0;justify-content:space-between}.sm .nb:not(#pf):not(#pf_){min-width:42px!important}.top #wk{min-width:0;font-size:16.5px;overflow:hidden;text-overflow:ellipsis}
+  .top .pfdHome:not(#pf){width:50px;gap:0;padding:0!important;justify-content:center}.top .nb.rdvB{order:0;flex:none;flex-basis:auto;width:52px}
+  .top #today{order:7;flex:none;flex-basis:auto;min-height:44px}.vues{order:6;flex:1 1 55%;padding:3px}.vues button{min-height:40px!important;padding:0 6px}
+  .bj{margin-bottom:10px}.bj button{min-height:58px;border-radius:14px}.pts{display:flex;gap:3px;height:9px;align-items:center;margin-top:3px;font-size:12px!important}.pts i{width:8px;height:8px;border-radius:50%;background:var(--k,#8e8e93)}.bj .on .pts i{background:#fff}
+  .jT{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-height:44px}.jT h2:not(#pf){flex:1;min-width:0;margin:0;font-size:24px}.jT .sarJL{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:48px;min-height:44px;box-sizing:border-box;margin:0;padding:0 12px;border-radius:13px;background:#fff;box-shadow:0 0 0 1px #e3e6ec;font-size:16px}.jT .sarJM .pfIn{margin:0!important}
+  .agL .m .hr{font-size:21px;margin-bottom:3px}.agL .ti{width:40px;height:40px;border-radius:12px}.agL .ti .pfIn[data-ic]:not(#pf):not(#pf_){font-size:24px!important}.agL .m .hr .okI{width:26px;height:26px;line-height:26px}
+  .vw{flex-wrap:wrap;overflow:visible;margin:4px 0 16px;padding:0;gap:8px}.vw::before{content:"Voir seulement";flex-basis:100%;font-size:14px;font-weight:600;color:#5f5f66}.vw button{padding:0 13px 0 6px}
+  .seul{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;border-radius:13px;padding:0 16px;margin:0 0 9px;background:var(--f);color:var(--k);font-weight:700;font-size:16px}
+}
 </style>
 </head>
 <body>
-<div class="top"><small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><button class="nb" id="prev" title="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après">›</button><button class="nb" id="today">Aujourd'hui</button>
-  <div class="vues no-pf" id="vues" role="group" aria-label="Vue"></div><span class="who" id="who"></span><button class="nb" id="reload" title="Actualiser" aria-label="Actualiser">⟳</button><button class="nb" id="print" title="Imprimer le planning de la semaine affichée (ou l'enregistrer en PDF)">🖨️ Imprimer</button><button class="nb rdvB no-pf" id="rdvGo">Nouvelle mission</button></div>
+<!-- 24/12/2026 (l'agence : « en haut, ça prend beaucoup d'espace, le planning est sur une petite partie de la page ») : UNE ligne en haut, tout le reste au planning.
+     « Accueil » (lib/dossier-barre.js) vient se ranger au début de cette ligne ; les filtres (#tabs) y sont sur ordinateur, sous la liste au téléphone. -->
+<div class="top" id="top"><div class="sm"><button class="nb" id="prev" title="Semaine d'avant" aria-label="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après" aria-label="Semaine d'après">›</button></div><button class="nb" id="today">Aujourd'hui</button>
+  <div class="vues no-pf" id="vues" role="group" aria-label="Vue"></div><div class="vw" id="tabs" role="group" aria-label="Voir seulement"></div><span class="sp"></span><button class="nb" id="reload" title="Actualiser" aria-label="Actualiser">⟳</button><button class="nb" id="print" title="Imprimer le planning de la semaine affichée (ou l'enregistrer en PDF)" aria-label="Imprimer la semaine">🖨️</button><button class="nb rdvB no-pf" id="rdvGo" aria-label="Nouvelle mission"><span aria-hidden="true">＋</span><b>Nouvelle mission</b></button></div>
 <div id="testBar"></div>
 <div id="pfAgenda"></div><!-- 📅 calendrier Outlook : la petite ligne « autoriser une fois » (lib/agenda.js) -->
 <div id="dosB"></div>
 <div id="alert"></div>
-<div class="vw" id="tabs"></div>
 <div class="und" id="und"></div>
 <div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" hidden></aside></div>
 <div class="agL" id="agL"></div>
@@ -331,7 +375,7 @@ function lieuTxt(l){ const L=(l.lieu||"").trim();
   if(l.type==="Crémation") return L||"Crémation";
   if(URN.includes(l.type)) return (l.type==="Inhumation d'urne"?"Urne":l.type)+(L?" · "+L:"");
   return l.type+(L?" · "+L:""); }
-const dansFiltre=l=>!F||(F==="tra"&&((l.type==="Crémation"&&!estSarre(l))||l.type==="Transfert"))||(F==="cer"&&["Cérémonie","Convoi","Inhumation"].includes(l.type))||(F==="sar"&&estSarre(l))||(F==="urn"&&URN.includes(l.type))||(F==="meb"&&["Mise en bière","Sortie de corps","Transfert"].includes(l.type));
+const dansFiltre=(l,k=F)=>!k||(k==="tra"&&((l.type==="Crémation"&&!estSarre(l))||l.type==="Transfert"))||(k==="cer"&&["Cérémonie","Convoi","Inhumation"].includes(l.type))||(k==="sar"&&estSarre(l))||(k==="urn"&&URN.includes(l.type))||(k==="meb"&&["Mise en bière","Sortie de corps","Transfert"].includes(l.type));
 const visibles=()=>LINES.filter(l=>l.statut!=="Annulé"&&!suiteDe(l));
 /* 21/12/2026 (l'agence) : cérémonie = les porteurs viennent TOUJOURS 1 h avant (14 h 30 → 13 h 30), forfait 3 h = 1 h avant + 2 h après.
    L'heure de la ligne reste celle de la cérémonie ; le créneau des porteurs commence 1 h plus tôt. */
@@ -412,7 +456,7 @@ const jouDe=l=>(jouTout()||[]).filter(j=>cleD(j.Title)===cleD(l.title));
 const vueM=l=>{ const s=suiteDeCer(l); return {type:l.type,quand:l.start,lieu:l.lieu,por:estSarre(l)?accs(l):l.por,suite:s?{type:s.type,quand:s.start,lieu:s.lieu}:null}; };
 const feuilleUne=l=>"../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"jour",print:1,L:[itemDe(l)]}));
 const feuilleJour=(d,imp=1)=>"../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"jour",print:imp?1:0,L:itemsDuJour(d)}));
-const lienJour=(d,cls,txt,imp=1)=>{ const n=itemsDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-jourj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleJour(d,imp))}" target="_blank" rel="noopener" title="${imp?`Les ${n} fiches de mission de ce jour, 2 par feuille A4 (à couper en deux)`:"Ouvre les fiches sans les imprimer : cliquez dans une case pour changer un mot, puis Imprimer"}">${txt(n)}</a>`:""; };
+const lienJour=(d,cls,txt,imp=1)=>{ const n=itemsDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-jourj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleJour(d,imp))}" target="_blank" rel="noopener" aria-label="${imp?`Imprimer les ${n} fiches de ce jour`:"Modifier les fiches de ce jour"}" title="${imp?`Les ${n} fiches de mission de ce jour, 2 par feuille A4 (à couper en deux)`:"Ouvre les fiches sans les imprimer : cliquez dans une case pour changer un mot, puis Imprimer"}">${txt(n)}</a>`:""; };
 /* la feuille sortie compte comme la fiche de chaque défunt (Journal « Fiche de mission sortie », comme la page Fiches mission).
    24/12/2026 : avec ce que disait le Planning à ce moment (colonne Preuve) : c'est ce qui permet de dire « changé depuis la fiche » (lib/mission-suivi.js) */
 function noterFiches(L){ if(!L.length) return; const o=DEMO?{}:{jeton:sc=>token(sc,true)};
@@ -614,11 +658,13 @@ const lieuCarte=l=>{ const L=(l.lieu||"").trim(); return ["Mise en bière","Cér
 /* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt · o.type : la mission en toutes lettres (téléphone) */
 function carte(l,o){ o=o||{nom:1}; const s=suiteDeCer(l), h=sansHeure(l)?"Heure ?":hTxt(hDe(l.start)), sec=!sansHeure(l)&&AVANT(l)?"👷 Porteurs "+porH(l):!sansHeure(l)&&estCrem(l)?(avecRec(l)?"👪 Famille "+sarFam(l):"sans recueil"):"";
   const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConf(l)?" · à confirmer par la mairie":"");
-  return `<div class="m no-pf ${CLS(l)}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><span>${ICO(l)} ${h}</span>${l.statut==="Fait"?"<i>✓</i>":""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?l.lieu||"":lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${ficheFaite(l)&&l.statut!=="Fait"?`<span style="color:#046b4c;font-weight:700">✓ Fiche faite</span>`:""}${o.noms?pastilles(l):""}${manqueB(l)}</div>`; }
+  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?l.lieu||"":lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${ficheFaite(l)&&l.statut!=="Fait"?`<span style="color:#046b4c;font-weight:700">✓ Fiche faite</span>`:""}${o.noms?pastilles(l):""}${manqueB(l)}</div>`; }
 const majJ=d=>JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1), parH=(a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start);
-function vueSemaine(J,vus,auj){ const parJ=J.map(d=>vus.filter(l=>memeJ(l.start,d)).sort(parH));
-  return `<div class="sem" style="grid-template-columns:${J.map((d,n)=>`minmax(0,${PFFERIE.nom(d)&&!parJ[n].length?".62":"1"}fr)`).join(" ")}">`+J.map((d,n)=>{ const L=parJ[n], f=PFFERIE.nom(d), G=[["Heure à préciser",L.filter(sansHeure)],["Matin",L.filter(l=>!sansHeure(l)&&hDe(l.start)<12)],["Après-midi",L.filter(l=>hDe(l.start)>=12)]].filter(g=>g[1].length);
-    return `<section class="j${memeJ(d,auj)?" t":f?" f":""}" data-j="${n}"><div class="hd"><div class="jr${memeJ(d,auj)?" t":""}"><h2>${majJ(d).slice(0,3)} ${d.getDate()}</h2>${lienJour(d,"sarJ",k=>"🖨️ "+k)}</div><small>${esc(f||(L.length?L.length+" mission"+(L.length>1?"s":""):""))||"&nbsp;"}</small></div>${G.map(([t,g])=>`<div class="mt">${t}</div>`+g.map(l=>carte(l)).join("")).join("")}<button type="button" class="aj no-pf" data-j="${n}" title="Nouvelle mission" aria-label="Nouvelle mission, ${JOURS[d.getDay()]} ${d.getDate()}">＋</button></section>`; }).join("")+`</div>`; }
+/* 24/12/2026 : le matin et l'après-midi sont à la même hauteur pour tous les jours, et se partagent la page */
+function vueSemaine(J,vus,auj){ const parJ=J.map(d=>vus.filter(l=>memeJ(l.start,d)).sort(parH)), sansH=vus.some(sansHeure);
+  const G=[...(sansH?[["Heure à préciser",sansHeure]]:[]),["Matin",l=>!sansHeure(l)&&hDe(l.start)<12],["Après-midi",l=>!sansHeure(l)&&hDe(l.start)>=12]];
+  return `<div class="sem" style="grid-template-columns:${J.map((d,n)=>`minmax(0,${PFFERIE.nom(d)&&!parJ[n].length?".62":"1"}fr)`).join(" ")};grid-template-rows:max-content${sansH?" max-content":""} auto auto max-content;align-content:stretch">`+J.map((d,n)=>{ const L=parJ[n], f=PFFERIE.nom(d);
+    return `<section class="j${memeJ(d,auj)?" t":f?" f":""}" data-j="${n}"><div class="hd"><div class="jr${memeJ(d,auj)?" t":""}"><h2>${majJ(d).slice(0,3)} ${d.getDate()}</h2>${f?`<small>${esc(f)}</small>`:""}${lienJour(d,"sarJ",k=>"🖨️ "+k)}</div></div>${G.map(([t,q])=>{ const g=L.filter(q); return `<div class="gp${g.length?"":" vd"}"><div class="mt${n?" sui":""}">${t}</div>${g.map(l=>carte(l)).join("")}</div>`; }).join("")}<button type="button" class="aj no-pf" data-j="${n}" title="Nouvelle mission" aria-label="Nouvelle mission, ${JOURS[d.getDay()]} ${d.getDate()}">＋</button></section>`; }).join("")+`</div>`; }
 /* Les familles qui ont une étape cette semaine, chacune avec tout son parcours. « 1 nom à noter » passe avant le compte. */
 function familles(vus){ const M=new Map(); vus.slice().sort((a,b)=>a.start-b.start).forEach(l=>{ const k=cleD(l.title); if(!M.has(k)) M.set(k,l); });
   return [...M.values()].map(l=>{ const E=groupe(l).filter(x=>!suiteDe(x)).sort((a,b)=>(a.start?+a.start:Infinity)-(b.start?+b.start:Infinity)), n=E.filter(x=>x.statut==="Fait").length, q=E.filter(x=>manque(x)==="qui").length;
@@ -630,17 +676,28 @@ function vueFamilles(J,vus,auj){ const FA=familles(vus), fin7=addJ(J[J.length-1]
       <div class="c pre">${E.filter(x=>x.start&&x.start<J[0]).map(x=>`<div class="m no-pf ${CLS(x)}${x.id===SEL?" sel":""}${manque(x)?" nn":""}" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.type+", "+jourFiche(x.start)+(x.statut==="Fait"?" · fait":""))}" aria-label="${esc(x.type+", "+jourFiche(x.start)+(x.statut==="Fait"?", fait":""))}">${ICO(x)}</div>`).join("")}</div>
       ${J.map(d=>`<div class="c${cl(d)}">${E.filter(x=>x.start&&memeJ(x.start,d)).map(x=>carte(x,{noms:1})).join("")}</div>`).join("")}
       <div class="c">${E.filter(x=>!x.start||x.start>=fin7).map(x=>`<div class="m no-pf apr${x.id===SEL?" sel":""}" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.type+", "+(x.start?jourFiche(x.start):"date à fixer"))}">${ICO(x)} ${x.start?jourFiche(x.start):"à fixer"}</div>`).join("")}</div></div>`).join("")+`</div>`; }
+/* au téléphone, un filtre choisi se voit au-dessus de la liste et s'enlève d'un appui */
+const seul=()=>{ const x=FILTRES.find(y=>y[0]===F); return x?`<button type="button" class="seul no-pf ${x[1]}" data-seul aria-label="Revoir tout">Seulement : ${x[3]} <b>✕</b></button>`:""; };
 /* Téléphone : un jour à la fois (barre des jours) ; Familles = la frise de chacun */
 function vueTel(J,vus,auj){ const bas=`<div class="basL"><button type="button" class="no-pf" data-b="print">🖨️ Imprimer</button><button type="button" class="no-pf" data-b="reload">⟳ Actualiser</button></div>`;
-  if(VUE==="fam"){ const FA=familles(vus); return (FA.length?FA.map(({l,av})=>`<div class="fa"><h3><a href="${esc(pageDe(l))}">${esc(l.title)}</a></h3>${av}${frise(l)}</div>`).join(""):`<p class="rien">Aucune famille cette semaine.</p>`)+bas; }
-  const d=J[JT]||J[0], L=vus.filter(l=>memeJ(l.start,d)).sort(parH), f=PFFERIE.nom(d);
-  return `<div class="bj" role="group" aria-label="Jour">${J.map((x,n)=>{ const k=vus.filter(l=>memeJ(l.start,x)).length, fe=PFFERIE.nom(x); return `<button type="button" class="no-pf${n===JT?" on":memeJ(x,auj)?" t":fe?" f":""}" data-jt="${n}" aria-pressed="${n===JT}" aria-label="${JOURS[x.getDay()]} ${x.getDate()}, ${k} mission${k>1?"s":""}${fe?", "+esc(fe):""}"><small>${majJ(x).slice(0,3)}</small><b>${x.getDate()}</b><small>${k?"●".repeat(Math.min(k,4)):fe?"férié":"&nbsp;"}</small></button>`; }).join("")}</div>
-   <h2>${majJ(d)} ${d.getDate()}<small>${esc(f||(memeJ(d,auj)?"aujourd'hui":memeJ(d,addJ(auj,1))?"demain":""))}</small></h2>`+(itemsDuJour(d).length>1?`<div class="sarJW">${lienJour(d,"sarJL",n=>"🖨️ Les "+n+" fiches du jour")}${lienJour(d,"sarJL sarJM",()=>"✏️ Modifier",0)}</div>`:"")+
+  if(VUE==="fam"){ const FA=familles(vus); return seul()+(FA.length?FA.map(({l,av})=>`<div class="fa"><h3><a href="${esc(pageDe(l))}">${esc(l.title)}</a></h3>${av}${frise(l)}</div>`).join(""):`<p class="rien">Aucune famille cette semaine.</p>`)+bas; }
+  const fl=seul(); const d=J[JT]||J[0], L=vus.filter(l=>memeJ(l.start,d)).sort(parH), f=PFFERIE.nom(d);
+  return `<div class="bj" role="group" aria-label="Jour">${J.map((x,n)=>{ const X=vus.filter(l=>memeJ(l.start,x)).sort(parH), k=X.length, fe=PFFERIE.nom(x); return `<button type="button" class="no-pf${n===JT?" on":memeJ(x,auj)?" t":fe?" f":""}" data-jt="${n}" aria-pressed="${n===JT}" aria-label="${JOURS[x.getDay()]} ${x.getDate()}, ${k} mission${k>1?"s":""}${fe?", "+esc(fe):""}"><small>${majJ(x).slice(0,3)}</small><b>${x.getDate()}</b><small class="pts">${k?X.slice(0,4).map(l=>`<i class="${CLS(l)}"></i>`).join(""):fe?"férié":""}</small></button>`; }).join("")}</div>
+   <div class="jT"><h2>${majJ(d)} ${d.getDate()}<small>${esc(f||(memeJ(d,auj)?"aujourd'hui":memeJ(d,addJ(auj,1))?"demain":""))}</small></h2>${lienJour(d,"sarJL",n=>"🖨️ "+n)}${lienJour(d,"sarJL sarJM",()=>"✏️",0)}</div>${fl}`+
    (L.length?L.map(l=>carte(l,{nom:1,noms:1,type:1})).join(""):`<p class="rien">Rien de prévu.</p>`)+`<button type="button" class="aj no-pf" data-j="${J.indexOf(d)}">＋ Ajouter ce jour-là</button>`+bas; }
+const FILTRES=[["meb","me","⚰️","Mises en bière"],["cer","ce","⛪","Cérémonies"],["sar","sb","🚐","Sarrebruck"],["tra","sa","🔥","Saint-Avold"],["urn","ur","⚱️","Urnes"]];
+/* une ligne en haut : « Accueil » au début ; au téléphone les filtres passent sous la liste du jour */
+const TEL=matchMedia("(max-width:700px)");
+function ranger(){ const n=$("pfdNav"), t=$("tabs"), h=$("top"); if(n&&n.parentElement!==h) h.prepend(n);
+  if(TEL.matches){ if(t.parentElement===h) $("agL").after(t); } else if(t.parentElement!==h) $("vues").after(t); }
+/* les missions s'écrivent en grand tant que la semaine tient dans la page */
+function ajuster(){ const h=$("top"); h.classList.remove("s1","s2"); if(!TEL.matches) for(const c of ["s1","s2"]) if(h.offsetHeight>62) h.classList.add(c);   // la barre reste sur une ligne : les mots s'effacent avant les boutons
+  const a=$("ag"); a.classList.add("grand"); if(a.scrollHeight>a.clientHeight+1) a.classList.remove("grand"); }
+TEL.addEventListener("change",ranger); addEventListener("resize",ajuster); addEventListener("load",()=>{ ranger(); ajuster(); setTimeout(ajuster,300); }); setTimeout(ranger,0);
 function dessiner(){
   const J=semaineJours(), auj=jour0(new Date()), V=visibles(), sem=V.filter(l=>l.start&&l.start>=W&&l.start<addJ(W,J.length));
-  $("wk").textContent=J[0].getDate()+(J[0].getMonth()!==J[J.length-1].getMonth()?" "+MOIS[J[0].getMonth()]:"")+" – "+J[J.length-1].getDate()+" "+MOIS[J[J.length-1].getMonth()];
-  $("who").textContent=DEMO?"Exemples inventés":(QUI?"👤 "+QUI:"");
+  const j1=J[0], j2=J[J.length-1], mc=n=>["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][n];
+  $("wk").textContent=j1.getMonth()!==j2.getMonth()?j1.getDate()+" "+mc(j1.getMonth())+" – "+j2.getDate()+" "+mc(j2.getMonth()):j1.getDate()+" – "+j2.getDate()+" "+(TEL.matches?mc:n=>MOIS[n])(j2.getMonth());
   // bandeau : demain (ou lundi si demain est dimanche)
   const dem=addJ(auj,auj.getDay()===6?2:1), LD=V.filter(l=>l.start&&memeJ(l.start,dem)&&l.statut==="Prévu"), KO=LD.filter(l=>etat(l).ko), quand=auj.getDay()===6?"Lundi":"Demain";
   /* le bandeau compte les personnes PRÉVENUES (colonne Prevenus), pas seulement les personnes désignées : vert seulement si tout le monde l'est */
@@ -656,7 +713,9 @@ function dessiner(){
   // onglets
   const nSar=sem.filter(l=>estSarre(l)&&etat(l).ko).length;
   /* 16/12 18 h 34 (l'agence) : dans l'ordre du dossier : mise en bière › cérémonie › accompagnement Sarrebruck › transfert créma › urne */
-  $("tabs").innerHTML=[["","Tout"],["meb","⚰️ Mises en bière"],["cer","⛪ Cérémonies"],["sar",'🚐 Sarrebruck'+(nSar?` <em>${nSar}</em>`:"")],["tra","🔥 Saint-Avold"],["urn","⚱️ Urnes"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("");
+  $("tabs").innerHTML=FILTRES.map(([k,c,i,t])=>{ const n=sem.filter(l=>dansFiltre(l,k)).length, on=F===k; if(!n&&!on) return "";
+    return `<button type="button" data-f="${on?"":k}" class="no-pf ${c}${on?" on":""}" aria-pressed="${on}" title="${on?"Revoir tout":"Voir seulement : "+t}" aria-label="${t}, ${n} cette semaine"><i class="ti">${i}</i><span class="nm2">${t}</span><b>${on?"✕":n}</b>${k==="sar"&&nSar?`<em title="Accompagnant à choisir">${nSar}</em>`:""}</button>`; }).join("");
+  ranger();
 
   // sans date
   const SD=V.filter(l=>!l.start&&l.statut==="Prévu"&&dansFiltre(l));
@@ -665,13 +724,13 @@ function dessiner(){
   $("und").innerHTML=SD.length||SANS.length?`<b>📌 À dater :</b>`+SD.map(l=>`<button data-id="${l.id}">${ICO(l)} ${esc(l.title)}</button>`).join("")+SANS.map(f=>`<button data-mi="${esc(f.Title)}">${F==="sar"?'<i class="fl de"></i>':'<i class="fl fr"></i>'}${esc(f.Title)}</button>`).join(""):"";
   $("vues").innerHTML=[["sem","Semaine"],["fam","Familles"]].map(([k,t])=>`<button type="button" class="no-pf${VUE===k?" on":""}" data-v="${k}" aria-pressed="${VUE===k}">${t}</button>`).join("");
   $("today").hidden=+W===+lundi(auj);
-  const vus=sem.filter(dansFiltre), ag=$("ag");
+  const vus=sem.filter(l=>dansFiltre(l)), ag=$("ag");
   /* téléphone : le jour de la mission ouverte, sinon aujourd'hui, sinon le premier jour occupé */
   if(SEL!==dessiner.s||+W!==dessiner.w){ const x=LINES.find(l=>l.id===SEL&&l.start), i=x?J.findIndex(d=>memeJ(d,x.start)):-1, t=J.findIndex(d=>memeJ(d,auj));
     if(i>=0) JT=i; else if(+W!==dessiner.w) JT=t>=0?t:Math.max(0,J.findIndex(d=>vus.some(l=>memeJ(l.start,d)))); }
   dessiner.w=+W; dessiner.s=SEL;
   ag._J=J; ag.innerHTML=VUE==="fam"?vueFamilles(J,vus,auj):vueSemaine(J,vus,auj); $("agL").innerHTML=vueTel(J,vus,auj);
-  panneau();
+  panneau(); ajuster();
 }
 /* 23/12/2026 : qui est sur cette étape. Prévue : les personnes notées (ou la ⭐ personne par défaut). Faite : seulement ce qui est noté,
    ou la ⭐ quand la mission est validée d'office ; sinon on ne sait pas, et l'écran le dit au lieu d'inventer. */
@@ -982,6 +1041,7 @@ function geste(e){ if(!PRET||e.target.closest("a")) return; const qf=e.target.cl
   if(qf){ const x=LINES.find(v=>v.id===+qf.dataset.qf); if(x) quiAFait([x]); }
   else if(m){ SEL=+m.dataset.id; SMS=false; dessiner(); }
   else if(jt){ JT=+jt.dataset.jt; dessiner(); }
+  else if(e.target.closest("[data-seul]")){ F=""; dessiner(); }
   else if(b) $(b.dataset.b).click();
   else if(j&&!e.target.closest(".hd")) ouvrirMission(null,$("ag")._J[+j.dataset.j],null); }
 ["ag","agL"].forEach(i=>{ $(i).addEventListener("click",geste);
@@ -1033,7 +1093,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&SEL!=null&&!$("pos
 
 // ===================== Démarrage =====================
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : seules les lignes « SUPPRIMER TEST » sont affichées, et ce qui est posé ici est marqué « SUPPRIMER TEST ».</div>`;
-if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu ni enregistré.</div>`;
+if(DEMO) $("testBar").innerHTML=`<div class="test dm">Exemples inventés : rien n'est lu ni enregistré.</div>`;
 function connexion(msg){ document.body.classList.add("attente");
   const h=`<div class="login"><h2>📅 Planning</h2><p>${esc(msg||"Pour voir le planning, connectez-vous une fois avec le compte de l'agence.")}</p><button class="go lg" style="width:100%;min-height:48px">Se connecter (contact@)</button></div>`;
   $("ag").innerHTML=h; $("agL").innerHTML=h;   // #agL = ce que voit le téléphone (16/12/2026)
