@@ -671,8 +671,11 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {id:"14",fields:{Defunt:"Paul MODÈLE",DateDeces:iso(j(-3)),DateObseques:iso(j(2,10,30)),TypeObseques:"Crémation"}},
       {id:"15",fields:{Defunt:"Simone SPÉCIMEN",DateDeces:iso(j(-4)),DateObseques:iso(j(1,14,0)),TypeObseques:"Crémation"}},
       /* 24/12 (lib/laissez-passer.js) : part à l'étranger, le lieu écrit suffit à le savoir */
-      {id:"16",fields:{Defunt:"Sacha SPÉCIMEN",DateDeces:iso(j(-3)),DateObseques:iso(j(4,11,0)),Cimetiere:"Porto (Portugal)",TypeObseques:"Inhumation"}}],
-    info:[{id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Notes:"Avant mise en bière : Hôpital de Forbach → Chambre funéraire de Behren",Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
+      {id:"16",fields:{Defunt:"Sacha SPÉCIMEN",DateDeces:iso(j(-3)),DateObseques:iso(j(4,11,0)),Cimetiere:"Porto (Portugal)",TypeObseques:"Inhumation"}},
+      /* 24/12 (lib/regles.js) : 12 jours sans date d'obsèques, comme à l'accueil */
+      {id:"17",fields:{Defunt:"Alix EXEMPLE",DateDeces:iso(j(-12)),TypeObseques:"Inhumation"}}],
+    info:[{id:"6",fields:{Title:"Alix EXEMPLE",DossierID:17,Civilite:"Madame",Notes:"Avant mise en bière : Non",Repos:"Behren",Deces:jm(j(-12)),PresenceFamille:"Oui",Ceremonie:"Non",Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Hugo EXEMPLE",FamilleTel:"06 00 00 00 16",EnvoyePar:"Alix",PrisLe:iso(j(-11,10,5))}},
+      {id:"1",fields:{Title:"Jean DUPONT",DossierID:1,Notes:"Avant mise en bière : Hôpital de Forbach → Chambre funéraire de Behren",Repos:"Behren",MEBDate:jm(j(1)),MEBHeure:"14:00",PresenceFamille:"Oui",FamilleArrive:"13:30",Ceremonie:"Oui",CeremonieLieu:"église Saint-Rémi · Forbach",CeremonieLe:jm(j(2)),CeremonieA:"9:30",
         Obseques:"Inhumation",Cimetiere:"Behren-lès-Forbach",InhumLe:jm(j(2)),InhumA:"",TransportApresMEB:"Église Saint-Rémi, Forbach",Habits:"Au lieu de repos",Papiers:"",Famille:"Mme Claire DUPONT",FamilleTel:"06 00 00 00 01",EnvoyePar:"M. Modèle",PrisLe:iso(j(-1,16,40))}},
       {id:"2",fields:{Title:"Rose DÉMO",DossierID:4,Repos:"Behren",MEBDate:jm(j(-3)),MEBHeure:"10:00",PresenceFamille:"Non",Ceremonie:"Oui",CeremonieLieu:"salle de cérémonie · Behren-lès-Forbach",CeremonieLe:jm(j(-3)),CeremonieA:"14:30",
         Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(j(-3)),CremaA:"16:30",Habits:"Au lieu de repos",Papiers:"À Behren",Famille:"M. Luc DÉMO",FamilleTel:"06 00 00 00 04",EnvoyePar:"Alix",PrisLe:iso(j(-5,11,5))}},
@@ -1641,7 +1644,7 @@ if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
 <script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
-<script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
+<script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
 <!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
