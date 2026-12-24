@@ -219,6 +219,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 .pfg-av{flex:none;width:38px;height:38px;border-radius:50%;background:#e8f1fd;color:#0071e3!important;font:700 14px/38px -apple-system,system-ui,sans-serif!important;text-align:center}
 .fb .pfg-t b em{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:20px;background:#f2f2f7;color:#6e6e73;font-size:13px;font-weight:600;font-style:normal;vertical-align:2px}
 .fb>div.pfg-t.pfg-o .pfg-b{background:#0071e3!important;color:#fff!important}
+.fb>div.pfg-t .ac>a.pfg-b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}   /* 24/12 : « Faire › » vers sa page, même allure que le bouton */
 .afN .fb>div.pfg-sub{padding-left:66px!important;background:#fafafc!important;border-top:0!important}
 @media(max-width:1179px){.fb>div.pfg-sub{margin-left:22px;border-left-width:3px!important}.fb>div.pfg-sub i{font-size:20px}}
 .fb>div.pfg-jeu,.fb>div.pfg-zen{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
@@ -243,7 +244,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
  .afN .fb>div:not([class*="pfg-"]),.afN .fb>a,.afN .fb>div.pfg-t{flex:1 0 auto;max-height:104px;min-height:64px;box-sizing:border-box;padding:8px 18px;gap:16px}.afN #fbMai>div:has(.maQ){flex-grow:0;max-height:none}
  .afN .fb>div:not(.pfg-sub) i{font-size:26px;min-width:44px;text-align:center}.afN .fb .pfg-av{width:44px;height:44px;font-size:16px!important;line-height:44px!important}
  .afN .fb>div:not(.pfg-jeu):not(.pfg-zen) b{font-size:19.5px;line-height:1.25}.afN .fb>div:not(.pfg-jeu):not(.pfg-zen) span{font-size:15.5px;line-height:1.3}
- .afN .fb .ac a.pr,.afN .fb .ac button:not(.pfptB){font-size:16.5px;padding:9px 18px}
+ .afN .fb .ac a.pr,.afN .fb>div.pfg-t .ac>a.pfg-b,.afN .fb .ac button:not(.pfptB){font-size:16.5px;padding:9px 18px}
  .afN .fb .pfg-jeu span,.afN .fb .pfg-jeu button{font-size:16px}.pfg-bar{height:9px}
  .afN .fb>.pfg-ens{flex:none;min-height:0;height:46px;padding:0;box-sizing:border-box;overflow:hidden}.afN .fb>.pfg-ens button{min-height:46px;padding:0 18px;font-size:16px}
  /* le petit plus sur une seule ligne : la place va aux choses du jour */
@@ -406,7 +407,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
     var qui=PFEQUIPE.nom(c.par)||c.par||"Quelqu'un";
     /* 21/12 23 h 06 (règle 3) : « Refaire la fiche » ouvre LA fiche dont l'heure a changé, plus le menu des fiches */
     var q="defunt="+encodeURIComponent(nom)+(c.type?"&type="+encodeURIComponent(c.type)+(c.lieu||f.Lieu?"&lieu="+encodeURIComponent(c.lieu||f.Lieu):""):"&choix=1");
-    return '<div data-id="'+esc(it.id)+'" data-quoi="heure changée" data-lim="'+esc(c.apres)+'"><i>🕐</i><div><b>'+esc(qui)+' a changé l\'heure : '+esc(nom)+'</b><span>'+esc(PFHEURE.txt(c))+(it.refaire?' · fiche imprimée à refaire':'')+(it.renvoyer?' · récap famille à renvoyer':'')+'</span></div>'
+    return '<div data-id="'+esc(it.id)+'" data-quoi="heure changée" data-lim="'+esc(c.apres)+'" data-veut="'+(it.refaire?"fiche ":"")+(it.renvoyer?"recap":"")+'"><i>🕐</i><div><b>'+esc(qui)+' a changé l\'heure : '+esc(nom)+'</b><span>'+esc(PFHEURE.txt(c))+(it.refaire?' · fiche imprimée à refaire':'')+(it.renvoyer?' · récap famille à renvoyer':'')+'</span></div>'
       +'<div class="ac">'+(it.refaire?'<a class="pr" href="missions/'+suiteQ()+'#'+q+'">🖨️ Refaire la fiche</a>':it.renvoyer?'<a class="pr" href="dossier.html'+suiteQ()+'#defunt='+encodeURIComponent(nom)+'">💌 Ouvrir sa page</a>':'<a class="pr" data-lu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'" href="dossier.html'+suiteQ()+'#defunt='+encodeURIComponent(nom)+'">Voir la nouvelle heure</a>')
       +'<button data-fin="muet" data-vu="'+esc(it.id)+'" data-mod="'+esc(it.mod)+'">Fait</button></div></div>'; }
   function montrer(L){ L=L.filter(function(it){ return vus[it.id]!==it.mod; });
@@ -440,10 +441,10 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
     if(window.PFNAV) PFNAV.fait(null,"",null,"✅ C'est noté"); });
   var Q=new URLSearchParams(location.search);
   if(Q.has("demo")){ var m=new Date(Date.now()-36e5);   /* exemple : envoyé il y a une heure (jamais dans le futur) */
-    var dm=new Date(); dm.setDate(dm.getDate()+1); dm.setHours(9,30,0,0);
-    var hd=new Date(); hd.setDate(hd.getDate()+1); hd.setHours(14,0,0,0); var ha=new Date(hd.getTime()-36e5);
-    var HDEMO=window.PFHEURE?[{k:"heure",id:"h-demo",mod:m.toISOString(),refaire:true,renvoyer:true,f:{Title:"Louis EXEMPLE",Libelle:PFHEURE.LIB,Motif:PFHEURE.motif({type:"Crémation",avant:ha,apres:hd}),Par:"Alix",Quand:m.toISOString()}}]:[];
-    montrer((PFEQUIPE.est(MOI,"forbach")?[{k:"ret",id:"r-demo",mod:"1",p:{id:"demo",nom:"Marie MODÈLE",par:"Alix",pour:MOI,quand:m.toISOString()}}]:[]).concat(HDEMO).concat([{k:"plan",id:"p-demo2",mod:m.toISOString(),f:{Title:"Paul MODÈLE",TypeInter:"Crémation",Lieu:"Sarrebruck",Quand:dm.toISOString(),SaisiPar:"M. Modèle"}},{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"",Repos:"Forbach",Ceremonie:"Non",FamilleTel:"06 00 00 00 07",EnvoyePar:"M. Modèle"}}])); return; }
+    var dm=new Date(); dm.setDate(dm.getDate()+1); dm.setHours(14,0,0,0);
+    var hd=new Date(); hd.setDate(hd.getDate()+1); hd.setHours(14,0,0,0); var ha=new Date(hd.getTime()-3*36e5);   /* le même changement que sur la page de Jean DUPONT (dossier.html) */
+    var HDEMO=window.PFHEURE?[{k:"heure",id:"h-demo",mod:m.toISOString(),refaire:true,renvoyer:false,f:{Title:"Jean DUPONT",Libelle:PFHEURE.LIB,Motif:PFHEURE.motif({type:"Mise en bière",avant:ha,apres:hd}),Par:"Sacha",Quand:m.toISOString()}}]:[];
+    montrer((PFEQUIPE.est(MOI,"forbach")?[{k:"ret",id:"r-demo",mod:"1",p:{id:"demo",nom:"Marie MODÈLE",par:"Alix",pour:MOI,quand:m.toISOString()}}]:[]).concat(HDEMO).concat([{k:"plan",id:"p-demo2",mod:m.toISOString(),f:{Title:"Simone SPÉCIMEN",TypeInter:"Crémation",Lieu:"Sarrebruck",Quand:dm.toISOString(),SaisiPar:"M. Modèle"}},{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"",Repos:"Forbach",Ceremonie:"Non",FamilleTel:"06 00 00 00 07",EnvoyePar:"M. Modèle"}}])); return; }
   var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   /* 21/12/2026 : « posees » vivait dans le bloc d'« À faire aujourd'hui » (au-dessus) et était appelée ici : erreur silencieuse depuis le 16/12,
@@ -467,7 +468,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
   async function changees(t,depuis,test){ try{ if(!window.PFHEURE) return []; var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
     var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/"+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Par,Quand)&$top=999", J=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ J.push(it); }); u=j["@odata.nextLink"]; }
-    var F=J.map(function(it){ return it.fields||{}; }), vu={}; FM=F.filter(function(f){ return f.Etape==="FM"; });
+    var F=J.map(function(it){ return it.fields||{}; }), vu={}; FM=F.filter(function(f){ return f.Etape==="FM"; }); if(window.PFACCUEIL) PFACCUEIL.lire(F);   /* 24/12 : les réponses données dans le chemin d'un défunt */
     return J.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.Par||"").toLowerCase();
         return PFHEURE.lire(f)&&Date.parse(f.Quand||it.createdDateTime)>depuis&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
       .sort(function(x,y){ return Date.parse(y.fields.Quand)-Date.parse(x.fields.Quand); })
@@ -484,6 +485,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
     RATE=false; var t=(await app.acquireTokenSilent({scopes:["Sites.Read.All"],account:a})).accessToken;
     var depuis=Math.max(Date.now()-3*864e5,Date.parse(window.PFRAPPELS&&PFRAPPELS.ZERO||0)), test=Q.get("test"),   /* 21/12 15 h 32 : à zéro (lib/rappels.js ZERO) */ u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/InfoDossier/items?$expand=fields&$top=999", L=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ L.push(it); }); u=j["@odata.nextLink"]; }
+    if(window.PFACCUEIL) PFACCUEIL.infos(L);
     var HC=await changees(t,depuis,test);   // 21/12 : les changements d'heure passent en premier
     var PR=window.PFTRANSMIS?await PFTRANSMIS.prises(t,test).catch(function(){ return []; }):[];   // 21/12 : « ✋ Je m'en occupe » (Journal, Etape PRISE)
     var RET=PR.filter(function(p){ return MOI&&p.pour===MOI&&p.par!==MOI&&Date.now()-Date.parse(p.quand)<864e5; }).map(function(p){ return {k:"ret",id:"r-"+p.id,mod:"1",p:p}; });
@@ -514,7 +516,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
     if(!r.ok){ b.disabled=false; if(window.PFCONFIRME) PFCONFIRME.toast("Gardé sur ce poste : noté pour l'équipe dès le retour de la connexion"); return; }
     if(L) L.remove(); if(window.PFCONFIRME) PFCONFIRME.toast("✓ Noté : famille prévenue"); if(APP) go(); });
   if(Q.has("demo")){ var t=new Date(); t.setDate(t.getDate()+1); t.setHours(14,0,0,0); var u=new Date(); u.setDate(u.getDate()+3); u.setHours(10,30,0,0);
-    montrer([{nom:"Paul MODÈLE",quand:t,lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:u,lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]);
+    montrer([{nom:"Simone SPÉCIMEN",quand:t,lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:u,lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]);
     window.PFFAITS=[{nom:"Henri LAMBERT",quoi:"Crémation faite"},{nom:"Henri LAMBERT",quoi:"Porteurs déclarés"},{nom:"Claire MODÈLE",quoi:"Mise en bière faite"},{nom:"Claire MODÈLE",quoi:"Photo posée sur le cercueil"},{nom:"Jeanne MOREAU",quoi:"Bon de commande envoyé"}]; return; }
   var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
@@ -539,9 +541,9 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
   var par=function(){ var p=window.PFQUI&&PFQUI.get&&PFQUI.get(); return PFEQUIPE.nom(p)||p||"Accueil"; };
   if(demo){ var j=function(n,h,m){ var d=new Date(); d.setDate(d.getDate()+n); d.setHours(h,m||0,0,0); return d.toISOString(); };
     PFDBL.monter({box:box,demo:true,par:par,lire:async function(){ return [
-      {id:"d1",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(1,10,30),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Info de dossier"},
-      {id:"d2",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(1,0),Lieu:"Saint-Avold",Statut:"Prévu",SaisiPar:"Alix"},
-      {id:"d3",Title:"Paul MODÈLE",TypeInter:"Crémation",Quand:j(-4,0),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Fiche de mission"},
+      {id:"d1",Title:"Hélène MODÈLE",TypeInter:"Crémation",Quand:j(1,10,30),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Info de dossier"},
+      {id:"d2",Title:"Hélène MODÈLE",TypeInter:"Crémation",Quand:j(1,0),Lieu:"Saint-Avold",Statut:"Prévu",SaisiPar:"Alix"},
+      {id:"d3",Title:"Hélène MODÈLE",TypeInter:"Crémation",Quand:j(-4,0),Lieu:"Saint-Avold",Statut:"Prévu",Source:"Fiche de mission"},
       {id:"d4",Title:"Odile Rose EXEMPLE",TypeInter:"Crémation",Quand:j(2,11),Lieu:"Sarrebruck",Statut:"Prévu",Source:"Fiche de mission"},
       {id:"d5",Title:"Claire Rose EXEMPLE",TypeInter:"Crémation",Quand:j(2,11),Lieu:"Sarrebruck",Statut:"Prévu",Source:"Info de dossier"},
       {id:"d6",Title:"Claire Rose EXEMPLE",TypeInter:"Mise en bière",Quand:j(2,8,30),Lieu:"Behren",Statut:"Prévu",Source:"Info de dossier"}]; }});
@@ -571,7 +573,7 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 (function(){ var box=document.getElementById("fbRap"); if(!box||!window.PFRAPPELS) return;
   var Q=new URLSearchParams(location.search);
   var bo=document.getElementById("fbObs"), mo=null;
-  if(Q.has("demo")){ PFRAPPELS.monter({box:box,demo:true}); if(bo&&window.PFOBS) PFOBS.monter({box:bo,demo:true}); return; }
+  if(Q.has("demo")){ PFRAPPELS.monter({box:box,demo:true}); if(bo&&window.PFOBS) window.addEventListener("load",function(){ PFOBS.monter({box:bo,demo:true,plus:window.PFACCUEIL&&PFACCUEIL.exemples}); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   var app=null, m=null;
@@ -672,6 +674,6 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
   placer(); if(mq.addEventListener) mq.addEventListener("change",placer); else mq.addListener(placer);
   document.addEventListener("DOMContentLoaded",placer); })();
 </script>
-<script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/ecrire.js"></script><script>/* 24/12/2026 (l'agence) : 💬 écrire à l'équipe */(function(){ var Q=new URLSearchParams(location.search); PFECRIRE.monter({bouton:document.getElementById("ecrire"),box:document.getElementById("fbEq"),demo:Q.has("demo"),test:Q.has("test")}); })();</script><script src="lib/coince.js"></script><script src="lib/a-faire-jeu.js"></script><!-- 22/12 : « Faire, pas valider » ; la fenêtre « 🔔 Du nouveau » (« C'est vu ») est retirée -->
+<script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/ecrire.js"></script><script>/* 24/12/2026 (l'agence) : 💬 écrire à l'équipe */(function(){ var Q=new URLSearchParams(location.search); PFECRIRE.monter({bouton:document.getElementById("ecrire"),box:document.getElementById("fbEq"),demo:Q.has("demo"),test:Q.has("test")}); })();</script><script src="lib/coince.js"></script><script src="lib/chemin-accueil.js"></script><script src="lib/a-faire-jeu.js"></script><!-- 22/12 : « Faire, pas valider » ; la fenêtre « 🔔 Du nouveau » (« C'est vu ») est retirée -->
 </body>
 </html>

@@ -1143,8 +1143,9 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   if(ETAPES&&FM==="i01"&&D.i){ const t=k=>String(D.i[k]??"").trim(); if(FD.crema==null) FD.crema=t("crema"); if(FD.crD==null) FD.crD=t("crLe")?jour(t("crLe")):""; if(FD.crH==null) FD.crH=t("crA")?heure(t("crA")):""; }
   ["rdv","rdv2"].forEach(k=>{ if(/^\s*(behren|forbach)\s*·?\s*$/i.test(String(FD[k]??""))) FD[k]=""; });   // « Behren · » : le dépôt ne s'écrit pas, l'heure reste à mettre
   if(D.form) document.body.classList.add("dansPage");
+  const ACONF="heure à confirmer";   // 24/12 : l'heure pas encore connue (voir plus bas), jamais reprise d'un brouillon
   const PLAN=!D.i&&D.x&&typeof D.x==="object"?D.x:null;   // ce que le Planning sait AUJOURD'HUI (jour, heure)
-  try{ const g=JSON.parse(localStorage.getItem(FKEY())||"null"); if(g&&g.d&&Date.now()-g.t<20*864e5) FD={...FD,...g.d}; }catch(e){}
+  try{ const g=JSON.parse(localStorage.getItem(FKEY())||"null"); if(g&&g.d&&Date.now()-g.t<20*864e5) FD={...FD,...Object.fromEntries(Object.entries(g.d).filter(([,v])=>v!==ACONF))}; }catch(e){}
   /* 21/12 (cas réel) : un brouillon de plusieurs jours (« mar. 21/12 » tapé le 18/12) passait AVANT le Planning. Pour l'accompagnement
      Sarrebruck (une ligne du Planning = une crémation), le jour et la mise en flamme du Planning gagnent toujours : déplacer la crémation
      au Planning doit se voir sur la fiche. Le reste du brouillon (tél, recueil, discours, accompagnant…) est gardé. */
@@ -1156,6 +1157,9 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   /* 20/12/2026 : venu d'un clic dans le Planning (jour, heure) : la 1re date et la 1re heure de la fiche sont déjà mises, si elles sont vides */
   if(D.at&&D.at.j){ const AT_={meb:["j","rdv"],i01:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"],sarre:["rdv","creh"],mbt:["rdv","j"],mbi:["rdv","j"]}[FM];
     if(AT_){ if(!String(FD[AT_[0]]??"").trim()) FD[AT_[0]]=jour(D.at.j); if(D.at.h&&!String(FD[AT_[1]]??"").trim()) FD[AT_[1]]=heure(D.at.h); } }
+  /* 24/12/2026 (l'agence, « Le chemin », 1er blocage) : « Imprimer avec « Heure à confirmer » » dans la page du défunt : l'heure vide s'imprime « à confirmer ».
+     Ce n'est pas une heure : rien ne part au Planning ni dans l'Info de dossier (heureLue, dans missions/, ne la lit pas). */
+  if(D.hc){ const h={meb:"rdv",i01:"rdv",inh:"rdv",urne:"rdv",amb:"rdv",sarre:"creh",i02:"creh",mbt:"j",mbi:"j"}[FM]; if(h&&!String(FD[h]??"").trim()) FD[h]=ACONF; }
   /* 21/12/2026 : la personne par défaut de cette fiche (⭐ réglage de l'agence) est cochée si personne n'est encore choisi */
   if(Array.isArray(D.def)&&D.def.length&&!String(FD[DK()]??"").trim()&&!FD["_v"+DK()]) FD[DK()]=D.def.join(", ");
   sel.style.display="none"; $("bWord").style.display=$("bPrint").style.display="none"; $("cRet").onchange=dessinerF; $("lRet").style.display=RSEC[FM]?"":"none";
