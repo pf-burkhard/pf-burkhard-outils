@@ -139,7 +139,7 @@ header .modes button.on{background:var(--gold);color:#fff}
 @media (max-width:820px){#pfdNav:not(.pfdDedans){position:sticky;top:0;z-index:61;background:rgba(245,245,247,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding-bottom:8px!important}}
 </style>
 <style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><link rel="stylesheet" href="../lib/apple.css"><script src="../lib/dossiers-appli.js"></script><style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/tarif-avis.js"></script><script src="../lib/avis-mortuaire.js"></script><script src="../lib/bon-a-tirer.js"></script><script src="../lib/imprimer.js" defer></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/tarif-avis.js"></script><script src="../lib/avis-mortuaire.js"></script><script src="../lib/libra-memoria.js"></script><script src="../lib/libra-reprendre.js"></script><script src="../lib/bon-a-tirer.js"></script><script src="../lib/imprimer.js" defer></script></head>
 <body>
 <header>
   <h1 id="hTitle">📰 Nécro et avis</h1>
@@ -1255,11 +1255,12 @@ var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n
     jeterTexte:"Ce qui est tapé pour "+(MODE==="mort"?"cet avis mortuaire et la nécro":MODE==="avis"?"cet avis":"cette nécro")+" est effacé. Ce qui est déjà parti ne bouge pas.",
     annuler:async()=>{ try{ window.PFSAISIE&&await PFSAISIE.jeter(); }catch(x){} $("mYes").click(); },
     enregistrer:async()=>{ if(!nomN()){ goStep(stepOf("nom")); throw new Error("Tapez d'abord le nom du défunt : la nécro est gardée en attendant"); } save(); try{ window.PFSAISIE&&await PFSAISIE.maintenant(true); }catch(x){} return true; },
-    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier(),
+    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":MODE==="mort"&&window.PFLIBRA&&PFLIBRA.ordi()?"Remplir sur Libra Memoria":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier(),
       manque:()=>{ if(rap()) return PFNECRAP.manque(); const r=ready(); const M=r.ok?[]:window.PFNECMANQUE?PFNECMANQUE():[]; return r.ok?[]:M.length?M:[r.E.length+" correction"+(r.E.length>1?"s":"")]; },
       montrer:()=>{ if(rap()) return PFNECRAP.montrer(); const b=$("fixFirst"); if(b&&dernier()) b.click(); else goStep(STEPS.length-1); },
       faire:()=>{ if(rap()) return PFNECRAP.faire(); if(!dernier()){ goStep(STEPS.length-1); return false; }
         if(MODE==="avis"){ Promise.resolve(window.mailAvis()).then(()=>renderStep()); return false; }   /* 21/12 : en « Avis seul », l'envoi part d'ici (il n'y a plus de bouton dans la page) */
+        if(MODE==="mort"&&window.PFLIBRA&&PFLIBRA.parLeSite()){ PFLIBRA.ouvrir(); return false; }   /* 24/12 : sur ordinateur, on passe par le site */
         if(MODE==="mort"){ necEnvoi.mort().then(()=>renderStep()); return false; }
         const a=$("aRL"), b=$("avMail2");
         if(MODE!=="avis"&&a&&!d._doneNec&&!a.classList.contains("locked")) a.click();
