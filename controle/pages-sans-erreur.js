@@ -6,7 +6,7 @@
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.io/pf-burkhard-outils/";
-const PAGES = ["", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html"];
+const PAGES = ["", "vue.html", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html"];
 const BROUILLONS = {
   "burkhard-info-dossier-v1": { nom: "Jeanne CONTROLE", deces: "2026-12-18" },
   "burkhard-necro-v4": { prenom: "Paul", nom: "Controle", dod: "2026-12-18" },
