@@ -626,7 +626,7 @@ async function plus(){
   const tour=++TOUR, pose=()=>{ if(tour!==TOUR) return; fusion(); recaler(); if(CUR) voir(); else liste(); };
   PLUS.fini=false;
   const pJ=(async()=>{ const t=await token(SC_SITES,false);
-      return (await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Par,Quand,Origine)&$top=999",t)).map(it=>it.fields||{}); })()
+      return (await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Par,Quand,Origine)&$top=999",t)).map(it=>({...it.fields,_id:it.id})); })()
     .then(L=>{ if(tour===TOUR) PLUS.jou=L; },()=>{ if(tour===TOUR) PLUS.jou=null; }).then(pose);
   const pA=(async()=>{ if(!window.PFAPPELS) return null; const r=await PFAPPELS.lire({test:TEST,jeton:sc=>token(sc,false)}); return PFAPPELS.aFaire(r.lignes,false); })()
     .then(L=>{ if(tour===TOUR) PLUS.app=L; },()=>{ if(tour===TOUR) PLUS.app=null; }).then(pose);
@@ -796,8 +796,9 @@ function etatInfo(d){ if(d.fait.info&&d.inf){ const q=d.inf.PrisLe?new Date(d.in
 function etatPlan(d){ return d.plan.length?pastille("inf","📅 "+d.plan.length+" au planning"):""; }
 function prochainePlan(d){ const p=prochaine(d); return p?"Prochaine : "+(p.type||"mission")+", "+jcourt(p.quand)+(p.quand.getHours()||p.quand.getMinutes()?" à "+hfr(p.quand):""):""; }
 /* 21/12/2026 (l'agence : « quand on a fait quelque chose, qu'on le sache, de façon simple ») : le mail à la mairie est noté au Journal
-   par le flux « Suivi des envois » (objet « Mairie de … ») ou par un geste ; la tuile 🏛️ le montre comme les bons. */
-function etatMairie(d){ try{ return jouDe(d).some(f=>/mairie/i.test(String(f.Libelle||"")+" "+String(f.Motif||""))&&!/annul/i.test(String(f.Etat||"")))?pastille("ok","✅ Fait"):""; }catch(e){ return ""; } }
+   par le flux « Suivi des envois » (objet « Mairie de … ») ou par un geste ; la tuile 🏛️ le montre comme les bons.
+   23/12 : un mail parti d'Outlook compte aussi (lib/mairie-suivi.js) ; s'il ne demande qu'une partie, la tuile dit ce qui reste. */
+function etatMairie(d){ try{ const m=PFMAIRIE.tuile(jouDe(d),typeDe(d)); return m.fait?pastille("ok","✅ Fait"):m.reste.length?pastille("run","⏳ Reste : "+m.reste.map(x=>x.split(" ")[0]).join(", ")):""; }catch(e){ return ""; } }
 function etatBon(d,k){ return d.fait[k]?pastille("ok","✅ Fait"):d.cours[k]?pastille("run","⏳ En cours"):""; }
 /* 21/12/2026 (l'agence, photo de « Tous les dossiers » : « le menu, il est trop lourd ») : UNE seule pastille au plus par ligne,
    seulement quand il reste quelque chose à reprendre (fiche commencée, pas encore envoyée). Le détail est sur la page du défunt. */
@@ -1386,18 +1387,20 @@ let FILTOUT=false;
 const doubleMail=f=>/^E1[012]$/.test(f.Etape||"")&&PLUS.jou.some(x=>x.Etape==="MAI"&&/^ou=/.test(x.Motif||"")&&cle(x.Title)===cle(f.Title)&&Math.abs(Date.parse(x.Quand)-Date.parse(f.Quand))<36e5);
 /* le Journal relu tout de suite après un mot, un papier reçu ou une épreuve (en exemples : ceux de la visite) */
 async function relireJou(){ try{ if(DEMO){ const L=window.PFJOURNAL&&PFJOURNAL.demoLignes?PFJOURNAL.demoLignes():[]; PLUS.jou=(PLUS.jou||[]).filter(f=>!f._visite).concat(L.map(f=>({...f,_visite:1}))); }
-    else{ const t=await token(SC_SITES,false); PLUS.jou=(await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Par,Quand,Origine)&$top=999",t)).map(it=>it.fields||{}); } }
+    else{ const t=await token(SC_SITES,false); PLUS.jou=(await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Par,Quand,Origine)&$top=999",t)).map(it=>({...it.fields,_id:it.id})); } }
   catch(e){ console.warn("journal",e); } if(CUR) voir(); }
 /* 22/12/2026 (maquettes validées) : 🏛️ la mairie (demandé, reçu, relancer) et 💬 un mot pour l'autre agence */
 let MAI_OUV=/(^|[#&])mairie=1(&|$)/.test(location.hash);
-function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou};
+/* les obsèques sont passées : plus rien à demander à la mairie */
+function passeObs(S){ const D=["mebD","cerD","inD","crD"].map(k=>window.PFOBS&&PFOBS.pJ(S.k[k])).filter(Boolean); return D.length>0&&Math.max(...D)<new Date().setHours(0,0,0,0); }
+function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou,ty,sc,cim:S.k.cim||d.cim||"",passe:passeObs(S)};
   if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true; }
 function filDe(d){ if(!PLUS.jou) return null;
-  return PLUS.jou.concat(SC_LOC.filter(f=>!PLUS.jou.includes(f))).filter(f=>garde(f.Title)&&!(f.Etape===SC_ETAPE&&/rep=(tard|annule)/.test(f.Motif||""))&&!(f.Etape==="MOT"&&/^vu=/.test(f.Motif||""))&&!doubleMail(f)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })
+  return PLUS.jou.concat(SC_LOC.filter(f=>!PLUS.jou.includes(f))).filter(f=>garde(f.Title)&&!(f.Etape===SC_ETAPE&&/rep=(tard|annule)/.test(f.Motif||""))&&!(f.Etape==="MOT"&&/^vu=/.test(f.Motif||""))&&!(f.Etape==="MAI"&&/^outlook=(non|vide)/.test(f.Motif||""))&&!doubleMail(f)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })
     .sort((a,b)=>(b.q?+b.q:0)-(a.q?+a.q:0)); }
 /* 22/12 : la trace d'un appel et de son écrit en clair (« 📞 · ✉️ adresse ») au lieu des codes du Journal */
 function ecritDe(f){ if(!/(^|;)\s*(mail|lettre|remise|ecrit|appel|refus|jour|sig|nouvelles)=/.test(f.Motif||"")) return f.Motif; const M=PFMAILSFAM.motif, m=M(f.Motif,"mail");
