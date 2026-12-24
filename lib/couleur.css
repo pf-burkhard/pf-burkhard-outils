@@ -1,0 +1,111 @@
+/* Les couleurs et les icônes communes (24/12/2026, l'agence : « assez fade », version « Partout » choisie, puis « pousse sur toutes les pages »,
+   « ne pas trop charger », « qu'ils soient guidés »). Chargé par lib/style.css ; les icônes (data-ic) sont posées par lib/style.js.
+   Une couleur par sujet (--co). Vert = fait, orange = à compléter, bleu = agir. Fond clair partout, jamais de noir. Rien à l'impression.
+   « :not(#pf):not(#pf_) » : même priorité que lib/style.css. */
+@media screen{
+  /* ---------- l'icône : le dessin prend la couleur du sujet, l'emoji reste dans le texte ---------- */
+  [data-ic]:not(#pf):not(#pf_){font-size:0!important;letter-spacing:0;line-height:0!important;position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:none;
+    width:var(--t,40px)!important;min-width:0!important;height:var(--t,40px)!important;padding:0!important;margin-top:0;border-radius:calc(var(--t,40px)*.29)!important;background:color-mix(in srgb,var(--co) 13%,#fff)!important;color:transparent!important;overflow:hidden}
+  [data-ic]:not(#pf):not(#pf_)::before{content:"";width:58%;height:58%;background:var(--co);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  /* pleine : les portes d'entrée (tuiles, titre d'étape) */
+  :is(.grid a.t>i,.g6 .tile>.e,.card.now>h2>.pfIc,[data-page=info-dossier] .chips>.cur>.pfIc)[data-ic]:not(#pf):not(#pf_){background:linear-gradient(160deg,color-mix(in srgb,var(--co) 78%,#fff),var(--co))!important;box-shadow:0 3px 8px color-mix(in srgb,var(--co) 28%,transparent)!important}
+  :is(.grid a.t>i,.g6 .tile>.e,.card.now>h2>.pfIc,[data-page=info-dossier] .chips>.cur>.pfIc)[data-ic]:not(#pf):not(#pf_)::before{background:#fff}
+  .pfIc:not(#pf){--t:34px;margin-right:12px;vertical-align:middle}
+  .home>[data-ic]:not(#pf):not(#pf_){--t:22px;background:none!important}.home>[data-ic]:not(#pf):not(#pf_)::before{width:100%;height:100%}
+  h1>.pfIc:not(#pf):not(#pf_){--t:44px}
+  .mini .pfIc:not(#pf){--t:32px;margin-right:9px}
+  /* le petit repère devant un libellé : le dessin seul, sans pastille */
+  label.l>.pfIc:not(#pf):not(#pf_){--t:19px;margin-right:7px;background:none!important}label.l>.pfIc:not(#pf):not(#pf_)::before{width:100%;height:100%}
+  .pfIn[data-ic]:not(#pf):not(#pf_){color:inherit!important;line-height:1.2!important;height:1.2em!important;font-size:inherit!important;display:inline-block!important;vertical-align:-.22em;background:none!important;border-radius:0!important;margin:0 .38em 0 0;width:1.2em!important;text-indent:3em;white-space:nowrap;box-shadow:none!important}
+  .pfIn[data-ic]:not(#pf):not(#pf_)::before{position:absolute;inset:0;width:100%;height:100%;background:var(--ct,currentColor);text-indent:0}
+  .pfIn[data-seul]:not(#pf):not(#pf_){margin:0}.pfIn[data-seul=c]:not(#pf):not(#pf_){--ct:var(--co)}
+  .pfmaL>i>.pfIn[data-ic]:not(#pf):not(#pf_){--ct:var(--co);font-size:24px!important;margin:0}
+  /* ---------- les initiales ---------- */
+  .pfg-av[data-av]:not(#pf):not(#pf_),.pfPh[data-av]:not(.ok):not(#pf):not(#pf_){background-color:var(--af)!important;color:var(--ac)!important}
+  [data-av="0"]{--af:#dcebff;--ac:#0062c4}[data-av="1"]{--af:#e6e5fb;--ac:#4240b8}[data-av="2"]{--af:#d8f0fa;--ac:#066a93}
+  [data-av="3"]{--af:#fdeccf;--ac:#8f5200}[data-av="4"]{--af:#f0e2f8;--ac:#7a34a6}[data-av="5"]{--af:#ece4d8;--ac:#6d5433}
+  .pfTy:not(#pf):not(#pf_){display:inline-block;flex:none;min-width:0!important;margin-right:10px;padding:2px 11px;border-radius:99px;font-weight:600;font-size:14px;line-height:1.45}
+  .pfTy.c:not(#pf){background:#ffedd5;color:#a83a08}.pfTy.i:not(#pf){background:#e0e7ff;color:#3730a3}
+
+  /* ---------- accueil : une ligne = un nom, le détail s'ouvre en touchant ---------- */
+  [data-page=accueil] .haut .grid>a.t:not(#pf){border-top:0!important;overflow:hidden}
+  [data-page=accueil] .grid a.t>[data-ic]:not(#pf){--t:50px}
+  [data-page=accueil] .haut .grid>a.t:not(#pf)::after{content:"";position:absolute;right:-24px;bottom:-24px;width:138px;height:138px;background:var(--mc);opacity:.17;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;pointer-events:none}
+  [data-page=accueil] .porte .pqI[data-ic]:not(#pf):not(#pf_){--t:44px}
+  [data-page=accueil] .fb i[data-ic]:not(#pf):not(#pf_){--t:44px}
+  [data-page=accueil] .fb>.pfg-sub i[data-ic]:not(#pf):not(#pf_){--t:36px}
+  [data-page=accueil] .fb>.pfg-t>div:not(.ac)>span:not(#pf){display:none!important}
+  [data-page=accueil] .fb>.pfg-t>div:not(.ac)>b:not(#pf){margin:0}
+  [data-page=accueil] .bas details.apres:not(#pf) summary{pointer-events:auto;align-items:center;min-height:32px;margin:0 0 8px 6px}
+  [data-page=accueil] .bas details.apres:not(#pf) summary em{display:inline}
+
+  /* ---------- la fiche du défunt : son nom d'abord, sur un fond lavande ---------- */
+  #dT:not(#pf):not(#pf_){margin:10px 0 0!important;padding:24px 28px 0!important;background:#efebfa;border-radius:26px 26px 0 0;font-size:40px!important}
+  #dT>.pfPh.g:not(#pf):not(#pf_){width:88px!important;height:88px!important;font-size:29px!important;border:4px solid #fff;margin-right:8px}
+  #dS:not(#pf):not(#pf_){margin:0 0 16px!important;padding:0 28px 24px 144px!important;background:#efebfa;border-radius:0 0 26px 26px;color:#4d4470;font-size:18px;min-height:24px}
+  #dS:empty:not(#pf):not(#pf_){display:block}
+  .frise .ets .ic[data-ic]:not(#pf):not(#pf_){--t:58px;border-radius:50%!important;z-index:1}
+  .g6 .tile:not(#pf):not(#pf_){border-top:2px solid transparent!important;min-height:132px!important;align-items:flex-start!important;text-align:left!important;overflow:hidden;padding:18px!important}
+  .g6 .tile>.e[data-ic]:not(#pf):not(#pf_){--t:50px;margin:0 0 6px}
+  .g6 .tile:not(#pf)::after{content:"";position:absolute;right:-22px;bottom:-22px;width:112px;height:112px;background:var(--mc);opacity:.13;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;pointer-events:none}
+  .g6 .tile>*:not(.cs){position:relative;z-index:1}.g6 .tile:has(>small:not(:empty))::after{display:none}
+  .g6 .tile>small:not(#pf):not(#pf_){text-align:left!important;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .obsL>[data-ic]:not(#pf):not(#pf_),.sr .l>[data-ic]:not(#pf):not(#pf_){--t:34px}.cmL>[data-ic]:not(#pf):not(#pf_),.sv>[data-ic]:not(#pf):not(#pf_),.bon>[data-ic]:not(#pf):not(#pf_){--t:42px}
+  .bloc1 .sc1:not(#pf):not(#pf_){border-radius:20px}
+
+  /* ---------- Info de dossier : avec la famille, sable clair, une étape à la fois ---------- */
+  [data-page=info-dossier] .top:not(#pf):not(#pf_){margin:12px 40px 18px!important;padding:22px 28px 20px!important;background:#f8f1e6;border-radius:26px}
+  [data-page=info-dossier] .chips:not(#pf):not(#pf_){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px!important;margin:16px 0 0!important;padding:0!important;background:none!important}
+  [data-page=info-dossier] .chips>button:not(#pf):not(#pf_){display:flex;flex-direction:column;align-items:center;gap:8px;min-height:88px!important;padding:12px 6px!important;background:rgba(255,255,255,.6)!important;border-radius:16px!important;color:#5d5340!important;font-size:14.5px!important;line-height:1.25!important;box-shadow:none!important}
+  [data-page=info-dossier] .chips>button.cur:not(#pf):not(#pf_){background:#fff!important;color:var(--pf-encre)!important;box-shadow:0 2px 10px rgba(120,90,40,.16)!important}
+  [data-page=info-dossier] .chips>button.ok:not(#pf):not(#pf_){color:#187a33!important}
+  [data-page=info-dossier] .chips .pfIc:not(#pf){--t:38px;margin:0}
+  html:not([data-page=info-dossier]) .chips .pfIc:not(#pf):not(#pf_){--t:22px;margin-right:7px;background:none!important}html:not([data-page=info-dossier]) .chips .pfIc:not(#pf):not(#pf_)::before{width:100%;height:100%}
+  html:not([data-page=info-dossier]) .chips>.cur>.pfIc:not(#pf):not(#pf_){color:inherit!important}html:not([data-page=info-dossier]) .chips>.cur>.pfIc:not(#pf):not(#pf_)::before{background:currentColor}
+  [data-page=info-dossier] .card.now:not(#pf):not(#pf_){border:0;box-shadow:var(--pf-ombre)}
+  [data-page=info-dossier] #pfdBan:not(#pf):not(#pf_){background:#fff!important;border-bottom:1px solid #efe6d6!important}
+  .card.now>h2>.pfIc:not(#pf){--t:46px;margin-right:14px}
+  [data-page=info-dossier] .card.now>h2:not(#pf):not(#pf_){font-size:26px!important;margin-bottom:16px}
+
+  /* ---------- les étapes guidées : UNE forme pour tout le site ----------
+     <div class="pfEt" data-etat="fait|encours|bloque|autre"><span class="pfEtR">2</span><div><b>titre</b><small>une ligne</small></div> bouton</div>
+     fait = coche verte · encours = la seule en grand, avec le bouton bleu · bloque = cadenas, dit ce qui manque avant · autre = l'autre agence s'en occupe */
+  .pfEt{display:flex;align-items:center;gap:16px;padding:12px 20px;border-radius:18px;margin:0 0 8px;color:var(--pf-encre)}
+  .pfEt>div{flex:1;min-width:0}.pfEt b{display:block;font-size:18px}.pfEt small{display:block;font-size:15px;color:#5b6b85;margin-top:1px}
+  .pfEtR{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;background:#e9edf4;color:#53637d}
+  .pfEt:is([data-etat=fait],[data-etat=bloque],[data-etat=autre]) .pfEtR:not(#pf):not(#pf_){font-size:0!important}
+  .pfEt[data-etat=encours]>:is(a,button):not(#pf):not(#pf_){background:#0071e3!important;color:#fff!important;border-color:#0071e3!important}
+  .pfEt[data-etat=fait] .pfEtR{background:#e3f6e9;color:#187a33}.pfEt[data-etat=fait] .pfEtR::before{content:"✓";font-size:20px}
+  .pfEt[data-etat=fait] b{font-weight:600;color:#53637d}
+  .pfEt[data-etat=encours]{background:#fff;padding:22px 24px;margin:12px 0 18px;border-radius:24px;box-shadow:0 0 0 2px #0071e3,0 10px 28px rgba(0,113,227,.14)}
+  .pfEt[data-etat=encours] .pfEtR{width:52px;height:52px;font-size:22px;background:#0071e3;color:#fff}.pfEt[data-etat=encours] b{font-size:23px;letter-spacing:-.01em}
+  .pfEt[data-etat=bloque] b{color:#6b7789;font-weight:600}
+  .pfEt[data-etat=bloque] .pfEtR::before,.pfEt[data-etat=autre] .pfEtR::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  .pfEt[data-etat=bloque] .pfEtR{--ic:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>')}
+  .pfEt[data-etat=autre]{background:#f4effa}.pfEt[data-etat=autre] .pfEtR{background:#e6daf3;color:#7a34a6;--ic:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5V9l8-5 8 5v11.5M2.5 20.5h19M9.5 20.5V14h5v6.5"/></svg>')}
+}
+@media screen and (min-width:1180px){
+  [data-page=accueil] #ap>i:not(#pf):not(#pf_){display:none!important}
+  [data-page=accueil] .afN .fb>.pfg-t:not(#pf){max-height:84px}
+}
+@media screen and (max-width:820px){
+  #dT:not(#pf):not(#pf_){padding:18px 16px 0!important;font-size:27px!important;gap:8px!important;border-radius:22px 22px 0 0}
+  #dT>.pfPh.g:not(#pf):not(#pf_){width:62px!important;height:62px!important;font-size:21px!important;margin-right:4px}
+  #dS:not(#pf):not(#pf_){padding:4px 16px 18px 90px!important;font-size:16px;border-radius:0 0 22px 22px}
+  .g6.g4:not(#pf){grid-template-columns:1fr 1fr!important}
+  .g6 .tile:not([hidden]):not(#pf):not(#pf_){display:flex!important;flex-direction:column;min-height:120px!important;padding:16px!important}
+  .frise .ets .ic[data-ic]:not(#pf):not(#pf_){--t:52px}
+  .g6 .tile:not(#pf)::after{width:80px;height:80px;right:-14px;top:-12px;bottom:auto}
+  .g6.g4 .tile:has(>small .avP):not(#pf){grid-column:1/-1}.g6 .tile>small:not(#pf):not(#pf_){flex-direction:row;flex-wrap:wrap}
+  [data-page=info-dossier] .top:not(#pf):not(#pf_){margin:8px 16px 14px!important;padding:16px 14px!important;border-radius:22px}
+  /* téléphone : six icônes sur une ligne, seul le nom de l'étape en cours est écrit */
+  [data-page=info-dossier] .chips:not(#pf):not(#pf_){grid-template-columns:repeat(6,minmax(0,1fr));gap:6px!important}
+  [data-page=info-dossier] .chips>button:not(#pf):not(#pf_){min-height:52px!important;padding:6px 0!important;justify-content:center}
+  [data-page=info-dossier] .chips .pfTx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-page=info-dossier] .chips .pfIc:not(#pf){--t:36px}
+  .pfEt{padding:10px 12px;gap:12px}.pfEt[data-etat=encours]{flex-wrap:wrap;padding:18px 16px}.pfEt[data-etat=encours]>:is(a,button){width:100%}
+}
+@media screen and (max-width:700px){
+  [data-page=accueil] .haut .grid>a.t:not(#pf)::after{width:86px;height:86px;right:-16px;top:-14px;bottom:auto}
+  [data-page=accueil] .fb>div:not([class*="pfg-"])>i[data-ic]:not(#pf):not(#pf_),[data-page=accueil] .fb>.pfg-sub i[data-ic]:not(#pf):not(#pf_){--t:30px}
+}
