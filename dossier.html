@@ -396,7 +396,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 <section id="vB" hidden>
  <nav class="haut" style="display:flex;align-items:center"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" href="#">‹ Tous les dossiers</a></nav>
  <small class="pfEye">Pompes Funèbres BURKHARD</small>
- <h1 id="dT"><span id="dN"></span><a id="dInf" class="dInf no-pf" href="#"></a><span class="dMn no-pf"><button type="button" id="dMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Plus" title="Fusionner un doublon, supprimer">⋯</button><span class="dMnP" id="dMenuP" role="menu" hidden><button type="button" role="menuitem" id="mFus">🔗 Fusionner un doublon</button><button type="button" role="menuitem" id="mSup">🗑️ Supprimer</button></span></span></h1>
+ <h1 id="dT"><span id="dN"></span><a id="dInf" class="dInf no-pf" href="#"></a><span class="dMn no-pf"><button type="button" id="dMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Plus" title="Demande de la famille, fusionner un doublon, supprimer">⋯</button><span class="dMnP" id="dMenuP" role="menu" hidden><button type="button" role="menuitem" id="mDem">🕊️ La famille demande un service</button><button type="button" role="menuitem" id="mFus">🔗 Fusionner un doublon</button><button type="button" role="menuitem" id="mSup">🗑️ Supprimer</button></span></span></h1>
  <p id="dS"></p>
  <!-- 16/12 18 h 58 (l'agence) : « Ce qu'on sait » en premier, puis la chose à faire, puis les boutons (petits, sans annotations) -->
  <div class="sait2"><div id="dEtat" hidden></div><div id="dSait" hidden></div></div>
@@ -1407,7 +1407,7 @@ function voirFil(d){ const el=$("dFil"), L=filDe(d);
   const vus=FILTOUT?L:L.slice(0,6);
   el.innerHTML=`<h2>Ce qui a été fait</h2><div class="card fil">`+vus.map(({f,q})=>{ const cs=f.Etape===SC_ETAPE, an=f.Etat==="Annulé", pb=f.Etat==="Pas besoin"||cs&&/rep=non/.test(f.Motif||""), par=String(f.Par||"").trim();
       const qui=quiNom(par)||(/^mail/i.test(f.Origine||"")?"mail de contact@":"");
-      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR)$/.test(f.Etape||"")?`<small>${esc(ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
+      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR|SERVICES)$/.test(f.Etape||"")?`<small>${esc(ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
     +(L.length>vus.length?`<button type="button" class="plus" id="filPlus">Tout afficher (${L.length})</button>`:"")+`</div>`;
   el.hidden=false; const b=$("filPlus"); if(b) b.onclick=()=>{ FILTOUT=true; voirFil(d); }; return L; }
 
@@ -1645,6 +1645,8 @@ function toast2(t){ let el=$("pfToast"); if(!el){ el=document.createElement("div
   b.addEventListener("click",e=>{ e.stopPropagation(); m.hidden=!m.hidden; b.setAttribute("aria-expanded",String(!m.hidden)); });
   document.addEventListener("click",e=>{ if(!e.target.closest(".dMn")) fermer(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") fermer(); });
+  $("mDem").addEventListener("click",()=>{ fermer(); const d=CUR; if(!d) return; if(!PLUS.jou){ toast2("Le Journal n'est pas encore lu. Réessayez dans un instant."); return; }
+    PFSERVICES.menu({nom:nomDe(d),dossierId:d.id||0,deces:d.dd,jou:jouDe(d)},{demo:DEMO,jeton:s=>token(s,true),apres:relireJou}); });   /* 23/12 : lib/services.js */
   $("mFus").addEventListener("click",()=>{ fermer(); fusionner(); });
   $("mSup").addEventListener("click",()=>{ fermer(); supprimerUI(CUR); }); })();
 /* 21/12/2026 (l'agence : « un bouton pour supprimer un dossier rentré par erreur », sur le profil ET dans la liste) : lib/supprimer-dossier.js.
@@ -1691,6 +1693,6 @@ fusion(); route();
 if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
