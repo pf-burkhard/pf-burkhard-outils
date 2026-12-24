@@ -33,6 +33,9 @@
        Une phrase, jamais un nombre qui ne bougerait pas tout seul : un chiffre figé deviendrait faux.
        EN ESSAI, exemples seulement : hors ?demo le bloc n'existe pas, parce que la source n'est pas choisie. Elle devra être lue avec
        PFVERROU.jeton(), dans un espace que le compte de l'agence n'ouvre pas : ces lignes ne sont pas pour toute l'équipe. Aucun montant.
+     « À DÉCIDER » (24/12/2026, demande de l'agence) : les questions de tous les projets, au même endroit (lib/a-decider.js). Une ligne en haut de la vue,
+       seulement s'il y en a ; elle ouvre la liste (#decider). « L'entreprise » garde les choses à faire, « À décider » prend les choix.
+       EN ESSAI, exemples seulement : hors ?demo, ni la ligne ni la liste n'existent.
      ?demo : exemples inventés, rien n'est lu ni écrit (?demo&acces=2 : la 2e personne autorisée). -->
 <style>
 /* tout est limité à « main » : les fenêtres des autres fichiers (« Corriger », « Vérifier la facture ») gardent leur propre style */
@@ -84,6 +87,14 @@ main .k{display:inline-flex;align-items:center;justify-content:center;min-height
 main .k:hover{background:#dbe9fc}main .k.d{background:#eef0f4;color:var(--encre)}main .k.d:hover{background:#e4e7ee}main .k.pl{background:var(--bleu);color:#fff}main .k.pl:hover{background:#0a7cf0}main .k:disabled{opacity:.5;cursor:progress}
 /* l'entreprise */
 main .ents .ic{background:var(--bleuC)}main .ents .qu{color:var(--encre)}
+/* à décider */
+main .pdec{margin-bottom:14px;padding:14px 18px}main a.pdec:hover{background:#fafbfd}main .pdec .ic{background:var(--bleuC)}main .pdec .qu{color:var(--gris)}main .pdec.urg .ic{background:var(--rouC)}main .pdec.urg .qu{color:var(--rou)}
+main #zDec>.c>.pb{padding:14px 20px}main #zDec:not(:empty){margin-bottom:14px}main #zDec .pdec{margin-bottom:0}
+main .dg{display:grid;gap:14px;align-items:start}main .dg .rep{padding:0}main .dg .l:first-child,main .dg .rep>.rien,main .dg .rep>.pb,main .dd>.lig{border-top:0}main .dg .dt{font-size:15.5px}
+main .urg .li{color:var(--rou);font-weight:600}main .dc{padding:0 20px 12px 79px;max-width:680px}main .dc p{font-size:16px;color:var(--encre);margin:2px 0 12px}
+main .cx{display:grid;gap:8px}main .cx .k{justify-content:space-between;gap:12px;min-height:52px;padding:8px 18px;text-align:left;white-space:normal;font-size:17px}main .cx em{flex:none;font-style:normal;font-size:15px;font-weight:500}
+main .dl{display:flex;justify-content:space-between;gap:12px;min-height:48px;margin-top:4px}main .dl .t{display:inline-flex;align-items:center;min-height:48px;font-size:16px;font-weight:600;color:var(--bleuT)}
+main .dz .lb{min-height:0}main .dz .nm{margin:1px 0}main .dz .k,main .dz .p{flex:none}main .dn{padding:12px 20px 0;font-size:15px;color:var(--gris)}
 /* les 2 agences */
 main .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 main .ag{padding:18px;display:flex;flex-direction:column;gap:3px}main .ag:hover{box-shadow:0 1px 2px rgba(29,43,74,.06),0 10px 28px rgba(29,43,74,.11)}
@@ -127,13 +138,15 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
  main .liste .lb{padding:16px 24px}
  main .det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}main .det .a4{margin-top:0}
 }
-@media(max-width:600px){main .ac{padding-left:20px}}
+@media(min-width:860px){main .dg{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}main .dg>:only-child{grid-column:1/-1}main .dc{padding-right:24px;padding-left:83px}main .dd>.lig{min-height:60px}main #zDec:not(:empty){margin-bottom:20px}}
+@media(max-width:600px){main .ac,main .dc{padding-left:20px}}
 @media print{@page{size:A4;margin:16mm}html,body{background:#fff}main{max-width:none;padding:0}main>*:not(#vue),main #vue .hd,main #vue .tt,main #vue .po,main .det>*:not(.a4){display:none!important}main .det{display:block}main .a4{max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}main .a4 .ct b{font-size:26pt}main .a4 .ct span{font-size:14pt}main .a4 li{font-size:14pt;padding:5mm 0;break-inside:avoid;grid-template-columns:7mm 1fr}main .a4 li:before{width:5.5mm;height:5.5mm}}
 </style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <main class="no-pf">
 <section id="verrou"></section>
 <div id="vue" hidden><div class="haut"><header id="tete"></header><nav class="po ent" id="zPo" aria-label="Vos pages" hidden></nav></div>
+<div id="zDec"></div>
 <div class="grille" id="grille"><section class="c rep" id="zRep"></section><section id="chiffres" hidden></section><section class="c jour" id="zJour"></section><section class="c rep" id="zEnt" hidden></section><section class="duo" id="zDuo"></section></div>
 <div id="zAgence" hidden></div></div>
 <!-- les listes de l'accueil, lues par les mêmes fichiers ; jamais montrées ici -->
@@ -141,7 +154,7 @@ main .a4 li{display:grid;grid-template-columns:20px 1fr;gap:4px 12px;padding:13p
 </main>
 <script>/* les listes préviennent la page qu'elles ont changé (sur l'accueil, c'est lib/a-faire-jeu.js) */
 window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change")); },aZeroter:function(){ return []; }};</script>
-<script src="lib/transmis.js"></script><script src="lib/navigation.js"></script><script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><script src="lib/appels.js"></script><script src="lib/etat-lecture.js"></script><script src="lib/encaissements.js"></script><script src="lib/rappels.js"></script><script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/prevenir-familles.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/epreuve.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mail-refuse.js"></script><script src="lib/sarrebruck.js"></script><script src="lib/plus-tard.js"></script><script src="lib/coince.js"></script><script src="lib/verrou.js"></script>
+<script src="lib/transmis.js"></script><script src="lib/navigation.js"></script><script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><script src="lib/appels.js"></script><script src="lib/etat-lecture.js"></script><script src="lib/encaissements.js"></script><script src="lib/rappels.js"></script><script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/prevenir-familles.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/epreuve.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mail-refuse.js"></script><script src="lib/sarrebruck.js"></script><script src="lib/plus-tard.js"></script><script src="lib/coince.js"></script><script src="lib/a-decider.js"></script><script src="lib/verrou.js"></script>
 <script>
 (function(){
  "use strict";
@@ -158,7 +171,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
  var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
 
- var QUI=null, D=null, DOS=null, RAC=null, ENT=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false,po:"",ent:"",fait:0}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
+ var QUI=null, D=null, DOS=null, RAC=null, ENT=null, DEC=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false,po:"",ent:"",fait:0,dq:null,dtout:false,dfin:matchMedia("(min-width:860px)").matches}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
  var APP=null;
@@ -182,11 +195,12 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    var c=Object.keys(f||{}).filter(function(x){ return /^json$/i.test(x); })[0], P=(JSON.parse(c&&f[c]||"{}")||{}).p||{}, L=Object.prototype.hasOwnProperty.call(P,QUI.k)?P[QUI.k]:[];
    RAC=ranger(L); }
   catch(e){ console.warn("raccourcis",e); } dessiner(); }
+ async function questions(){ if(!DEC) return; try{ DEC.L=await DEC.s.lire(); DEC.e="ok"; }catch(e){ console.warn("à décider",e); DEC.e="ko"; } dessiner(); }
  function brancher(){ var o=function(id,plus){ return Object.assign({box:$(id),demo:DEMO,test:TEST,jeton:jeton,qui:QUI.k},plus); }, M;
   if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]);
   new MutationObserver(dessiner).observe($("boites"),{childList:true,subtree:true,characterData:true}); document.addEventListener("vue-change",dessiner);
   M=[PFOBS.monter(o("fbObs",{plus:exemples.planning,lu:function(d){ if(d){ D=d; LU.t=Date.now(); } LU.obs=d?"ok":"ko"; dessiner(); }})),PFRAPPELS.monter(o("fbRap",{lecture:true})),PFOUBLI.monter(o("fbOub")),PFMAIRIE.monter(o("fbMai",{veille:true})),PFMAILSFAM.monter(o("fbFam",{test:!!TEST})),PFSBR.monter(o("fbSbr"))];
-  familles(); dossiers(); raccourcis(); DERNIERE=Date.now(); if(DEMO&&QUI.porte) ENT=exemples.entreprise;
+  familles(); dossiers(); raccourcis(); DERNIERE=Date.now(); if(DEMO&&QUI.porte) ENT=exemples.entreprise; if(DEMO){ DEC={e:"attente",L:[],s:PFDECIDER.exemples(exemples.decider)}; questions(); }
   RELIRE=function(){ DERNIERE=Date.now(); M.forEach(function(m){ if(m&&m.charger) m.charger(); }); familles(); dossiers(); if(!RAC) raccourcis(); };
   var fenetre=function(){ return document.querySelector("#pfmf,#pfou,#pfsb,#pfqf,#pfpt,dialog[open]"); };
   if(!DEMO){ setInterval(function(){ if(document.visibilityState==="visible"&&!fenetre()) RELIRE(); },180000);
@@ -306,16 +320,22 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(!x.l) return '<a '+k+' href="'+esc(x.u)+'" '+(x.ici?'data-a="haut" aria-current="page"':'target="_blank" rel="noopener"')+'>'+d+'</a>';
   return '<div class="pc"><button type="button" '+k+' data-a="porte" data-v="'+esc(x.t)+'" aria-expanded="'+o+'">'+d+'</button>'+(o?'<div class="pm">'+x.l.map(function(y){ return '<a data-k="pl|'+esc(y.t)+'" href="'+esc(y.u)+'" target="_blank" rel="noopener"><span>'+esc(y.t)+'</span><span class="ch" aria-hidden="true">›</span></a>'; }).join("")+'</div>':'')+'</div>'; }).join(""); }
 
+ /* ---------- à décider : la première question est ouverte, répondre ouvre la suivante ---------- */
+ function decider(){ var L=PFDECIDER.ouvertes(DEC.L,QUI.k); if(DEC.e==="ok"&&(V.dq===null||V.dq&&!L.some(function(q){ return q.n===V.dq; }))) V.dq=L.length?L[0].n:null;
+  return {e:DEC.e,L:DEC.L,qui:QUI.k,ouv:V.dq,tout:V.dtout,fin:V.dfin,occ:OCC.dec,lien:function(q){ var r=(RAC||[]).filter(function(x){ return x.t===q.page; })[0]; return r?r.u:q.lien?q.lien+(/^https:/.test(q.lien)?"":SUITE):""; }}; }
+ function repondre(n,fn,dit,ouvre){ agir("dec",async function(){ var avant=V.dq, L=PFDECIDER.ouvertes(DEC.L,QUI.k), i=L.findIndex(function(q){ return q.n===n; }), s=L[i+1]||L[i-1], d=await DEC.s.changer(n,fn); V.dq=ouvre||(i<0?avant:s?s.n:null); V.fait=Date.now();
+   PFPLUS.annulable(dit,async function(){ await d(); V.dq=i<0?avant:n; await questions(); rendre(); }); }); }
+
  /* ---------- affichage ---------- */
  function typo(r){ var w=document.createTreeWalker(r,4), n; while(n=w.nextNode()){ var t=n.nodeValue, u=t.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|jours?|fois|appels?)\b/g,"$1\u00a0$2").replace(/\u00a0h (\d)/g,"\u00a0h\u00a0$1"); if(u!==t) n.nodeValue=u; } }
  function mettre(el,h){ if(el._h===h) return; el._h=h; var a=document.activeElement, k=a&&el.contains(a)?a.getAttribute("data-k"):""; el.innerHTML=h; typo(el); if(k){ var e=[].filter.call(el.querySelectorAll("[data-k]"),function(x){ return x.getAttribute("data-k")===k; })[0]; if(e) e.focus({preventScroll:true}); } }
- function ou(){ var a=new URLSearchParams(location.hash.slice(1)).get("agence"); return AGENCES.concat("sans").indexOf(a)>=0?a:""; }
+ function ou(){ if(DEC&&location.hash==="#decider") return "decider"; var a=new URLSearchParams(location.hash.slice(1)).get("agence"); return AGENCES.concat("sans").indexOf(a)>=0?a:""; }
  var prevu=0; function dessiner(){ if(!prevu&&QUI) prevu=setTimeout(function(){ prevu=0; rendre(); },30); }
  function rendre(){ var a=ou(), O, P=pages(); connaitre(); O=obseques();
-  mettre($("tete"),'<div class="hd">'+(a?'<a class="ret" data-k="ret" data-a="retour" href="vue.html'+SUITE+'">‹ Vue d\'ensemble</a>':'<a class="ret" data-k="ret" href="./'+SUITE+'">‹ Accueil</a>')+'<span class="q">🔒 '+esc(QUI.n)+'</span></div><div class="tt"><h1 tabindex="-1">'+(a==="sans"?"Sans agence notée":a||"Vue d'ensemble")+'</h1><p class="sous">'+(a?"Les obsèques des 7 prochains jours":maj(leJour(new Date())))+'</p></div>');
-  mettre($("zPo"),P); $("zPo").hidden=!P; $("grille").hidden=!!a; $("zAgence").hidden=!a;
-  if(a) mettre($("zAgence"),agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); var E=!!ENT&&ENT.some(function(e){ return e.L.length; }); $("zEnt").hidden=!E; mettre($("zEnt"),E?entreprise():""); } }
- function change(){ V.a4=false; $("zAgence")._h=null; rendre(); scrollTo(0,0); var h=$("tete").querySelector("h1"); if(h) h.focus({preventScroll:true}); }
+  mettre($("tete"),'<div class="hd">'+(a?'<a class="ret" data-k="ret" data-a="retour" href="vue.html'+SUITE+'">‹ Vue d\'ensemble</a>':'<a class="ret" data-k="ret" href="./'+SUITE+'">‹ Accueil</a>')+'<span class="q">🔒 '+esc(QUI.n)+'</span></div><div class="tt"><h1 tabindex="-1">'+(a==="sans"?"Sans agence notée":a==="decider"?"À décider":a||"Vue d'ensemble")+'</h1><p class="sous">'+(a==="decider"?(PFDECIDER.ouvertes(DEC.L,QUI.k).length>1?"La plus urgente en premier":""):a?"Les obsèques des 7 prochains jours":maj(leJour(new Date())))+'</p></div>');
+  mettre($("zPo"),P); $("zPo").hidden=!P; $("grille").hidden=$("zDec").hidden=!!a; $("zAgence").hidden=!a; if(DEC&&!a) mettre($("zDec"),PFDECIDER.porte(decider()));
+  if(a) mettre($("zAgence"),a==="decider"?PFDECIDER.page(decider()):agence(a,O)); else { mettre($("zJour"),jour()); mettre($("zRep"),rep()); mettre($("zDuo"),duo(O)); var E=!!ENT&&ENT.some(function(e){ return e.L.length; }); $("zEnt").hidden=!E; mettre($("zEnt"),E?entreprise():""); } }
+ function change(){ V.a4=false; V.dq=null; $("zAgence")._h=null; rendre(); scrollTo(0,0); var h=$("tete").querySelector("h1"); if(h) h.focus({preventScroll:true}); }
  addEventListener("hashchange",change);
 
  /* ---------- au toucher ---------- */
@@ -332,6 +352,14 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(a==="bouge") V.bouge=!V.bouge; else if(a==="tout"){ V.tout=!V.tout; if(!V.tout&&loin(reprendre())) V.ouv=""; } else if(a==="ouvre") V.ouv=V.ouv===k?"":k; else if(a==="a4") V.a4=!V.a4; else if(a==="porte"){ if(ev.detail<2) V.po=V.po===b.dataset.v?"":b.dataset.v; }   /* double toucher : le menu reste ouvert */
   else if(a==="imprimer"){ window.print(); return; }
   else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
+  else if(/^(dq|drep|dtard|dchange)$/.test(a)&&Date.now()-V.fait<700) return;   /* double toucher : une seule réponse, la question suivante n'en reçoit pas */
+  else if(a==="dq") V.dq=V.dq===+b.dataset.v?0:+b.dataset.v;
+  else if(a==="dtout"){ V.dtout=b.getAttribute("aria-expanded")!=="true"; V.dq=null; }
+  else if(a==="dfin") V.dfin=!V.dfin;
+  else if(a==="drelire"){ DEC.e="attente"; questions(); }
+  else if(a==="drep"){ var i=+b.dataset.v, qr=DEC.L.filter(function(q){ return q.n===+b.dataset.n; })[0]; repondre(qr.n,function(q){ q.rep={i:i,par:QUI.k,n:QUI.n,le:new Date().toISOString()}; },"✓ Noté : "+qr.choix[i].t); return; }
+  else if(a==="dtard"){ repondre(+b.dataset.n,function(q){ (q.tard=q.tard||{})[QUI.k]=PFDECIDER.demain().toISOString(); },"✓ Elle revient demain matin"); return; }
+  else if(a==="dchange"){ var nq=+b.dataset.n; repondre(nq,function(q){ delete q.rep; if(q.tard) delete q.tard[QUI.k]; },"✓ La question est revenue",nq); return; }
   else if((a==="ent"||a==="entfait")&&Date.now()-V.fait<700) return;   /* double toucher : une seule chose cochée, la voisine ne s'ouvre pas */
   else if(a==="ent") V.ent=V.ent===b.dataset.v?"":b.dataset.v;
   else if(a==="entfait"){ V.fait=Date.now(); var e=ENT.filter(function(x){ return x.t===b.dataset.v; })[0], f=e&&e.L.shift(); if(f) PFPLUS.annulable("✓ C'est fait",function(){ e.L.unshift(f); rendre(); }); }   /* exemples : rien n'est écrit */
@@ -345,7 +373,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  document.addEventListener("click",function(ev){ if(!V.po) return; if(!ev.target.closest("#zPo")){ ev.preventDefault(); ev.stopPropagation(); } if(!ev.target.closest('[data-a="porte"]')){ V.po=""; dessiner(); } },true);
  document.addEventListener("keydown",function(ev){ if(ev.key!=="Escape"||!V.po) return; var b=$("zPo").querySelector("[aria-expanded=true]"); if(b) b.focus({preventScroll:true}); V.po=""; rendre(); });
  /* lib/navigation.js : au retour d'un dossier, la page est comme on l'avait laissée */
- window.PFLIEU={etat:function(){ return {ouv:V.ouv,tout:V.tout,bouge:V.bouge}; },poser:function(e){ V.ouv=e.ouv; V.tout=!!e.tout; V.bouge=!!e.bouge; if(QUI) rendre(); },nom:function(){ var a=ou(); return a&&a!=="sans"?a:"Vue d'ensemble"; }};
+ window.PFLIEU={etat:function(){ return {ouv:V.ouv,tout:V.tout,bouge:V.bouge,dq:V.dq}; },poser:function(e){ V.ouv=e.ouv; V.tout=!!e.tout; V.bouge=!!e.bouge; if(e.dq) V.dq=e.dq; if(QUI) rendre(); },nom:function(){ var a=ou(); return a==="decider"?"À décider":a&&a!=="sans"?a:"Vue d'ensemble"; }};
 
  /* ---------- exemples inventés (?demo) : les mêmes défunts que l'accueil, rien n'est lu ni écrit ---------- */
  var exemples=(function(){
@@ -367,10 +395,21 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    q=j(-4,14); P.push({Title:"Émile MODÈLE",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Sarrebruck",Statut:"Fait"}); q=j(-7,14); P.push({Title:"Henri MOREAU",TypeInter:"Crémation",Quand:q.toISOString(),Lieu:"Saint-Avold",Statut:"Fait"}); P.push({Title:"Lucie SPÉCIMEN",TypeInter:"Columbarium",Quand:j(10,10).toISOString(),Lieu:"Forbach",Statut:"Prévu"});
    return {info:d.info.concat(I),plan:d.plan.concat(P),jou:d.jou.concat(J),gens:d.gens}; }
   return {planning:planning, raccourcis:{},
-   entreprise:[{i:"💶",t:"Compta",page:"Compta",L:[{t:"Choisir qui rappelle les factures en retard",q:"Attend votre réponse"},{t:"Une pièce manque à la comptable",q:"Avant "+leJour(j(6,9))}]},
-    {i:"🛒",t:"Achats",page:"Compta",L:[{t:"Un contrat se renouvelle : garder ou arrêter ?",q:"Avant "+leJour(j(9,9))}]},
+   entreprise:[{i:"💶",t:"Compta",page:"Compta",L:[{t:"Rappeler les factures en retard",q:"Cette semaine"},{t:"Une pièce manque à la comptable",q:"Avant "+leJour(j(6,9))}]},
+    {i:"🛒",t:"Achats",page:"Compta",L:[{t:"Demander un autre prix pour les cartes",q:"Avant "+leJour(j(9,9))}]},
     {i:"📣",t:"Marketing",page:"Marketing",L:[{t:"Relire les publications Facebook",q:"La première part "+jourMot(j(2,9))},{t:"Relire les réponses aux avis Google",q:"Quand vous voulez"}]},
     {i:"🕊️",t:"Contrats obsèques",page:"",L:[{t:"Fixer le rendez-vous de janvier",q:"Cette semaine"}]}],
+   /* à décider : des questions inventées, sans montant ni personne */
+   decider:(function(){ var iso=function(n){ var d=jour0(n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }, Q=function(n,projet,q,choix,o){ return Object.assign({v:1,n:n,projet:projet,q:q,depose:j(-3,9).toISOString(),choix:choix.map(function(t,i){ return i?{t:t}:{t:t,c:1}; })},o); };
+    return [Q(12,"Compta","Payer la facture du fournisseur EXEMPLE ?",["Oui, la payer","Non, la contester"],{limite:iso(1),info:"Elle correspond à la commande.",page:"Compta"}),
+     Q(9,"Achats","Le contrat du copieur : on arrête ou on garde ?",["Demander un autre prix","L'arrêter","Le garder un an"],{limite:iso(4),info:"Sans réponse, il repart pour un an."}),
+     Q(14,"Marketing","Quelle photo pour la page de janvier ?",["L'agence de Behren","Les fleurs"],{limite:iso(6),page:"Marketing"}),
+     Q(11,"Contrats obsèques","Quel jour pour le rendez-vous de présentation ?",[maj(leJour(j(9,9))),maj(leJour(j(14,9))),"En février"],{limite:iso(8)}),
+     Q(8,"Achats","Commander des cercueils d'avance pour le printemps ?",["Attendre février","Oui, maintenant"],{info:"Le stock couvre encore deux mois.",lien:"stock.html"}),
+     Q(10,"Agences","Repeindre l'accueil de Forbach au printemps ?",["Oui, demander un devis","Pas cette année"]),
+     Q(13,"Marketing","Refaire le calendrier imprimé l'an prochain ?",["Oui, le même","Oui, plus petit","Non"]),
+     Q(7,"Achats","Changer de fournisseur de cartes ?",["Non, le garder","Oui"],{rep:{i:0,par:"Sacha",n:"Sacha DÉMO",le:j(-1,18,10).toISOString()}}),
+     Q(5,"Compta","Payer l'assurance du véhicule en une fois ?",["Oui, en une fois","Chaque mois"],{rep:{i:0,par:"Camille",n:"Camille ESSAI",le:j(-2,9,40).toISOString()},fait:{le:j(-1,9).toISOString()}})]; })(),
    dossiers:function(){ return [].concat.apply([],AGENCES.map(function(a){ return AG[a].map(function(n){ var f={Defunt:n,Agence:a,cree:(n==="Jeanne MODÈLE"?new Date():j(-9,10)).toISOString()}; (COURS[n]||[]).forEach(function(c){ f[c]="⏳ En cours"; }); return f; }); })); },
    familles:function(){ return [{nom:"Paul MODÈLE",quand:j(1,14),lieu:"Sarrebruck",demain:true,recap:true,rappel:false},{nom:"Jeanne EXEMPLE",quand:j(3,10,30),lieu:"Saint-Avold",demain:false,recap:false,rappel:false}]; },
    faits:[{nom:"Claire MODÈLE",quoi:"Mise en bière faite"},{nom:"Claire MODÈLE",quoi:"Photo posée sur le cercueil"},{nom:"Henri LAMBERT",quoi:"Porteurs déclarés"},{nom:"Jeanne MOREAU",quoi:"Bon de commande envoyé"}]}; })();
