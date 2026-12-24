@@ -1202,6 +1202,8 @@ async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEUR
   return R&&R.f||null; }
 /* en exemples : ce qu'on change au Planning et dans l'Info reste le temps de la visite, d'une page à l'autre (rien n'est envoyé) */
 const DEMO_K="pfb_demo_dossier", demoTenu=()=>{ try{ return JSON.parse(sessionStorage.getItem(DEMO_K)||"{}"); }catch(e){ return {}; } };
+/* exemples : la fiche de mission s'ouvre remplie avec ce défunt-là (missions/index.html) */
+function demoPasser(d){ try{ sessionStorage.setItem("pfb_demo_defunt",JSON.stringify({dos:{id:d.id||0,Defunt:nomDe(d),DateDeces:d.dd,TypeObseques:d.type},info:d.inf,plan:COMMUN.plan.filter(it=>(it.fields||{}).Title&&memeDefunt(d,it.fields.Title)).map(it=>({id:+it.id,...it.fields}))})); }catch(e){} }
 function demoTenir(quoi,id,f){ const X=demoTenu(), L=X[quoi]||(X[quoi]={}); L[id]={...L[id],...f}; try{ sessionStorage.setItem(DEMO_K,JSON.stringify(X)); }catch(e){} }
 function demoReprendre(){ const X=demoTenu(); [["plan",COMMUN.plan],["info",COMMUN.info]].forEach(([q,L])=>Object.entries(X[q]||{}).forEach(([id,f])=>{ const it=L.find(x=>String(x.id)===id); if(it) Object.assign(it.fields,f); else if(f.Title) L.push({id,fields:f}); })); }
 document.addEventListener("click",e=>{ const t=e.target;
@@ -1381,6 +1383,7 @@ function voir(){ const d=CUR; if(!d) return;
   const derriere=ENV.filter(x=>!devant(x)&&!(ty==="Inhumation"&&(x[4]==="urne"||x[4]==="crema")));   // inhumation : ni urne ni crématorium
   autre("bonsAutre","Autre chose…","",
     derriere.length?`<div class="bons">${derriere.map(bon).join("")}</div>`:"");
+  if(DEMO) demoPasser(d);
   if(window.PFPARCOURS) PFPARCOURS.voir(d,S,ty,sc.utile); voirEtat(d,S,ty); voirCom(d);   // le chemin d'abord : la frise lit ses cadenas
   /* 16/12 soir (l'agence) : 📎 Scans à attribuer + 📁 son dossier OneDrive (Défunts › NOM Prénom), sous les boutons */
   if(window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{});
