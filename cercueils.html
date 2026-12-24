@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nos cercueils – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- 24/12/2026 (l'agence : « des statistiques sur les cercueils », carte « Oui, les 2 onglets ») :
+     Nos chiffres : ce que les familles choisissent, modèle par modèle, les deux agences ensemble. Aucun euro, aucun classement de personnes.
+     Montrer à la famille : on choisit d'abord la famille, puis une vue plein écran, sans menu ni autre nom, à tourner vers elle.
+     « Choisir » remplit le Cercueil de l'Info de dossier (PFSTOCK.corriger, avec Annuler) : le stock le réserve tout seul.
+     Calculs, prix et règles d'affichage : lib/cercueils.js. Ni prix ni vente dans ce code (public). ?demo = tout est inventé. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f5f5f7;color:#1d2b4a;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:22px 24px 90px}
+small.m{display:block}
+.tete{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:0 0 20px}
+h1{margin:2px 0 0;font-size:34px}h3{margin:30px 2px 12px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.seg{display:grid;grid-template-columns:1fr 1.25fr;background:#e8e8ed;border-radius:14px;padding:4px;gap:3px;width:min(100%,430px)}
+.seg.p{grid-template-columns:1fr 1fr;width:min(100%,280px);margin-bottom:14px}
+.seg button{min-height:48px;padding:0 10px;border:0;border-radius:11px;background:none;font:inherit;font-size:16px;font-weight:600;color:#424245;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);min-width:0}
+.card h2{margin:0 0 4px;font-size:20px}.card>p{margin:0 0 10px;color:#6e6e73;font-size:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.l{color:#6e6e73;font-weight:600;font-size:16px}.n{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:4px;font-variant-numeric:tabular-nums}
+.mois{display:flex;gap:6px;margin-top:12px}
+.mois button{flex:1;min-width:0;border:0;background:none;padding:6px 0;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;height:142px;color:#424245;font:inherit;font-size:15px;font-weight:600;text-align:center}
+.mois i{display:block;min-height:2px;background:#0071e3;border-radius:6px 6px 0 0;margin:4px 14% 6px}
+.mois.fi button:not([aria-pressed=true]) i{background:#c3dcf8}
+.mois button[aria-pressed=true]{background:#eaf3fe;color:#0060c0}
+.part{margin-top:14px}.part div{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:600}
+.bar{display:block;height:12px;border-radius:99px;background:#e8e8ed;overflow:hidden;margin:6px 0 0}.bar i{display:block;height:100%;background:#0071e3;border-radius:99px}
+.li{padding:4px 20px}
+.li>div{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #f0f0f2}.li>div:first-child{border-top:0}
+.li b{font-size:18px;font-weight:600}.li small{color:#6e6e73;font-size:15px;margin-left:8px}
+.li em{font-style:normal;font-size:26px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.lien{border:0;background:none;color:#0060c0;font:inherit;font-size:16px;font-weight:600;min-height:48px;padding:0 2px;cursor:pointer}
+/* la photo : même cadrage que le Stock */
+.ph{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:800/340;background:#f1f1f4;border-radius:12px}
+.ph img{position:absolute;left:0;top:0;width:100%;height:auto!important;max-width:none!important;transform:translateY(-20.8%)}
+.ph img.entier{height:100%!important;object-fit:contain;transform:none;background:#fff}.ph.cap img{transform:translateY(-18.6%)}
+.ph svg{position:absolute;inset:0;margin:auto;width:46%;height:auto;stroke:#c7c7cf;fill:none;stroke-width:2;stroke-linejoin:round}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ti{display:block;width:100%;padding:0 0 14px;border:2px solid transparent;border-radius:18px;overflow:hidden;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.ti .ph{border-radius:0}.ti b{display:block;padding:10px 14px 0;font-size:17px;font-weight:650}.ti small{display:block;padding:0 14px;color:#6e6e73;font-size:15px}.ti small.a{color:#0060c0;font-weight:600;margin-top:4px}
+.ti[aria-pressed=true]{border-color:#0071e3}
+/* choisir la famille */
+.fa{display:grid;gap:10px;max-width:720px}
+.fa button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 20px;border:0;border-radius:18px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.fa .t{flex:1;min-width:0}.fa b{display:block;font-size:19px;font-weight:650}.fa small{display:block;color:#6e6e73;font-size:15px}.fa i{font-style:normal;color:#aeaeb2;font-size:24px}
+.fa button.sec{min-height:56px;box-shadow:none;background:none;color:#0060c0;font-weight:600}
+.go{display:block;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.dm{background:#fff4e5;color:#8a4b00;border-radius:12px;padding:9px 14px;font-weight:600;margin-bottom:14px;font-size:15px}
+.gris{color:#6e6e73;font-size:15px;margin:14px 4px 0}
+/* la vue tournée vers la famille : tout l'écran, rien d'autre que les cercueils */
+#fam{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f5f5f7;color:inherit;overflow:auto;overscroll-behavior:contain}
+#fam .in{max-width:1180px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 24px calc(110px + env(safe-area-inset-bottom))}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}.ft h2{margin:0;font-size:28px!important}
+.ft button{min-height:48px;padding:0 20px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.f{display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.f .ph{border-radius:0}.f .c{display:flex;flex-direction:column;flex:1;padding:16px 20px 20px}
+.f h4{margin:0;font-size:24px;letter-spacing:-.01em}.f p{margin:2px 0 10px;font-size:17px}
+.f .px{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.f dl{margin:6px 0 16px;font-size:15px;color:#424245}.f dt{font-weight:600;margin-top:8px}.f dd{margin:0;display:flex;justify-content:space-between;gap:12px}.f dd span+span{white-space:nowrap}
+.f button{margin-top:auto;min-height:52px;border-radius:14px;border:1.5px solid #0071e3;background:#fff;color:#0060c0;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.f.ok{box-shadow:0 0 0 3px #0071e3}.f.ok button{background:#0071e3;color:#fff}
+.f button:disabled{opacity:.6}
+#fam .ti small.x{color:#1d2b4a;font-weight:600}
+.to{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;background:#1d2b4a;color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(20,30,60,.28)}
+.to button{flex:none;min-height:44px;border:0;background:none;color:#9cc8f7;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:900px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}.trois{gap:12px}.f .c{padding:14px 14px 16px}}
+@media(max-width:700px){main{padding:16px 16px 100px}h1{font-size:30px}.seg{width:100%}.duo{grid-template-columns:minmax(0,1fr)}.n{font-size:46px}.gr{grid-template-columns:1fr 1fr;gap:12px}.trois{grid-template-columns:minmax(0,1fr)}
+ .card{padding:18px}.li{padding:2px 16px}.li>div{grid-template-columns:84px minmax(0,1fr) 36px;gap:12px}.li small{display:block;margin:0}#fam .in{padding-left:16px;padding-right:16px}.ft h2{font-size:23px!important}.mois.long span.q{font-size:0}.mois.long span.q::first-letter{font-size:15px}.to{width:calc(100vw - 32px);justify-content:space-between}main .to{bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/date-mots.js"></script><script src="lib/articles.js"></script><script src="lib/stock.js"></script><script src="lib/cercueils.js"></script><script src="lib/journal.js"></script></head>
+<body>
+<main>
+<div class="tete"><div><small class="m">Pompes Funèbres BURKHARD</small>
+<h1>Nos cercueils</h1></div><div class="seg no-pf" id="seg"><button type="button" data-o="chiffres" aria-pressed="true">Nos chiffres</button><button type="button" data-o="famille" aria-pressed="false">Montrer à la famille</button></div></div>
+<div id="bar"></div>
+<div id="app"><div class="card"><p>Lecture des choix des familles…</p></div></div>
+</main>
+<dialog id="fam" class="no-pf" aria-labelledby="famT"></dialog>
+<script>
+const S=PFSTOCK, C=PFCERC, DEMO=S.demo, NOW=new Date();
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const JL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], ML=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const pl=(n,m)=>n+" "+m+(n>1?"s":""), pc=(a,b)=>b?Math.round(100*a/b):0, eur=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+const plat=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^supprimer test\s+/,"").split(/\s+/).sort().join(" ").trim();
+
+// ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
+let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas. Vérifiez internet, puis réessayez.")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["Sites.Read.All"];
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const dem={scopes:sc,account:a||undefined,loginHint:BOX};
+  try{ return (await app.acquireTokenPopup(dem)).accessToken; }
+  catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+
+const jeton=sc=>token(true,sc);
+
+// ===================== Écran =====================
+/* ONG onglet · G cercueils ou capitons · M mois touché · TOUT la liste entière · L les choix (lib/cercueils.js) · D ce qui a été lu ·
+   FA la famille devant nous (null : on montre sans dossier) · TR les 3 modèles côte à côte · VOULU modèle à montrer, touché dans les chiffres */
+let ONG="chiffres", G=0, M="", TOUT=false, L=[], D=null, PH={}, FA=null, TR=[], VOULU="", OCC=false;
+const DESSIN=["M4 22 26 8 96 12 96 26 26 38 4 30Z","M4 22 26 8 96 12 96 26 26 38 4 30ZM10 23 28 13 90 16"];
+const photo=(a,alt)=>{ const p=PH[a], g=Math.max(0,S.groupe(a)); if(!p||p.cel) return `<span class="ph"><svg viewBox="0 0 100 46" aria-hidden="true"><path d="${DESSIN[g]||DESSIN[0]}"/></svg></span>`;
+  return `<span class="ph${g===1?" cap":""}"><img src="${esc(p.u)}" alt="${esc(alt||"")}"${p.entier?' class="entier"':""} onerror="this.remove()"></span>`; };
+
+function chiffres(){ const X=C.compter(L,G,M,NOW), c=G===0, mx=Math.max(1,...X.modeles.map(m=>m.n)), mm=Math.max(1,...X.mois.map(m=>m.n)), p0=X.mois[0], q=X.mois.find(m=>m.k===M);
+  const part=(t,a,b)=>`<div class="part"><div><span>${t}</span><span>${a} sur ${b}</span></div><span class="bar"><i style="width:${pc(a,b)}%"></i></span></div>`;
+  let h=`<div class="seg p"><button type="button" data-g="0" aria-pressed="${c}">Cercueils</button><button type="button" data-g="1" aria-pressed="${!c}">Capitons</button></div>
+  <div class="duo"><div class="card"><div class="l">${c?"Cercueils":"Capitons"} choisis ${q?"en "+q.nom:"depuis "+p0.nom+(p0.an!==NOW.getFullYear()?" "+p0.an:"")}</div><div class="n">${X.total}</div>
+   <div class="mois${M?" fi":""}${X.mois.length>7?" long":""}">${X.mois.map(m=>`<button type="button" data-m="${m.k}" aria-pressed="${M===m.k}" aria-label="${m.nom} ${m.an} : ${m.n}"><span>${m.n}</span><i style="height:${Math.round(76*m.n/mm)}px"></i><span class="q">${MC[ML.indexOf(m.nom)]}</span></button>`).join("")}</div></div>`;
+  h+=c?`<div class="card"><div class="l">Familles qui ont choisi le chêne</div><div class="n">${pc(X.chene.c,X.chene.t)} %</div>${part("Avec crémation",X.avec.c,X.avec.t)}${part("Sans crémation",X.sans.c,X.sans.t)}</div></div>`
+    :`<div class="card"><div class="l">Cercueils avec un capiton choisi</div><div class="n">${pc(X.total,X.cercueils)} %</div>${part("Capiton choisi",X.total,X.cercueils)}<p class="gris">Le capiton est facultatif : on le montre, la famille décide.</p></div></div>`;
+  h+=`<h3>Modèle par modèle</h3>`+(X.modeles.length?`<div class="card li">${X.modeles.slice(0,TOUT?99:8).map(m=>`<div>${photo(m.a)}<span><b>${esc(m.a)}</b><small>${esc(C.detail(m.a))}</small><span class="bar"><i style="width:${100*m.n/mx}%"></i></span></span><em>${m.n}</em></div>`).join("")}</div>${X.modeles.length>8?`<button type="button" class="lien" data-f="tout">${TOUT?"Voir moins":X.modeles.length-8>1?"Voir les "+(X.modeles.length-8)+" autres":"Voir le dernier"}</button>`:""}`:`<div class="card"><p style="margin:0">Aucun choix noté sur cette période.</p></div>`);
+  /* ceux qui dorment dans la réserve d'abord */
+  const E=D.store?S.etat(D.store,D.infos).art:{}, peut=D.prix?C.presentables(D.prix):[], J=c&&!M?X.jamais.filter(a=>PH[a]||peut.includes(a)).sort((a,b)=>peut.includes(b)-peut.includes(a)||((E[b]||{}).libre||0)-((E[a]||{}).libre||0)).slice(0,4):[];
+  if(J.length) h+=`<h3>Pas encore choisis : on les montre ?</h3><div class="gr">${J.map(a=>{ const n=(E[a]||{}).libre||0; return `<button type="button" class="ti" data-v="${esc(a)}">${photo(a)}<b>${esc(a)}</b><small>${esc(C.detail(a))}${n>0?" · "+n+" en réserve":""}</small>${peut.includes(a)?'<small class="a">Montrer à une famille ›</small>':""}</button>`; }).join("")}</div>`;
+  if(!D.ventes) h+=`<p class="gris">Seulement depuis le 15 décembre 2026 : les ventes d'avant n'ont pas pu être lues.</p>`;
+  $("app").innerHTML=h; }
+
+const quand=t=>{ if(!t) return "Mise en bière à fixer"; const d=new Date(t); return "Mise en bière "+JL[d.getDay()]+" "+d.getDate()+" "+ML[d.getMonth()]; };
+function familles(){ if(!C.presentables(D.prix).length){ $("app").innerHTML=`<div class="card"><h2>Les prix n'ont pas pu être lus</h2><p>Un cercueil ne se montre pas à une famille sans son prix.</p><button type="button" class="go" data-f="relire">Réessayer</button></div>`; return; }
+  const F=C.enCours(D.infos,NOW);
+  $("app").innerHTML=`<h3>${VOULU?"Montrer le "+esc(VOULU)+" à quelle famille ?":"Pour quelle famille ?"}</h3><div class="fa">${F.map(f=>`<button type="button" data-k="${esc(f.k)}"><span class="t"><b>${esc(f.n.replace(/^SUPPRIMER TEST\s+/i,""))}</b><small>${quand(f.t)}${f.cerc?" · "+esc(f.cerc):""}</small></span><i aria-hidden="true">›</i></button>`).join("")}<button type="button" class="sec" data-k=""><span class="t">${F.length?"Montrer sans dossier":"Aucun dossier en cours. Montrer sans dossier"}</span><i aria-hidden="true">›</i></button></div>`; }
+
+function dessiner(){ document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.o===ONG))); if(!D) return; if(ONG==="chiffres") chiffres(); else familles(); if($("fam").open) montrer(); }
+
+/* ---------- la vue de la famille : aucun nom, aucun chiffre de vente, aucun stock ---------- */
+const memeC=(a,t)=>!!t&&(S.article(0,t)===a||PFART.trouve(PFART.CERC,t)===a);
+function montrer(){ const P=D.prix, T=C.presentables(P), o=$("fam"), y=o.scrollTop, bois=C.bois;
+  o.innerHTML=`<div class="in"><div class="ft"><h2 id="famT">Choisir un cercueil</h2><button type="button" data-f="fin">Terminer</button></div>
+  <div class="trois">${TR.map(a=>{ const p=P.art[a].p, ok=FA&&memeC(a,FA.cerc); return `<div class="f${ok?" ok":""}">${photo(a,"Cercueil "+a)}<div class="c"><h4>${esc(a)}</h4><p>${esc(bois(a))}</p><div class="px">${eur(p+P.plaque)}</div>
+    <dl><dt>Obligatoire</dt><dd><span>Cercueil, poignées et cuvette étanche</span><span>${eur(p)}</span></dd><dd><span>Plaque d'identité</span><span>${eur(P.plaque)}</span></dd><dt>Facultatif, compris</dt><dd>${esc(C.compris(P,a).replace(/^./,x=>x.toUpperCase()))}</dd></dl>${FA?`<button type="button" data-c="${esc(a)}"${OCC?" disabled":""} aria-pressed="${!!ok}">${ok?"✓ Choisi":"Choisir"}</button>`:""}</div></div>`; }).join("")}</div>
+  <h3>Tous nos modèles, du moins cher au plus cher</h3><div class="gr">${T.map(a=>`<button type="button" class="ti" data-t="${esc(a)}" aria-pressed="${TR.includes(a)}">${photo(a)}<b>${esc(a)}</b><small>${esc(bois(a))}</small><small class="x">${eur(P.art[a].p+P.plaque)}</small></button>`).join("")}</div>
+  <p class="gris">Prix toutes taxes comprises, plaque d'identité incluse. Capiton et emblème : en plus, seulement si vous le souhaitez.</p></div>`; o.scrollTop=y; }
+function ouvrir(k){ FA=k?C.enCours(D.infos,NOW).find(f=>f.k===k)||null:null; TR=C.trois(D.prix,L,VOULU); const T=C.presentables(D.prix), a=FA&&T.find(x=>memeC(x,FA.cerc));
+  if(a&&!TR.includes(a)) placer(a); if(VOULU&&T.includes(VOULU)&&!TR.includes(VOULU)) placer(VOULU,a); VOULU=""; montrer(); const o=$("fam"); if(!o.open) o.showModal(); o.scrollTop=0; }
+/* le modèle touché prend la place du plus proche en prix, jamais celle du modèle déjà choisi */
+function placer(a,garde){ const P=D.prix.art, g=garde||(FA&&TR.find(x=>memeC(x,FA.cerc))), i=TR.map((x,j)=>[x===g?1e9:Math.abs(P[x].p-P[a].p),j]).sort((x,y)=>x[0]-y[0])[0][1]; TR[i]=a; TR.sort((x,y)=>P[x].p-P[y].p); }
+
+let to=0; function dire(t,annule){ document.querySelectorAll(".to").forEach(x=>x.remove()); const o=document.createElement("div"); o.className="to no-pf"; o.setAttribute("role","status"); o.innerHTML=`<span>${esc(t)}</span>${annule?'<button type="button">Annuler</button>':""}`; if(annule) o.lastChild.onclick=()=>{ o.remove(); annule(); };
+  ($("fam").open?$("fam"):document.querySelector("main")).append(o); clearTimeout(to); to=setTimeout(()=>o.remove(),annule?9000:6000); }
+async function choisir(v,retour){ if(OCC||!FA) return; const f=FA, avant=f.cerc; if(memeC(v,avant)&&!retour) return; OCC=true; montrer(); let erreur="";
+  try{ await S.corriger(jeton,f.id,0,avant,v); f.cerc=v; const i=D.infos.find(x=>x.id===f.id); if(i) i.Cercueil=v; L=choix();
+    if(window.PFJOURNAL) PFJOURNAL.noter({nom:f.n,dossierId:+f.k||0,etape:"N0",etat:"Info",libelle:v?"Cercueil choisi : "+v:"Choix du cercueil annulé"},{jeton}); }
+  catch(e){ console.warn(e); const m=String(e.message||e); erreur=/^Microsoft \d|fetch|network|load failed/i.test(m)?"Pas enregistré : Microsoft ne répond pas. Réessayez.":m; } finally{ OCC=false; }
+  dessiner(); if(erreur) dire("⚠️ "+erreur); else dire(retour?"C'est annulé":v+" : noté dans le dossier",retour?null:()=>choisir(avant,1)); }
+
+const choix=()=>[...(D.ventes||[]),...C.depuisAppli(D.infos,NOW)];
+document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||OCC) return; const s=b.dataset;
+  if(s.o){ ONG=s.o; VOULU=""; dessiner(); scrollTo(0,0); } else if(s.g){ G=+s.g; TOUT=false; dessiner(); } else if(s.m){ M=M===s.m?"":s.m; TOUT=false; dessiner(); }
+  else if(s.v){ if(!D.prix||!C.presentables(D.prix).includes(s.v)) return dire("Pas de prix pour le "+s.v+" : il ne se montre pas encore."); ONG="famille"; VOULU=s.v; dessiner(); scrollTo(0,0); }
+  else if(s.k!==undefined) ouvrir(s.k); else if(s.c) choisir(s.c); else if(s.t){ if(!TR.includes(s.t)) placer(s.t); montrer(); $("fam").scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }
+  else if(s.f==="tout"){ TOUT=!TOUT; dessiner(); } else if(s.f==="fin") $("fam").close(); else if(s.f==="relire") lire(true); });
+/* fermée : un rappel pour le conseiller, que la famille n'a pas à lire */
+$("fam").addEventListener("close",()=>{ const f=FA; FA=null; dessiner(); if(f&&f.cerc&&S.article(0,f.cerc)) dire(f.cerc+" noté. À reprendre dans le devis AVA."); });
+async function lire(interactif){ $("app").innerHTML='<div class="card"><p style="margin:0">Lecture des choix des familles…</p></div>';
+  try{ if(!DEMO) await token(interactif); D=await C.charger(sc=>token(interactif,sc),NOW); L=choix(); 
+    const h=new URLSearchParams(location.hash.slice(1)).get("defunt"), f=h&&C.enCours(D.infos,NOW).find(x=>plat(x.n)===plat(h)); if(h) ONG="famille"; dessiner(); if(f&&C.presentables(D.prix).length) ouvrir(f.k);
+    S.photos(sc=>token(false,sc)).then(x=>{ if(Object.keys(x).length){ PH=x; dessiner(); } }); }
+  catch(e){ console.warn(e); D=null; const co=/pas connect|interaction|login|popup/i.test(String(e.message||e)+(e.errorCode||""));
+    $("app").innerHTML=`<div class="card"><h2>${co?"Se connecter à contact@":"Chiffres indisponibles"}</h2><p>${co?"Une seule fois sur ce poste.":"Microsoft ne répond pas. Rien n'est perdu."}</p><button type="button" class="go" data-f="relire">${co?"Se connecter":"Réessayer"}</button></div>`; } }
+if(DEMO) $("bar").innerHTML='<div class="dm no-pf">Exemples inventés : ni nos ventes, ni nos prix.</div>';
+</script>
+<script src="lib/dossier-barre.js"></script>
+<script src="lib/navigation.js"></script>
+<script>lire(false);</script>
+</body>
+</html>
