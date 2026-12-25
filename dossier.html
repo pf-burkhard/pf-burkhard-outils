@@ -801,15 +801,15 @@ function recaler(){ if(!CUR) return; const n=DOS.find(d=>d.k===CUR.k); if(n) CUR
 const pastille=(c,t)=>`<i class="st ${c}">${t}</i>`;
 function prochaine(d){ const auj=new Date(); auj.setHours(0,0,0,0); const L=d.plan.filter(p=>p.quand).sort((a,b)=>a.quand-b.quand); return L.find(p=>p.quand>=auj)||null; }
 /* 21/12 (l'agence : « une fois fait, où le retrouver pour que le responsable de Forbach puisse l'imprimer ») : l'avis rangé dans OneDrive
-   (Défunts › NOM Prénom › « … – Avis de décès.docx », le plus récent) se réimprime d'ici, identique au Word. */
+   (Défunts › NOM Prénom › « … – Avis de décès.pdf », le plus récent ; un Word pour ceux d'avant le 24/12) se réimprime d'ici, tel quel. */
 function etatNecro(d){ return d.fait.necro?pastille("ok","✅ Déjà rentrée")+' <span class="avP" role="button" tabindex="0" data-avp="1">🖨 Imprimer l\'avis</span>'+(!DEMO&&d.obs&&d.obs<new Date().toLocaleDateString("sv-SE")?"":' <span class="avP" role="button" tabindex="0" data-avc="1">✏️ Corriger</span>') :d.cours.necro?pastille("run","⏳ En cours sur ce poste"):""; }
 async function imprimerAvis(){ const d=SAIT_D||{}, nom=nomDe(d), w=window.PFPRINT?PFPRINT.ouvrir("Avis de décès – "+nom):null;
   try{ if(DEMO){ if(w) w.close(); toast2("Exemple : ici, l'avis rangé du défunt s'ouvre et s'imprime"); return; }
     const t=await token(["Files.ReadWrite"],true), G="https://graph.microsoft.com/v1.0/me/drive";
     const r=await fetch(G+"/root:/"+PFDOSSIER.dossier({prenom:d.prenom||"",nom:d.nom||""}).split("/").map(encodeURIComponent).join("/")+":/children?$select=id,name,lastModifiedDateTime&$top=200",{headers:{Authorization:"Bearer "+t}});
-    const L=r.ok?((await r.json()).value||[]).filter(f=>/Avis de décès\.docx$/i.test(f.name)&&(TEST||!/SUPPRIMER/.test(f.name))).sort((a,b)=>String(b.lastModifiedDateTime).localeCompare(String(a.lastModifiedDateTime))):[];
+    const L=r.ok?((await r.json()).value||[]).filter(f=>/Avis de décès\.(docx|pdf)$/i.test(f.name)&&(TEST||!/SUPPRIMER/.test(f.name))).sort((a,b)=>String(b.lastModifiedDateTime).localeCompare(String(a.lastModifiedDateTime))):[];
     if(!L.length){ if(w) w.close(); toast2("Pas encore d'avis rangé pour "+nom+" : ouvrez Nécro & avis, puis 🖨 Imprimer l'avis"); return; }
-    const p=await fetch(G+"/items/"+L[0].id+"/content?format=pdf",{headers:{Authorization:"Bearer "+t}}); if(!p.ok) throw new Error("PDF "+p.status);
+    const p=await fetch(G+"/items/"+L[0].id+"/content"+(/pdf$/i.test(L[0].name)?"":"?format=pdf"),{headers:{Authorization:"Bearer "+t}}); if(!p.ok) throw new Error("PDF "+p.status);
     PFPRINT.pdf(w,await p.arrayBuffer(),"Avis de décès – "+nom); }
   catch(e){ console.warn("imprimer avis",e); try{ w&&w.close(); }catch(x){} toast2("⚠️ L'avis n'a pas pu s'ouvrir : réessayez, ou ouvrez Nécro & avis → 🖨 Imprimer l'avis"); } }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-avp]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); imprimerAvis(); },true);
