@@ -253,6 +253,9 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 /* téléphone : l'icône à côté du texte, une ligne de moins par carte (5 lignes au lieu de 3) */
 @media(max-width:700px){.fb>div:not([class*="pfg-"]):not(.pfpt-c):not(.pfz),.fb>div.pfg-sub.pfg-on{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;padding:12px 16px}.fb>div:not([class*="pfg-"])>.ac,.fb>div.pfg-sub>.ac{grid-column:1/-1}.fb>div:not([class*="pfg-"])>i{align-self:start}
  .fb>div.pfg-t{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto;padding:12px 10px 12px 16px;gap:10px}.fb>div.pfg-t>.ac{width:auto;margin:0}.fb>div.pfg-loin,.fb>div.pfz{display:none!important}}
+/* 25/12/2026 (l'agence : « simplifiée le plus possible ») : sous « À faire », trois lignes ; le reste s'ouvre au toucher */
+details.mini{display:block;margin-top:8px}details.mini>summary{list-style:none;cursor:pointer;width:max-content;margin:0 auto;min-height:48px;padding:0 24px;display:flex;align-items:center;gap:8px;color:#0071e3;font-weight:600;font-size:17px}details.mini>summary::-webkit-details-marker{display:none}details.mini>summary:after{content:"›";font-size:20px;transition:transform .15s}details.mini[open]>summary:after{transform:rotate(90deg)}
+details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px}.bas details.apres summary{pointer-events:auto!important;cursor:pointer}.bas details.apres:not([open]) summary{margin-bottom:0!important}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
@@ -294,21 +297,20 @@ main, .t b, .fb b, h1 {color:#1f2f4d!important}
 </div>
 <div class="bas">
 <div class="colA">
-<h2 class="hc">Obsèques en cours</h2>
-<div class="card" id="pqC"></div>
+<details class="apres" id="pqD"><summary><b>Obsèques en cours</b><span id="pqCn"></span><em></em></summary><div class="card" id="pqC"></div></details><!-- 25/12 : repliées comme « Après obsèques » ; ouvertes toutes seules si la lecture a échoué -->
 </div><div class="colB">
 <!-- 16/12 18 h 18 (l'agence) : en bas, les obsèques en cours ET les après-obsèques, côte à côte, ouvertes -->
 <details class="apres" hidden><summary><b>Après obsèques</b><span id="pqAn"></span><em></em></summary><div class="card" id="pqA"></div></details>
 </div>
 </div>
 <!-- ce qui sert rarement : une ligne discrète tout en bas (rien n'est supprimé) -->
-<nav class="mini">
+<details class="mini"><summary>Plus</summary><nav>
 <a href="stats/" data-qui>📊 Statistiques</a>
 <a href="annuaire/" data-qui>📒 Annuaire</a>
 <a href="stock.html" data-qui>📦 Stock</a>
 <a href="cercueils.html" data-qui>⚰️ Nos cercueils</a>
 <a href="contrats.html" data-qui>🌿 Prévoir ses obsèques</a>
-</nav>
+</nav></details>
 </main>
 <script>
 /* On s'identifie une seule fois, ici (lib/qui.js) : le prénom est mémorisé sur l'appareil et toutes les pages le lisent.

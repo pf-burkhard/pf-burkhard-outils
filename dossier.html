@@ -354,6 +354,16 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <p class="note" id="noteA"></p>
 </section>
 
+<style>
+/* 25/12/2026 (l'agence : « simplifiée le plus possible ») : le chemin dit quoi faire ; les autres gestes tiennent en une rangée de boutons bas */
+#vB #dG6#dG6#dG6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px;margin-top:14px}
+#vB #dG6#dG6#dG6>.tile:not([hidden]),#vB #pfsdBar>:is(button,a):not([hidden]){display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-start;gap:4px 12px!important;min-height:68px!important;padding:10px 14px!important;border-radius:18px!important;box-sizing:border-box;margin:0;font-size:16.5px!important;font-weight:700;color:#1f2f4d!important;text-align:left}
+#vB #dG6#dG6#dG6>.tile::after{display:none}#vB #dG6#dG6#dG6>.tile>.e{--t:38px!important;margin:0!important;font-size:22px}#vB #dG6>.tile>b{font-size:16.5px!important;flex:1;min-width:0}#vB #dG6>.tile>small{flex-basis:100%}#vB #dG6>.tile>small:empty{display:none!important}
+#vB #pfsdBar{display:contents}#pfsdBar>*{order:8}#pfsdScan>.pfIn,#pfsdScan>[data-ic],#pfsdDos>.pfIn{flex:none}
+#vB:has(#sNec .avP) #tNec>b::after{content:" ✓";color:#187a33}
+.dNec{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px}.dNec>span{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dNec:not(:has(.avP)){display:none}
+@media(max-width:820px){#vB #dG6#dG6#dG6{grid-template-columns:1fr 1fr!important}#vB #dG6>.tile>b{font-size:15.5px!important}#vB #dG6#dG6#dG6>.tile,#vB #pfsdBar>:is(button,a):not([hidden]){min-height:60px!important;gap:4px 10px!important;padding:8px 12px!important}}
+</style>
 <!-- ============ Vue 2 : le dossier de ce défunt ============ -->
 <section id="vB" hidden>
  <nav class="haut" style="display:flex;align-items:center"><a class="home" href="./" title="Revenir à l'accueil : tous les outils"><span aria-hidden="true">🏠</span>Accueil</a><a class="top" href="#">‹ Tous les dossiers</a></nav>
@@ -373,12 +383,13 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
   <a class="card tile" id="tBon" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">✉️</span><b>Envoyer</b><small id="sBon"></small></a>
   <a class="card tile" id="tCom" href="commander.html"><i class="cs"></i><span class="e">🛒</span><b>Commander</b><small id="sCom"></small></a>
   <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM"></small></a>
-  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b><small id="sNec"></small></a>
+  <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b></a>
  </div>
  <div id="dMot" hidden></div><!-- 💬 22/12 : un mot pour l'autre agence (lib/mots.js) -->
  <p class="libre" id="dLibre" hidden></p>
  <!-- 24/12 : le reste du dossier derrière une ligne : rien n'est retiré. 21/12 (chasse aux mots) : plus le titre « Pour en savoir plus » -->
  <details id="dTout"><summary>Tout le dossier<span id="rTout"></span><em aria-hidden="true">›</em></summary>
+ <div class="card dNec"><b>Nécro &amp; avis</b><span id="sNec"></span></div><!-- 25/12 : « Imprimer l'avis » et « Corriger » : quittent la tuile, qui dit seulement ✓ -->
  <div id="dSait" hidden></div>
  <div id="dEpr" hidden></div><!-- 🖼️ 22/12 : l'épreuve du médaillon : reçue, envoyée, validée (lib/epreuve.js) -->
  <div id="dMai" hidden></div><!-- 🏛️ 22/12 : ce qui est demandé à la mairie, reçu ou attendu (lib/mairie-suivi.js) -->
@@ -1313,7 +1324,9 @@ function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLU
   if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
-  if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true; }
+  if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true;
+  /* 25/12/2026 : un mot échangé reste sous les yeux ; s'il n'y en a pas encore, la case attend dans « Tout le dossier » */
+  const m=$("dMot"), vu=!!m.querySelector(".pfmoB"), dans=$("dTout").contains(m); if(vu===dans&&!m.contains(document.activeElement)) vu?$("dLibre").before(m):$("dTout").querySelector("summary").after(m); }
 function filDe(d){ if(!PLUS.jou) return null;
   return lignesJ().filter(f=>garde(f.Title)&&f.Etape!=="FIL"&&!(f.Etape===SC_ETAPE&&/rep=(tard|annule)/.test(f.Motif||""))&&!(f.Etape==="MOT"&&/^vu=/.test(f.Motif||""))&&!(f.Etape==="MAI"&&/^outlook=(non|vide)/.test(f.Motif||""))&&!doubleMail(f)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).map(f=>{ const q=f.Quand?new Date(f.Quand):null; return {f,q:q&&!isNaN(q)?q:null}; })
     .sort((a,b)=>(b.q?+b.q:0)-(a.q?+a.q:0)); }

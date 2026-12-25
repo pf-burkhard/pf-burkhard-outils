@@ -142,6 +142,9 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 @media(max-width:760px){.card h2{flex-wrap:wrap}.card h2 span{flex-basis:100%;margin:-6px 0 0 38px}body{padding:12px 12px 32px}.top h1{font-size:28px}.dem{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row>*{grid-column:auto}
   .card{padding:16px 14px 18px}.b.go{width:100%}.top .conn{margin-left:0}}
 @media print{#pfdBan,#drop,.top .conn,#fin{display:none!important}}
+/* 25/12/2026 (l'agence : « simplifiée le plus possible ») : une question à la fois ; le mail n'apparaît que quand il est écrit */
+#manque:empty{display:none}.dem button[hidden],#fin[hidden]{display:none!important}.dem.seul{grid-template-columns:1fr}.dem.seul button:not(.plusD){min-height:84px}.dem.seul button b{font-size:19px}.dem.seul .plusD{min-height:52px;border:0;background:none;justify-content:flex-start}
+@media(min-width:1000px){.duo:has(>#fin[hidden]){grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
@@ -328,7 +331,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
 async function gx(m,u,t,body,brut){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,...(body&&!brut?{"Content-Type":"application/json"}:{})},...(body?{body:brut?body:JSON.stringify(body)}:{})});
   if(!r.ok){ let d=""; try{ d=(await r.text()).slice(0,140); }catch(x){} const e=new Error("Microsoft "+r.status+(d?" "+d:"")); e.status=r.status; throw e; }
   return r.status===204||r.status===202?null:r.json().catch(()=>null); }
-function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":a?"✅ "+a.username:""; $("bLogin").hidden=DEMO||!!a; }
+function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":""; $("bLogin").hidden=DEMO||!!a; }
 
 // ===================== Messages =====================
 function dire(t,err){ const m=$("msg"); m.innerHTML=t; m.className=err?"err":""; m.hidden=!t; if(t) m.scrollIntoView({block:"start",behavior:"smooth"}); }
@@ -406,16 +409,16 @@ function demUtiles(){ const ty=typeDos(), sc=scelUtile(), L=DEMANDES.filter(d=>!
   /* 22/12 : arrivé d'« À faire » ou du dossier avec « Tout en un seul mail » : lui seul ; les autres demandes derrière « Autre chose… » */
   if(ARRIVE_TT&&R&&R.id==="tt") return {ty,sc:true,A:L.filter(d=>d.id==="tt"),B:L.filter(d=>d.id!=="tt")};
   return {ty,sc,A:L.filter(d=>ok(d)||(R&&R.id===d.id)),B:L.filter(d=>!ok(d)&&!(R&&R.id===d.id))}; }
-function dessinerDem(){ const {ty,sc,A,B}=demUtiles(), bt=d=>'<button type="button" data-d="'+d.id+'"'+(R&&R.id===d.id?' class="on"':'')+'><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b></div></button>';   /* 21/12 (l'agence, chasse aux mots) : le titre seul */
-  const vus=DEM_TOUT?A.concat(B):A;
-  $("dem").innerHTML=vus.map(bt).join("")+(B.length&&!DEM_TOUT?'<button type="button" class="plusD" id="demPlus" aria-expanded="false">Autre chose… ('+B.length+')</button>':'');
-  const pq=!sc&&!vus.some(d=>d.id==="sc")?(ty==="Inhumation"?"Inhumation dans la commune : pas de scellés à demander (CGCT L. 2213-14).":"Pas de scellés à demander pour ce dossier (CGCT L. 2213-14).")+" Un cas particulier ? « Autre chose… »."
-    :ty==="Crémation"&&!ARRIVE_TT&&!DEM_TOUT&&B.length?"Crémation : seules les demandes utiles sont affichées.":"";
-  $("demNote").textContent=pq;
-  const p=$("demPlus"); if(p) p.onclick=()=>{ DEM_TOUT=true; dessinerDem(); const b=document.querySelector('#dem [data-d="'+B[0].id+'"]'); if(b) b.focus(); }; }
+/* 25/12/2026 : « Tout en un seul mail » seul au premier regard ; les autres demandes derrière « Une autre demande » (rien ne disparaît) */
+function dessinerDem(){ const {A,B}=demUtiles();
+  $("dem").innerHTML=A.concat(B).map(d=>'<button type="button" data-d="'+d.id+'"><i>'+d.e+'</i><div><b>'+esc(d.nom)+'</b></div></button>').join("")+'<button type="button" class="plusD" id="demPlus" aria-expanded="false">Une autre demande ›</button>';   /* 21/12 (l'agence, chasse aux mots) : le titre seul */
+  $("demPlus").onclick=()=>{ DEM_TOUT=true; demVue(); const b=document.querySelector('#dem button:not([hidden]):not(.on)'); if(b) b.focus(); }; demVue(); }
+function demVue(){ const {ty,sc}=demUtiles(), u=R?R.id:"tt";
+  document.querySelectorAll("#dem [data-d]").forEach(b=>{ b.hidden=!DEM_TOUT&&b.dataset.d!==u; b.classList.toggle("on",!!R&&b.dataset.d===R.id); });
+  $("dem").classList.toggle("seul",!DEM_TOUT); $("demPlus").hidden=DEM_TOUT;
+  $("demNote").textContent=DEM_TOUT&&!sc?(ty==="Inhumation"?"Inhumation dans la commune : pas de scellés à demander (CGCT L. 2213-14).":"Pas de scellés à demander pour ce dossier (CGCT L. 2213-14)."):""; }
 dessinerDem();
-$("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d);
-  document.querySelectorAll("#dem button").forEach(x=>x.classList.toggle("on",x===b));
+$("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d); DEM_TOUT=false;
   R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=defDe(c); });
   if(M&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
   dessinerChamps(); maj(); });
@@ -465,21 +468,21 @@ function maj(){ // boutons Madame / Monsieur
   // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
   const ban=$("pfdBan"), n=[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "); const montre=!!(D.nom&&D.prenom);
   ban.querySelector(".pfdN").textContent=n; ban.style.display=montre?"flex":"none";
-  const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"✓ repris du dossier, rien à retaper":"repris du dossier : choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
+  const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"":"choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
   const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
   $("pjAide").textContent=R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
-  mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
+  demVue(); $("fin").hidden=!R&&!REP; mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
   papiers(); const m=manques(), qm=AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
   { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent="Envoyer"; }
-  $("manque").innerHTML=m.length?"":(AVERT?"⚠️ <b>"+esc(AVERT)+"</b>":"✅ <b>Tout est prêt.</b>")+" Le mail part de contact@"+(TQ?" (essai : seulement à "+esc(TQ)+")":" vers "+esc(REP?REP.de:adresse()))+"."; }
+  $("manque").innerHTML=m.length?"":(AVERT?"⚠️ <b>"+esc(AVERT)+"</b>":"")+(TQ?" Essai : le mail part seulement à "+esc(TQ)+".":""); }
 
 // ===================== Le mail, sous les yeux =====================
 /* Il s'écrit tout seul ; dès qu'on le corrige à la main il ne bouge plus, et « Reprendre le texte proposé » revient en arrière. */
 const MAIN={s:false,t:false};
 const corpsAuto=()=>REP?(REP.lu&&D.nom?corpsReponse():""):R&&D.nom?R.corps(V):"";
 const mailTexte=()=>MAIN.t?$("apB").value:corpsAuto();
-function mailMaj(){ $("mlE").textContent="De "+BOX+(REP?" à "+(TQ?TQ+" (essai)":REP.de||"la mairie"):M||adresse()?" à "+(TQ?TQ+" (essai)":adresse()||M.titre):"");
+function mailMaj(){ $("mlE").textContent=(REP?"À "+(TQ?TQ+" (essai)":REP.de||"la mairie"):M||adresse()?"À "+(TQ?TQ+" (essai)":adresse()||M.titre):"");
   if(REP){ $("apS").value=REP.objet||""; $("apS").readOnly=true; } else if(!MAIN.s) $("apS").value=R?objet():""; if(!MAIN.t) $("apB").value=mailTexte();
   $("mlP").innerHTML=PJ.map(f=>'<span>📎 '+esc(f.name)+'</span>').join(""); $("mlR").hidden=!MAIN.s&&!MAIN.t; }
 $("apS").addEventListener("input",()=>{ MAIN.s=!!R&&$("apS").value!==objet(); $("mlR").hidden=!MAIN.s&&!MAIN.t; });
@@ -525,7 +528,7 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
         await gx("POST",LISTES+encodeURIComponent("Journal dossiers")+"/items",await token(["Sites.ReadWrite.All"],false),{fields:{Title:(TQ?"SUPPRIMER TEST ":"")+[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),DossierID:D.dossier&&+D.dossier.id||0,Etape:"OBS",Libelle:"Obsèques : scellés demandés à la mairie",Etat:"Fait",Par:par,Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(e){ console.warn("journal scellés",e); } }
       try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
-      R=null; REL=null; PJ=[]; OUI={}; GARDE={}; MAIN.s=MAIN.t=false; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); document.querySelectorAll("#dem button").forEach(b=>b.classList.remove("on")); dessinerChamps(); dessinerPj();
+      R=null; REL=null; PJ=[]; OUI={}; GARDE={}; MAIN.s=MAIN.t=false; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); DEM_TOUT=false; dessinerChamps(); dessinerPj();
       dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
@@ -743,13 +746,18 @@ maj(); charger(false);
 window.addEventListener("load",()=>setTimeout(maj,60));   /* 22/12 : la barre du bas arrive après : son bouton dit « Envoyer quand même » s'il manque un papier */
 </script>
 <script src="lib/dossier-barre.js"></script><script src="lib/deja-rempli.js"></script>
-<script src="lib/qui.js"></script><script src="lib/journal.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/navigation.js"></script>
+<script src="lib/qui.js"></script><script src="lib/journal.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/navigation.js"></script><script src="lib/essentiel.js"></script>
 <script>/* 20/12 22 h 51 (règle de navigation unique, registre §11) : rien n'est perdu si on quitte ; Annuler · Enregistrer · Envoyer en bas ;
    « Envoyer à la mairie » envoie le mail affiché (22/12 : il est sous les yeux), puis « ✅ C'est fait » et la page du défunt. */
 PFNAV.page({page:"mairie",titre:"Écrire à la mairie",lien:"mairie.html",nom:()=>[D.prenom,D.nom].filter(Boolean).join(" ").trim(),
   etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
     if(e.r&&!R){ const b=document.querySelector('#dem [data-d="'+e.r+'"]'); if(b){ b.click(); n++; } } return n; }},
-  envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",bouton:"bVoir",manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
+  envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
+PFESS.cartes([
+ {el:$("cDef"),titre:"Le défunt",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
+ {el:$("cMai"),titre:"La mairie",clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
+ {el:$("cDem"),titre:"La demande",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
+ {el:$("cPj"),titre:"Les pièces jointes",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP}]);
 </script>
 </body>
 </html>
