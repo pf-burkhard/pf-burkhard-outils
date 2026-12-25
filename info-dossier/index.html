@@ -389,6 +389,7 @@ function render(focus){ trAuto(); if(PAGE){ rendPage(); return; }
   if(cur<5) h+=`<div class="nav">${cur>0?`<button type="button" class="back" data-go="${cur-1}">← Retour</button>`:"<span></span>"}<button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
   else h+=`<div class="nav"><button type="button" class="back" data-go="${cur-1}">← Retour</button><span></span></div>`;
   $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5); renderFiche(); bind();
+  document.dispatchEvent(new Event("pfnav-maj"));   // 25/12/2026 : la fiche relue remplit la page sans toucher ; la barre du bas suit (elle disait encore « Il manque » quand tout était là)
   if(focus){ const e=document.querySelector(`[data-k="${focus}"]`); if(e&&e.tagName!=="BUTTON"){ e.focus(); const v=e.value; e.value=""; e.value=v; } }
 }
 function renderFiche(){ if(PAGE){ const e=$("pgE"); if(e){ e.innerHTML=pageEtat(problems()); pageLien(); } return; }
