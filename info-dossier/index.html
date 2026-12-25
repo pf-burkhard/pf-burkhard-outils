@@ -403,7 +403,8 @@ function render(focus){ trAuto(); if(PAGE){ rendPage(); return; }
     :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc("Page de "+nomR)}</a>`:"";
   h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
   if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
-  $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind(); if(window.PFBARRE&&PFBARRE.maj) PFBARRE.maj();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire ; la barre suit la fiche relue (elle disait encore « Il manque » quand tout était là) */
+  $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire */
+  document.dispatchEvent(new Event("pfnav-maj"));   // 25/12/2026 : la fiche relue remplit la page sans toucher ; la barre du bas suit (elle disait encore « Il manque » quand tout était là)
   if(focus){ const e=document.querySelector(`[data-k="${focus}"]`); if(e&&e.tagName!=="BUTTON"){ e.focus(); const v=e.value; e.value=""; e.value=v; } }
 }
 function renderFiche(){ if(PAGE){ const e=$("pgE"); if(e){ e.innerHTML=pageEtat(problems()); pageLien(); } return; }
