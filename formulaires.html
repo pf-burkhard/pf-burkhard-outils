@@ -84,7 +84,7 @@ var PFBG=(function(){/* PFENVOI v2 */
 body{background:#f5f5f7}
 header{position:sticky;top:0;background:rgba(245,245,247,.92);backdrop-filter:blur(12px);border:0;padding:24px 40px 14px;align-items:flex-end}
 header h1{font-size:34px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f;line-height:1.1}
-header h1::after{content:"Choisissez le défunt puis le bon : tout ce qui est connu se remplit tout seul.";display:block;font-size:15px;font-weight:400;letter-spacing:0;color:#86868b;margin-top:6px}
+header h1::after{display:none;font-size:15px;font-weight:400;letter-spacing:0;color:#86868b;margin-top:6px}
 .btn.go{background:#0071e3;border-color:#0071e3;border-radius:12px;font-size:16px;padding:12px 22px}
 .btn.y{border-radius:12px}
 .btn:disabled{opacity:.45;cursor:default}#bPrint{color:#0071e3;border-color:#cfe3fb}
@@ -142,7 +142,7 @@ let pdfjs,viewerMod,viewer,doc=null,cur=null,fobj={},bytesName="";
 // préremplissage : #pre=<base64url JSON {f:"sta",nom:"",prenom:""}> (reste dans le navigateur) ou ?defunt=Prénom NOM
 const PRE=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("pre");if(h){const s=h.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(s))))}}catch(_){}const d=new URLSearchParams(location.search).get("defunt");if(d){const p=d.trim().split(/\s+/);const up=p.filter(x=>x===x.toUpperCase()&&/\p{L}/u.test(x));return{nom:up.join(" ")||p.slice(-1).join(" "),prenom:p.filter(x=>!up.includes(x)).join(" ")}}return{}})();
 // liste
-(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"Bons crématorium","Chambres funéraires":"Chambres funéraires","Marbrerie":"Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – Pompes Funèbres BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}if(!GG||GG==="Marbrerie")h+=`<a class="tile" href="keskastel.html" style="text-decoration:none;color:inherit"><span class="e">🪨</span><span><b>Keskastel</b><small>Bon de travaux</small></span></a>`;$("list").innerHTML=h})();
+(function(){const GG={crema:"Crématoriums",cf:"Chambres funéraires",marb:"Marbrerie"}[new URLSearchParams(location.search).get("g")];if(GG){const t={"Crématoriums":"Bons crématorium","Chambres funéraires":"Chambres funéraires","Marbrerie":"Marbrerie"}[GG];document.querySelector("header h1").textContent=t;document.title=t+" – Pompes Funèbres BURKHARD"}let h="",g="";for(const f of FORMS.filter(x=>!GG||x.g===GG)){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}" title="${f.type}"><span class="e">${f.e}</span><span><b>${f.short}</b></span></button>`}if(!GG||GG==="Marbrerie")h+=`<a class="tile" href="keskastel.html" style="text-decoration:none;color:inherit"><span class="e">🪨</span><span><b>Keskastel</b><small>Bon de travaux</small></span></a>`;$("list").innerHTML=h})();
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)open(b.dataset.f)});
 // ?f=sta|sbr|pam… : ouvre directement le bon (fenêtre « Envoyer… » de l'appli)
 window.addEventListener("load",()=>{const q=new URLSearchParams(location.search),f=q.get("f");if(f&&FORMS.some(x=>x.id===f))return open(f);
@@ -157,7 +157,7 @@ const CFGPATH="1 - OBSÈQUES/Outils – destinataires (ne pas toucher).json";let
 async function dest(f){if(f.to!=="cfg")return f.to;if(!DEST){try{const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+CFGPATH.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+await token()}});DEST=r.ok?await r.json():null}catch(_){DEST=null}}return (DEST&&DEST[f.id])||""}
 const showTo=f=>{$("info").innerHTML=(PFBG.test?`<span><span class="k">À :</span> <b>🧪 ${PFBG.test}</b> (mode test : rien ne part chez ${f.dest})</span>`:`<span><span class="k">À :</span> <b>${f.dest}</b> · ${f.to==="cfg"?(f.toR||"adresse chargée après connexion"):f.to}</span>`)+`<span><span class="k">Depuis :</span> contact@pf-burkhard.fr</span><span class="k">PDF joint automatiquement</span>`};
 async function token(){const a=PFBG.acc();if(!a)throw new Error("login");return (await PFBG.tok(["Files.ReadWrite"],a)).accessToken}
-function who(){const a=PFBG.ready&&PFBG.acc();$("who").textContent=a?"✅ "+a.username:"";$("bLogin").hidden=true;$("cnx").hidden=!!a;$("cnx").style.display=a?"none":"flex";$("bPrint").hidden=!a;$("bSend").hidden=!a;return a}
+function who(){const a=PFBG.ready&&PFBG.acc();$("who").textContent="";$("bLogin").hidden=true;$("cnx").hidden=!!a;$("cnx").style.display=a?"none":"flex";$("bPrint").hidden=!a;$("bSend").hidden=!a;return a}
 $("bCnx").onclick=()=>$("bLogin").onclick();
 $("bLogin").onclick=()=>PFBG.login(t=>{say(t.replace(/Recliquez.*$/,"Choisissez votre bon."));who();if(cur)open(cur.id)});
 async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===id));

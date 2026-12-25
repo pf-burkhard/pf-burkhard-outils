@@ -108,7 +108,7 @@ body>#pfdNav{max-width:1080px;margin:0 auto}
 <body>
 <div class="wrap">
 <header class="top">
-  <div><small>Pompes Funèbres BURKHARD</small><h1>Scans à ranger</h1></div><!-- 21/12 (l'agence, chasse aux mots) -->
+  <div><small class="pfEye">Pompes Funèbres BURKHARD</small><h1>Scans à ranger</h1></div><!-- 21/12 (l'agence, chasse aux mots) -->
   <div class="conn"><span id="who"></span><button class="b" id="bLogin" hidden>🔑 Se connecter à contact@</button></div>
 </header>
 <div id="essai" hidden></div>
@@ -262,6 +262,9 @@ function dessiner(){
   const ORD=SCANS.map((s,i)=>[s,i]).sort((a,b)=>groupe(a[0])-groupe(b[0])||a[1]-b[1]), multi=new Set(ORD.map(x=>groupe(x[0]))).size>1; let avant=-1;
   box.innerHTML=ORD.map(([s,i])=>{ const e=E[k(s)], gp=groupe(s), h=(multi||gp===1)&&gp!==avant?'<h2 class="gr">'+TITRES[gp]+'</h2>':""; avant=gp; return h+carte(s,i,e,pretD(e)); }).join("");
   lot(); apercus(); }
+/* 25/12/2026 : un seul scan ouvert à la fois ; les autres attendent en une ligne « Compléter ». Rien de prêt : le premier s'ouvre tout seul. */
+let OUVK=""; const attend=s=>{ const e=E[k(s)]||{}; return !e.fait&&!(e.lu&&e.d&&!e.ouvert); };
+function OUV(){ let i=SCANS.findIndex(s=>k(s)===OUVK&&attend(s)); if(i<0&&!LECT&&!SCANS.some(s=>{ const e=E[k(s)]||{}; return !e.fait&&!attend(s); })) i=SCANS.findIndex(attend); return i; }
 function carte(s,i,e,pretL){
     if(e.fait) return '<section class="scan ok" data-i="'+i+'"><div class="pv" data-z="'+i+'">'+(s.demo?papier(s):'<span>PDF</span>')+'</div><div class="okl">'
       +(e.fait==="non"?'<b>Mis de côté : pas à garder</b><span>'+(s.src==="od"?"Gardé dans le OneDrive, dossier « Scans › Pas à garder ».":"Le mail reste dans Outlook (dossier SCAN).")+'</span>'+(defaisable(s)?'<div><button class="lien" data-a="defaire">↩ Annuler</button></div>':"")
@@ -272,6 +275,8 @@ function carte(s,i,e,pretL){
       +'</div></section>';
     if(pretL) return '<section class="scan pret'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><input type="checkbox" data-a="coche" aria-label="Ranger ce scan"'+(CHK.has(k(s))?" checked":"")+'><div class="pv" data-z="'+i+'" title="Agrandir">'+(s.demo?papier(s):'<span>…</span>')+'</div>'
       +'<div class="prT"><b>'+esc(e.type||e.autre||"Scan")+'</b><span>'+esc(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'</span>'+'</div><button class="b" data-a="ouvrir">Changer</button></section>';
+    if(i!==OUV()) return '<section class="scan pret'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><input type="checkbox" data-a="coche" aria-label="Cocher ce scan"'+(CHK.has(k(s))?" checked":"")+'><div class="pv" data-z="'+i+'" title="Agrandir">'+(s.demo?papier(s):'<span>…</span>')+'</div>'
+      +'<div class="prT"><b>'+esc(e.type||e.autre||"Scan")+'</b><span>'+(e.d?esc(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase()):"Scanné "+quand(s.recu))+'</span></div><button class="b" data-a="ouvrir">Compléter</button></section>';
     const pret=!!e.d;
     return '<section class="scan'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><div class="pv" data-z="'+i+'" title="Agrandir"><label class="coche" data-a="cocheL"><input type="checkbox" data-a="coche"'+(CHK.has(k(s))?" checked":"")+'>Cocher</label>'+(s.demo?papier(s):'<span>Chargement…</span>')+'<span class="loupe">🔍 Agrandir</span></div><div>'
       +'<p class="qd">Scanné <b>'+quand(s.recu)+'</b>'+(s.nb?" · "+s.nb+" page"+(s.nb>1?"s":""):"")+'</p>'
@@ -348,7 +353,7 @@ $("liste").addEventListener("click",async ev=>{ const b=ev.target.closest("[data
   if(b.dataset.a==="cocheL") return;
   if(b.dataset.z!=null&&!b.dataset.a){ return zoom(s); }
   const a=b.dataset.a;
-  if(a==="ouvrir"){ e.ouvert=true; e.main=true; CHK.delete(k(s)); return dessiner(); }
+  if(a==="ouvrir"){ OUVK=k(s); e.ouvert=true; e.main=true; CHK.delete(k(s)); return dessiner(); }
   if(a==="defaire"){ b.disabled=true; return defaire([s]); }
   if(a==="rec") return choisir(s,RECENTS[+b.dataset.j]);
   if(a==="pick") return choisir(s,{nom:b.dataset.n,prenom:b.dataset.p});

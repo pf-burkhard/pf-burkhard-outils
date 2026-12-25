@@ -402,16 +402,15 @@ function render(focus){ trAuto(); if(PAGE){ rendPage(); return; }
     /* 21/12 23 h 06 : 🏠 et le « ‹ » du lieu d'où l'on vient sont tout en haut (lib/partout.js) ; ici, seulement un brouillon repris sans adresse */
     :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc("Page de "+nomR)}</a>`:"";
   h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
-  if(cur<5) h+=`<div class="nav">${cur>0?`<button type="button" class="back" data-go="${cur-1}">← Retour</button>`:"<span></span>"}<button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
-  else h+=`<div class="nav"><button type="button" class="back" data-go="${cur-1}">← Retour</button><span></span></div>`;
-  $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5); renderFiche(); bind();
+  if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
+  $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind(); if(window.PFBARRE&&PFBARRE.maj) PFBARRE.maj();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire ; la barre suit la fiche relue (elle disait encore « Il manque » quand tout était là) */
   if(focus){ const e=document.querySelector(`[data-k="${focus}"]`); if(e&&e.tagName!=="BUTTON"){ e.focus(); const v=e.value; e.value=""; e.value=v; } }
 }
 function renderFiche(){ if(PAGE){ const e=$("pgE"); if(e){ e.innerHTML=pageEtat(problems()); pageLien(); } return; }
-  const R=(k,v)=>`<div class="k">${k}</div><div class="v">${v?esc(v):'<span class="m">à remplir</span>'}</div>`;
+  const R=(k,v)=>!v?"":`<div class="k">${k}</div><div class="v">${esc(v)}</div>`;
   const id=[d.civ,d.nom].filter(Boolean).join(" ")+(d.nee?` née ${d.nee}`:"")+(d.naiss?` · né${d.civ==="Madame"?"e":""} le ${d.naiss}`:"")+(d.deces?` · décédé${d.civ==="Madame"?"e":""} le ${d.deces}`:"");
   const meb=[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente"+(d.famA?" ("+d.famA+")":""):d.pf==="Non"?"sans la famille":"",d.habits&&"habits "+d.habits.toLowerCase(),d.pap==="Non"?"pas de papiers":d.pap&&"papiers "+d.pap.toLowerCase(),d.tr==="Non"?"pas de réintégration":d.tr&&"puis "+d.tr,d.soins==="Oui"&&"soins",d.habil==="Oui"&&"habillage",d.options.join(", ")].filter(Boolean).join(" · ");
-  $("fiche").innerHTML=`<h2 style="font-size:20px;margin:0 0 6px">📋 La fiche se remplit en direct</h2>
+  $("fiche").innerHTML=`<h2 style="font-size:20px;margin:0 0 6px">📋 Déjà rempli</h2>
    ${R("Défunt",id)}${d.fam||d.famTel?R("Famille",[d.fam,d.famTel].filter(Boolean).join(" · ")):""}${R("Repos",reposTxt())}${R("Mise en bière",meb)}
    ${R("Cérémonie",d.cer?STEPS[3].sum():"")}${R("Ensuite",d.type?STEPS[4].sum():"")}${d.notes?R("Notes",d.notes):""}
    ${cur<5?``:""}`;

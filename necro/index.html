@@ -687,6 +687,7 @@ function paperRead(o){ const S=x=>strip(String(x)).replace(/\[([^\]]+)\]/g,'<spa
   <div class="news nohl">${o.photo?`<div class="rph">${photoURL?`<img src="${photoURL}" alt="">`:"📷<br>photo à déposer"}</div>`:""}
   <p class="who">${hl(o.who)}</p>${o.paras.map(p=>`<p>${hl(p)}</p>`).join("")}${o.cond?`<p class="cond">${o.cond}</p>`:""}<div class="clear"></div>
   <div class="obs"><div class="t">▶ Les obsèques · hors nécro</div><p>${hl(o.obsBloc)}</p></div></div>`; }
+let FIXR=false;   /* 25/12/2026 : la liste de ce qui manque se déplie ; la barre du bas dit déjà le principal */
 function renderSide(){
   const {o,C}=state(), sc=score(C,d);
   if(MODE==="mort"){ $("paper").innerHTML=PFMORT.apercu(); PFMORT.brancherApercu($("paper")); }
@@ -697,10 +698,10 @@ function renderSide(){
   if($("reader").classList.contains("on")) $("readerPaper").innerHTML=paperRead(o);
   const W=C.filter(c=>!/champs à remplir|À remplir/.test(c.m)); const MS=C.filter(c=>/champs à remplir|À remplir/.test(c.m));
   $("fixBox").innerHTML=W.length?`<div class="blk" style="background:#fffbeb;border-color:#fcd34d"><h3>⚠️ À vérifier avant d'envoyer (${W.length})</h3>${W.map(c=>`<div class="issue ${acked(c)?"warn":c.t}" style="cursor:pointer" data-fix="${stepOf(c.f[0])}">${c.t==="err"?(acked(c)?"☑️":"🔴"):"🟠"} ${esc(c.m)} →</div>${c.t==="err"&&!isMiss(c)?`<label class="cb" style="margin:4px 0 8px 12px;font-size:14px"><input type="checkbox" data-ack="${esc(c.m)}" ${acked(c)?"checked":""}> 👁️ Vu : on garde quand même</label>`:""}`).join("")}${blocking(C).length?`<p class="kbd" style="margin:8px 0 0">🔴 bloque l'envoi : corrigez, ou cochez « Vu : on garde quand même ».</p>`:""}</div>`:(MS.length?"":`<div class="blk done"><h3>🟢 Rien à corriger</h3></div>`);
-  if(MS.length) $("fixBox").innerHTML=`<div class="blk" style="background:#eff6ff;border-color:#93c5fd"><h3>✍️ Il reste à remplir</h3>${MS[0].f.map(k=>`<div class="issue warn" style="cursor:pointer" data-fixk="${k}">✍️ ${esc((MISSLAB[k]||k))} →</div>`).join("")}</div>`+$("fixBox").innerHTML;
+  if(MS.length) $("fixBox").innerHTML=`<details class="repli" id="fixR"${FIXR?" open":""} style="margin:0 0 12px"><summary>Il reste ${MS[0].f.length} case${MS[0].f.length>1?"s":""} à remplir</summary>${MS[0].f.map(k=>`<div class="issue warn" style="cursor:pointer" data-fixk="${k}">✍️ ${esc((MISSLAB[k]||k))} →</div>`).join("")}</details>`+$("fixBox").innerHTML; const fR=$("fixR"); if(fR) fR.ontoggle=()=>{ FIXR=fR.open; };
   $("fixBox").querySelectorAll("[data-fix]").forEach(x=>x.onclick=()=>goStep(+x.dataset.fix)); $("fixBox").querySelectorAll("[data-fixk]").forEach(x=>x.onclick=()=>goField(x.dataset.fixk)); $("fixBox").querySelectorAll("[data-ack]").forEach(x=>x.onchange=()=>{ d.ack=d.ack||{}; if(x.checked) d.ack[x.dataset.ack]=true; else delete d.ack[x.dataset.ack]; save(); renderStep(); });
   liveIssues(C);
-  if(MODE==="avis"||MODE==="mort") $("score").textContent=""; else $("score").textContent=`${sc===100?"🥇":sc>=85?"🥈":sc>=70?"🥉":"🎯"} ${sc}/100`;
+  $("score").textContent="";   /* 25/12/2026 : la note sur 100 ne disait pas quoi faire */
   const bad=new Set(blocking(C).flatMap(c=>c.f).map(stepOf));
   const isDone=(s,i)=>s.ok()&&(seen.has(i)||s.keys.some(k=>d[k]&&d[k]!=="A"&&d[k]!=="auto"&&d[k]!=="0"&&d[k]!=="Madame"));
   const done=STEPS.filter(isDone).length;

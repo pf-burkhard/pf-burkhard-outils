@@ -93,7 +93,7 @@ details.sold summary::-webkit-details-marker{display:none}details.sold summary s
 body.remise #pfRetour{display:none!important}
 @media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body>*{display:none!important}body>#recu{display:block!important;color:#000;font:12.5pt/1.45 Arial,sans-serif}
  #recu .ex{color:#000;height:132mm;padding:6mm 2mm;box-sizing:border-box;overflow:hidden}#recu .ex+.ex{border-top:1px dashed #000}#recu h2{margin:6mm 0 4mm;font-size:21pt}#recu .so{font-size:26pt;font-weight:700;margin:3mm 0}#recu p{margin:1.5mm 0}#recu .tt{display:flex;justify-content:space-between;font-size:10.5pt}#recu .sg{display:flex;gap:10mm;margin-top:8mm}#recu .sg div{flex:1;border:1px solid #000;border-radius:2mm;height:24mm;padding:2mm 3mm;font-size:10.5pt}}
-@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:24px}#zA .row{flex-wrap:wrap;gap:6px 10px;position:relative;padding-right:40px}#zA .rn{flex:1 1 100%}#zA .row em{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.aco{padding:16px}.aco .act .btn{flex:1 1 100%}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:24px}#zA .row,#zD .row{flex-wrap:wrap;gap:6px 10px;position:relative;padding-right:40px}#zA .rn,#zD .rn{flex:1 1 100%}#zA .row em,#zD .row em{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.aco{padding:16px}.aco .act .btn{flex:1 1 100%}}
 [hidden]{display:none!important}.encSt.ok{margin:0;padding:4px 10px;font-size:13px}
 @media(max-width:700px){.banque{padding:18px}.banque .btn,.fin .btn{flex:1 1 100%}.cli{padding:12px 14px;gap:12px}.etp{padding:16px;gap:12px}.cli{position:relative;padding-bottom:8px!important;align-items:flex-start}.cli input[type=checkbox]{margin-top:2px}.cli .cr{position:absolute;right:12px;top:30px}.cli{min-height:78px}.cli label{padding-right:0}.cli small{padding-right:14px}.corr{padding:4px 14px 16px}.bil{padding:4px 14px 16px;grid-template-columns:1fr 1fr}.fin{padding:12px 16px;gap:8px;margin:14px -4px 0}.fin b{font-size:22px}.etp .act .btn{flex:1 1 100%}}
 @media(max-width:700px){main{padding:12px 14px 44px}h1{font-size:30px}.row{padding:14px 16px}.lig{padding:12px 16px;flex-wrap:wrap}.tot,.form{padding:16px}.debs{padding:2px 16px 4px}.big{font-size:30px}}
@@ -115,14 +115,14 @@ body.remise #pfRetour{display:none!important}
  <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
  <div class="deuxC"><div>
  <div id="zB"></div>
- <div class="kpis" id="kpis"></div>
  <div id="zJ"></div>
  <div id="zN"></div>
  </div><div>
- <h2>⏳ Au coffre</h2>
+ <h2 id="hG">⏳ Au coffre</h2>
  <div class="card list" id="zG"></div>
- <h2>Dossiers</h2>
- <div class="card list" id="zA"></div>
+ <h2 id="hD">Débours à trancher</h2>
+ <div class="card list" id="zD"></div>
+ <details class="repli" id="dA"><summary>Les autres dossiers <span id="nA"></span></summary><div class="card list" id="zA" style="margin-top:10px"></div></details>
  <div id="zR"></div>
  </div></div>
 </section>
@@ -246,13 +246,13 @@ function banque(){ const l=R.plateau(L), t=R.resume(l), rs=R.remises(L), at=rs.f
   if(rt.length) $("zR").innerHTML+=`<details class="sold"><summary>Retirés ou corrigés <span>${rt.length}</span></summary><div class="card list">${rt.map(([x,e,t])=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(moyen(e.mode))} · ${esc(t)}</span></span><b style="white-space:nowrap">${eur(e.montant)}</b><em aria-hidden="true">›</em></a>`).join("")}</div></details>`; }
 function liste(){ banque(); const A=L.filter(x=>x.enc.length||x.deb.length).map(x=>({x,s:E.etat(x)})), G=[], J=[], N=[], I=[];
   A.forEach(a=>{ a.s.gardes.forEach(e=>G.push({x:a.x,e})); a.s.arrives.forEach(e=>J.push({x:a.x,e})); a.s.impayes.forEach(e=>I.push({x:a.x,e})); a.s.noter.forEach(e=>{ if(!e.numRemise) N.push({x:a.x,e}); }); });   // les lignes d'une remise se notent dans la remise
-  const ouv=A.reduce((t,a)=>t+a.s.ouverts.length,0), k=(n,t,o)=>`<div class="kpi${o&&n?" o":""}"><b>${n}</b><span>${t}</span></div>`;
-  $("kpis").innerHTML=k(J.length,"🔔 À trancher",1)+k(N.length,"À noter dans AVA",1)+k(G.length,"🔒 Au coffre")+k(ouv,"🧾 Débours à trancher");
+  /* 25/12/2026 : plus de compteurs, chaque liste juste en dessous disait déjà la même chose ; une liste vide ne s'affiche pas */
   const bloc=(t,l)=>l.length?`<h2>${t}</h2><div class="card list">${l.map(({x,e})=>acompte(x,e,true)).join("")}</div>`:"";
   $("zJ").innerHTML=bloc("Chèques revenus impayés",I)+bloc("🔔 À trancher",J); $("zN").innerHTML=bloc("À noter dans AVA",N);
   $("zG").innerHTML=G.length?G.sort((a,b)=>E.echeance(a.e)<E.echeance(b.e)?-1:1).map(({x,e})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(quand(e))}</span></span><b style="white-space:nowrap">${eur(e.montant)}</b><em aria-hidden="true">›</em></a>`).join(""):`<div class="vide">Aucun chèque au coffre.</div>`;
-  $("zA").innerHTML=A.length?A.map(({x,s})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(x.agence||"Agence ?")} · ${esc(E.resume(x,s))}</span></span>${E.pastille(s)}<em aria-hidden="true">›</em></a>`).join("")
-   :`<div class="vide">Rien de noté pour l'instant : touchez « ＋ Chèque ou espèces ».</div>`;
+  const lig=({x,s})=>`<a class="row" href="${lienD(x)}"><span class="rn"><b>${esc(x.nom)}</b><span>${esc(x.agence||"Agence ?")} · ${esc(E.resume(x,s))}</span></span>${E.pastille(s)}<em aria-hidden="true">›</em></a>`, DB=A.filter(a=>a.s.ouverts.length), AU=A.filter(a=>!a.s.ouverts.length);
+  $("hG").hidden=$("zG").hidden=!G.length; $("hD").hidden=$("zD").hidden=!DB.length; $("zD").innerHTML=DB.map(lig).join("");
+  $("dA").hidden=A.length>0&&!AU.length; $("nA").textContent=AU.length||""; $("zA").innerHTML=AU.map(lig).join("")||`<div class="vide">Rien de noté pour l'instant : touchez « ＋ Chèque ou espèces ».</div>`; if(!A.length) $("dA").open=true;
   gestes($("vA"),(r,mot)=>{ liste(); alerteListe(r.ok?"":r.msg); direListe(r.ok?mot+(r.msg||""):""); }); }
 function direListe(t){ $("zOk").textContent=t||""; $("zOk").hidden=!t; }
 

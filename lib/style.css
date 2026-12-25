@@ -87,3 +87,15 @@
   a.home span[aria-hidden],a.pfdHome span[aria-hidden]{font-size:19px}
   #pfdBan a.pfdHome b{display:inline!important}
 }
+
+/* 25/12/2026 (l'agence : « tout ce qui n'a pas lieu d'être au premier visuel ») : ce qui sert parfois tient en une ligne à toucher */
+details.repli{margin:14px 0 0}
+details.repli>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 20px;border-radius:18px;background:#fff;font-size:18px;font-weight:650;color:#1d2b4a;cursor:pointer;list-style:none}
+details.repli>summary::-webkit-details-marker{display:none}
+details.repli>summary>span{font-weight:500;color:#5b6b85}
+details.repli>summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border:solid #0071e3;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+details.repli[open]>summary::after{transform:rotate(225deg)}
+details.repli>summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){details.repli>summary::after{transition:none}}
+/* le nom de l'entreprise se lit à l'accueil, dans les mails et sur le papier ; pas au-dessus de chaque titre */
+@media screen{body:not(.pfAcc) small.pfEye,body:not(.pfAcc) main small.m:first-child{display:none!important}}

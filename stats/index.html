@@ -214,6 +214,7 @@ function compter(){
   return X; }
 
 // ===================== Dessin =====================
+let DET=false;   // 25/12/2026 : les 4 chiffres d'abord, le détail en touchant
 const RIEN="pas encore de données depuis le 15/12";
 const vide=k=>D[k]===null?"liste illisible pour l'instant":DEMO?"aucun exemple":RIEN;   // jamais « 0 » quand la liste est vide ou illisible
 const aDonnees=k=>Array.isArray(D[k])&&D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length>0;
@@ -233,7 +234,7 @@ function dessiner(){
   // 4) Familles appelées
   h+=`<div class="c"><div class="l">📞 Familles appelées</div>`+(X.appels===null?`<div class="vide">${esc(vide("journal"))}</div>`:aDonnees("journal")?`<div class="n">${X.appels}</div>`:`<div class="vide">${esc(vide("journal"))}</div>`)
     +(X.aAppeler===null?`<div class="d">« Familles à prévenir » illisible</div>`:aDonnees("familles")?(X.aAppeler?`<div class="d"><span class="o">${X.aAppeler} à appeler</span> en ce moment</div>`:`<div class="d">personne à appeler en ce moment</div>`):"")+`</div>`;
-  h+=`</div>`;
+  h+=`</div><details class="repli"${DET?" open":""} id="det"><summary>Le détail</summary>`;
   // Obsèques par semaine / par mois
   if(plOk&&X.histo.length){ const mx=Math.max(1,...X.histo.map(x=>x.n));
     h+=`<h2>Obsèques ${PER==="mois"?"par semaine (du lundi)":"par mois"}</h2><div class="card histo">`+X.histo.map(x=>`<div class="hl"><span>${esc(x.lib)}</span><div class="tr"><i style="width:${Math.round(100*x.n/mx)}%"></i></div><b>${x.futur&&!x.n?"–":x.n}</b></div>`).join("")+`</div>`; }
@@ -258,13 +259,14 @@ function dessiner(){
     +ligne("🔒","Acomptes gardés au coffre","en ce moment",ve(X.enc.coffre)))+`</div>`;
   // D'où viennent les chiffres
   const st=k=>D[k]===null?"illisible pour l'instant":aDonnees(k)?D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length+" ligne"+(D[k].filter(f=>garde(f.Title||f.Defunt||f.NumDossier)).length>1?"s lues":" lue"):"vide";
+  h+=`</details>`;
   h+=`<details class="src"><summary>ⓘ D'où viennent ces chiffres ?</summary><ul>`
     +`<li>Obsèques, crémations, agences, planning : liste « Planning » (${st("planning")}), complétée par « Dossiers » (${st("dossiers")}) et « InfoDossier » (${st("info")}).</li>`
     +`<li>Familles appelées : « Journal dossiers », lignes « Appel » (${st("journal")}). À appeler : « Familles à prévenir » (${st("familles")}).</li>`
     +`<li>En cours : « Dossiers », colonnes Urne, Gravure, Médaillon, Keskastel (${st("dossiers")}).</li>`
     +`<li>Encaissements : le nombre de lignes seulement (${st("enc")}).</li>`
     +`<li>${DEMO?"Exemples inventés : rien n'est lu.":"Rien d'avant le 15/12/2026, rien d'AVA. La page ne fait que lire : elle n'écrit rien."}</li></ul></details>`;
-  $("zone").innerHTML=h; }
+  $("zone").innerHTML=h; const dt=$("det"); if(dt) dt.ontoggle=()=>{ DET=dt.open; }; }
 
 // ===================== Démarrage =====================
 if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : rien n'est lu.</div>`;

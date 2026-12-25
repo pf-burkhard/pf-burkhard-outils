@@ -116,7 +116,7 @@ const jeton=sc=>token(true,sc);
 // ===================== Écran =====================
 /* ONG onglet · G cercueils ou capitons · M mois touché · TOUT la liste entière · L les choix (lib/cercueils.js) · D ce qui a été lu ·
    FA la famille devant nous (null : on montre sans dossier) · TR les 3 modèles côte à côte · VOULU modèle à montrer, touché dans les chiffres */
-let ONG="chiffres", G=0, M="", TOUT=false, L=[], D=null, PH={}, FA=null, TR=[], VOULU="", OCC=false;
+let ONG="chiffres", G=0, M="", TOUT=false, L=[], D=null, PH={}, FA=null, TR=[], VOULU="", OCC=false, JAM=false;
 const DESSIN=["M4 22 26 8 96 12 96 26 26 38 4 30Z","M4 22 26 8 96 12 96 26 26 38 4 30ZM10 23 28 13 90 16"];
 const photo=(a,alt)=>{ const p=PH[a], g=Math.max(0,S.groupe(a)); if(!p||p.cel) return `<span class="ph"><svg viewBox="0 0 100 46" aria-hidden="true"><path d="${DESSIN[g]||DESSIN[0]}"/></svg></span>`;
   return `<span class="ph${g===1?" cap":""}"><img src="${esc(p.u)}" alt="${esc(alt||"")}"${p.entier?' class="entier"':""} onerror="this.remove()"></span>`; };
@@ -128,10 +128,10 @@ function chiffres(){ const X=C.compter(L,G,M,NOW), c=G===0, mx=Math.max(1,...X.m
    <div class="mois${M?" fi":""}${X.mois.length>7?" long":""}">${X.mois.map(m=>`<button type="button" data-m="${m.k}" aria-pressed="${M===m.k}" aria-label="${m.nom} ${m.an} : ${m.n}"><span>${m.n}</span><i style="height:${Math.round(76*m.n/mm)}px"></i><span class="q">${MC[ML.indexOf(m.nom)]}</span></button>`).join("")}</div></div>`;
   h+=c?`<div class="card"><div class="l">Familles qui ont choisi le chêne</div><div class="n">${pc(X.chene.c,X.chene.t)} %</div>${part("Avec crémation",X.avec.c,X.avec.t)}${part("Sans crémation",X.sans.c,X.sans.t)}</div></div>`
     :`<div class="card"><div class="l">Cercueils avec un capiton choisi</div><div class="n">${pc(X.total,X.cercueils)} %</div>${part("Capiton choisi",X.total,X.cercueils)}<p class="gris">Le capiton est facultatif : on le montre, la famille décide.</p></div></div>`;
-  h+=`<h3>Modèle par modèle</h3>`+(X.modeles.length?`<div class="card li">${X.modeles.slice(0,TOUT?99:8).map(m=>`<div>${photo(m.a)}<span><b>${esc(m.a)}</b><small>${esc(C.detail(m.a))}</small><span class="bar"><i style="width:${100*m.n/mx}%"></i></span></span><em>${m.n}</em></div>`).join("")}</div>${X.modeles.length>8?`<button type="button" class="lien" data-f="tout">${TOUT?"Voir moins":X.modeles.length-8>1?"Voir les "+(X.modeles.length-8)+" autres":"Voir le dernier"}</button>`:""}`:`<div class="card"><p style="margin:0">Aucun choix noté sur cette période.</p></div>`);
+  h+=`<h3>Modèle par modèle</h3>`+(X.modeles.length?`<div class="card li">${X.modeles.slice(0,TOUT?99:3).map(m=>`<div>${photo(m.a)}<span><b>${esc(m.a)}</b><small>${esc(C.detail(m.a))}</small><span class="bar"><i style="width:${100*m.n/mx}%"></i></span></span><em>${m.n}</em></div>`).join("")}</div>${X.modeles.length>3?`<button type="button" class="lien" data-f="tout">${TOUT?"Voir moins":X.modeles.length-3>1?"Voir les "+(X.modeles.length-3)+" autres":"Voir le dernier"}</button>`:""}`:`<div class="card"><p style="margin:0">Aucun choix noté sur cette période.</p></div>`);
   /* ceux qui dorment dans la réserve d'abord */
   const E=D.store?S.etat(D.store,D.infos).art:{}, peut=D.prix?C.presentables(D.prix):[], J=c&&!M?X.jamais.filter(a=>PH[a]||peut.includes(a)).sort((a,b)=>peut.includes(b)-peut.includes(a)||((E[b]||{}).libre||0)-((E[a]||{}).libre||0)).slice(0,4):[];
-  if(J.length) h+=`<h3>Pas encore choisis : on les montre ?</h3><div class="gr">${J.map(a=>{ const n=(E[a]||{}).libre||0; return `<button type="button" class="ti" data-v="${esc(a)}">${photo(a)}<b>${esc(a)}</b><small>${esc(C.detail(a))}${n>0?" · "+n+" en réserve":""}</small>${peut.includes(a)?'<small class="a">Montrer à une famille ›</small>':""}</button>`; }).join("")}</div>`;
+  if(J.length) h+=`<details class="repli" id="rJ"${JAM?" open":""}><summary>Pas encore choisis : on les montre ?</summary><div class="gr" style="margin-top:12px">${J.map(a=>{ const n=(E[a]||{}).libre||0; return `<button type="button" class="ti" data-v="${esc(a)}">${photo(a)}<b>${esc(a)}</b><small>${esc(C.detail(a))}${n>0?" · "+n+" en réserve":""}</small>${peut.includes(a)?'<small class="a">Montrer à une famille ›</small>':""}</button>`; }).join("")}</div></details>`;
   if(!D.ventes) h+=`<p class="gris">Seulement depuis le 15 décembre 2026 : les ventes d'avant n'ont pas pu être lues.</p>`;
   $("app").innerHTML=h; }
 
@@ -155,6 +155,7 @@ function ouvrir(k){ FA=k?C.enCours(D.infos,NOW).find(f=>f.k===k)||null:null; TR=
 /* le modèle touché prend la place du plus proche en prix, jamais celle du modèle déjà choisi */
 function placer(a,garde){ const P=D.prix.art, g=garde||(FA&&TR.find(x=>memeC(x,FA.cerc))), i=TR.map((x,j)=>[x===g?1e9:Math.abs(P[x].p-P[a].p),j]).sort((x,y)=>x[0]-y[0])[0][1]; TR[i]=a; TR.sort((x,y)=>P[x].p-P[y].p); }
 
+$("app").addEventListener("toggle",e=>{ if(e.target.id==="rJ") JAM=e.target.open; },true);
 let to=0; function dire(t,annule){ document.querySelectorAll(".to").forEach(x=>x.remove()); const o=document.createElement("div"); o.className="to no-pf"; o.setAttribute("role","status"); o.innerHTML=`<span>${esc(t)}</span>${annule?'<button type="button">Annuler</button>':""}`; if(annule) o.lastChild.onclick=()=>{ o.remove(); annule(); };
   ($("fam").open?$("fam"):document.querySelector("main")).append(o); clearTimeout(to); to=setTimeout(()=>o.remove(),annule?9000:6000); }
 async function choisir(v,retour){ if(OCC||!FA) return; const f=FA, avant=f.cerc; if(memeC(v,avant)&&!retour) return; OCC=true; montrer(); let erreur="";

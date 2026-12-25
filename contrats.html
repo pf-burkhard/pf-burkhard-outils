@@ -80,7 +80,7 @@ const $=i=>document.getElementById(i), DEMO=new URLSearchParams(location.search)
 const KC="pfb_demo_contrats", AG=["Behren","Forbach"];
 let CPT=(()=>{ try{ return JSON.parse(sessionStorage.getItem(KC))||null; }catch(e){ return null; } })()||{Behren:{r:2,s:0},Forbach:{r:3,s:1}};
 let R={a:"",v:""}, NOTE=false, T=0;
-const QR=window.PFCONTRATQ||{relais:"",liste:[]}; let E=null, VUE="";   // E : l'entraînement en cours {f: file des questions, vu: réponse montrée, r: à revoir} ; VUE : la question ouverte à droite
+const QR=window.PFCONTRATQ||{relais:"",liste:[]}; let E=null, VUE="", RQ=false, RD=false;   // E : l'entraînement en cours {f: file des questions, vu: réponse montrée, r: à revoir} ; VUE : la question ouverte à droite
 const L=(t,n)=>Array.from({length:n||1},(_,i)=>`<div class="l">${i?"":`<span>${t}</span>`}<u></u></div>`).join(""), C=x=>x.map(y=>`<i class="q"></i>${y}`).join("");
 const FEUILLE=`<div class="page"><p class="ti">Mes volontés</p><p class="in">Pour mes obsèques. À remplir à la main, à garder avec mes papiers. Un proche en a une copie.</p>
 ${L("Prénom, nom, nom de naissance")}${L("Né(e) le, à")}
@@ -117,8 +117,8 @@ function dessiner(){ const A=$("app");
   cote(); }
 function cote(){ const compte=DEMO?`<div class="card"><h2>Cette semaine</h2>${R.v&&!NOTE?`<p>Noter cette visite, sans aucun nom :</p><div class="bs" style="margin-top:12px">${AG.map(a=>`<button type="button" class="bt" data-r="${a}">＋ ${a}</button>`).join("")}</div>`:""}
    <div class="ag"><span></span><span class="h">Reçues</span><span class="h">Signés</span><span></span>${AG.map(a=>`<b>${a}</b><span class="n">${CPT[a].r}</span><span class="n">${CPT[a].s}</span><button type="button" class="bt" data-s="${a}" aria-label="Un contrat signé à ${a}">＋ Signé</button>`).join("")}</div></div>`:"";
-  const aide=QR.liste.length?`<div class="card"><h2>Ce qu'on nous demande</h2>${QR.liste.map(x=>`<details class="qu" name="qr" data-q="${x.id}"${VUE===x.id?" open":""}><summary>${esc(x.question)}</summary><div><p class="rep">« ${esc(x.court)} »</p><p>${esc(x.suite)}</p></div></details>`).join("")}<p class="non">Pour aller plus loin : « ${esc(QR.relais)} »</p><button type="button" class="re" data-f="entrainer">S'entraîner, 2 minutes</button></div>`:"";
-  const dire=`<div class="card"><h2>Pour en parler simplement</h2><p class="dire">« Si vous voulez noter vos volontés, nous avons une feuille. C'est gratuit, et cela aide vos proches. »</p><p>Jamais à une famille en deuil : on attend 2 mois et 1 jour.</p></div>`;
+  const aide=QR.liste.length?`<details class="repli" id="rQ"${RQ||VUE?" open":""}><summary>Elle pose une question</summary><div class="card" style="margin-top:10px">${QR.liste.map(x=>`<details class="qu" name="qr" data-q="${x.id}"${VUE===x.id?" open":""}><summary>${esc(x.question)}</summary><div><p class="rep">« ${esc(x.court)} »</p><p>${esc(x.suite)}</p></div></details>`).join("")}<p class="non">Pour aller plus loin : « ${esc(QR.relais)} »</p><button type="button" class="re" data-f="entrainer">S'entraîner, 2 minutes</button></div></details>`:"";
+  const dire=`<details class="repli" id="rD"${RD?" open":""}><summary>Comment en parler</summary><div class="card" style="margin-top:10px"><p class="dire">« Si vous voulez noter vos volontés, nous avons une feuille. C'est gratuit, et cela aide vos proches. »</p></div></details><p style="margin:14px 20px 0"><b>Jamais à une famille en deuil</b> : on attend 2 mois et 1 jour.</p>`;
   $("cote").innerHTML=E?"":aide+dire+compte; }
 function garder(){ try{ sessionStorage.setItem(KC,JSON.stringify(CPT)); }catch(e){} }
 function dire(t,f){ const o=$("ok"); clearTimeout(T); o.innerHTML=`<span></span><button type="button">Annuler</button>`; o.firstChild.textContent=t; o.lastChild.onclick=()=>{ f(); garder(); o.hidden=true; cote(); }; o.hidden=false; T=setTimeout(()=>{ o.hidden=true; },7000); }
@@ -134,7 +134,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b
   else if(d.f==="retour"){ if(R.v) R.v=""; else R.a=""; dessiner(); titre(); }
   else if(d.f==="neuf"){ R={a:"",v:""}; NOTE=false; dessiner(); titre(); }
   else if(d.f==="imprimer") window.print(); });
-$("cote").addEventListener("toggle",e=>{ const x=e.target; if(x.dataset&&x.dataset.q){ if(x.open) VUE=x.dataset.q; else if(VUE===x.dataset.q) VUE=""; } },true);
+$("cote").addEventListener("toggle",e=>{ const x=e.target; if(x.id==="rQ") RQ=x.open; if(x.id==="rD") RD=x.open; if(x.dataset&&x.dataset.q){ if(x.open) VUE=x.dataset.q; else if(VUE===x.dataset.q) VUE=""; } },true);
 if(DEMO) $("bar").innerHTML='<div class="dm">👀 Exemples inventés : rien n\'est lu ni enregistré.</div>';
 dessiner();
 </script>
