@@ -358,7 +358,7 @@ function duree(l){
 function suiteDe(l){ if(l.type!=="Inhumation"||!l.start) return null;
   return groupe(l).find(c=>c.type==="Cérémonie"&&c.start&&memeJ(c.start,l.start)&&l.start>=c.start&&(l.start-c.start)<=3*3600e3)||null; }
 const besoin=l=>BESOIN[l.type]||0;
-const ACF="⏳ À confirmer (mairie)", aConf=l=>(l.rem||"").includes(ACF);
+const ACF="⏳ À confirmer (mairie)", ACT="⏳ À confirmer par téléphone", aConf=l=>(l.rem||"").includes(ACF)||(l.rem||"").includes(ACT), confQui=l=>(l.rem||"").includes(ACF)?"la mairie":({"Cérémonie":"l'église","Crémation":"le crématorium","Inhumation":"le cimetière"})[l.type]||"téléphone";   // 25/12 (essai) : posé d'un coup depuis la page du défunt (lib/poser-obseques.js)
 function etat(l){
   if(l.statut==="Fait") return {c:"ok",t:"✓ fait",ko:false};
   /* 16/12/2026 (besoins 5-6, choix du directeur à confirmer par l'agence) : jamais de faux vert. Une personne CHOISIE mais pas
@@ -656,9 +656,11 @@ const pastilles=l=>{ const Q=nomsDe(l); return Q.length?`<span class="ps1${l.sta
 /* le lieu ; le type en toutes lettres seulement si l'icône ne suffit pas */
 const lieuCarte=l=>{ const L=(l.lieu||"").trim(); return ["Mise en bière","Cérémonie","Crémation","Inhumation","Inhumation d'urne"].includes(l.type)?L||l.type:l.type+(L?" · "+L:""); };
 /* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt · o.type : la mission en toutes lettres (téléphone) */
+/* l'inhumation à la suite n'a pas sa carte : si c'est elle qui reste à confirmer, la carte de la cérémonie le dit */
+const aConfC=l=>aConf(l)||l.type==="Cérémonie"&&(x=>!!x&&aConf(x))(suiteDeCer(l));
 function carte(l,o){ o=o||{nom:1}; const s=suiteDeCer(l), h=sansHeure(l)?"Heure ?":hTxt(hDe(l.start)), sec=!sansHeure(l)&&AVANT(l)?"👷 Porteurs "+porH(l):!sansHeure(l)&&estCrem(l)?(avecRec(l)?"👪 Famille "+sarFam(l):"sans recueil"):"";
-  const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConf(l)?" · à confirmer par la mairie":"");
-  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?l.lieu||"":lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${ficheFaite(l)&&l.statut!=="Fait"?`<span style="color:#046b4c;font-weight:700">✓ Fiche faite</span>`:""}${o.noms?pastilles(l):""}${manqueB(l)}</div>`; }
+  const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConfC(l)?" · à confirmer par "+confQui(aConf(l)?l:suiteDeCer(l)):"");
+  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConfC(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?l.lieu||"":lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConfC(l)?`<span>⏳ à confirmer</span>`:""}${ficheFaite(l)&&l.statut!=="Fait"?`<span style="color:#046b4c;font-weight:700">✓ Fiche faite</span>`:""}${o.noms?pastilles(l):""}${manqueB(l)}</div>`; }
 const majJ=d=>JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1), parH=(a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start);
 /* 24/12/2026 : le matin et l'après-midi sont à la même hauteur pour tous les jours, et se partagent la page */
 function vueSemaine(J,vus,auj){ const parJ=J.map(d=>vus.filter(l=>memeJ(l.start,d)).sort(parH)), sansH=vus.some(sansHeure);
@@ -791,7 +793,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(l.lieu||"")}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}${l.start&&l.statut!=="Fait"?`<br><button type="button" class="chJ no-pf" data-a="rdvch">Changer le jour, l'heure ou le lieu</button>`:""}</div>
    ${changement(l,S)}
    ${NOUV===l.id?`<div class="nouv no-pf" role="status"><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`:""}
-   ${aConf(l)?`<div class="acfB"><b>⏳ À confirmer par la mairie</b>Quand la mairie a dit oui :<br><button data-a="conf">✓ Confirmé par la mairie</button></div>`:""}
+   ${[l,suite].filter(x=>x&&aConf(x)).map(x=>`<div class="acfB"><b>⏳ À confirmer par ${confQui(x)}</b>Quand c'est oui :<br><button data-a="conf" data-c="${x.id}">✓ Confirmé par ${confQui(x)}</button></div>`).join("")}
    ${estCrem(l)?`<div class="recB no-pf"><b>👪 Recueil de la famille ?</b><span>${["Oui","Non"].map(v=>`<button data-a="rec" data-v="${v}" class="${recL(l)===v?"on":""}">${v}</button>`).join("")}</span>${recL(l)?"":`<small>Pas encore dit : on compte avec recueil</small>`}</div>`:""}
    ${frise(l,1)}
    ${SMS?`<div class="sms"><b>📲 Prévenir par écrit</b>${qui.map((n,i)=>{ const t=telDe(n), pv=estPrev(l,n);
@@ -1060,7 +1062,7 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
     window.__dernierEnvoi=url; marquerPrev(l,v.dataset.n).then(()=>panneau()); return; }
   if(!a) return; const k=a.dataset.a;
   if(k==="annul"){ retirer(l).then(()=>{ NOUV=null; toast("↩︎ Annulé : "+l.title+" n'est plus au planning"); }); return; }
-  if(k==="conf"){ const r=(l.rem||"").replace(ACF,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
+  if(k==="conf"){ const l=LINES.find(x=>String(x.id)===a.dataset.c); if(!l) return; const r=(l.rem||"").replace(ACF,"").replace(ACT,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
   if(k==="rdvch"){ ouvrirRdv(l); return; }
   if(k==="revenir"){ a.disabled=true; revenir(l); return; }
   if(k==="rec"){ const r=PFRECAP.recRem(l.rem,a.dataset.v); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast(a.dataset.v==="Oui"?"👪 Recueil à "+sarFam(l):"Sans recueil : "+l.title); } }); return; }
