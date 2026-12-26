@@ -14,6 +14,7 @@ Ce oui ne couvre que la mise en service. Envoyer un vrai mail, payer, supprimer 
 
 ## Où est quoi
 HTML, CSS et JavaScript simples : ni installation, ni compilation, ni framework. GitHub Pages publie `main`. Les données sont dans Microsoft 365 (Graph, connexion MSAL dans le navigateur), jamais dans ce dépôt.
+- `vue.html` la vue d'ensemble, réservée à deux personnes : elle s'ouvre avec leur compte Microsoft (`lib/verrou.js`), jamais avec celui de l'agence. L'accueil, lui, reste le même pour toute l'équipe.
 - `index.html` accueil et « À faire aujourd'hui » · `dossier.html` page d'un défunt · `info-dossier/` saisie de départ · `planning/` · `suivi/` urnes, gravures, médaillons, marbrerie · `necro/` avis et nécrologies
 - `commander.html`, `keskastel.html`, `formulaires.html` bons · `missions/` choix de la fiche, `fiche-mission.html` la feuille · `porteurs.html` · `mairie.html` · `stock.html` · `scans.html` · `annuaire/` · `encaissements/` acomptes · `stats/`
 - `lib/` code partagé, un fichier par sujet, expliqué dans son en-tête. Cherche ici avant d'écrire une fonction.
