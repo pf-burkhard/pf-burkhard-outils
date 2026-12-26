@@ -49,12 +49,12 @@ egal("Saint-Avold trop tôt après la cérémonie", JE({ creH: "16 h 00" }, CR("
 
 /* ---------- qui est pris ---------- */
 const JEU = [M("Jean DUPONT", "Cérémonie", le(2027, 1, 7, 15), ["Sam"])];
-egal("Sam est pris : on propose une heure où toute la journée passe", (a => [/^Sam est déjà pris/.test(a.t), a.b.v])(JE({}, { autres: JEU, sel: ["Sam"], gens: ["Sam", "Alex"] }).alertes[0]), [true, "11 h 30"]);
+egal("Sam est pris : on propose une heure où toute la journée passe", (a => [/^Sam est déjà pris/.test(a.t), a.b.v])(JE({}, { autres: JEU, sel: ["Sam"], gens: ["Sam", "Alex"] }).alertes[0]), [true, "12 h 00"]);
 egal("il se voit sur les prénoms", Object.keys(JE({}, { autres: JEU, gens: ["Sam", "Alex"] }).pris), ["Sam"]);
 egal("Alex est libre : rien à dire", JE({}, { autres: JEU, sel: ["Alex"] }).alertes, []);
 egal("personne de choisi : on dit l'autre mission à la même heure", JE({}, { autres: JEU }).alertes[0].t, "À la même heure que la cérémonie : cérémonie de Jean DUPONT à 15 h.");
-egal("la mise en bière seule gêne : on ne bouge pas la cérémonie", JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 11), ["Sam"])], sel: ["Sam"] }).alertes[0].b, { l: "Plutôt 8 h 30", ch: "mebH", v: "8 h 30" });
-egal("30 minutes entre deux missions", [JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 9), ["Sam"])], sel: ["Sam"] }).alertes.length, JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 9, 15), ["Sam"])], sel: ["Sam"] }).alertes.length], [0, 1]);
+egal("la mise en bière seule gêne : on ne bouge pas la cérémonie", JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 11), ["Sam"])], sel: ["Sam"] }).alertes[0].b, { l: "Plutôt 9 h", ch: "mebH", v: "9 h 00" });
+egal("deux missions qui se suivent : pas pris ; qui se chevauchent : pris", [JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 9, 30), ["Sam"])], sel: ["Sam"] }).alertes.length, JE({}, { autres: [M("Jean DUPONT", "Mise en bière", le(2027, 1, 7, 9, 45), ["Sam"])], sel: ["Sam"] }).alertes.length], [0, 1]);
 /* chaque heure proposée tient vraiment : on la reprend, il ne reste plus d'alerte */
 let mauvais = 0, vues = 0; for (let a = 16; a < 36; a++) for (let c = 18; c < 35; c++) { const L = [M("Jean DUPONT", "Cérémonie", le(2027, 1, 7, a >> 1, a % 2 * 30), ["Sam"])], H = (c >> 1) + " h " + (c % 2 ? "30" : "00"), P = JE({ heure: H }, { autres: L, sel: ["Sam"] }), b = P.alertes[0] && P.alertes[0].b; if (!b) continue; vues++; const V = { heure: H }; V[b.ch] = b.v; const Q = JE(V, { autres: L, sel: ["Sam"] }); if (Q.bloc || Q.alertes.some(y => /pris/.test(y.t) && (b.ch === "heure" || /mise en bière/.test(y.t) ))) mauvais++; }
 egal("chaque heure proposée est vraiment libre (" + vues + " essais)", mauvais, 0);
