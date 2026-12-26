@@ -373,6 +373,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <!-- 24/12/2026 (l'agence : « qu'ils rentrent sur le dossier et qu'ensuite ils aient tout ce qu'ils ont à faire en étant guidés » ; carte « Le chemin,
       avec les 5 blocages ») : les étapes d'un côté, UNE chose à faire de l'autre, un cadenas quand il manque quelque chose. Il remplace
       « À faire maintenant », « Encore N autres » (le contrôle des obsèques, les fiches à reprendre). -->
+ <div id="dCor" hidden></div><!-- ✉️ 26/12 : une correction prévient tous ceux qui ont l'ancienne information (lib/correction.js) -->
  <div id="dChemin" hidden></div>
  <div id="dEtat" hidden></div><!-- 21/12 : la frise, où en est le défunt -->
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement si le chemin ne le demande pas déjà (lib/appels.js) -->
@@ -732,6 +733,8 @@ function demo(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n)
       {Title:"Paul MODÈLE",DossierID:14,Etape:"N0",Libelle:"Info de dossier complétée",Etat:"Info",Par:"Alix",Quand:iso(j(-2,10,15)),Origine:"Appli"},
       {Title:"Paul MODÈLE",DossierID:14,Etape:"N0",Libelle:"Récap envoyé à la famille",Etat:"Info",Par:"Alix",Quand:iso(j(-2,10,30)),Origine:"Appli"},
       {Title:"MODÈLE Paul",DossierID:0,Etape:"N2",Libelle:"Bon envoyé au crématorium de Sarrebruck",Etat:"Fait",Par:"",Quand:iso(j(-2,10,45)),Origine:"Mail contact@"},
+      /* 26/12 (« Une correction prévient tous ») : le bon parti au crématorium avec une faute dans le nom, corrigée le lendemain */
+      {Title:"Paul MODÈLE",DossierID:14,Etape:"N0",Libelle:"Nom corrigé",Motif:"Avant : Paul DUPONT",Etat:"Info",Par:"Sacha",Quand:iso(j(-1,9,15)),Origine:"Appli"},
       {Title:"Simone SPÉCIMEN",DossierID:15,Etape:"N0",Libelle:"Info de dossier complétée",Etat:"Info",Par:"Alix",Quand:iso(j(-3,9,40)),Origine:"Appli"},
       {Title:"Simone SPÉCIMEN",DossierID:15,Etape:"N0",Libelle:"Récap envoyé à la famille",Etat:"Info",Par:"Alix",Quand:iso(j(-3,10,0)),Origine:"Appli"},
       {Title:"SPÉCIMEN Simone",DossierID:0,Etape:"N2",Libelle:"Bon envoyé au crématorium de Sarrebruck",Etat:"Fait",Par:"",Quand:iso(j(-3,10,20)),Origine:"Mail contact@"},
@@ -1236,7 +1239,7 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P;
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
   if(prevu&&CI&&h&&chg){ if(d.inf){ d.inf[CI[0]]=PFHEURE.jj(q); d.inf[CI[1]]=PFHEURE.hh(q); if(DEMO) demoTenir("info",d.infId,{[CI[0]]:d.inf[CI[0]],[CI[1]]:d.inf[CI[1]]}); }
     R=await PFHEURE.apresPlanning({nom:nomDe(d),type:r.typ,avant:avant?avant.toISOString():"",apres:q.toISOString(),seulementSiVide:!avant,G,page:"Page du défunt",jeton:sc=>token(sc,true)}); }
-  const col=LIEU_ICI[r.id]; if(lieu&&col&&d.infId){ if(d.inf) d.inf[col]=lieu; try{ await infoSauver(d.infId,{[col]:lieu}); }catch(e){ console.warn("lieu dans l'Info",e); } }
+  const col=LIEU_ICI[r.id]; if(lieu&&col&&d.infId){ if(window.PFCORR&&d.inf) await PFCORR.tracer({nom:nomDe(d),dossierId:d.id||0},[{champ:PFCORR.COL[col],avant:d.inf[col],apres:lieu}],{jeton:sc=>token(sc,true)}).catch(e=>console.warn("correction",e)); if(d.inf) d.inf[col]=lieu; try{ await infoSauver(d.infId,{[col]:lieu}); }catch(e){ console.warn("lieu dans l'Info",e); } }
   return R&&R.f||null; }
 /* en exemples : ce qu'on change au Planning et dans l'Info reste le temps de la visite, d'une page à l'autre (rien n'est envoyé) */
 const DEMO_K="pfb_demo_dossier", demoTenu=()=>{ try{ return JSON.parse(sessionStorage.getItem(DEMO_K)||"{}"); }catch(e){ return {}; } };
@@ -1434,7 +1437,7 @@ function voir(){ const d=CUR; if(!d) return;
   $("sFM").textContent=/imprim/i.test($("sFM").textContent)&&/✓/.test($("sFM").textContent)?"✓ Imprimée":"";
   voirAgences(d,S,ty,sc.utile); voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
-  voirMails(d);
+  voirMails(d); voirCor(d);
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
   /* rien dans le fil : une phrase dit pourquoi, au lieu d'un vide */
   const neuf=!d.id&&!Object.keys(d.fait).length&&!Object.keys(d.cours).length&&!d.plan.length&&!d.sais&&!d.fic, lu=CONN==="ok"&&F&&!F.length&&(DEMO||PLUS.fini);
@@ -1518,6 +1521,15 @@ const MO={demo:DEMO,test:TEST,surPage:true,get defunts(){ return MO._d||[]; },jo
   contexte:x=>{ const d=DOS.find(y=>PFNOM.cle((y.prenom||"")+" "+y.nom)===x.k); if(!d) return {}; const S=sait(d); return {salut:PFMAILSFAM.salut(S.k.fam||""),mail:PFMAILSFAM.adresse(jouDe(d)),qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),
     evts:(d.plan||[]).filter(p=>/^(Crémation|Inhumation|Cérémonie|Mise en bière)$/.test(p.type)&&!p.fait&&p.quand).map(p=>({type:p.type,quand:p.quand,lieu:p.lieu||""})).sort((a,b)=>a.quand-b.quand)}; },
   change:f=>{ if(!MLS||!MLS.d) return; MLS={...MLS,...PFMAILS.tri(PFMAILS.rejuger(MO),MLS.d)}; mailsListe(); const n=MLS.siens.find(x=>x.c===f.c); if($("pLu").open){ if(!n) $("pLu").close(); else if(n.dos&&!(MLS.vu&&MLS.vu.k===n.dos.k&&MLS.vu.a===n.attend)) mailOuvrir(n); } }};
+/* 26/12/2026 (l'agence, « Une correction prévient tous ») : qui a encore l'ancienne information ; à l'ancien nom, ses mails sont cherchés à part */
+let CORM={k:"",vus:{},L:[]};
+function voirCor(d){ const el=$("dCor"); if(!window.PFCORR||!PLUS.jou||!PLUS.fini){ el.hidden=true; return; } const k=PFNOM.cle(nomDe(d)), S=sait(d), m=MLS&&MLS.k===k?MLS:null, J=jouDe(d); if(CORM.k!==k) CORM={k,vus:{},L:[]};
+  if(m&&m.etat==="ok") PFCORR.corrections(J,nomDe(d)).filter(c=>c.c==="nom"&&!CORM.vus[c.avant]).forEach(async c=>{ const M=CORM; M.vus[c.avant]=1; const p=c.avant.split(" "), N=p.filter(w=>w.length>1&&w===w.toUpperCase()).join(" ")||p.at(-1), P=p.filter(w=>!N.split(" ").includes(w)).join(" "), a={...m.d,k:PFNOM.cle(c.avant),prenom:P,nom:N};
+    try{ const r=await PFMAILS.duDefunt(a,{demo:DEMO,test:TEST,defunts:(MO._d||[]).filter(x=>x.k!==k).concat(a),jou:()=>PLUS.jou||[],jeton:s=>token(s,false)}); M.L=M.L.concat(r.siens); if(CUR===d&&CORM===M) voirCor(d); }catch(e){ console.warn("mails à l'ancien nom",e); } });
+  PFCORR.carte(el,{nom:nomDe(d),civ:civDe(d),dossierId:d.id||0,jou:J,mails:(m&&m.siens||[]).concat(CORM.L),mailsEtat:m?m.etat:"lit",plan:(d.plan||[]).filter(p=>!/annul/i.test(p.statut||"")).map(p=>({type:p.type,quand:p.quand,avecH:!!p.quand&&!!(p.quand.getHours()||p.quand.getMinutes()),lieu:p.lieu||S.k.crema||"",fait:p.fait})),
+    liens:{famille:vers("info-dossier/",[["id",d.id||""],["recap","1"]]),journal:$("tNec").href+"&corriger=1",prestim:vers("porteurs.html")},demo:DEMO,test:TEST,jeton:s=>token(s,true),toast:scToast,apres:relireJou,
+    frais:async()=>{ const t=await token(SC_SITES,false), L=(await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Preuve,Par,Quand,Origine)&$top=999",t)).map(it=>({...it.fields,_id:it.id})); PLUS.jou=L; return jouDe(d); },
+    annuaire:async r=>{ if(DEMO||!/^(mairie|crema)$/.test(r.s)||!r.p) return ""; const t=await token(SC_SITES,false), n=norm(r.p), L=(await tout(G+"Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Mail)&$top=999",t)).map(i=>i.fields||{}).filter(f=>f.Mail&&(r.s==="mairie"?/mairie/i:/cr[ée]mat/i).test(f.TypeLieu||f.Title||"")&&norm(f.Commune)===n); return L.length===1?String(L[0].Mail).split(/[;,\s]+/)[0]:""; }}); }
 function voirMails(d){ if(!window.PFMAILS||CONN!=="ok"||!PLUS.fini) return; const k=PFNOM.cle((d.prenom||"")+" "+d.nom); if(MLS&&MLS.k===k) return;
   MO._d=DOS.filter(x=>x.nom).map(x=>{ const m=PFMAILSFAM.adresse(x===d?jouDe(x):[]); return {k:PFNOM.cle((x.prenom||"")+" "+x.nom),id:x.id||0,prenom:x.prenom||"",nom:x.nom,nee:x.nee||"",dd:x.dd||"",mails:m?[m.toLowerCase()]:[]}; });
   { const P={}; (PLUS.jou||[]).forEach(f=>{ if(/(^|;)\s*mail=/.test(f.Motif||"")){ const c=PFNOM.cle(f.Title); (P[c]=P[c]||[]).push(f); } }); MO._d.forEach(x=>{ if(!x.mails.length&&P[x.k]){ const m=PFMAILSFAM.adresse(P[x.k]); if(m) x.mails=[m.toLowerCase()]; } }); }
@@ -1525,7 +1537,7 @@ function voirMails(d){ if(!window.PFMAILS||CONN!=="ok"||!PLUS.fini) return; cons
 async function mailsLire(k,clic){ const moi=MLS={k,etat:"lit",siens:[],peut:[],d:MO._d.find(x=>x.k===k)}; $("pMail").open=false; $("pMail").hidden=!clic; $("rTout").textContent=""; MDOUX=!clic; if(clic) mailsListe();
   try{ const r=await PFMAILS.duDefunt(moi.d,MO); if(MLS!==moi) return; Object.assign(moi,r,{etat:"ok"}); }
   catch(e){ if(MLS!==moi) return; console.warn("mails",e); moi.etat=e.autre?"autre":/pas connecté|interaction|consent|login_required/i.test(String(e.errorCode||"")+" "+String(e.message))?"co":"ko"; }
-  MDOUX=false; mailsListe(); if(clic) $("pMail").open=true; }
+  MDOUX=false; mailsListe(); if(CUR&&PFNOM.cle(nomDe(CUR))===k) voirCor(CUR); if(clic) $("pMail").open=true; }
 function mailsListe(){ const m=MLS, n=m.siens.filter(f=>f.attend).length, p=m.peut.length; $("pMail").hidden=m.etat==="autre";
   $("rMail").innerHTML=m.etat==="lit"?"…":m.etat==="co"?"à connecter":m.etat==="ko"?"pas lus":[n&&`<b>${n} à répondre</b>`,p&&`${p} à vérifier`,!n&&!p&&(m.siens.length||"aucun")].filter(Boolean).join(" · ");
   $("rTout").textContent=n?n+" mail"+(n>1?"s":"")+" à répondre":p?p+" mail"+(p>1?"s":"")+" à vérifier":"";
@@ -1659,7 +1671,7 @@ fusion(); route();
 if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/correction.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
 <script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
 <!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>

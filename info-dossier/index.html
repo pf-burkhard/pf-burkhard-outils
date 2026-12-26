@@ -114,7 +114,7 @@ header,.top,#pfdNav{max-width:none!important}
 body.pgM #chips{display:none}
 </style>
 <script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/correction.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
 <div id="testBar"></div>
@@ -1003,6 +1003,8 @@ async function send(o){ o=o||{}; trAuto();
       catch(x){ console.warn("relecture avant envoi",x); } }
     if(gardes.length) console.info("gardé (changé ailleurs depuis l'ouverture) :",gardes.join(", "));
     if(infoId) await gsend("PATCH",G+"InfoDossier/items/"+infoId+"/fields",t,IF); else { const c=await gsend("POST",G+"InfoDossier/items",t,{fields:IF}); infoId=+c.id; }
+    /* 26/12 : naissance, nom de naissance, décès, lieux corrigés après coup : l'ancienne valeur est notée, pour prévenir ceux qui l'ont reçue (lib/correction.js) */
+    if(deja&&d._base&&window.PFCORR) try{ await PFCORR.tracer({nom,dossierId:dos.id},PFCORR.ecarts(d._base,IF),{jeton:sc=>token(sc,false)}); }catch(x){ console.warn("correction",x); }
     d._infoId=infoId; if(d._base) for(const k in IF) d._base[k]=IF[k]==null?"":String(IF[k]);   // 21/12 lot béton : ce qui vient d'être écrit devient la base
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
     const lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
