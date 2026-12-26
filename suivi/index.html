@@ -139,7 +139,7 @@ body:has(#sur>*) #pfptT,body:has(#sur>*) #toast{bottom:auto;top:calc(20px + env(
 <div id="sur" class="no-pf sv"></div>
 <div id="toast" role="status"></div>
 <script src="../lib/navigation.js"></script><script src="../lib/appels.js"></script><!-- « 📞 Famille prévenue ✓ » = la même écriture que « Appelé ✓ » -->
-<script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><!-- 22/12 : l'appel se confirme par écrit --><script src="../lib/plus-tard.js"></script><script src="../lib/urnes-stock.js"></script><!-- 22/12 : 📍 « Elle est où ? » --><script src="../lib/suivis-geste.js"></script><script src="../lib/defauts.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/gestes.js"></script><script src="../lib/rien-oublie.js"></script><!-- jours fériés, phrase « gravure » du mail : comme sur l'accueil --><script src="../lib/urne-suite.js"></script><!-- 23/12 : le panneau de l'urne, le même que sur l'accueil --><script src="../lib/relance.js"></script><!-- 16/12 (besoins 5-6) : « ✉️ Préparer la relance » sur une ligne en retard -->
+<script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><!-- 22/12 : l'appel se confirme par écrit --><script src="../lib/plus-tard.js"></script><script src="../lib/urnes-stock.js"></script><!-- 22/12 : 📍 « Elle est où ? » --><script src="../lib/suivis-geste.js"></script><script src="../lib/defauts.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/gestes.js"></script><script src="../lib/rien-oublie.js"></script><!-- jours fériés, phrase « gravure » du mail : comme sur l'accueil --><script src="../lib/urne-suite.js"></script><!-- 23/12 : le panneau de l'urne, le même que sur l'accueil --><script src="../lib/relance.js"></script><script src="../lib/nouvelles.js"></script><!-- 16/12 (besoins 5-6) : « ✉️ Préparer la relance » sur une ligne en retard -->
 <script>
 // ===================== Réglages =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -597,7 +597,11 @@ function faire(r,mode){ sansBulle(); const k=r.k, t=r.t, dit=dits[mode](r), part
     if(!res.ok) return rate(k,nomL(r)+(parti?" : le mail est parti, mais ce n'est pas noté. ":" : pas enregistré. ")+res.msg);
     poserUn(k,{t,tb:r.src.tb,i:res.i,nom:r.nom,dit,avant:res.avant,apres:res.apres,gid:res.gid,src:res.src,mail:res.mail,sup:mode==="sup",le:Date.now()}); marquer(k,mode==="go"||mode==="fam"); if(mode!=="back") FRAIS=k; dessiner();
     if(tache()&&mode!=="back"&&!encore) toast("✅ "+res.msg); else if(/le fil du dossier n'a pas pu/.test(res.msg)) toast("⚠️ "+nomL(r)+" : "+dit+", mais le fil de son dossier n'a pas pu être écrit.",true);
+    /* 23/12 : médaillon commandé chez DT = le mail n° 2 est prêt pour la famille. « Annuler » est dans la même fenêtre : le bandeau couvrirait les réponses sur iPhone */
+    else if(mode==="go"&&t==="m"&&/chez dt/i.test(res.apres["étape"]||"")&&!$("pfpt")&&!$("pfmf"))
+      PFPLUS.question({sur:nomL(r),titre:"Médaillon commandé : on prévient la famille ?",choix:[{t:"Prévenir la famille",go:1,ouvre:()=>PFNOUV.commande(r.nom,"m",onouv())},{t:"Pas maintenant",ouvre:()=>{}},{t:"Annuler, je me suis trompé",ouvre:()=>annuler(k)}]});
     else PFPLUS.annulable("✓ "+nomL(r)+" : "+dit,()=>{ annuler(k); return false; }); }); }
+const onouv=()=>({demo:DEMO,test:TEST||"",qui:par(),jeton:clique});
 
 /* 22/12/2026 (l'agence : « on appelle le client et on renvoie une confirmation par mail ») : l'écrit est déjà prêt (lib/confirmation.js), l'étape se ferme quand il est parti,
    ou avec « Seulement l'appel ». tel=false : famille pas jointe, on l'écrit sans dire qu'on l'a eue. */
@@ -608,7 +612,7 @@ async function confirmer(r,tel){ const k=r.k, type={g:"gravure",m:"medaillon"}[r
     if(c.voie==="sans") return demander(q,"fam"); faire(q,"fam"); }};
   if(tel) PFCONFIRME.appel(l,o); else PFCONFIRME.ouvrir(l,o); }
 function relancer(r){ const k=r.k, l=relDe(r); if(!l||OPT.has(k)) return; sansBulle(); PFRELANCE.ouvrir(l,{demo:DEMO,qui:par(),jeton:(sc,i)=>token(!!i,false,sc,true)},async res=>{ const ok=res.rel||res.test; if(!ok) toast("⚠️ "+nomL(r)+" : "+res.msg,true); OPT.set(k,1); if(ok) passer(k); dessiner(); JOU=null; try{ await lire(r.t); }catch(e){}
-    OPT.delete(k); if(ok){ marquer(k,1); FRAIS=k; } dessiner(); if(ok) toast((tache()?"✉️ ":"✓ ")+nomL(r)+" : "+FOUR[r.t][1]+" est relancé"); }); }
+    OPT.delete(k); if(ok){ marquer(k,1); FRAIS=k; } dessiner(); if(ok) toast((tache()?"✉️ ":"✓ ")+nomL(r)+" : "+FOUR[r.t][1]+" est relancé"); if(ok) PFNOUV.apresRelance(l,res,onouv()); }); }
 
 /* 23/12/2026 : le parcours de l'urne (lib/urne-suite.js), un geste à la fois : rendez-vous → mail → Planning → fiche ; pas jointe ; elle réfléchit… et ses propres retours en arrière */
 async function urne(r,vue){ const k=r.k; if(OPT.has(k)||!vue) return; sansBulle(); OPT.set(k,"o"); dessiner(); const l=await PFMAILSFAM.contexte(r.nom,{type:"urne",tel:true},{demo:DEMO,jeton:muet});
