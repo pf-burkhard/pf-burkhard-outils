@@ -5,6 +5,7 @@
    Lancer : node controle/pages-sans-erreur.js   (Playwright installé) */
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
+require("./mails-partis.js");   /* 23/12/2026 : à qui est un mail parti d'Outlook (noms inventés) */
 const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.io/pf-burkhard-outils/";
 const PAGES = ["", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html"];
 const BROUILLONS = {

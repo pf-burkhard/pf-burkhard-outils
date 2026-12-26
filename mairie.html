@@ -261,7 +261,7 @@ const TT_L={"acte de décès":v=>"l'acte de décès"+(+v.nb>1?" ("+(+v.nb)+" exe
   "scellés":()=>"un rendez-vous pour la pose des scellés","emplacement de l'urne":()=>"le numéro de l'emplacement pour l'urne",
   "transport après mise en bière":()=>"l'enregistrement de notre déclaration de transport après mise en bière","admission en chambre funéraire":()=>"l'enregistrement de l'admission en chambre funéraire"};
 /* 22/12 : « Relancer pour le reste » (page du défunt, lib/mairie-suivi.js) : seulement ce que la mairie n'a pas encore envoyé */
-let REL=null;   // {recu:[…]}
+let REL=null, OU="";   // {recu:[…]} · OU : la mairie à qui demander ce qui reste
 function corpsRelance(v){ const L=(v.tt||[]).map(k=>TT_L[k]?TT_L[k](v):k), r=REL.recu.map(k=>TT_L[k]?TT_L[k]({}):k), et=r.length>1?r.slice(0,-1).join(", ")+" et "+r[r.length-1]:r[0];
   return "Bonjour,\n\n"+(r.length?"Merci, nous avons bien reçu "+et+" pour "+qui()+".\n\nPourriez-vous aussi nous envoyer :\n":"Pour le décès de "+qui()+", pourriez-vous nous envoyer :\n")+L.map((x,i)=>"- "+x+(i===L.length-1?".":" ;")).join("\n")+FIN; }
 function ttDef(){ const ty=typeDos(), L=["acte de décès","acte international","fermeture du cercueil"];
@@ -707,6 +707,7 @@ async function charger(interactive){
   { const h=new URLSearchParams(location.hash.slice(1)), rp=h.get("rep"); if(rp){ try{ await lireReponse(rp,h.get("ou")||""); }catch(e){ console.warn("réponse",e); dire("⚠️ La réponse de la mairie n'a pas pu être lue ici. Elle est dans Outlook (contact@).",true); } } }
   try{ await scanArrive(); }catch(e){ console.warn("scan",e); }
   if(REL&&!M&&REL.ou){ const k=cle(REL.ou), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
+  if(OU&&!M){ const k=PFSCEL.cleCommune(OU), m=MAIRIES.find(m=>PFSCEL.cleCommune(m.commune)===k); if(m) choisirMairie(m); }
   try{ await lireSonDossier(); }catch(e){ console.warn("son dossier",e); }
   if(GESTE&&!M&&(V.cim||"").trim()){ const k=cle(V.cim).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
   maj(); }
@@ -723,6 +724,8 @@ if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : 
     ["jour","heure","cim","lieu","du","au","mebJ","mebH","cerJ","cerH","emp"].forEach(k=>{ const v=arg(k); if(v){ V[k]=v; if(k==="cim") V.cimMoi=1; } });
     dessinerDem(); dessinerChamps(); }
   if(n&&arg("geste")) GESTE={nom:n,id:arg("geste")};
+  /* 23/12 : une partie est déjà partie d'Outlook (lib/mairie-suivi.js) : seul ce qui reste est coché, et la mairie est choisie (« Changer de mairie » reste là) */
+  const reste=arg("dem").split(",").map(x=>x.trim()).filter(x=>TT_L[x]); if(reste.length&&dm&&dm.id==="tt"){ V.tt=Object.keys(TT_L).filter(x=>reste.includes(x)); V.ttMoi=1; OU=arg("ou"); dessinerChamps(); }
   const rl=arg("relance"); if(rl&&dm&&dm.id==="tt"){ REL={recu:arg("recu").split(",").map(x=>x.trim()).filter(Boolean),ou:arg("ou")}; V.tt=rl.split(",").map(x=>x.trim()).filter(x=>TT_L[x]); V.ttMoi=1; dessinerChamps(); } })();
 maj(); charger(false);
 window.addEventListener("load",()=>setTimeout(maj,60));   /* 22/12 : la barre du bas arrive après : son bouton dit « Envoyer quand même » s'il manque un papier */
