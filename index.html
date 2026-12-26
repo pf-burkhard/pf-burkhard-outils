@@ -278,6 +278,7 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 <div class="fb" id="fbMai"></div><!-- 22/12/2026 : 🏛️ mail à la mairie prêt, ou réponse encore attendue (lib/mairie-suivi.js) -->
 <div class="fb" id="fbSbr"></div><!-- 22/12/2026 : 📨 le bon nom à Sarrebruck : demande, bon, nom faux (lib/sarrebruck.js) -->
 <div class="fb" id="fbOub"></div><!-- 22/12/2026 : « Rien ne s'oublie » : porteurs pas déclarés, crémation à refacturer, nouvelles de la famille, gravure à préciser (lib/rien-oublie.js) -->
+<div class="fb" id="fbHom"></div><!-- 24/12/2026 : 🕊️ le site : un mot signalé, un lien à envoyer, un livre à imprimer (lib/hommages.js) -->
 <div class="fb" id="fbFam"></div><!-- 21/12/2026 : ✉️ mails à la famille préparés au bon moment (lib/mails-familles.js) : rien ne part sans clic -->
 <div class="fb" id="fbRap"></div><!-- 21/12/2026 : 📌 rappels de l'équipe, 💶 acomptes J+28, 📰 BAT, 📬 sans réponse (lib/rappels.js) : remplacent tous les mails et rappels automatiques -->
 <!-- 21/12/2026 (l'agence) : les fiches « À reprendre » ne sont plus sur l'accueil : elles vivent seulement dans la page du défunt (dossier.html, #dCom) -->
@@ -595,7 +596,7 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/nouvelles.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-inscrite.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/nouvelles.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-inscrite.js"></script><script src="lib/envoi.js"></script><script src="lib/hommages.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
@@ -613,6 +614,7 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
     if(O) O.charger(); else if(window.PFOUBLI) O=PFOUBLI.monter({box:document.getElementById("fbOub"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 22/12 : rien ne s'oublie */
     if(U) U.charger(); else if(window.PFPETIT) U=PFPETIT.monter({box:document.getElementById("petit"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 23/12 : une petite chose par jour */
     if(window.PFURNEAUTO&&window.PFAPPELS&&!demo) PFURNEAUTO.inscrire({test:test,jeton:jeton,qui:moi}).then(function(n){ if(n&&U) U.charger(); });   /* 22/12 : crémation passée = urne au tableau, sans rien saisir */
+    if(window.PFHOM) PFHOM.monter({box:document.getElementById("fbHom"),demo:demo,test:test,jeton:jeton,muet:typeof muet==="function"?muet:null,qui:moi});   /* 24/12 : l'espace hommage */
     if(!mai) return; if(A) A.charger(); else A=PFMAIRIE.monter({box:ba,demo:demo,test:test,jeton:jeton,muet:muet,outlook:Q.has("outlook")}); }
   if(demo){ window.addEventListener("load",go); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
