@@ -7,10 +7,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock des cercueils – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
-<!-- 22/12/2026 (l'agence, carte « Les stocks d'abord », maquette « Quoi ajouter à l'appli ») : stock des cercueils, capitons et emblèmes SIMO.
-     Ce qui sort vient de l'Info de dossier, rien à saisir ici. 3 onglets : Commande (déjà remplie, un bouton), Livraison (on touche
-     seulement ce qui manque), Stock (une photo par article, + et − dans sa fiche). Un seul comptage, à la première ouverture.
-     Les calculs et le rangement sont dans lib/stock.js. Aucune alerte, aucun rappel : la page se consulte quand SIMO demande la commande.
+<!-- 22/12/2026 (l'agence, carte « Les stocks d'abord ») : stock des cercueils, capitons et emblèmes. Ce qui sort vient de l'Info de dossier, rien à saisir ici.
+     23/12/2026 (l'agence : « un vrai truc de gestion de stock », « on n'a même plus besoin de les scanner », « juste SIMO et FUNICO ») :
+     Stock (une photo par article, ses réglages dans sa fiche) · Commandes (une par fournisseur, remplie dès que le stock bouge : on compare avec
+     la fiche des porteurs, on relit le mail et le bon, on envoie) · Livraisons (on touche ce qui manque ou est abîmé ; à rendre).
+     Un choix corrigé ici corrige l'Info de dossier. Un bon parti d'Outlook est reconnu et donne une question, jamais une commande en double.
+     Calculs et rangement : lib/stock.js. Bon en PDF : lib/bon-commande.js. Aucune alerte, aucun rappel.
      ?demo = exemples inventés · ?test=prenom@pf-burkhard.fr = le mail part seulement à cette adresse, ligne de stock à part. -->
 <style>
 /* 23/12/2026 (l'agence : « la fiche stock, elle est pas belle ») : le stock en photos. Une tuile par article, le détail en la touchant. */
@@ -20,7 +22,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 24px 90px}
 small.m{display:block}
 .tete{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:0 0 22px}
 h1{margin:2px 0 0;font-size:34px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#e8e8ed;border-radius:14px;padding:4px;gap:3px;width:min(100%,430px)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#e8e8ed;border-radius:14px;padding:4px;gap:3px;width:min(100%,470px)}
 .seg[hidden]{display:none}
 .seg button{min-height:48px;border:0;border-radius:11px;background:none;font:inherit;font-size:16px;font-weight:600;color:#424245;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -86,20 +88,52 @@ label.l{display:block;margin:16px 0 6px;font-size:15px;font-weight:600;color:#6e
 input.c,textarea.c,select.c{width:100%;min-height:50px;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;font:inherit;font-size:17px;background:#fff;color:#1d1d1f}
 .dm{background:#fff4e5;color:#8a4b00;border-radius:12px;padding:9px 14px;font-weight:600;margin-bottom:14px;font-size:15px}
 .err{margin-top:12px;color:#8a4b00;font-weight:600}.err:empty{display:none}
-/* la fiche d'un article */
+.gris{color:#6e6e73;font-size:16px;margin:12px 0 0}.gris.h{margin:-6px 0 14px}
+.seg i{font-style:normal;display:inline-block;min-width:22px;padding:1px 6px;margin-left:6px;border-radius:99px;background:#0071e3;color:#fff;font-size:14px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.fl button{min-height:48px;padding:0 18px;border:1.5px solid #d2d2d7;border-radius:99px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.fl button[aria-pressed=true]{border-color:#0071e3;background:#e8f1fd;color:#0060c0}
+.fo{display:grid;gap:12px;max-width:760px}
+.fo>button{display:flex;align-items:center;gap:16px;width:100%;min-height:92px;margin:0;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fo .t{flex:1;min-width:0}.fo b{display:block;font-size:20px}.fo small{display:block;color:#6e6e73;font-size:15px}
+.fo .q{font-size:32px;font-weight:700;letter-spacing:-.03em;color:#0071e3}.fo .q.ok{color:#1d7a35;font-size:17px;letter-spacing:0}.fo .fv{color:#aeaeb2;font-size:24px}
+.lien.re{display:block;margin:-10px 0 8px}
+.qu{border:1.5px solid #e0b36a;background:#fff8ec}
+.deux{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.deux button{flex:1 1 180px;min-height:52px;padding:0 12px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer}
+.att{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:14px 20px}.att small{display:block;color:#6e6e73;font-size:15px}.att .lien{flex:none}
+.card.li{padding:6px 20px}
+.aj select{flex:1;min-width:0;max-width:320px;margin-left:auto}
+.mi>small{color:#6e6e73;font-size:15px}.mi.so .no,.mi.vide .no{color:#6e6e73}.mi.so .no::before,.mi.vide .no::before{content:none}
+.mi.vide .no{color:#8a4b00}.mi.vide .ph{background:#fff8ec;box-shadow:inset 0 0 0 1.5px #e0b36a}
+span.mi{cursor:default}
+.dm.es{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:#e8f1fd;color:inherit}
+.dm.es button{min-height:44px;padding:0 14px;border:1.5px solid #9cc8f7;border-radius:12px;background:#fff;color:#0060c0;font:inherit;cursor:pointer}
+#to{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;background:#1d2b4a;color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(20,30,60,.28)}
+#to[hidden]{display:none}#to button{flex:none;min-height:44px;border:0;background:none;color:#9cc8f7;font:inherit;font-weight:700;cursor:pointer}
+/* la fiche d'un article, le choix d'une case, la commande à relire */
 dialog{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 40px);border-radius:26px;background:#fff;color:inherit;box-shadow:0 30px 80px rgba(20,30,60,.28);overflow:auto}
 dialog::backdrop{background:rgba(120,128,145,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog .fx{position:absolute;right:14px;top:14px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#424245;font-size:18px;cursor:pointer}
 dialog .co2{padding:20px 26px 26px}
 dialog h2{margin:0;font-size:28px!important}dialog .bo{color:#6e6e73;margin:3px 0 8px}
+dialog.gd{width:min(820px,calc(100vw - 32px))}dialog .gris{margin:0 0 8px}
+.chx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}.chx .mi .no::before{content:none}.chx .mi[aria-pressed=true] .ph{box-shadow:0 0 0 3px #0071e3}
+.seg.deuxs{grid-template-columns:1fr 1fr;width:100%;margin:14px 0}
+.ba{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 20px;margin-bottom:14px}.ba .t{flex:1 1 180px}.ba .t b{display:block;font-size:19px;font-weight:650}.ba small{color:#6e6e73;font-size:15px}.ba button{min-height:48px;padding:0 18px;border:1.5px solid #d2d2d7;border-radius:24px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer}.ba button[aria-pressed=true]{background:#e8f1fd;border-color:#0071e3}.ba .ok{color:#0060c0;font-weight:650}.li small.o{color:#8a4b00}
+.vd.ed{padding:14px 0;margin:0;border-top:1px solid #f0f0f2}dialog h3{margin:20px 0 4px}
+.mh{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}.mh span{flex:1;min-width:0}
+.mail{border:1px solid #d2d2d7;border-radius:14px;padding:18px;margin-top:10px;font-size:16px}.pj{display:inline-block;margin-top:12px;padding:8px 12px;border:1px solid #d2d2d7;border-radius:10px;font-weight:600}
+.feuille{display:block;width:100%;border:1px solid #d2d2d7;border-radius:6px;font-family:Helvetica,Arial,sans-serif;margin-bottom:12px}
 .lg{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;border-top:1px solid #f0f0f2;padding:8px 0}
 .lg:first-of-type{border-top:0}.lg b{font-weight:600}.lg small{display:block;color:#6e6e73;font-size:15px}.lg .v{font-size:20px;font-weight:700;padding-right:18px}
-@media(max-width:900px){.cmd{grid-template-columns:1fr}.envoi{position:static}}
-@media(max-width:600px){main{padding:16px 16px 100px}h1{font-size:30px}.seg{width:100%}.gr{grid-template-columns:1fr 1fr;gap:12px}.ti .bas{padding:10px 12px 12px;gap:0 6px}.ti b{font-size:16px}.ti .nb{font-size:28px}.ti .bo{display:none}.et{margin-top:7px}.ph{aspect-ratio:800/340}.lv .bas{padding:10px 12px 12px}.lv b{font-size:16px}.lv .e{right:8px;top:8px;padding:3px 9px}.ar{gap:8px}.mi .no{font-size:15px}.vd{padding:16px}.card{padding:18px}.val{bottom:calc(76px + env(safe-area-inset-bottom))}.co .li{grid-template-columns:1fr}.li .ph{width:84px}
-dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92dvh}dialog .co2{padding:18px 20px calc(24px + env(safe-area-inset-bottom))}}
+@media(max-width:900px){.cmd{grid-template-columns:minmax(0,1fr)}.envoi{position:static}}
+@media(max-width:600px){main{padding:16px 16px 100px}h1{font-size:30px}.seg{width:100%}.gr{grid-template-columns:1fr 1fr;gap:12px}.ti .bas{padding:10px 12px 12px;gap:0 6px}.ti b{font-size:16px}.ti .nb{font-size:28px}.ti .bo{display:none}.et{margin-top:7px}.ph{aspect-ratio:800/340}.lv .bas{padding:10px 12px 12px}.lv b{font-size:16px}.lv .e{right:8px;top:8px;padding:3px 9px}.ar{gap:8px}.mi .no{font-size:15px}.vd{padding:16px}.card{padding:18px}.val{bottom:calc(76px + env(safe-area-inset-bottom))}.co .li{grid-template-columns:1fr}.li .ph{width:72px}.li .pm output{width:34px}
+.li>div>.ph{display:none}.co .li>div>.ph{display:block}#seg{grid-template-columns:.75fr 1.2fr 1.15fr}.seg button{font-size:15px;padding:0 2px;white-space:nowrap}.dm.es{flex-wrap:nowrap;overflow-x:auto}.dm.es>*{flex:none}.seg i{min-width:20px;padding:0 5px;margin-left:4px}.att{flex-wrap:wrap}.chx{grid-template-columns:1fr 1fr}.aj{flex-wrap:wrap}.aj select{max-width:none;flex:1 1 100%}#to{bottom:calc(84px + env(safe-area-inset-bottom))}
+dialog,dialog.gd{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92dvh}dialog .co2{padding:18px 20px calc(24px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ti{transition:none}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/date-mots.js"></script><script src="lib/articles.js"></script><script src="lib/stock.js"></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/date-mots.js"></script><script src="lib/articles.js"></script><script src="lib/stock.js"></script><script src="lib/bon-commande.js"></script><script src="lib/journal.js"></script></head>
 <body>
 <main>
 <div class="tete"><div><small class="m">Pompes Funèbres BURKHARD</small>
@@ -108,6 +142,7 @@ dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;max
 <div id="app"><div class="card"><p>Lecture du stock…</p></div></div>
 </main>
 <dialog id="fi" class="no-pf" aria-labelledby="fiT"></dialog>
+<div id="to" class="no-pf" role="status" hidden></div>
 <script>
 const S=PFSTOCK, DEMO=S.demo, ENTEST=S.test, TEST=(new URLSearchParams(location.search).get("test")||"").trim();
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
@@ -119,7 +154,7 @@ const pl=(n,m)=>n+" "+m+(n>1?"s":""), qui=()=>window.PFQUI&&PFQUI.get&&PFQUI.get
 // ===================== Connexion Microsoft (compte contact@, comme les autres pages) =====================
 let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
 const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
-async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas. Vérifiez internet, puis réessayez.")); document.head.appendChild(sc); });
   app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
   try{ await app.handleRedirectPromise(); }catch(x){} return app; }
 async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["Sites.Read.All"];
@@ -133,7 +168,7 @@ async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["
 
 const jeton=sc=>token(true,sc);
 
-// ===================== Mail à SIMO (brouillon dans contact@, signature, puis envoi) =====================
+// ===================== Mail au fournisseur (brouillon dans contact@, signature, puis envoi) =====================
 const GR="https://graph.microsoft.com/v1.0/";
 const SIGN='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt"><br>Bien cordialement,<br><br><b>L&#39;équipe des Pompes Funèbres BURKHARD</b><br><br></div><table style="border-collapse:collapse;font-family:Arial,sans-serif"><tbody><tr><td style="padding:0 14px 0 0;vertical-align:middle"><img src="cid:logo-pfb" width="170" alt="PF BURKHARD" style="display:block;border:0"></td><td style="border-left:2px solid #7C693E;padding:0 0 0 14px;vertical-align:middle"><div style="font-size:13px;font-weight:bold;color:#7C693E;line-height:18px">Permanence 24h/24 · 7j/7</div><div style="font-size:20px;font-weight:bold;color:#000;line-height:26px"><a href="tel:+33387870021" style="color:#000;text-decoration:none">03 87 87 00 21</a></div><div style="font-size:13px;color:#555;line-height:18px">Forbach – Behren</div></td></tr></tbody></table>';
 const b64=blob=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=ko; r.readAsDataURL(blob); });
@@ -142,134 +177,221 @@ async function gx(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authoriz
   if(!r.ok){ let d=""; try{ d=(await r.text()).slice(0,120); }catch(x){} throw new Error("Microsoft "+r.status+(d?" "+d:"")); }
   return r.status===202||r.status===204?null:r.json().catch(()=>null); }
 
-function mailHtml(P,mot){ const td='style="border:1px solid #999;padding:6px 10px;text-align:left"', cell=(n,g)=>n.a.filter(x=>S.groupe(x.a)===g).map(x=>esc(S.libelle(x.a))+(x.r?"":"<br><i>vendu, ne pas remplacer</i>")).join("<br>");
-  const tab=(h,r)=>'<table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt"><tr>'+h.map(x=>`<th ${td}>${x}</th>`).join("")+"</tr>"+r.map(x=>"<tr>"+x.map(y=>`<td ${td}>${y}</td>`).join("")+"</tr>").join("")+"</table><br>";
-  return '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">Bonjour,<br><br>Voici notre commande pour la livraison du '+jour(S.iso(S.livraison(new Date())))+'.<br><br>'
-    +(P.noms.length?"<b>Ventes à remplacer</b><br>"+tab(["Défunt","Cercueil","Capiton","Emblème"],P.noms.map(n=>[esc(n.n)+(n.corr?" (correction)":""),cell(n,0),cell(n,1),cell(n,2)])):"")
-    +(P.niveau.some(n=>n.q>0)?"<b>Remise à niveau du stock</b><br>"+tab(["Article","Quantité"],P.niveau.filter(n=>n.q>0).map(n=>[esc(S.libelle(n.a)),n.q])):"")
-    +(mot?esc(mot).replace(/\n/g,"<br>")+"<br><br>":"")+"</div>"; }
+/* Le mail : 2 lignes, le bon en pièce jointe (lib/bon-commande.js). Destinataires, bon et texte sont relus à l'écran avant l'envoi. */
+const TITRES=["Cercueil","Capiton","Emblème"], livDe=f=>f==="SIMO"?jour(S.iso(S.livraison(new Date()))):"";
+const retours=f=>(ST.ret||[]).filter(r=>r.f===f).map(r=>r.a);
+/* 23/12 22 h 52 (l'agence) : en haut du bon, seulement notre numéro client et la date d'envoi */
+const leJour=()=>jour(S.iso(new Date()))+" "+new Date().getFullYear(), numero=f=>(NC??S.client(ST,f)).trim();
+const objet=f=>(ENTEST?"TEST ":"")+S.OBJET+(numero(f)?" – n° client "+numero(f):"")+" – "+leJour();
+const mailTexte=(P,mot)=>'Bonjour,<br><br>Ci-joint notre commande'+' : '+pl(P.n,"article")+'.'
+  +(retours(P.f).length?' À reprendre, abîmé'+(retours(P.f).length>1?"s":"")+' : '+esc(retours(P.f).join(", "))+'.':"")+(mot?"<br><br>"+esc(mot).replace(/\n/g,"<br>"):"")+"<br><br>Merci beaucoup !<br>";
+function bonDe(P){ const nom=x=>S.libelle(x), rf=x=>S.infoArt(x).r||"", ligne=x=>[[nom(x.a)],...(x.r?(rf(x.a)?[[rf(x.a),1]]:[]):[["Vendu, ne pas remplacer",1]])];
+  return PFBON.dessiner({fournisseur:P.f,client:numero(P.f),le:leJour(),total:P.n,reprise:retours(P.f),
+    noms:P.noms.map(n=>({n:n.n,corr:n.corr,c:[0,1,2].map(g=>n.a.filter(x=>S.groupe(x.a)===g).flatMap(ligne))})),stock:P.niveau.filter(n=>n.q>0).map(n=>[nom(n.a),rf(n.a),n.q]),remarque:REM}); }
 async function poster(dest,P,mot){ if(DEMO) return; const t=await token(true,["Mail.ReadWrite"]);
-  const j=await gx("POST",GR+"me/messages",t,{subject:(ENTEST?"TEST ":"")+"Commande cercueils – semaine "+S.semaine(S.livraison(new Date()))+" – Pompes Funèbres BURKHARD",
-    body:{contentType:"HTML",content:mailHtml(P,mot)+(window.PFQUI&&PFQUI.signe?PFQUI.signe(SIGN):SIGN)},toRecipients:[{emailAddress:{address:dest}}],attachments:await logo()});
+  const pj={"@odata.type":"#microsoft.graph.fileAttachment",name:"Commande "+P.f+" "+S.iso(new Date())+".pdf",contentType:"application/pdf",contentBytes:PFBON.pdf(bonDe(P))};
+  const j=await gx("POST",GR+"me/messages",t,{subject:objet(P.f),body:{contentType:"HTML",content:'<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">'+mailTexte(P,mot)+"</div>"+(window.PFQUI&&PFQUI.signe?PFQUI.signe(SIGN):SIGN)},
+    toRecipients:dest.map(a=>({emailAddress:{address:a}})),attachments:[...await logo(),pj]});
   try{ await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/send",await token(true,["Mail.Send"])); }
   catch(x){ console.warn("envoi",x); try{ await gx("DELETE",GR+"me/messages/"+encodeURIComponent(j.id),t); }catch(y){} throw new Error("Le mail n'est pas parti. Réessayez."); } }
 
 // ===================== Écran =====================
-let ST=null, INF=[], ONG="", P=null, MOT="", MQ={}, DL={}, COMPTE=null, VOULU=null, PLUS=false, OCC=false, ADR=false, SUITE=false, ERR="";
-const KC="pfb_stock_comptage"+(DEMO?"_demo":"");
-const attente=()=>ST.c.filter(c=>!c.recu&&c.env), doute=()=>ST.c.find(c=>!c.recu&&!c.env);
-const refaire=()=>{ P=S.proposer(ST,INF); };
-const vide=()=>!P.noms.length&&!P.niveau.some(n=>n.q>0);
-const pm=(k,v)=>`<span class="pm"><button type="button" data-pm="${esc(k)}|-1" aria-label="Un de moins : ${esc(k.split("|")[1])}">−</button><output>${v}</output><button type="button" data-pm="${esc(k)}|1" aria-label="Un de plus : ${esc(k.split("|")[1])}">+</button></span>`;
-let PH={}, FI="";                                                       // photos du catalogue · l'article ouvert
+/* ONG onglet · CF fournisseur ouvert · TC ses touches (voir proposer) · DEJA commande partie autrement · PQ ce qui manque ou est abîmé à la livraison ·
+   FI article ouvert · DL ses changements · CH case du dossier à corriger · VUE le mail ou le bon · BASE le fichier du stock de base · EC ce qui manque ou est en trop, seul affiché · AT adresses et NC numéro client en cours de frappe · REM la remarque écrite sur le bon · PARTI mails d'Outlook reconnus */
+let ST=null, INF=[], ONG="", CF="", TC={}, PP={}, DEJA=false, MOT="", REM="", PQ={}, DL={}, CH=null, VUE="", FF="", PARTI={}, COMPTE=null, VOULU=null, PLUS=false, OCC=false, ADR=false, AT=null, NC=null, BASE=null, EC="", ERR="", PH={}, FI="";
+const KC="pfb_stock_comptage"+(DEMO?"_demo":""), four=c=>c.f||"SIMO";
+const attente=f=>ST.c.filter(c=>!c.recu&&c.env&&(!f||four(c)===f)), doute=f=>ST.c.find(c=>!c.recu&&!c.env&&four(c)===f);
+const refaire=()=>{ if(ST) S.FOURN.forEach(f=>{ PP[f]=S.proposer(ST,INF,f,f===CF?{...TC,deja:DEJA}:{}); }); };
+const pm=(k,v,nom)=>`<span class="pm"><button type="button" data-pm="${esc(k)}|-1" aria-label="Un de moins : ${esc(nom)}">−</button><output>${v}</output><button type="button" data-pm="${esc(k)}|1" aria-label="Un de plus : ${esc(nom)}">+</button></span>`;
 const DESSIN=["M4 22 26 8 96 12 96 26 26 38 4 30Z","M4 22 26 8 96 12 96 26 26 38 4 30ZM10 23 28 13 90 16","M50 4V44M36 15H64"];
+const dessin=g=>`<span class="ph"><svg viewBox="0 0 100 46" aria-hidden="true"><path d="${DESSIN[g]||DESSIN[0]}"/></svg></span>`;
 const photo=a=>{ const p=PH[a], g=S.groupe(a);
-  if(!p) return `<span class="ph"><svg viewBox="0 0 100 46" aria-hidden="true"><path d="${DESSIN[g]||DESSIN[0]}"/></svg></span>`;
-  if(p.cel){ const [x,y]=p.cel, W=1055/440, H=1492/226; return `<span class="ph bl"><span class="pl" style="background-image:url('${esc(p.u)}');background-size:${W*100}% ${H*100}%;background-position:${x/(1055-440)*100}% ${y/(1492-226)*100}%"></span></span>`; }
+  if(!p) return dessin(g);
+  if(p.cel){ const [x,y,h=226]=p.cel, l=440*h/226, W=1055/l, H=1492/h; return `<span class="ph bl"><span class="pl" style="background-image:url('${esc(p.u)}');background-size:${W*100}% ${H*100}%;background-position:${x/(1055-l)*100}% ${y/(1492-h)*100}%"></span></span>`; }
   return `<span class="ph${p.entier?" bl":g===1?" cap":""}"><img src="${esc(p.u)}" alt="" loading="lazy"${p.entier?' class="entier"':""} onerror="this.remove()"></span>`; };
-const bois=a=>PFART.DETAIL&&PFART.DETAIL[a]||"";
+const bois=a=>PFART.DETAIL&&PFART.DETAIL[a]||"", points=(...x)=>x.filter(Boolean).join(" · ");
 const jauge=e=>{ const lib=Math.max(0,e.libre), res=Math.max(0,e.la-lib), n=Math.min(12,Math.max(e.voulu,lib+res+e.route)), L=[]; for(let i=0;i<n;i++) L.push(i<lib?"l":i<lib+res?"r":i<lib+res+e.route?"c":""); return `<span class="ja" aria-hidden="true">${L.map(c=>`<i class="${c}"></i>`).join("")}</span>`; };
+const vient=f=>{ const C=attente(f); return C.length?"✓ Partie"+(C[C.length-1].liv?", livraison "+jour(C[C.length-1].liv):" "+jour(C[C.length-1].le)):""; };
+
+/* une case du dossier (cercueil, capiton, emblème), à comparer avec la fiche des porteurs */
+function cases(n,i){ if(!n.g) return n.a.map(x=>`<span class="mi${x.r?"":" non"}">${photo(x.a)}<span class="no">${esc(x.a)}</span></span>`).join("");
+  return [0,1,2].map(g=>{ const a=n.g[g], x=n.a.find(y=>y.a===a), t=n.txt[g], kit=g===1&&!t&&n.g[0]&&S.infoArt(n.g[0]).kit;
+    if(kit) return `<span class="mi so">${dessin(1)}<span class="no">Compris</span></span>`;
+    return `<button type="button" data-ch="${i}|${g}" class="mi${x?(x.r?"":" non"):t?" so":" vide"}">${a?photo(a):dessin(g)}<span class="no">${esc(a||t||TITRES[g]+" ?")}</span>${a&&S.chez(a)!=="SIMO"?`<small>${S.chez(a)==="Autre"?"Autre fournisseur":S.chez(a)}</small>`:""}</button>`; }).join(""); }
+
+/* les articles commandés pour le stock, avec − et + ; le même bloc dans la page et dans « Modifier le bon » */
+function pourStock(f,id){ const E=S.etat(ST,INF).art, plus=n=>{ const e=E[n.a], t=n.q+PP[f].noms.reduce((s,x)=>s+x.a.filter(y=>y.a===n.a&&y.r).length,0); return n.q?Math.max(0,e.libre+e.route+t-e.voulu):0; };
+  return PP[f].niveau.map(n=>`<div>${photo(n.a)}<span class="t"><b>${esc(n.a)}</b><small>${E[n.a].la} en réserve${E[n.a].voulu?" sur "+E[n.a].voulu:""}</small>${plus(n)?`<small class="o">${plus(n)} de trop</small>`:""}</span>${pm("n|"+n.a,n.q,n.a)}</div>`).join("")
+  +`<div class="aj"><label for="${id}"><b>Ajouter un article</b></label><select class="c" id="${id}" data-aj="1"><option value="">Choisir…</option>${S.GROUPES.map(([g,A])=>{ const M=A.filter(a=>S.chez(a)===f); return M.length?`<optgroup label="${g}">${M.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`:""; }).join("")}</select></div>`; }
+const plusMoins=(a,n)=>{ const q=(PP[CF].niveau.find(y=>y.a===a)||{q:0}).q; if(q+n<0) return; TC.adj={...TC.adj,[a]:((TC.adj||{})[a]||0)+n}; refaire(); };
+
 const V={
- commande(){ const x=doute(); if(x) return `<div class="card seul"><h2>La commande est-elle partie ?</h2><p>Préparée ${jour(x.le)}, l'envoi a été coupé. Regardez dans contact@ › Éléments envoyés.</p><button class="go" data-f="partie">Oui, elle est partie</button><button class="lien" data-f="pasPartie">Non, la refaire</button></div>`;
-  const cours=attente(), L=S.livraison(new Date());
-  if(!SUITE&&cours.some(c=>c.liv===S.iso(L)&&!c.reste)){ const c=cours[cours.length-1]; return `<div class="card seul"><h2>✓ Commande partie</h2><p>Envoyée ${jour(c.le)}${c.par?" par "+esc(window.PFQUI&&PFQUI.nom?PFQUI.nom(c.par):c.par):""}. Livraison ${jour(c.liv)}.</p><button class="go" data-o="livraison">Voir la livraison</button><button class="lien" data-f="suite">${vide()?"Ajouter un article":"Compléter la commande"}</button></div>`; }
-  if(vide()) return `<div class="card seul"><h2>Rien à commander</h2><p>${cours.length?"La commande est partie, livraison "+jour(cours[cours.length-1].liv)+".":"Le stock est complet."}</p>${ajout()}</div>`;
-  const n=P.noms.reduce((t,x)=>t+x.a.filter(a=>a.r).length,0)+P.niveau.reduce((t,x)=>t+x.q,0);
-  return `<div class="cmd"><div class="col">
-   ${P.noms.length?`<h3>À remplacer</h3>${P.noms.map((n,i)=>`<div class="card vd"><b>${esc(n.n)}</b>${n.corr?"<small>Choix modifié depuis la dernière commande</small>":""}<div class="ar no-pf">${n.a.map((a,j)=>`<button type="button" data-r="${i}|${j}" aria-pressed="${a.r}" class="mi${a.r?"":" non"}">${photo(a.a)}<span class="no">${esc(a.a)}</span></button>`).join("")}</div></div>`).join("")}`:""}
-   ${P.niveau.length?`<h3>Pour revenir au stock voulu</h3><div class="card" style="padding:8px 20px"><div class="li">${P.niveau.map(n=>`<div>${photo(n.a)}<span class="t"><b>${esc(n.a)}</b></span>${pm("n|"+n.a,n.q)}</div>`).join("")}</div></div>`:""}
-   ${P.part.length?`<h3>À commander à part (pas chez SIMO)</h3><div class="card" style="padding:8px 20px"><div class="li">${P.part.map(n=>`<div><span class="t"><b>${esc(n.t)}</b><small>${esc(n.n)}</small></span></div>`).join("")}</div></div>`:""}
-  </div><div class="card envoi"><h2>Livraison du ${jour(S.iso(L))}</h2><div class="tot">${n}<small>article${n>1?"s":""}</small></div>
-   ${ajout()}
-   <label class="l" for="mot">Un mot pour SIMO</label><textarea class="c" id="mot" rows="2">${esc(MOT)}</textarea>
-   ${!ST.mail||ADR?`<label class="l" for="adr">Adresse mail de SIMO</label><input class="c" id="adr" type="email" autocomplete="off" value="${esc(ST.mail)}">`:""}
-   <button class="go" data-f="envoyer">Envoyer à SIMO</button>${ST.mail&&!ADR?`<button class="lien" data-f="adr">À ${esc(ENTEST?TEST||"personne (essai)":ST.mail)} · Changer</button>`:""}</div></div>`; },
- livraison(){ const C=attente(); if(!C.length) return `<div class="card seul"><h2>Aucune livraison attendue</h2><p>${doute()?"Une commande est à confirmer.":"La prochaine arrive après la commande."}</p><button class="go" data-o="commande">Voir la commande</button></div>`;
-  const nq=Object.values(MQ).reduce((a,b)=>a+b,0);
-  return `<h3>${C.length>1||C[0].reste?"Ce qui est attendu":"Livraison du "+jour(C[0].liv)}</h3><p style="margin:-6px 0 16px;color:#6e6e73">Touchez seulement ce qui manque.</p><div class="gr no-pf">${C.map(c=>c.l.map((l,i)=>l.a.map((a,j)=>{ const k=c.id+"|"+i+"|"+j, q=l.q||1, m=MQ[k]||0;
-    return `<button type="button" class="lv${m?" man":""}" data-m="${esc(k)}|${q}" aria-pressed="${!!m}">${photo(a)}<span class="bas"><b>${q>1?q+" × ":""}${esc(a)}</b><small>${esc(l.n||"Stock")}</small></span><span class="e">${m?(q>1?"Manque "+m:"Manque"):"✓ Là"}</span></button>`; }).join("")).join("")).join("")}</div>
-   <div class="val"><button class="go" data-f="recevoir">${nq?"Enregistrer, il manque "+pl(nq,"article"):"Tout est là"}</button>${C.some(c=>c.reste)?'<button class="lien" data-f="abandon">Le reste ne viendra plus</button>':""}</div>`; },
- stock(){ const E=S.etat(ST,INF).art;
-  return S.GROUPES.map(([g,L])=>{ const M=L.filter(a=>PLUS||E[a].la||E[a].voulu||E[a].res||E[a].route); return M.length?`<h3>${g}</h3><div class="gr no-pf">${M.map(a=>{ const e=E[a], z=e.libre<=0&&(e.voulu||e.res);
-    const t=[z?(e.la>0?"Tout est réservé":"Plus en stock"):e.res?e.res+" réservé"+(e.res>1?"s":""):"",e.route?e.route+" en commande":""].filter(Boolean).join(" · ");
-    return `<button type="button" class="ti${z?" zero":""}" data-a="${esc(a)}">${photo(a)}<span class="bas"><span><b>${esc(a)}</b><span class="bo">${esc(bois(a))}</span></span><span class="nb">${e.la}</span>${jauge(e)}<span class="et${z?" o":""}">${t}</span></span></button>`; }).join("")}</div>`:""; }).join("")
+ commande(){ if(CF) return V.une(CF);
+  return `<div class="fo">${S.FOURN.map(f=>{ const n=PP[f].n, v=vient(f), q=doute(f)||PARTI[f]; return `<button type="button" class="card no-pf" data-cf="${f}"><span class="t"><b>${f}</b><small>${q?"Un mail est déjà parti, à confirmer":v||(f==="SIMO"?"Cercueils, capitons, emblèmes":"Aggloméré, ECO, Cène")}</small></span><span class="q${n?"":" ok"}">${n?(v?"+ ":"")+n:"✓ Complet"}</span><span class="fv" aria-hidden="true">›</span></button>`; }).join("")}</div>
+   <p class="gris">La commande se remplit toute seule dès que le stock bouge. Rien ne part sans vous.</p>`; },
+ une(f){ const P=PP[f], x=doute(f), m=PARTI[f], re=`<button type="button" class="lien re" data-cf="">‹ SIMO et FUNICO</button>`;
+  if(x) return re+`<div class="card seul"><h2>La commande ${f} est-elle partie ?</h2><p>Préparée ${jour(x.le)}, l'envoi a été coupé. Regardez dans contact@ › Éléments envoyés.</p><button class="go" data-f="partie">Oui, elle est partie</button><button class="lien" data-f="pasPartie">Non, la refaire</button></div>`;
+  const quest=m&&!DEJA?`<div class="card seul qu"><h2>Un mail est déjà parti chez ${f}, ${jour(S.iso(new Date(m.le)))} à ${new Date(m.le).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")}</h2><p>C'était cette commande ?</p><div class="deux"><button type="button" data-f="deja">Oui, déjà commandée</button><button type="button" data-f="autreMail">Non, continuer</button></div></div>`:"";
+  const v=vient(f), vu=P.noms.length, L=livDe(f);
+  const voir=P.noms.map((n,i)=>`<div class="card vd"><b>${esc(n.n)}</b>${n.corr?"<small>Changé depuis la dernière commande</small>":n.vite?"<small>À commander maintenant, plus en stock</small>":""}<div class="ar no-pf">${cases(n,i)}</div></div>`).join("");
+  return re+quest+`<div class="cmd"><div class="col">
+   ${vu?`<h3>${DEJA?"Ce qui était sur le bon":"Comparez avec la fiche des porteurs"}</h3><p class="gris h">${DEJA?"Touchez ce qui n'y était pas.":"Touchez seulement ce qui est différent."}</p>${voir}`:""}
+   ${DEJA?"":P.attente.map(n=>`<div class="card att"><span><b>${esc(n.n)}</b><small>${n.t?"Mise en bière "+jour(S.iso(new Date(n.t))):"Mise en bière sans date"}. Partira avec la commande d'après.</small></span><button type="button" class="lien" data-ok="${esc(n.k)}">Ajouter maintenant</button></div>`).join("")}
+   <h3>Pour le stock</h3><div class="card li">${pourStock(f,"aj")}</div>
+   ${P.part.length&&!DEJA?`<h3>À commander à part</h3><div class="card li">${P.part.map(n=>`<div><span class="t"><b>${esc(n.t)}</b><small>${esc(n.n)}</small></span></div>`).join("")}</div>`:""}
+  </div><div class="card envoi"><h2>${f}</h2><div class="tot">${P.n}<small>article${P.n>1?"s":""}</small></div>
+   ${v?`<p class="gris">${v}. Ceci s'ajoute.</p>`:L&&!DEJA?`<p class="gris">Livraison du ${L}</p>`:""}
+   ${DEJA?`<button class="go" data-f="noter"${P.n||vu?"":" disabled"}>Enregistrer, sans envoyer</button><button class="lien" data-f="dejaNon">Revenir</button>`
+    :P.n||vu?`<button class="go" data-f="${P.n?"relire":"noter"}">${!P.n?"C'est vérifié":vu?"Tout correspond":"Relire la commande"}</button><button class="lien" data-f="deja">Déjà commandé autrement</button>`:`<p class="gris">Rien à commander, le stock est complet.</p>`}</div></div>`; },
+ livraison(){ const F2=S.FOURN.filter(f=>attente(f).length);
+  return (F2.length?F2.map(f=>{ const C=attente(f), nq=Object.keys(PQ).filter(k=>PQ[k]&&C.some(c=>k.startsWith(c.id+"|"))).length;
+   return `<h3>${f}${C.length===1&&C[0].liv&&!C[0].reste?" · "+jour(C[0].liv):""}</h3><p class="gris h">Touchez seulement ce qui ne va pas : une fois, il manque ; encore une fois, il est abîmé.</p><div class="gr no-pf">${C.map(c=>c.l.map((l,i)=>l.a.map((a,j)=>{ const k=c.id+"|"+i+"|"+j, q=l.q||1, s=PQ[k]||0, m=s>q?"Abîmé":s?"Manque":"", n=s>q?s-q:s;
+    return `<button type="button" class="lv${m?" man":""}" data-m="${esc(k)}|${q}">${photo(a)}<span class="bas"><b>${q>1?q+" × ":""}${esc(a)}</b><small>${esc(l.n||"Stock")}</small></span><span class="e">${m?m+(q>1?" "+n:""):"✓ Là"}</span></button>`; }).join("")).join("")).join("")}</div>
+   <div class="val"><button class="go" data-li="${f}">${nq?"Enregistrer, "+pl(nq,"article")+" à part":"Tout est là"}</button>${C.some(c=>c.reste)?`<button class="lien" data-ab="${f}">Le reste ne viendra plus</button>`:""}</div>`; }).join("")
+   :`<div class="card seul"><h2>Aucune livraison attendue</h2><p>Une commande envoyée apparaît ici.</p></div>`)
+   +((ST.ret||[]).length?`<h3>À rendre au fournisseur</h3><div class="card li">${ST.ret.map((r,i)=>`<div>${photo(r.a)}<span class="t"><b>${esc(r.a)}</b><small>${r.f==="Autre"?"Autre fournisseur":esc(r.f)} · abîmé, noté ${jour(r.le)}.${r.f==="Autre"?"":" Écrit sur la prochaine commande."}</small></span><button type="button" class="lien" data-rd="${i}">Rendu</button></div>`).join("")}</div>`:""); },
+ stock(){ const E=S.etat(ST,INF).art, B={}; S.FOURN.forEach(f=>{ PP[f].noms.forEach(n=>n.a.forEach(x=>{ if(x.r) B[x.a]=1; })); PP[f].niveau.forEach(n=>{ if(n.q) B[n.a]=1; }); });
+  const X=S.tenue(ST,INF), nm=Object.keys(X.manque).length, nt=Object.keys(X.trop).length, D=S.ecartsBase(ST,BASE); if(EC&&!Object.keys(X[EC]).length) EC="";
+  const chg=D.length?`<div class="card seul qu"><h2>Votre fichier Stock de base a changé</h2><p>${D.slice(0,6).map(x=>esc(x.a)+" : "+x.de+" → "+x.vers).join("<br>")}${D.length>6?"<br>et "+pl(D.length-6,"autre"):""}</p><button class="go" data-f="suivre">Suivre le fichier</button></div>`:"";
+  const base=`<div class="card ba"><span class="t"><b>Stock de base</b><small>${nm||nt?"Touchez pour voir":"Rien ne manque, rien en trop"}</small></span>${nm||nt?[["manque",nm,"à compléter"],["trop",nt,"en trop"]].map(x=>x[1]?`<button type="button" data-ec="${x[0]}" aria-pressed="${EC===x[0]}"><b>${x[1]}</b> ${x[2]}</button>`:"").join(""):'<span class="ok">✓ Tenu</span>'}</div>`;
+  return chg+base+`<div class="fl no-pf">${["",...S.FOURN].map(f=>`<button type="button" data-ff="${f}" aria-pressed="${FF===f}">${f||"Tout"}</button>`).join("")}</div>`+S.GROUPES.map(([g,L])=>{ const M=L.filter(a=>EC?X[EC][a]&&(!FF||E[a].f===FF):(!FF||E[a].f===FF)&&(PLUS||!E[a].suivi||E[a].la||E[a].voulu||E[a].res||E[a].route)); return M.length?`<h3>${g}</h3><div class="gr no-pf">${M.map(a=>{ const e=E[a], z=!e.suivi||e.libre<=0&&(e.voulu||e.res);
+    const t=!e.suivi?"À compter":points(z?(e.la>0?"Tout est réservé":"Plus en stock"):e.res?e.res+" réservé"+(e.res>1?"s":""):"",e.route?e.route+" en commande":"",B[a]?"dans la commande "+e.f:e.f==="Autre"&&X.manque[a]?"à racheter":"",X.trop[a]?X.trop[a]+" en trop, ne sera pas remplacé":"");
+    return `<button type="button" class="ti${z?" zero":""}" data-a="${esc(a)}">${photo(a)}<span class="bas"><span><b>${esc(a)}</b><span class="bo">${esc(points(bois(a),e.f==="SIMO"?"":e.f==="Autre"?"autre fournisseur":e.f))}</span></span><span class="nb">${e.suivi?e.la:"?"}</span>${e.suivi?jauge(e):""}<span class="et${z?" o":""}">${t.charAt(0).toUpperCase()+t.slice(1)}</span></span></button>`; }).join("")}</div>`:""; }).join("")
    +`<p style="text-align:center;margin:22px 0 0"><button class="lien" data-f="plus">${PLUS?"Moins d'articles":"Tous les articles"}</button></p>`; },
  comptage(){ const reste=S.GROUPES.flatMap(g=>g[1]).filter(a=>VOULU[a]&&!(a in COMPTE)).length;
   return `<div class="card co"><h2>Comptez une seule fois</h2><p>Une fois la dernière livraison rangée : tout ce qui est dans la réserve, même réservé. Pas l'exposition. Vous pouvez vous arrêter : rien n'est perdu sur ce poste.</p>${S.GROUPES.map(([g,L])=>{ const M=L.filter(a=>PLUS||VOULU[a]||a in COMPTE); return M.length?`<h3>${g}</h3><div class="li">${M.map(a=>`<div>${photo(a)}<span class="t"><b>${esc(a)}</b>${VOULU[a]?`<small>voulu : ${VOULU[a]}</small>`:""}</span><span class="pm"><button type="button" data-cp="${esc(a)}|-1" aria-label="Un de moins : ${esc(a)}">−</button><input inputmode="numeric" data-ci="${esc(a)}" aria-label="${esc(a)}" class="${VOULU[a]&&!(a in COMPTE)?"vide":""}" value="${a in COMPTE?COMPTE[a]:""}"><button type="button" data-cp="${esc(a)}|1" aria-label="Un de plus : ${esc(a)}">+</button></span></div>`).join("")}</div>`:""; }).join("")}
    <button class="lien" data-f="plus">${PLUS?"Moins d'articles":"Tous les articles"}</button></div>
    <div class="val"><button class="go" data-f="compter">${reste?"Il reste "+pl(reste,"article")+" à compter":"Enregistrer le comptage"}</button></div>`; }
 };
-/* La fiche d'un article : pour qui il est réservé, ce qui arrive, et les 2 seules choses qui se corrigent */
-function fiche(){ const d=$("fi"); if(!FI||!ST){ if(d.open) d.close(); return; }
-  const X=S.etat(ST,INF), e=X.art[FI], R=X.sorties.filter(s=>!s.parti&&s.a.includes(FI)), C=attente().filter(c=>c.l.some(l=>l.a.includes(FI))), n=Object.keys(DL).some(k=>DL[k]);
-  d.innerHTML=`<button type="button" class="fx" data-x="1" aria-label="Fermer">✕</button>${photo(FI)}<div class="co2"><h2 id="fiT">${esc(S.groupe(FI)===2?S.libelle(FI):FI)}</h2><div class="bo">${esc(bois(FI))}</div>
-   <div class="lg"><b>Dans la réserve</b>${pm("s|"+FI,e.la+(DL["s|"+FI]||0))}</div>
+
+/* La fenêtre : un article, une case à corriger, ou la commande à relire */
+const boite=(h,grand)=>{ const d=$("fi"), y=d.scrollTop; d.classList.toggle("gd",!!grand); d.innerHTML=`<button type="button" class="fx" data-x="1" aria-label="Fermer">✕</button>${h}`; if(!d.open){ d.showModal(); d.scrollTop=0; } else d.scrollTop=y; };
+const faute=()=>`<div class="err" role="alert">${esc(ERR)}</div>`;
+function fiche(){ const X=S.etat(ST,INF), e=X.art[FI], i=S.infoArt(FI), R=X.sorties.filter(s=>!s.parti&&s.a.includes(FI)), C=attente().filter(c=>c.l.some(l=>l.a.includes(FI)));
+  const r=reglages(), seuil=r.voulu>0;
+  boite(`${photo(FI)}<div class="co2"><h2 id="fiT">${esc(S.groupe(FI)===2?S.libelle(FI):FI)}</h2><div class="bo">${esc(points(bois(FI),i.t,e.f==="Autre"?"autre fournisseur":e.f,i.r&&"réf. "+i.r))}</div>${i.e?`<p class="gris">${esc(i.e)}</p>`:""}
+   <div class="lg"><span><b>Dans la réserve</b>${e.suivi?"":"<small>Jamais compté : mettez ce que vous avez</small>"}</span>${pm("la",r.la===null?"?":r.la,"dans la réserve")}</div>
    ${R.length?`<div class="lg"><span><b>Réservé</b>${R.map(s=>`<small>${esc(s.n)}${s.t?" · "+jour(S.iso(new Date(s.t))):""}</small>`).join("")}</span><span class="v">${R.length}</span></div>`:""}
-   ${e.route?`<div class="lg"><span><b>En commande</b>${C.length?`<small>Livraison ${jour(C[0].liv)}</small>`:""}</span><span class="v">${e.route}</span></div>`:""}
-   <div class="lg"><b>Toujours en avoir</b>${pm("v|"+FI,e.voulu+(DL["v|"+FI]||0))}</div>
-   ${n?`<button type="button" class="go" data-f="corriger">Enregistrer</button>`:""}<div class="err" role="alert">${esc(ERR)}</div></div>`;
-  if(!d.open) d.showModal(); }
+   ${e.route?`<div class="lg"><span><b>En commande</b>${C.length&&C[0].liv?`<small>Livraison ${jour(C[0].liv)}</small>`:""}</span><span class="v">${e.route}</span></div>`:""}
+   ${BASE&&Object.keys(BASE).length?`<div class="lg"><span><b>Stock de base</b><small>Se change dans le fichier Stock_base (OneDrive › 3 - CERCUEILS › 5 - STOCK)</small></span><span class="v">${r.voulu}</span></div>`:`<div class="lg"><b>Stock de base</b>${pm("voulu",r.voulu,"stock de base")}</div>`}
+   ${seuil?`<div class="lg"><span><b>Commander quand il en reste</b></span>${pm("seuil",r.seuil,"commander quand il en reste")}</div>`:""}
+   ${Object.keys(DL).length?`<button type="button" class="go" data-f="corriger">Enregistrer</button>`:e.suivi&&e.la>0?`<div class="deux"><button type="button" data-f="abime">Abîmé, à rendre</button></div>`:""}${faute()}</div>`); }
+/* ce que montre la fiche : l'état, plus les touches pas encore enregistrées */
+function reglages(){ const e=S.etat(ST,INF).art[FI], voulu=DL.voulu??e.voulu; return {la:DL.la??(e.suivi?e.la:null),voulu,seuil:Math.max(0,Math.min(voulu-1,DL.seuil??(e.seuil===e.voulu-1?voulu-1:e.seuil)))}; }
+function choisir(){ const n=PP[CF].noms[CH.i], g=CH.g, a=n.g[g], x=n.a.find(y=>y.a===a);
+  boite(`<div class="co2"><h2 id="fiT">Que dit la fiche papier ?</h2><div class="bo">${esc(n.n)} · ${TITRES[g].toLowerCase()}</div>${x?`<button type="button" class="lien" data-of="${esc(n.k+"|"+a)}">${x.r?(DEJA?"Pas sur le bon":"C'est juste, mais ne pas le remplacer"):DEJA?"Il était sur le bon":"Le remplacer"}</button>`:""}
+   <div class="chx no-pf">${S.GROUPES[g][1].map(b=>`<button type="button" class="mi" data-re="${esc(b)}" aria-pressed="${b===a}">${photo(b)}<span class="no">${esc(b)}</span></button>`).join("")}${g?`<button type="button" class="mi" data-re="Aucun" aria-pressed="${n.txt[g]==="Aucun"}">${dessin(9)}<span class="no">Aucun</span></button>`:""}</div>${faute()}</div>`,1); }
+/* Modifier le bon (l'agence, 23/12 22 h 48) : les mêmes touches que dans la page, puis le bon se redessine */
+function modifierBon(){ const f=CF, P=PP[f];
+  boite(`<div class="co2"><h2 id="fiT">Modifier le bon</h2>${P.noms.length?`<h3>Pour les défunts</h3><p class="gris">Touchez ce qu'il faut changer ou enlever.</p>${P.noms.map((n,i)=>`<div class="vd ed"><b>${esc(n.n)}</b><div class="ar no-pf">${cases(n,i)}</div></div>`).join("")}`:""}
+   <h3>Pour le stock</h3><div class="li">${pourStock(f,"aj2")}</div>
+   <label class="l" for="rem">Une remarque écrite sur le bon (facultatif)</label><textarea class="c" id="rem" rows="2">${esc(REM)}</textarea>
+   ${P.n?'<button type="button" class="go" data-vu="bon">Voir le bon</button>':'<p class="gris">Le bon est vide.</p><button type="button" class="go" data-x="1">Fermer</button>'}${faute()}</div>`,1); }
+/* une case choisie depuis « Modifier le bon » y revient ; depuis la page, la fenêtre se ferme */
+const finCase=()=>{ if(VUE){ CH=null; ERR=""; modifierBon(); } else $("fi").close(); };
+function relire(){ if(VUE==="ed") return modifierBon(); const f=CF, P=PP[f], A=S.adresses(ST,f), ed=ADR||!A.length||!S.client(ST,f);
+  boite(`<div class="co2"><h2 id="fiT">Ce que ${f} va recevoir</h2><div class="seg deuxs no-pf"><button type="button" data-vu="mail" aria-pressed="${VUE==="mail"}">Le mail</button><button type="button" data-vu="bon" aria-pressed="${VUE==="bon"}">Le bon joint</button></div>
+   ${VUE==="mail"?`${ed?`<label class="l" for="adr">Adresses mail de ${f} (une virgule entre chaque)</label><textarea class="c" id="adr" rows="2" autocapitalize="off" autocomplete="off" spellcheck="false">${esc(AT??A.join(", "))}</textarea><label class="l" for="nc">Notre numéro client chez ${f}</label><input class="c" id="nc" autocomplete="off" value="${esc(NC??S.client(ST,f))}">`:`<div class="mh"><span>À : ${esc(ENTEST?TEST||"personne (essai)":A.join(", "))}</span><button type="button" class="lien" data-f="adr">Changer</button></div>`}
+   <div class="mail"><b>${esc(objet(f))}</b><br><br>${mailTexte(P,"")}<br>Bien cordialement,<br>L'équipe des Pompes Funèbres BURKHARD<br><span class="pj">📎 Commande ${f}.pdf</span></div><label class="l" for="mot">Un mot à ajouter (facultatif)</label><textarea class="c" id="mot" rows="2">${esc(MOT)}</textarea>`
+   :`<div class="deux"><button type="button" data-vu="ed">✏️ Modifier le bon</button></div><div class="bon" style="margin-top:12px">${PFBON.apercu(bonDe(P))}</div>`}
+   <button type="button" class="go" data-f="envoyer">Envoyer à ${f}</button>${faute()}</div>`,1); }
+const fenetre=()=>{ if(FI) fiche(); else if(CH) choisir(); else if(VUE) relire(); };
+const saisi=()=>{ const m=$("mot"); if(m) MOT=m.value.trim(); const i=$("adr"); if(i) AT=i.value; const c=$("nc"); if(c) NC=c.value; const r=$("rem"); if(r) REM=r.value.trim(); };   // le mot et les adresses tapés, gardés d'un onglet à l'autre
+$("fi").addEventListener("close",()=>{ FI=""; DL={}; CH=null; VUE=""; ADR=false; AT=null; NC=null; ERR=""; });
 $("fi").addEventListener("click",e=>{ const b=e.target.closest("button"), s=b&&b.dataset; if(OCC) return;
-  if(e.target===$("fi")||s&&s.x){ $("fi").close(); return; } if(!b) return;
-  if(s.pm){ ERR=""; bouger(s.pm); fiche(); const f=[...$("fi").querySelectorAll("[data-pm]")].find(x=>x.dataset.pm===s.pm); if(f) f.focus({preventScroll:true}); } else if(s.f) F[s.f](); });
-$("fi").addEventListener("close",()=>{ FI=""; DL={}; ERR=""; });
-/* + et − : la commande (n), la réserve (s), le stock voulu (v) */
-function bouger(v){ const [g,a,n]=v.split("|"), E=S.etat(ST,INF).art[a]; if(g==="n"){ const x=P.niveau.find(y=>y.a===a); x.q=Math.max(0,x.q+ +n); return; }
-  const k=g+"|"+a, d=(DL[k]||0)+ +n; if((g==="s"?E.la:E.voulu)+d>=0||+n>0) DL[k]=d; }
-const ajout=()=>`<label class="l" for="aj">Ajouter un article</label><select class="c" id="aj"><option value="">Choisir…</option>${S.GROUPES.map(([g,L])=>`<optgroup label="${g}">${L.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  if(e.target===$("fi")||s&&s.x){ saisi(); if(CH) finCase(); else $("fi").close(); return; } if(!b) return; ERR="";
+  if(s.ch){ saisi(); const [i,g]=s.ch.split("|"); CH={i:+i,g:+g}; choisir(); $("fi").scrollTop=0; }
+  else if(s.pm&&VUE){ saisi(); const [,a,n]=s.pm.split("|"); plusMoins(a,+n); dessiner(); const x=[...$("fi").querySelectorAll("[data-pm]")].find(y=>y.dataset.pm===s.pm); if(x) x.focus({preventScroll:true}); }
+  else if(s.pm){ const [k,n]=s.pm.split("|"), r=reglages(), v=Math.max(0,(r[k]||0)+(r[k]===null&&+n<0?0:+n)); DL[k]=k==="seuil"?Math.min(v,r.voulu-1):v; fiche(); const f=[...$("fi").querySelectorAll("[data-pm]")].find(x=>x.dataset.pm===s.pm); if(f) f.focus({preventScroll:true}); }
+  else if(s.vu){ saisi(); VUE=s.vu; relire(); $("fi").scrollTop=0; }
+  else if(s.of){ const x=PP[CF].noms[CH.i].a.find(y=>y.a===s.of.split("|")[1]); TC.off={...TC.off,[s.of]:x.r}; refaire(); finCase(); dessiner(); }
+  else if(s.re){ const n=PP[CF].noms[CH.i], g=CH.g; if(n.g[g]===s.re||n.txt[g]===s.re) finCase(); else changer(n,g,s.re); }
+  else if(s.f) F[s.f](); });
+
+$("fi").addEventListener("change",e=>{ const t=e.target; if(t.dataset.aj&&t.value){ saisi(); plusMoins(t.value,1); dessiner(); } });
+
 function dessiner(){ const depart=!ST, g=$("seg"); g.hidden=depart;
-  g.innerHTML=depart?"":[["commande","Commande"],["livraison","Livraison"],["stock","Stock"]].map(x=>`<button type="button" data-o="${x[0]}" aria-pressed="${ONG===x[0]}">${x[1]}</button>`).join("");
-  $("app").innerHTML=(depart?V.comptage():V[ONG]())+`<div class="err" role="alert">${FI?"":esc(ERR)}</div>`; if(FI) fiche(); }
+  if(!depart){ const nb={commande:S.FOURN.filter(f=>PP[f].n).length,livraison:S.FOURN.filter(f=>attente(f).length).length};
+   g.innerHTML=[["stock","Stock"],["commande","Commandes"],["livraison","Livraisons"]].map(x=>`<button type="button" data-o="${x[0]}" aria-pressed="${ONG===x[0]}">${x[1]}${nb[x[0]]?`<i>${nb[x[0]]}</i>`:""}</button>`).join(""); }
+  $("app").innerHTML=(depart?V.comptage():V[ONG]())+`<div class="err" role="alert">${$("fi").open?"":esc(ERR)}</div>`; if($("fi").open) fenetre(); }
 $("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b&&!OCC) aller(b.dataset.o); });
-function aller(o){ ONG=o; SUITE=false; ERR=""; ADR=false; PLUS=false; DL={}; MQ={}; dessiner(); }
-async function geste(change,titre,ensuite){ if(OCC) return; OCC=true; ERR=""; document.querySelectorAll(".go").forEach(b=>b.disabled=true);
-  try{ const r=await S.modifier(jeton,change); ST=r.store; INF=r.infos; refaire(); if(ensuite) ensuite(); PFNAV.fait("",titre[1]||"",null,"✅ "+titre[0]); return true; }
+function aller(o,f){ ONG=o; CF=f||""; TC={}; DEJA=false; ERR=""; PLUS=false; PQ={}; EC=""; MOT=""; REM=""; refaire(); dessiner(); scrollTo(0,0); }
+
+/* « C'est fait », avec Annuler : on revient à l'état d'avant, sauf si quelqu'un a touché au stock depuis */
+let to=0; function dire(t,annule){ const o=$("to"); o.innerHTML=`<span>${esc(t)}</span>${annule?'<button type="button">Annuler</button>':""}`; o.hidden=false; clearTimeout(to); to=setTimeout(()=>{ o.hidden=true; },annule?9000:5000);
+  if(annule) o.querySelector("button").onclick=()=>{ if(OCC) return; o.hidden=true; annule(); }; }
+async function geste(change,titre,ensuite){ if(OCC) return; OCC=true; ERR=""; document.querySelectorAll(".go").forEach(b=>b.disabled=true); let avant="";
+  try{ const r=await S.modifier(jeton,(st,inf)=>{ avant=st?JSON.stringify(st):""; return change(st,inf); }); ST=r.store; INF=r.infos; const apres=JSON.stringify(ST); if(ensuite) ensuite(); refaire();
+    dire(titre,avant&&(()=>geste(st=>{ if(JSON.stringify(st)!==apres) throw new Error("Le stock a bougé depuis : corrigez l'article à la main."); return JSON.parse(avant); },"C'est annulé"))); return true; }
   catch(e){ console.warn(e); ERR="⚠️ "+(e.message||e); return false; } finally{ OCC=false; dessiner(); } }
+/* la fiche des porteurs a raison : le dossier est corrigé, le stock et la commande suivent, une ligne au Journal */
+async function changer(n,g,a,retour){ if(OCC) return; OCC=true; ERR=""; const avant=n.txt[g], v=retour?a:S.valeur(g,a), court=x=>PFART.ref(x)||"rien";
+  try{ await S.corriger(jeton,n.id,g,avant,v); if(window.PFJOURNAL) PFJOURNAL.noter({nom:n.n,dossierId:+n.k||0,etape:"N0",etat:"Info",libelle:TITRES[g]+" corrigé d'après la fiche des porteurs : "+court(avant)+" → "+court(v)},{jeton});
+    const r=await S.modifier(jeton,st=>st); ST=r.store; INF=r.infos; refaire(); finCase();
+    dire(retour?"C'est annulé":"Corrigé, le dossier et le stock aussi",retour?null:()=>changer({...n,txt:Object.assign([...n.txt],{[g]:v})},g,avant,1)); }
+  catch(e){ console.warn(e); ERR="⚠️ "+(e.message||e); } finally{ OCC=false; dessiner(); } }
 const F={
- async envoyer(){ if(OCC) return; const i=$("adr"), adr=(i?i.value:ST.mail).trim(); MOT=$("mot").value.trim();
-   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(adr)){ ERR="Il manque l'adresse mail de SIMO."; ADR=true; dessiner(); $("adr").focus(); return; }
-   const dest=ENTEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(TEST)?TEST:""):adr; if(!dest){ ERR="Essai sans adresse @pf-burkhard.fr : rien n'est parti."; dessiner(); return; }
+ relire(){ VUE="mail"; relire(); },
+ adr(){ saisi(); ADR=true; relire(); $("adr").focus(); },
+ async envoyer(){ if(OCC) return; saisi(); const f=CF, A=(AT??S.adresses(ST,f).join(",")).split(/[\s,;]+/).filter(Boolean);
+   if(!A.length||A.some(a=>!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(a))){ ERR=A.length?"Une adresse n'est pas complète.":"Il manque l'adresse mail de "+f+"."; ADR=true; VUE="mail"; relire(); $("adr").focus(); return; }
+   const num=numero(f); if(!num){ ERR="Il manque notre numéro client chez "+f+"."; ADR=true; VUE="mail"; relire(); $("nc").focus(); return; }
+   const dest=ENTEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(TEST)?[TEST]:[]):A; if(!dest.length){ ERR="Essai sans adresse @pf-burkhard.fr : rien n'est parti."; relire(); return; }
    OCC=true; ERR=""; document.querySelectorAll(".go").forEach(b=>{ b.disabled=true; b.textContent="Envoi…"; });
-   const avant=ST.c.map(c=>c.id).join(), Pe=P; let id="", parti=false;
+   const avant=ST.c.map(c=>c.id), Pe=PP[f]; let id="", parti=false, note="";
    try{ if(!DEMO) await token(true,["Mail.ReadWrite","Mail.Send"]);
-     let r=await S.modifier(jeton,st=>{ if(st.c.some(c=>!avant.split(",").includes(c.id))) throw new Error("Une commande vient de partir d'un autre poste. Rouvrez la page."); st.mail=adr; id=S.commander(st,Pe,qui()).id; }); ST=r.store; INF=r.infos;
+     let r=await S.modifier(jeton,st=>{ if(st.c.some(c=>!avant.includes(c.id))) throw new Error("Une commande vient de partir d'un autre poste. Rouvrez la page."); note=JSON.stringify(st.dc); st.mails={...st.mails,[f]:A}; st.clients={...st.clients,[f]:num}; if(f==="SIMO") st.mail=A[0]; id=S.commander(st,Pe,qui()).id; }); ST=r.store; INF=r.infos;
      await poster(dest,Pe,MOT); parti=true;
-     r=await S.modifier(jeton,st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; }); ST=r.store; INF=r.infos; MOT="";
-     ONG="livraison"; SUITE=false; PFNAV.fait("","Livraison "+jour(ST.c[ST.c.length-1].liv),null,"✅ Commande envoyée"); }
+     r=await S.modifier(jeton,st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; }); ST=r.store; INF=r.infos; }
    catch(e){ console.warn(e); if(!parti) ERR="⚠️ "+(e.message||e);
-     if(id&&!parti){ try{ const r=await S.modifier(jeton,st=>S.annuler(st,id)); ST=r.store; INF=r.infos; }catch(x){ console.warn(x); } } }
-   finally{ OCC=false; ADR=false; refaire(); dessiner(); } },
- partie(){ const id=doute().id; geste(st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; },["C'est noté"]); },
- pasPartie(){ const id=doute().id; geste(st=>S.annuler(st,id),["Commande à refaire"]); },
- adr(){ ADR=true; MOT=$("mot").value; dessiner(); $("adr").focus(); },
- recevoir(){ const ids=attente().map(c=>c.id), m={...MQ}; let r={n:0,reste:0};
-   geste(st=>{ if(!st.c.some(c=>!c.recu&&ids.includes(c.id))) throw new Error("Cette livraison est déjà enregistrée."); r=S.recevoir(st,ids,m); },["Livraison rangée"],()=>{ MQ={}; ONG=r.reste?"livraison":"stock"; }); },
- abandon(){ const ids=attente().filter(c=>c.reste).map(c=>c.id); geste(st=>ids.forEach(i=>S.abandonner(st,i)),["C'est noté","Ce qui manque repart sur la prochaine commande"],()=>{ ONG="commande"; }); },
- corriger(){ const x={...DL}; geste(st=>{ for(const k in x){ const [g,a]=k.split("|"), o=g==="s"?st.b:st.voulu; o[a]=(+o[a]||0)+x[k]; } },["Stock corrigé"],()=>{ $("fi").close(); FI=""; DL={}; }); },
+     if(id&&!parti){ try{ const r=await S.modifier(jeton,st=>{ S.annuler(st,id); st.dc=JSON.parse(note); }); ST=r.store; INF=r.infos; }catch(x){ console.warn(x); } } }
+   finally{ OCC=false; if(parti){ $("fi").close(); aller("livraison"); dire("Partie chez "+f+". Les fiches papier peuvent être classées."); } else { refaire(); dessiner(); } } },
+ /* rien ne part : la commande est déjà chez le fournisseur (Outlook, téléphone), ou il n'y a rien à remplacer */
+ noter(){ const f=CF, P=PP[f], m=PARTI[f]; geste(st=>{ const c=S.commander(st,P,qui()); c.env=1; if(!P.n){ c.l=[]; c.recu=c.le; } if(m) st.non=[...(st.non||[]),m.id].slice(-40); },P.n?"C'est noté, rien n'a été envoyé":"C'est vérifié",()=>{ if(m) delete PARTI[f]; ONG=P.n?"livraison":"commande"; CF=""; DEJA=false; TC={}; }); },
+ deja(){ DEJA=true; TC={}; refaire(); dessiner(); scrollTo(0,0); },
+ dejaNon(){ DEJA=false; TC={}; refaire(); dessiner(); },
+ autreMail(){ const f=CF, m=PARTI[f]; geste(st=>{ st.non=[...(st.non||[]),m.id].slice(-40); },"C'est noté",()=>{ delete PARTI[f]; }); },
+ partie(){ const id=doute(CF).id; geste(st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; },"C'est noté"); },
+ pasPartie(){ const id=doute(CF).id; geste(st=>S.annuler(st,id),"Commande à refaire"); },
+ corriger(){ const a=FI, d={...DL}; geste((st,inf)=>S.regler(st,inf,a,d),"Stock corrigé",()=>$("fi").close()); },
+ abime(){ const a=FI; geste(st=>S.abimer(st,a),"À rendre, c'est dans Livraisons",()=>$("fi").close()); },
+ suivre(){ geste(st=>S.suivreBase(st,BASE),"Le stock de base est à jour, les commandes suivent"); },
  plus(){ PLUS=!PLUS; dessiner(); },
  compter(){ const m=S.GROUPES.flatMap(g=>g[1]).find(a=>VOULU[a]&&!(a in COMPTE)); if(m){ const i=document.querySelector(`[data-ci="${CSS.escape(m)}"]`); i.scrollIntoView({block:"center"}); i.focus(); return; }
    if(!Object.keys(COMPTE).length){ ERR="Comptez au moins un article."; dessiner(); return; }
-   geste((st,inf)=>{ if(st) throw new Error("Le stock a déjà été compté sur un autre poste. Rouvrez la page."); return S.neuf(COMPTE,VOULU,inf); },["Stock compté","C'est la seule fois"],()=>{ ONG="stock"; PLUS=false; try{ localStorage.removeItem(KC); }catch(e){} }); },
- suite(){ SUITE=true; dessiner(); },
+   geste((st,inf)=>{ if(st) throw new Error("Le stock a déjà été compté sur un autre poste. Rouvrez la page."); return S.neuf(COMPTE,VOULU,inf); },"Stock compté, c'est la seule fois",()=>{ ONG="stock"; PLUS=false; try{ localStorage.removeItem(KC); }catch(e){} }); },
  connexion(){ lire(true); }
 };
 const garderC=()=>{ try{ localStorage.setItem(KC,JSON.stringify(COMPTE)); }catch(e){} };
-$("app").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||OCC) return; const s=b.dataset, m=$("mot"); if(m) MOT=m.value;
-  if(s.o) aller(s.o); else if(s.f) F[s.f]();
-  else if(s.r){ const [i,j]=s.r.split("|"), a=P.noms[i].a[j]; a.r=!a.r; dessiner(); }
-  else if(s.m){ const p=s.m.split("|"), q=+p.pop(), k=p.join("|"); MQ[k]=((MQ[k]||0)+1)%(q+1); dessiner(); }
+$("app").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||OCC) return; const s=b.dataset;
+  if(s.cf!==undefined) aller("commande",s.cf); else if(s.f) F[s.f]();
+  else if(s.ch){ const [i,g]=s.ch.split("|"), n=PP[CF].noms[i], x=n.a.find(y=>y.a===n.g[g]); if(DEJA&&x){ TC.off={...TC.off,[n.k+"|"+x.a]:x.r}; refaire(); dessiner(); } else { CH={i:+i,g:+g}; choisir(); } }
+  else if(s.ok){ TC.ok={...TC.ok,[s.ok]:1}; refaire(); dessiner(); }
+  else if(s.ec){ EC=EC===s.ec?"":s.ec; dessiner(); }
+  else if(s.ff!==undefined){ FF=s.ff; dessiner(); }
+  else if(s.m){ const p=s.m.split("|"), q=+p.pop(), k=p.join("|"); PQ[k]=((PQ[k]||0)+1)%(2*q+1); dessiner(); }
+  else if(s.li){ const f=s.li, ids=attente(f).map(c=>c.id), M={}, A={}; attente(f).forEach(c=>c.l.forEach((l,i)=>l.a.forEach((a,j)=>{ const k=c.id+"|"+i+"|"+j, v=PQ[k]||0, q=l.q||1; if(v) M[k]=v>q?v-q:v; if(v>q) A[k]=v-q; }))); let r={n:0,reste:0};
+    geste(st=>{ if(!st.c.some(c=>!c.recu&&ids.includes(c.id))) throw new Error("Cette livraison est déjà enregistrée."); r=S.recevoir(st,ids,M,0,A); },Object.keys(M).length?"Rangé. Le reste est toujours attendu":"Livraison rangée, le stock est remonté",()=>{ PQ={}; ONG=r.reste||attente().length?"livraison":"stock"; }); }
+  else if(s.ab){ const ids=attente(s.ab).filter(c=>c.reste).map(c=>c.id); geste(st=>ids.forEach(i=>S.abandonner(st,i)),"Noté : ce qui manque repart sur la prochaine commande"); }
+  else if(s.rd){ geste(st=>S.rendu(st,+s.rd),"C'est rendu"); }
   else if(s.a){ FI=s.a; DL={}; ERR=""; fiche(); }
-  else if(s.pm){ bouger(s.pm); dessiner(); }
+  else if(s.pm){ const [,a,n]=s.pm.split("|"); plusMoins(a,+n); dessiner(); const x=[...document.querySelectorAll("#app [data-pm]")].find(y=>y.dataset.pm===s.pm); if(x) x.focus({preventScroll:true}); }
   else if(s.cp){ const [a,n]=s.cp.split("|"); COMPTE[a]=Math.max(0,(COMPTE[a]||0)+ +n); garderC(); dessiner(); } });
-$("app").addEventListener("change",e=>{ const t=e.target; if(t.id==="aj"&&t.value){ MOT=$("mot")?$("mot").value:MOT; const x=P.niveau.find(n=>n.a===t.value); if(x) x.q++; else P.niveau.push({a:t.value,q:1}); dessiner(); }
+$("app").addEventListener("change",e=>{ const t=e.target; if(t.dataset.aj&&t.value){ plusMoins(t.value,1); dessiner(); }
   if(t.dataset.ci!==undefined){ const v=t.value.trim(); if(/^\d+$/.test(v)) COMPTE[t.dataset.ci]=+v; else delete COMPTE[t.dataset.ci]; t.classList.toggle("vide",!!VOULU[t.dataset.ci]&&!(t.dataset.ci in COMPTE)); garderC(); const g=document.querySelector('[data-f="compter"]'), r=S.GROUPES.flatMap(x=>x[1]).filter(a=>VOULU[a]&&!(a in COMPTE)).length; g.textContent=r?"Il reste "+pl(r,"article")+" à compter":"Enregistrer le comptage"; } });
 async function lire(interactif){ try{ if(!DEMO) await token(interactif); const r=await S.charger(sc=>token(interactif,sc)); ST=r.store; INF=r.infos;
     if(!ST){ try{ COMPTE=JSON.parse(localStorage.getItem(KC)||"{}"); }catch(e){ COMPTE={}; } VOULU={}; try{ VOULU=await S.voulus(sc=>token(interactif,sc)); }catch(e){ console.warn("stock voulu",e); } if(!Object.keys(VOULU).length){ PLUS=true; ERR="Le tableau du stock de base n'a pas pu être lu : le stock voulu se règle ensuite dans l'onglet Stock."; } }
-    else { refaire(); const auj=S.iso(new Date()); if(!ONG) ONG=attente().some(c=>c.liv<=auj)?"livraison":[4,5].includes(new Date().getDay())&&!vide()&&!attente().length?"commande":"stock"; }   // le jeudi et le vendredi, la commande à passer s'ouvre en premier
-    dessiner(); S.photos(sc=>token(false,sc)).then(x=>{ if(Object.keys(x).length){ PH=x; if(!OCC){ const m=$("mot"); if(m) MOT=m.value; dessiner(); } } }); }
+    else { refaire(); const auj=S.iso(new Date()); if(!ONG){ ONG=attente().some(c=>c.liv&&c.liv<=auj)?"livraison":[4,5].includes(new Date().getDay())&&PP.SIMO.n&&!attente("SIMO").length?"commande":"stock"; if(ONG==="commande") CF="SIMO"; refaire(); } }   // le jeudi et le vendredi, la commande SIMO s'ouvre en premier
+    dessiner(); S.photos(sc=>token(false,sc)).then(x=>{ if(Object.keys(x).length){ PH=x; revoir(); } });
+    if(ST) S.voulus(sc=>token(false,sc)).then(x=>{ BASE=x; revoir(); }).catch(e=>console.warn("stock de base",e));
+    if(ST) S.partis(sc=>token(false,sc),ST).then(x=>{ PARTI=x; if(Object.keys(x).length) revoir(); }); }
   catch(e){ console.warn(e); const co=/pas connect|interaction|login|popup/i.test(String(e.message||e)+(e.errorCode||""));
     $("app").innerHTML=`<div class="card"><h2>${co?"Se connecter à contact@":"Stock indisponible"}</h2><p>${co?"Une seule fois sur ce poste.":esc(e.message||e)}</p><button class="go" data-f="connexion">${co?"Se connecter":"Réessayer"}</button></div>`; } }
-if(DEMO) $("bar").innerHTML='<div class="dm">👀 Exemples inventés : rien n\'est lu ni envoyé.</div>'; else if(ENTEST) $("bar").innerHTML='<div class="dm">🧪 Essai : le mail va à '+esc(TEST||"personne")+", pas à SIMO.</div>";
+const revoir=()=>{ if(!OCC){ saisi(); dessiner(); } };
+if(DEMO){ $("bar").innerHTML='<div class="dm es no-pf"><b>👀 Exemples inventés. Essayez :</b><button type="button" data-d="meb">⚰️ Une mise en bière est faite</button><button type="button" data-d="mail">✉️ Un bon part par Outlook</button><button type="button" data-d="base">📄 Le fichier du stock de base change</button><button type="button" data-d="zero">Recommencer</button></div>';
+  $("bar").onclick=async e=>{ const b=e.target.closest("button"); if(!b||OCC) return; const q=b.dataset.d; S.demoGeste(q); const r=await S.charger(jeton); ST=r.store; INF=r.infos; PARTI=ST?await S.partis(jeton,ST):{}; BASE=ST?await S.voulus(jeton):null; if(!ST) return lire(false);
+    if(q==="mail") aller("commande","SIMO"); else aller(q==="meb"?"commande":"stock"); dire(q==="base"?"L'appli a relu votre fichier":q==="mail"?"L'appli a vu le mail partir":q==="meb"?"Le stock a bougé : les 2 commandes se sont remplies":"On recommence"); }; }
+else if(ENTEST) $("bar").innerHTML='<div class="dm">🧪 Essai : le mail va à '+esc(TEST||"personne")+", pas au fournisseur.</div>";
 </script>
 <script src="lib/dossier-barre.js"></script>
 <script src="lib/navigation.js"></script>
