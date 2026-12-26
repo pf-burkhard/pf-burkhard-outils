@@ -410,7 +410,8 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  </div>
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement s'il y en a une (lib/appels.js) -->
  <div id="dEpr" hidden></div><!-- 🖼️ 22/12 : l'épreuve du médaillon : reçue, envoyée, validée (lib/epreuve.js) -->
- <div id="dMai" hidden></div><!-- 🏛️ 22/12 : ce qui est demandé à la mairie, reçu ou attendu (lib/mairie-suivi.js) -->
+ <div id="dCtr" hidden></div><!-- 📄 24/12 : « Y a-t-il un contrat obsèques ? » (lib/contrat.js) -->
+<div id="dMai" hidden></div><!-- 🏛️ 22/12 : ce qui est demandé à la mairie, reçu ou attendu (lib/mairie-suivi.js) -->
  <div class="card list" id="dCmd" hidden></div><!-- 🛒 22/12 : ce qui est déjà commandé pour ce défunt, et où ça en est -->
  <div class="g6 g4" id="dG6">
   <a class="card tile" id="tInf" hidden><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
@@ -1392,6 +1393,7 @@ let MAI_OUV=/(^|[#&])mairie=1(&|$)/.test(location.hash);
 function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou};
   if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
+  if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true; }
@@ -1684,6 +1686,6 @@ fusion(); route();
 if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/feries.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
