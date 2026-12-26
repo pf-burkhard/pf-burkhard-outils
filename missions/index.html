@@ -183,7 +183,7 @@ function conseils(){ const c=conseil(), f=DEF&&DEF.info; if(!c) return [];
   return [c]; }
 const prochaine=m=>{ const L=SUITE.length>1?SUITE:conseils(), i=L.indexOf(m); return i>=0?L[i+1]||null:null; };
 const LIEU=()=>window.PFNAV&&PFNAV.lieu.depart();   // 21/12 23 h 06 : le point de départ de cette fiche (Planning, À faire, sa page, l'accueil)
-let AT=null, SUITE=[], CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
+let TYPE="", AT=null, SUITE=[], CUR=null, JOU=[], POR="", PLUSX=null, PRENOMS=PFEQUIPE.prenoms();   // PLUSX : jour, heure, lieu déjà connus au Planning (#x={…}), sans Info de dossier   // POR : porteurs déjà choisis au Planning (#por=…)
 /* 16/12/2026 16 h (l'agence : « une seule porte ») : tous les boutons « Fiche de mission » de l'appli (page du défunt, Planning,
    Info de dossier, accueil, urnes) ouvrent CETTE page ; #type=<type du Planning> ouvre directement la bonne fiche. */
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
@@ -219,8 +219,19 @@ function menu(){ const C=conseils(), top=DEF?C.find(k=>!faite(k))||null:null;
   const U=L.filter(k=>!pasPour(k)), X=L.filter(k=>pasPour(k));
   $("menu").innerHTML=U.map(btn).join("")+(X.length?`<details class="autres"><summary>Autres fiches (${X.length}) ›</summary><div class="menu">${X.map(btn).join("")}</div></details>`:""); }
 $("menu").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; if(!DEF){ toast("Choisissez d'abord le défunt",true); $("q").focus(); return; } ouvrir(b.dataset.m); });
+function duPlan(m){ const L=PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand).sort((a,b)=>Date.parse(a.Quand)-Date.parse(b.Quand)), sar=p=>/sarre?br|saarbr/i.test(p.Lieu||"");
+  const t=(...T)=>L.find(p=>T.includes(p.TypeInter)&&(p.TypeInter!=="Crémation"||(m==="sarre")===sar(p)))||null, o={}, j=p=>{ const d=new Date(p.Quand); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }, h=p=>{ const d=new Date(p.Quand); return d.getHours()||d.getMinutes()?d.getHours()+"h"+pad(d.getMinutes()):""; };
+  const met=(p,kj,kh,kl,kq)=>{ if(!p) return; o[kj]=j(p); o[kh]=h(p); if(kl) o[kl]=String(p.Lieu||"").trim(); if(kq) o[kq]=PN(kq==="acc"?p.Accompagnant:p.PorteursNoms); };
+  if(m==="meb"||m==="i01") met(t("Mise en bière"),"j","rdv","repos","porMeb");
+  if(m==="i01"){ const c=t("Cérémonie"), i=t("Inhumation"); met(c,"j2","cer","egl","por"); if(c&&i&&memeJ(new Date(c.Quand),new Date(i.Quand))){ o.inh=h(i); o.cim=String(i.Lieu||"").trim(); } }
+  if(m==="inh") met(t("Inhumation"),"j","inh","cim","por");
+  if(m==="i02") met(t("Crémation"),"jour","creh","","por");
+  if(m==="sarre") met(t("Crémation"),"rdv","creh","","acc");
+  if(m==="urne") met(t(...URNES),"j","h","cim","por");
+  if(m==="amb") met(t("Sortie de corps"),"j","rdv","lev","por");
+  return o; }
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null;
-  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m):[],...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR?{por:POR}:{})}; const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT) d.at=AT; { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m):[],...(i?{i}:{n:DEF.nom,...(PLUSX?{x:PLUSX}:{})}),...(POR&&!(m==="i01"&&TYPE==="Mise en bière")?{por:POR}:{}),pl:duPlan(m)}; const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT){ d.at=AT; if(TYPE) d.ty=TYPE; } { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify(d));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
   $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (l'agence) : la bonne fiche par défaut, mais on peut la changer ici */
@@ -339,7 +350,7 @@ if(TEST) $("testBar").innerHTML=`<div class="att">🧪 Mode test : ce qui est po
 menu();
 (async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
-  const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
+  const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); TYPE=H.get("type")||""; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ const b=await brouillon(n); if(b) INFO[cle(n)]=b;
     choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
     SUITE=String(H.get("fiche")||"").split(",").filter(x=>FI[x]); const k=SUITE.length?SUITE[0]:H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;

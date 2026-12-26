@@ -329,7 +329,7 @@ function demi(d,titre,C,CL,L,cases,nbPor=1){
   const [rj,rh]=L.rdvLab?[d.rdv,d.j]:depot(d.rdv,d.j);
   const rows=[R(737,T(4,titre,C,titre.length>18?30:44),V(4,L.rdvLab||"RDV DÉPÔT",rj,{b:false,fill:CL}),V(1,"",rh,{b:false,fill:CL})),
               R(737,V(9,LB(L.nLab||"OBSÈQUES DE",d.n),d.n,{vs:32,nom:1}))];
-  for(const [l1,k1,l2,k2,petit] of L.big) rows.push(!l2?R(1020,BIG(9,l1,d[k1],C)):petit==="moitie"?R(1020,BIG(5,l1,d[k1],C),BIG(4,l2,d[k2],C)):R(1020,BIG(7,l1,d[k1],C),petit?V(2,l2,d[k2]):BIG(2,l2,d[k2],C,36)));
+  for(const [l1,k1,l2,k2,petit] of L.big) rows.push(!k2?R(1020,BIG(9,l1,d[k1],C)):petit==="moitie"?R(1020,BIG(5,l1,d[k1],C),BIG(4,l2,d[k2],C)):R(1020,BIG(7,l1,d[k1],C),petit?V(2,l2,d[k2]):BIG(2,l2,d[k2],C,36)));
   const vide=!cases||!cases.some(x=>x&&"on" in x);                          // 16/12 : plus de ligne de cases vide
   rows.push(...(vide?[]:[R(453,CASES(9,cases,"left"))]),R(2664-396*nbPor+(vide?453:0),N(9,d.note)),...POR(5,4,CL,C,noms(d),nbPor));
   return {demi:true,tbls:[{cols:GI02,rows}]};
@@ -698,11 +698,11 @@ const FORMS={meb:CHAMPS,
     H_("meb","Mise en bière à","🕊️","ex. Chambre funéraire de Behren",{demi:1}),H_("h","Famille présente à","⏰","seulement si la famille vient",{demi:1}),
     ["L'inhumation"],H_("cim","Cimetière de","🪦","ex. Forbach",{demi:1}),H_("inh","Inhumation à","⏰","ex. 10 h 30",{demi:1}),H_("par","Par","🛠️","ex. Memoria",{demi:1}),H_("conc","Concession","📜","",{one:["Existante","Nouvelle"],demi:1}),
     H_("opt","À cocher","☑️","",{ch:["Famille présente|famille","Scellés|scelles"]}),NOTE_,["Qui y va"],POR_()],
-  inh:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 9 h 30",{demi:1}),
+  inh:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. jeu. 17/12",{demi:1}),H_("rdv","Rendez-vous au dépôt à quelle heure","⏰","ex. 9 h 30",{demi:1}),
     ["L'inhumation"],H_("dep","Départ de","🕊️","ex. Chambre funéraire de Behren",{demi:1}),TEL_,H_("cim","Cimetière de","🪦","ex. Forbach",{demi:1}),H_("inh","Inhumation à","⏰","ex. 10 h 30",{demi:1}),H_("par","Par","🛠️","ex. Memoria",{demi:1}),H_("conc","Concession","📜","",{one:["Existante","Nouvelle"],demi:1}),
     H_("opt","À cocher","☑️","",{ch:["Famille présente|famille","Fleurs|fleurs"]}),NOTE_,["Qui y va"],POR_()],
-  urne:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. lun. 21/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 13 h 30",{demi:1}),
-    ["Au cimetière"],H_("cim","Cimetière de","⚱️","ex. Behren",{demi:1}),H_("h","À quelle heure","⏰","ex. 14 h 00",{demi:1}),H_("empl","Emplacement","📍","ex. allée 3, n° 12",{demi:1}),H_("tel","Téléphone de la famille","📞","",{demi:1}),
+  urne:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. lun. 21/12",{demi:1}),H_("rdv","Rendez-vous au dépôt à quelle heure","⏰","ex. 13 h 30",{demi:1}),
+    ["Au cimetière"],H_("cim","Cimetière de","⚱️","ex. Behren",{demi:1}),H_("h","Au cimetière à quelle heure","⏰","ex. 14 h 00",{demi:1}),H_("empl","Emplacement","📍","ex. allée 3, n° 12",{demi:1}),H_("tel","Téléphone de la famille","📞","",{demi:1}),
     H_("opt","À prendre","🧺","",{ch:["Urne","Fleurs","Plaque","Famille"]}),NOTE_,["Qui y va"],POR_()],
   amb:[["Le défunt"],DEF_,["Le rendez-vous au dépôt"],H_("j","Le jour","📅","ex. mer. 16/12",{demi:1}),H_("rdv","À quelle heure","⏰","ex. 15 h 00",{demi:1}),
     ["La levée du corps"],H_("lev","Levée du corps à","🏠","ex. Hôpital de Forbach",{demi:1}),H_("tr","Vers","🕊️","ex. Chambre funéraire de Behren",{demi:1}),
@@ -1071,10 +1071,13 @@ function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.po
    1 → la fiche seule · 2 → moitiés · 3 → tiers · 4 → 2 + 2 · 5 → 3 + 2 · 6 → 3 + 3 (toujours le moins de feuilles possible). */
 const SAR_TIERS=5190;
 function feuilles(n){ const p=Math.ceil(n/3), b=Math.floor(n/p), x=n%p; return Array.from({length:p},(_,i)=>b+(i<x?1:0)); }
+async function tapee(m,noms){ let g=null, sh=null;
+  for(const n of [...new Set(noms.map(v=>String(v??"").trim()))].filter((v,i)=>v||!i)){
+    try{ const x=JSON.parse(localStorage.getItem("pfb_fiche_"+m+"_"+low(n||"vierge").replace(/\s+/g," "))||"null"); if(x&&x.d&&Date.now()-x.t<20*864e5&&(!g||(+x.t||0)>(+g.t||0))) g=x; }catch(e){}
+    try{ if(window.PFSAISIE&&n){ const x=await PFSAISIE.lire("fiche-"+m,n,"Fiche mission – "+MODELES[m].nom); if(x&&(!sh||(+x.t||0)>(+sh.t||0))) sh=x; } }catch(e){} }
+  return {g,sh}; }
 async function uneSarre(x){ const n=String(x.n??"").trim();
-  let g=null; try{ g=JSON.parse(localStorage.getItem("pfb_fiche_sarre_"+low(n||"vierge").replace(/\s+/g," "))||"null"); }catch(e){}
-  if(g&&!(g.d&&Date.now()-g.t<20*864e5)) g=null;
-  let sh=null; try{ if(window.PFSAISIE&&n) sh=await PFSAISIE.lire("fiche-sarre",n); }catch(e){}
+  const I=x.i||{}, {g,sh}=await tapee("sarre",[n,[I.civ,I.nom,I.nee&&"née "+I.nee].map(v=>String(v||"").trim()).filter(Boolean).join(" ")]);
   const b=sh&&sh.d&&(!g||(+sh.t||0)>(+g.t||0))?sh.d:g?g.d:{};   // le plus récent : ce poste ou l'autre agence
   const d={...b,n:n||b.n||""};
   for(const k of ["rdv","creh","acc"]) if(String(x[k]??"").trim()) d[k]=x[k];   // le Planning gagne (cas « mar. 21/12 »)
@@ -1101,14 +1104,26 @@ async function sarreJour(){ FM="sarre"; REMPLI=true; document.body.classList.add
    les fiches de mission d'UN jour, ouvertes par le Planning : #{m:"jour",L:[{m,part,n,i,x,por,j,h,…}],print}. Chaque fiche = la MÊME que
    sur la page Fiches mission (Info de dossier, puis ce qui a été tapé sur la fiche) ; 2 demi-fiches par A4 (taille normale), ciseaux au milieu.
    I01 : la moitié du jour seulement (mise en bière OU cérémonie). Le jour de la ligne du Planning remplit la date si elle manque. */
-const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"]};
+const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","inh"],urne:["j","h"],amb:["j","rdv"]};   /* inhumation, urne : l'heure du Planning est celle du cimetière, jamais le rendez-vous au dépôt */
+const LIEU_PL=["repos","egl","cim","lev"], repPl=v=>({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick"})[low(v)]||v;
+function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").trim(), DJ=["j","j2","jour"].concat(m==="sarre"?["rdv"]:[]);
+  for(const k of Object.keys(pl)){ const v=String(pl[k]??"").trim(), a=av?String(av[k]??"").trim():null; if(a===v&&!vide(d[k])||!v&&!a) continue;
+    if(LIEU_PL.includes(k)){ if(vide(d[k])||(a!=null&&a!==v&&v)) d[k]=k==="repos"?repPl(v):v; continue; }
+    if(k==="jour"&&m==="i02"&&!vide(d.crJ)&&!vide(d.jour)&&jour(d.crJ)!==jour(d.jour)){ if(v) d.crJ=jour(v); continue; }   // transfert la veille : c'est la crémation qui est au Planning
+    if(/^(por|porMeb|acc)$/.test(k)){ d[k]=v; continue; } if(!v) continue;
+    const w=DJ.includes(k)?jour(v):heure(v), h0=hNum(d[k]), h1=hNum(w); if(d[k]===w) continue; d[k]=w;
+    if(k==="cer"){ d._rdv2Main=0; if(h1!=null) d.rdv2=hFmt(h1-60); }
+    if(k==="creh"&&m==="i02"){ d._hdMain=false; d.hd=avantCrema(d.creh,d.recF); }
+    if(!DJ.includes(k)&&(k==="inh"&&m==="inh"||k==="h"&&m==="urne")&&h0!=null&&h1!=null&&hNum(d.rdv)!=null) d.rdv=hFmt(hNum(d.rdv)+h1-h0); }
+  if("h" in d&&m==="amb"&&pl.rdv) d.h=d.rdv;
+  d._pl=pl; return d; }
+const PLJ={meb:["j","rdv","repos","porMeb"],i01:["j","rdv","repos","porMeb"],i02:["jour","creh","","por"],inh:["j","inh","cim","por"],urne:["j","h","cim","por"],amb:["j","rdv","lev","por"]};
 async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   const m=x.m, n=String(x.n??"").trim(), G0=D;
   let base; D={...G0,por:x.por||"",porMeb:m==="i01"?null:x.por||"",j:x.j||"",h:x.h||"",cim:x.cim||"",note:""};
   try{ base=x.i?depuisInfo(m,x.i,true):{...(x.x||{}),n,tel:(x.x&&x.x.tel)||"",por:x.por||""}; } finally { D=G0; }
-  let g=null; try{ g=JSON.parse(localStorage.getItem("pfb_fiche_"+m+"_"+low(n||"vierge").replace(/\s+/g," "))||"null"); }catch(e){}
-  if(g&&!(g.d&&Date.now()-g.t<20*864e5)) g=null;
-  let sh=null; try{ if(window.PFSAISIE&&n) sh=await PFSAISIE.lire("fiche-"+m,n); }catch(e){}
+  /* la fiche est gardée sous le nom de l'Info de dossier (« Madame … née … »), le Planning n'a que le nom : on cherche les deux, le plus récent gagne */
+  const {g,sh}=await tapee(m,[n,base&&base.n]);
   const b=sh&&sh.d&&(!g||(+sh.t||0)>(+g.t||0))?sh.d:g?g.d:{};   // le plus récent : ce poste ou l'autre agence (comme la fiche seule)
   const d={...base,...b}; if(!String(d.n??"").trim()) d.n=n;   // le nom de l'Info de dossier (avec « Madame »), sinon celui du Planning
   if(String(x.por??"").trim()&&!String(b.por??"").trim()) d.por=x.por;
@@ -1118,6 +1133,8 @@ async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   const k=m==="i01"?(x.part?["j2","cer"]:["j","rdv"]):DATE_J[m];
   if(k){ if(x.j) d[k[0]]=x.j;   // on imprime les fiches de CE jour : le jour du Planning gagne toujours
     if(!String(d[k[1]]??"").trim()&&x.h) d[k[1]]=x.h; }
+  { const K=m==="i01"&&x.part?["j2","cer","egl","por"]:PLJ[m], pl={}; if(K) [x.j,x.h,x.lieu,x.por].forEach((v,i)=>{ if(K[i]) pl[K[i]]=v||""; }); if(m==="i01"&&x.part&&x.ih){ pl.inh=x.ih; pl.cim=x.il||""; }   // les fiches du jour : le Planning gagne toujours (sauf le lieu, s'il n'a pas bougé)
+    const lx=b._pl||{}, av={}; LIEU_PL.forEach(k=>{ if(k in pl&&k in lx) av[k]=lx[k]; }); for(const k in pl) if(!(k in av)) av[k]=LIEU_PL.includes(k)?pl[k]:pl[k]?"\u0000":""; planGagne(m,d,pl,av); }
   if(m==="i01"&&x.part&&!String(d.rdv2??"").trim()){ const c=hNum(d.cer); if(c!=null) d.rdv2=hFmt(c-60); }   // RDV au dépôt = 1 h avant la cérémonie
   for(const c of (FORMS[m]||[])) if(!Array.isArray(c)&&c.e==="📅"&&String(d[c.k]??"").trim()) d[c.k]=jour(d[c.k]);
   for(const q of ["j","j2","jour","crJ"]) if(String(d[q]??"").trim()) d[q]=jour(d[q]);
@@ -1151,10 +1168,11 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   const datesPlan=()=>{ if(PLAN&&FM==="sarre") for(const k of ["rdv","creh"]) if(String(PLAN[k]??"").trim()) FD[k]=PLAN[k]; };
   const datesPropres=()=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.e==="📅"&&String(FD[c.k]??"").trim()) FD[c.k]=jour(FD[c.k]); if(FD.crD) FD.crD=jour(FD.crD); };
   datesPlan(); datesPropres();
+  { const av=FD._pl; planGagne(FM,FD,D.pl,av); }
   if(FM==="i02"&&!HEUREV(FD.hd)) FD.hd=avantCrema(FD.creh,FD.recF);   // 21/12 16 h 14 (l'agence) : sur place 2 h avant le recueil, modifiable
   reposRepris();
   /* 20/12/2026 : venu d'un clic dans le Planning (jour, heure) : la 1re date et la 1re heure de la fiche sont déjà mises, si elles sont vides */
-  if(D.at&&D.at.j){ const AT_={meb:["j","rdv"],i01:["j","rdv"],i02:["jour","creh"],inh:["j","rdv"],urne:["j","rdv"],amb:["j","rdv"],sarre:["rdv","creh"],mbt:["rdv","j"],mbi:["rdv","j"]}[FM];
+  if(D.at&&D.at.j){ const AT_={meb:["j","rdv"],i01:D.ty==="Cérémonie"?["j2","cer"]:["j","rdv"],i02:["jour","creh"],inh:["j","inh"],urne:["j","h"],amb:["j","rdv"],sarre:["rdv","creh"],mbt:["rdv","j"],mbi:["rdv","j"]}[FM];
     if(AT_){ if(!String(FD[AT_[0]]??"").trim()) FD[AT_[0]]=jour(D.at.j); if(D.at.h&&!String(FD[AT_[1]]??"").trim()) FD[AT_[1]]=heure(D.at.h); } }
   /* 21/12/2026 : la personne par défaut de cette fiche (⭐ réglage de l'agence) est cochée si personne n'est encore choisi */
   if(Array.isArray(D.def)&&D.def.length&&!String(FD[DK()]??"").trim()&&!FD["_v"+DK()]) FD[DK()]=D.def.join(", ");

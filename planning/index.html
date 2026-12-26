@@ -340,7 +340,7 @@ function situation(f){ const cer=norm(f.Ceremonie)==="oui", vide=k=>!String(f[k]
 const FICHE={"cr-sb":"I01 · Mise en bière + Cérémonie","cr-cc":"I01 · Mise en bière + Cérémonie","cr-sa":"I01 + I02 · Mise en bière + Cérémonie, puis Crémation","cr-dir":"I03 · Mise en bière + Transfert","cr-tr":"I02 · Crémation","in-cer":"I01 · Mise en bière + Cérémonie","in-dir":"I04 · Mise en bière + Inhumation","in-seul":"I05 · Inhumation simple","?":"I01 · Mise en bière + Cérémonie"};
 const CLES=[["civ","Civilite"],["nom","Title"],["nee","NeeNom"],["repos","Repos"],["mebLe","MEBDate"],["mebA","MEBHeure"],["pf","PresenceFamille"],["famA","FamilleArrive"],["cerc","Cercueil"],["cap","Capiton"],["emb","Embleme"],["soins","Soins"],["habil","Habillage"],["habits","Habits"],["opt","Options"],["tr","TransportApresMEB"],["cer","Ceremonie"],["cerLieu","CeremonieLieu"],["cerLe","CeremonieLe"],["cerA","CeremonieA"],["dons","BoiteDons"],["obs","Obseques"],["cim","Cimetiere"],["conc","Concession"],["croix","CroixRemarque"],["inLe","InhumLe"],["inA","InhumA"],["crema","Crema"],["crLe","CremaLe"],["crA","CremaA"],["urne","UrneModele"],["urneC","UrneCendrier"],["fam","Famille"],["tel","FamilleTel"],["notes","Notes"],["pap","Papiers"],["emp","Emplacement"],["mar","Marbrier"]];
 const jourFiche=d=>d?JOURS[d.getDay()].slice(0,3)+". "+pad(d.getDate())+"/"+pad(d.getMonth()+1):"";
-function plusX(l){ const hh=l.start&&!sansHeure(l)?hTxt(hDe(l.start)):"", jj=jourFiche(l.start), t=l.type, o={j:jj,h:hh,rdv:hh,tel:l.contact||"",note:remSans(l.rem),recF:estCrem(l)?recL(l):""};
+function plusX(l){ const hh=l.start&&!sansHeure(l)?hTxt(hDe(l.start)):"", jj=jourFiche(l.start), t=l.type, o={j:jj,h:hh,rdv:["Mise en bière","Sortie de corps","Transfert"].includes(t)?hh:"",tel:l.contact||"",note:remSans(l.rem),recF:estCrem(l)?recL(l):""};
   if(URN.includes(t)) Object.assign(o,{cim:l.lieu||"",empl:l.empl||""}); else if(estSarre(l)) Object.assign(o,{rdv:jj,creh:hh,acc:accs(l).join(", ")});
   else if(t==="Crémation") Object.assign(o,{jour:jj,cre:l.lieu||"",creh:hh}); else if(t==="Inhumation") Object.assign(o,{cim:l.lieu||"",inh:hh});
   else if(t==="Cérémonie") Object.assign(o,{egl:l.lieu||"",cer:hh}); else if(t==="Mise en bière") o.repos=l.lieu||""; else if(t==="Sortie de corps") o.lev=l.lieu||"";
@@ -361,7 +361,7 @@ function fiche(l){   // {nom, url} : 16/12/2026 16 h (l'agence : « une seule po
 const sarDuJour=d=>visibles().filter(l=>estSarre(l)&&l.start&&memeJ(l.start,d)).sort((a,b)=>a.start-b.start);
 function feuilleSar(d,imp=1){ const L=sarDuJour(d), tel=l=>{ const f=infoDe(l.title); return l.contact||(f&&f.FamilleTel)||""; };
   return "../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"sarreJour",print:imp?1:0,
-    L:L.map(l=>({n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:remSans(l.rem),recF:recL(l)}))})); }
+    L:L.map(l=>({n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:remSans(l.rem),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||""}:undefined)(infoDe(l.title))}))})); }
 const lienSar=(d,cls,txt,imp=1)=>{ const n=sarDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-sarj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleSar(d,imp))}" target="_blank" rel="noopener" title="${imp?`Les ${n} fiches Accompagnement crémation de ce jour sur ${n>3?Math.ceil(n/3)+" feuilles":"une feuille"} A4`:"Ouvre la feuille sans l'imprimer : cliquez dans une case pour changer un mot ou écrire un commentaire, puis Imprimer"}">${txt(n)}</a>`:""; };
 /* 21/12 11 h 24 (l'agence) : à côté du bouton rapide, « ✏️ Modifier avant d'imprimer » ouvre la même feuille sans lancer l'impression */
 const modSar=(d,cls)=>lienSar(d,cls,()=>"✏️ Modifier avant d'imprimer",0);
@@ -374,7 +374,8 @@ const CER_S=["cr-sb","cr-cc","cr-sa","in-cer"];
 function itemsDuJour(d){ return visibles().filter(l=>l.start&&memeJ(l.start,d)&&l.statut!=="Annulé").sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start)).map(itemDe).filter(Boolean); }
 function itemDe(l){
   const f=infoDe(l.title), s=f?situation(f):"?", n=l.title.replace(/^SUPPRIMER TEST\s+/i,""), t=l.type, h=sansHeure(l)?"":hTxt(hDe(l.start));
-  const o={n,por:l.por.join(", "),x:plusX(l),j:jourFiche(l.start),h};
+  const o={n,por:l.por.join(", "),x:plusX(l),j:jourFiche(l.start),h,lieu:l.lieu||""}, su=suiteDeCer(l);
+  if(su){ o.ih=sansHeure(su)?"":hTxt(hDe(su.start)); o.il=su.lieu||""; }   // l'inhumation du même jour est écrite sur la fiche Cérémonie : son heure suit le Planning
   if(f) o.i=Object.fromEntries(CLES.map(([k,c])=>[k,f[c]??""]));
   if(estSarre(l)) return {...o,m:"sarre",rdv:jourFiche(l.start),creh:h,acc:accs(l).join(", "),tel:l.contact||(f&&f.FamilleTel)||"",note:remSans(l.rem),recF:recL(l)};
   if(t==="Mise en bière") return CER_S.includes(s)?{...o,m:"i01",part:0}:{...o,m:"meb"};
