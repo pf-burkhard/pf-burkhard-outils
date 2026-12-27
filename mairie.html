@@ -121,6 +121,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #fin{display:grid;gap:12px}#fin h2{margin:0}#fin textarea{min-height:390px;line-height:1.5}#fin .mlE{color:#5b6b85;font-size:15px;overflow-wrap:anywhere}#mlP{display:flex;gap:8px;flex-wrap:wrap}#mlP:empty{display:none}#mlP span{background:#f5f5f7;border-radius:9px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}#mlR{justify-self:start}
 @media(min-width:1000px){.wrap{max-width:1280px}.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 18px;align-items:start}.duo>#fin{position:sticky;top:84px}body>#pfdBan.pfdSeul,body>#pfdNav{max-width:1280px}}
 /* 22/12/2026 (maquette validée, « du scan à la mairie ») : ce qui est dans le scan, ce qui manque, l'autre défunt. Prévient, ne bloque jamais. */
+#secR,#adR{margin:0 0 14px}#adR{margin:12px 0 0}#secR .w,#adR .w{background:#fff8e6;border-radius:14px;padding:14px 16px;color:#1d2b4a;font-size:16px}#secR .w+.w{margin-top:10px}#secR b,#adR b{display:block;font-size:17.5px;overflow-wrap:anywhere}#secR .bs,#adR .bs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#secR button,#adR button,#adR a{display:inline-flex;align-items:center;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;border-radius:12px;min-height:44px;padding:6px 14px;font-weight:650;font-size:15px;text-decoration:none}#adR .fait{background:#eef7f0;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#187a33;font-weight:650}
 #papR{margin:0 0 16px}#papR .t{font-size:13px;font-weight:700;color:#6e6e73;margin:0 0 4px}
 #papR .p{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid #f0f0f2;font-size:16.5px}#papR .p:first-of-type{border-top:0}
 #papR .p i{font-style:normal;width:22px;text-align:center;font-weight:800;color:#187a33}#papR .p b{flex:1;min-width:0;font-weight:600}#papR .p span{color:#6e6e73;font-size:14px;white-space:nowrap}
@@ -172,7 +173,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 
 <section class="card" id="cRep" hidden>
   <h2><i>🏛️</i><b id="repT">La mairie a répondu</b></h2>
-  <div id="repR"></div><div id="repP" class="aide"></div>
+  <div id="repR"></div><div id="repP" class="aide"></div><div id="adRep"></div>
 </section>
 
 <section class="card" id="cMai">
@@ -182,6 +183,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   <div class="vite" id="mVite" hidden></div>
   <div id="mFiche" hidden></div>
   <div class="row" id="mAutre" hidden style="margin-top:10px"><div class="c12"><label class="l" for="mMail">Adresse mail de la mairie</label><input type="email" id="mMail" autocomplete="off" placeholder="etat.civil@…"></div></div>
+  <div id="adMai"><div id="adR" hidden></div></div>
 </section>
 
 <section class="card" id="cDem">
@@ -193,6 +195,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 
 <section class="card" id="cPj">
   <h2><i id="n4">4</i>Les pièces jointes</h2>
+  <div id="secR" role="status" hidden></div>
   <div id="papR" hidden></div>
   <div id="doR" hidden></div>
   <div id="scR" hidden></div>
@@ -278,7 +281,7 @@ const DEMANDES=[
    return "Bonjour,\n\nPour le décès de "+qui()+", pourriez-vous nous faire :\n"+L.map((x,i)=>"- "+x+(i===L.length-1?".":" ;")).join("\n")
     +(v.jour?"\n"+prevu(ty==="Crémation"?{...v,cim:""}:v,qu).trim():"")+(ty!=="Crémation"&&(v.emp||"").trim()?"\nLa sépulture : "+(String(v.cim||"").trim()?"cimetière de "+String(v.cim).trim()+", ":"")+"emplacement "+String(v.emp).trim()+".":"")+"\n\nVous pouvez nous retourner le tout par mail."+FIN; }},   /* 21/12 : plus « s'il vous plaît » ni « Les documents sont en pièces jointes » */
  {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès, pouvoir)",
-  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès","pouvoir"]}],
+  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir"],def:["déclaration de décès","certificat de décès","pouvoir"]}],
   corps:v=>"Bonjour,\n\nCi-joint les documents pour le décès de "+qui()+((v.docs||[]).length?" : "+v.docs.join(", "):"")+".\n\nPourriez-vous nous renvoyer l'acte de décès dès qu'il est prêt ?"+FIN},
  {id:"fi",e:"🔒",nom:"Fermeture et inhumation",sous:"La demande d'autorisation signée, en pièce jointe",pj:"il faut joindre la demande d'autorisation signée",
   champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"}],
@@ -455,25 +458,47 @@ $("pjIn").addEventListener("change",()=>{ ajouter([...$("pjIn").files]); $("pjIn
 ["dragleave","drop"].forEach(n=>document.addEventListener(n,e=>{ if(n==="drop"&&e.dataTransfer&&e.dataTransfer.files.length){ e.preventDefault(); ajouter([...e.dataTransfer.files]); } if(n==="drop"||e.target===document.documentElement||!e.relatedTarget) $("drop").classList.remove("sur"); }));
 
 // ===================== Ce qui manque, le bandeau, le bouton =====================
-function manques(){ const m=[];
+/* 27/12/2026 (avis réglementaire) : le livret de famille et la pièce d'identité ne partent pas par mail simple ; une adresse absente de l'Annuaire se vérifie au téléphone.
+   Reconnu = ce que la lecture du scan a trouvé, sinon le nom du fichier. Un scan illisible ou un fichier au nom muet n'est PAS reconnu : la personne regarde encore la pièce.
+   (La règle du 15/12 reste vraie : une pièce qui MANQUE ne bloque jamais. Ici, c'est une pièce de trop.) */
+const SECRETS={"Livret de famille":"le livret de famille","Pièce d'identité":"la pièce d'identité"}, ADOK={};
+function secretsDe(f){ if(f._non) return []; const L=f._scan&&f._scan.lu&&f._scan.lu.papiers||[], n=cle(f.name).replace(/[^a-z0-9]+/g," ");
+  return Object.keys(SECRETS).filter(p=>L.includes(p)||(p[0]==="L"?/\blivrets?\b|\bactes? (de )?(mariage|naissance)\b/:/\bcni\b|\bpasseports?\b|\b(pieces?|cartes?)( nationales?)?( d)? identite\b|\btitre de sejour\b/).test(n)); }
+const papiersDe=f=>(f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name)).filter(p=>!(f._non&&SECRETS[p]));
+const enLecture=()=>PJ.some(f=>f._scan&&f._scan.lit&&Date.now()-f._scan.lit0<90000);   /* un scan pas fini de lire : on attend, 90 s au plus */
+function secretsVue(){ const b=$("secR"), L=PJ.map((f,i)=>({f,i,s:secretsDe(f)})).filter(x=>x.s.length), h=L.map(x=>'<div class="w"><b>'+esc(x.s.join(" et ").replace(/ et (.)/,(m,c)=>" et "+c.toLowerCase()))+' : pas par mail</b>'+esc(x.f.name)+"<br>"+(x.f._scan&&x.f._scan.lu&&x.f._scan.lu.papiers.length>x.s.length?"Refaites le scan avec les autres papiers seulement.":"Voyez avec la mairie par téléphone.")
+    +'<div class="bs"><button type="button" data-se="ote" data-i="'+x.i+'">Retirer</button><button type="button" data-se="non" data-i="'+x.i+'">Ce n\'en est pas</button></div></div>').join("");
+  b.hidden=!L.length; if(b.innerHTML!==h) b.innerHTML=h; }
+$("secR").addEventListener("click",e=>{ const b=e.target.closest("[data-se]"); if(!b) return; const f=PJ[+b.dataset.i]; if(!f) return;
+  if(b.dataset.se==="non"){ f._non=1; return maj(); } const j=$("pjL").querySelector('[data-x="'+b.dataset.i+'"]'); if(j) j.click(); });
+/* l'adresse à vérifier : celle qui n'est pas dans l'Annuaire pour cette mairie. Répondre sans papier joint reste libre. */
+const memeAd=(a,b)=>!!a&&String(a).trim().toLowerCase()===String(b||"").trim().toLowerCase();
+function adAVoir(){ if(REP) return REP.lu&&REP.de&&PJ.length&&!MAIRIES.some(m=>memeAd(m.mail,REP.de))?REP.de:""; const a=adresse(); return M&&mailOk(a)&&!(memeAd(a,M.mail)&&MAIRIES.some(m=>memeAd(m.mail,a)))?a:""; }
+const adManque=()=>{ const a=adAVoir(); return !!a&&!ADOK[a.toLowerCase()]; };
+function adVue(){ const b=$("adR"), a=adAVoir(), m=REP?MAIRIES.find(m=>cle(m.commune)===cle(REP.ou||"")):M, tel=m&&String(m.tel||"").trim(), ici=$(REP?"adRep":"adMai"); if(b.parentNode!==ici) ici.append(b); b.hidden=!a;
+  const h=!a?"":ADOK[a.toLowerCase()]?'<div class="fait"><span>✓ Adresse vérifiée au téléphone</span><button type="button" data-ad="0">Annuler</button></div>'
+    :'<div class="w"><b>'+esc(a)+'</b>'+(MAIRIES.length?"Pas dans l'Annuaire":"L'Annuaire n'a pas pu être lu")+' : appelez la mairie avant d\'envoyer.<div class="bs">'+(tel?'<a href="tel:'+esc(tel.replace(/[^\d+]/g,""))+'">📞 '+esc(tel)+'</a>':"")+'<button type="button" data-ad="1">Adresse vérifiée au téléphone</button></div></div>';
+  if(b.innerHTML!==h) b.innerHTML=h; }
+$("adR").addEventListener("click",e=>{ const b=e.target.closest("[data-ad]"); if(!b) return; const a=adAVoir().toLowerCase(); if(b.dataset.ad==="1") ADOK[a]=1; else delete ADOK[a]; maj(); });
+function manques(){ const m=[]; let v=[]; PJ.forEach(f=>secretsDe(f).forEach(p=>v.push("retirer "+SECRETS[p]))); v=[...new Set(v)]; if(!v.length&&enLecture()) v.push("la lecture du scan"); if(adManque()) v.push("vérifier l'adresse au téléphone");
   if(!D.nom||!D.prenom) m.push("le prénom et le NOM du défunt"); else if(!D.sexe) m.push("Madame ou Monsieur");
-  if(REP){ if(!REP.lu) m.push("la réponse de la mairie"); else if(!PJ.length&&!MAIN.t) m.push("le papier demandé ou votre réponse"); return m; }
+  if(REP){ if(!REP.lu) m.push("la réponse de la mairie"); else if(!PJ.length&&!MAIN.t) m.push("le papier demandé ou votre réponse"); return m.concat(v); }
   if(!M) m.push("la mairie"); else if(!mailOk(adresse())) m.push("l'adresse mail de la mairie");
   if(!R) m.push("la demande");
   else{ for(const c of R.champs) if(c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
     /* 15/12 (l'agence) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
-  return m; }
+  return m.concat(v); }
 function maj(){ // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
   // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
   const ban=$("pfdBan"), n=[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "); const montre=!!(D.nom&&D.prenom);
   ban.querySelector(".pfdN").textContent=n; ban.style.display=montre?"flex":"none";
   const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"":"choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
-  const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
+  const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse())&&!adManque(), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length&&!PJ.some(f=>secretsDe(f).length);
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
   $("pjAide").textContent=R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
   demVue(); $("fin").hidden=!R&&!REP; mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
-  papiers(); const m=manques(), qm=AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
+  papiers(); secretsVue(); adVue(); const m=manques(), qm=AVERT&&!PJ.some(f=>secretsDe(f).length)?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
   { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent="Envoyer"; }
   $("manque").innerHTML=m.length?"":(AVERT?"⚠️ <b>"+esc(AVERT)+"</b>":"")+(TQ?" Essai : le mail part seulement à "+esc(TQ)+".":""); }
 
@@ -552,9 +577,10 @@ function cheminScan(iso,type){ const x=new Date(iso), y=x.getFullYear(), m=p2(x.
   return dos+"/"+y+"-"+m+"-"+p2(x.getDate())+" – Scan"+(t?" – "+t:"")+".pdf"; }
 async function lireScansRecus(){
   if(DEMO){ const h=Date.now(); const L=(q,P,n,x)=>({n:n,papiers:P,nonLues:[],qui:q,autre:null,alertes:[],mairie:true,commune:"Exempleville",...x}), ess={prenom:"Louis",nom:"ESSAI"};
-    SCR=[{id:"d0",att:"a",recu:new Date(h-6*60000).toISOString(),demo:"DÉCLARATION DE DÉCÈS",lu:L(ess,["Déclaration de décès","Pouvoir","Demande de fermeture du cercueil","Demande de crémation","Livret de famille"],9,{nonLues:[8]})},
+    SCR=[{id:"d0",att:"a",recu:new Date(h-6*60000).toISOString(),demo:"DÉCLARATION DE DÉCÈS",lu:L(ess,["Déclaration de décès","Pouvoir","Demande de fermeture du cercueil","Demande de crémation"],8,{nonLues:[8]})},
       {id:"d1",att:"a",recu:new Date(h-15*60000).toISOString(),demo:"CERTIFICAT DE DÉCÈS",lu:L(null,["Certificat de décès"],1)},
-      {id:"d2",att:"a",recu:new Date(h-50*60000).toISOString(),demo:"DEMANDE D'INHUMATION",lu:L({prenom:"Claire",nom:"MODÈLE"},["Demande d'inhumation"],1)}]; return dessinerScR(); }
+      {id:"d2",att:"a",recu:new Date(h-50*60000).toISOString(),demo:"DEMANDE D'INHUMATION",lu:L({prenom:"Claire",nom:"MODÈLE"},["Demande d'inhumation"],1)},
+      {id:"d3",att:"a",recu:new Date(h-70*60000).toISOString(),demo:"LIVRET DE FAMILLE",lu:L(ess,["Livret de famille","Certificat de décès"],3)}]; return dessinerScR(); }
   let od=[]; SCR_ERR=false; try{ od=await PFSCANS.lister(await token(["Files.ReadWrite"],false),{grouper:true}); }catch(e){ console.warn("scans OneDrive",e); SCR_ERR=true; }   /* 22/12 : les pages en .jpg d'un même scan = un seul scan, un seul PDF */
   const t=await token(["Mail.ReadWrite"],false); let f=null;
   for(const u of [GR+"me/mailFolders",GR+"me/mailFolders/inbox/childFolders"]){ const j=await gx("GET",u+"?$filter="+encodeURIComponent("displayName eq 'SCAN'")+"&$select=id",t); if(j&&j.value&&j.value[0]){ f=j.value[0].id; break; } }
@@ -596,7 +622,7 @@ let SOND=[], SOND_K="";
 async function lireSonDossier(){ const k=nomDef(); if(!k||!D.prenom||k===SOND_K) return; SOND_K=k; SOND=[];
   if(DEMO) SOND=[{id:"x1",name:"Scan – Déclaration de décès.pdf"},{id:"x2",name:"Scan – Certificat de décès.pdf"},{id:"x3",name:"Scan – Pouvoir.pdf"}];
   else if(window.PFDOSSIER){ const r=await fetch(GR+"me/drive/root:/"+PFDOSSIER.dossier({nom:D.nom,prenom:D.prenom}).split("/").map(encodeURIComponent).join("/")+":/children?$select=id,name,size,file&$top=100",{headers:{Authorization:"Bearer "+await token(["Files.ReadWrite"],false)}});
-    if(r.ok) SOND=((await r.json()).value||[]).filter(f=>f.file&&/\.(pdf|jpe?g|png)$/i.test(f.name)&&!/^photo/i.test(f.name)&&!/SUPPRIMER/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name)).slice(0,12); }
+    if(r.ok) SOND=((await r.json()).value||[]).filter(f=>f.file&&/\.(pdf|jpe?g|png)$/i.test(f.name)&&!/^photo/i.test(f.name)&&!/SUPPRIMER/i.test(f.name)&&!secretsDe(f).length).sort((a,b)=>b.name.localeCompare(a.name)).slice(0,12); }
   dessinerSond(); }
 function dessinerSond(){ const b=$("doR"); b.hidden=!SOND.length; b.innerHTML=SOND.length?'<div class="t">📁 Dans son dossier</div><div class="l">'+SOND.map((x,i)=>{ const on=PJ.some(f=>f._od===x.id); return '<button type="button" data-od="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i>'+(on?"✓":"＋")+'</i>'+esc(x.name.replace(/^\d{4}-\d\d-\d\d – /,"").replace(/^Scan – /,"").replace(/\.[a-z]+$/i,""))+'</button>'; }).join("")+'</div>':""; }
 $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]"); if(!b||b.disabled) return; const x=SOND[+b.dataset.od], i=PJ.findIndex(f=>f._od===x.id);
@@ -607,25 +633,25 @@ $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]
   dessinerPj(); dessinerSond(); maj(); });
 /* ---------- 22/12/2026 (l'agence, carte « Oui, en essai ») : 📎 ce que le scan contient ----------
    Le scan joint est lu dans l'appareil (lib/scan-lecture.js). On compare aux papiers attendus pour ce qu'on demande :
-   « ✓ dans le scan » ou « manque ». Une page mal lue se corrige en un geste (« Il y est »). Rien n'est jamais bloqué. */
+   « ✓ dans le scan » ou « manque ». Une page mal lue se corrige en un geste (« Il y est »). Un papier qui manque ne bloque jamais. */
 let AVERT="", OUI={}, GARDE={}, REP=null;
 const dEnt=x=>cap(x.prenom)+" "+String(x.nom).toUpperCase();
-async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Lecture du scan…"; maj();
+async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Lecture du scan…"; x.lit0=Date.now(); setTimeout(maj,90500); maj();
   try{ x.lu=await PFLECTURE.lire(x.id+(x.src==="od"?"":"|"+x.att),()=>octetsScan(x),DEFUNTS.concat(D.nom&&D.prenom?[D]:[]),(p,n)=>{ x.lit="Lecture du scan… page "+p+" sur "+n; const e=document.querySelector("#papR .att"); if(e) e.textContent=x.lit; }); communeDuScan(x); }
-  catch(e){ console.warn("lecture",e); x.lu={n:0,papiers:[],nonLues:[],alertes:[],rate:true}; } x.lit=""; maj(); }
+  catch(e){ console.warn("lecture",e); x.lu={n:0,papiers:[],nonLues:[],alertes:[],rate:true}; } x.lit=""; maj(); document.dispatchEvent(new Event("pfnav-maj")); }
 function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const k=cle(x.lu.commune), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
 function demandees(){ return REP?null:!R?[]:R.id==="tt"?(V.tt||[]):R.id==="dc"?["acte de décès"]:R.id==="fi"?["fermeture du cercueil","inhumation"]:R.id==="in"?["inhumation"]:[]; }
 function papiers(){ const b=$("papR"); AVERT=""; if(!window.PFLECTURE||REL){ b.hidden=true; return; }
   const S=PJ.filter(f=>f._scan).map(f=>f._scan), lit=S.find(x=>x.lit), DM=demandees(), AT=REP?PFLECTURE.demandes(REP.texte):PFLECTURE.attendus(DM), eux=new Set(), W=[];
-  PJ.forEach(f=>{ (f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name)).forEach(p=>eux.add(p)); });
+  PJ.forEach(f=>papiersDe(f).forEach(p=>eux.add(p)));
   S.forEach(x=>{ const l=x.lu; if(!l||GARDE[x.id]||!D.nom) return; const i=SCR.indexOf(x), a=l.qui&&!PFLECTURE.meme(l.qui,D)?l.qui:l.autre&&!PFLECTURE.meme(l.autre,D)?l.autre:null;
     if(a){ const tout=a===l.qui; AVERT="Ce scan est au nom de "+dEnt(a)+"."; W.push('<div class="w"><b>'+(tout?"Ce scan est au nom de "+esc(dEnt(a)):"Il y a aussi un papier au nom de "+esc(dEnt(a)))+'</b><div class="bs"><button type="button" data-pa="ote" data-i="'+i+'">Changer de scan</button><button type="button" data-pa="garde" data-i="'+i+'">Garder quand même</button><button type="button" data-pa="lui" data-n="'+esc(dEnt(a))+'" data-i="'+i+'">Écrire pour '+esc(dEnt(a))+'</button></div></div>'); }
     (l.alertes||[]).forEach(t=>W.push('<div class="w">'+esc(t)+'</div>')); });
   if(!REP){ const c=PFLECTURE.contraire(DM,[...eux]); if(c){ AVERT=AVERT||c; W.unshift('<div class="w"><b>'+esc(c)+'</b></div>'); } }
-  const nl=S.reduce((n,x)=>n+(x.lu?x.lu.nonLues.length:0),0), rate=S.some(x=>x.lu&&x.lu.rate), mq=AT.filter(p=>!eux.has(p)&&!OUI[p]);
+  const nl=S.reduce((n,x)=>n+(x.lu?x.lu.nonLues.length:0),0), rate=S.some(x=>x.lu&&x.lu.rate), mq=AT.filter(p=>!eux.has(p)&&!OUI[p]&&!SECRETS[p]);
   if((S.length||PJ.length)&&!lit&&mq.length&&!AVERT) AVERT=mq.length===1?"Il manque : "+mq[0].toLowerCase()+".":"Il manque "+mq.length+" papiers.";
   b.hidden=!(W.length||lit||(AT.length&&(PJ.length||REP))); if(b.hidden){ b.innerHTML=""; return; }
-  b.innerHTML=W.join("")+(lit?'<p class="att" role="status">'+esc(lit.lit)+'</p>':(AT.length?'<div class="t">'+(REP?"Demandé par la mairie":"Papiers à joindre")+'</div>':"")+AT.map(p=>{ const ok=eux.has(p), o=OUI[p];
+  b.innerHTML=W.join("")+(lit?'<p class="att" role="status">'+esc(lit.lit)+'</p>':(AT.length?'<div class="t">'+(REP?"Demandé par la mairie":"Papiers à joindre")+'</div>':"")+AT.map(p=>{ const ok=eux.has(p), o=OUI[p]; if(SECRETS[p]) return '<div class="p no"><i>📞</i><b>'+esc(p)+'</b><span>par téléphone</span></div>';
       return '<div class="p'+(ok||o?"":" no")+'"><i>'+(ok||o?"✓":"!")+'</i><b>'+esc(p)+'</b>'+(ok?'<span>joint</span>':'<span>'+(o?"joint":PJ.length?"manque":"à joindre")+'</span><button type="button" data-pa="oui" data-p="'+esc(p)+'" aria-pressed="'+!!o+'">'+(o?"Annuler":"Il y est")+'</button>')+'</div>'; }).join("")
     +(rate?'<p class="att">Le scan n\'a pas pu être lu : regardez-le avant d\'envoyer.</p>':nl&&mq.length?'<p class="att">'+nl+" page"+(nl>1?"s":"")+' pas reconnue'+(nl>1?"s":"")+'. <button type="button" data-pa="voir" data-i="'+SCR.indexOf(S.find(x=>x.lu&&x.lu.nonLues.length))+'">⤢ Voir le scan</button></p>':"")); }
 $("papR").addEventListener("click",e=>{ const b=e.target.closest("[data-pa]"); if(!b) return; const a=b.dataset.pa, x=SCR[+b.dataset.i];
@@ -638,7 +664,7 @@ $("papR").addEventListener("click",e=>{ const b=e.target.closest("[data-pa]"); i
 if(/[#&](scan|rep)=/.test(location.hash)){ $("cDef").before($("cRep"),$("cPj")); }
 async function scanArrive(){ let k=""; try{ k=new URLSearchParams(location.hash.slice(1)).get("scan")||""; }catch(e){} const x=k&&SCR.find(s=>s.id===k); if(!x||PJ.some(f=>f._scan===x)) return; await joindreScan(x); communeDuScan(x); }
 /* ---------- 📬 répondre à la mairie ---------- */
-function corpsReponse(){ const P=[...new Set(PJ.flatMap(f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name)))].filter(p=>PFLECTURE.demandes(REP.texte).includes(p)), art={"Certificat de décès":"le certificat de décès","Déclaration de décès":"la déclaration de décès","Pouvoir":"le pouvoir","Livret de famille":"le livret de famille","Attestation de présence":"l'attestation de présence de la famille","Pièce d'identité":"la pièce d'identité","Demande de fermeture du cercueil":"la demande de fermeture du cercueil","Demande de crémation":"la demande de crémation","Demande d'inhumation":"la demande d'inhumation"}, L=P.map(p=>art[p]).filter(Boolean);
+function corpsReponse(){ const P=[...new Set(PJ.flatMap(papiersDe))].filter(p=>PFLECTURE.demandes(REP.texte).includes(p)), art={"Certificat de décès":"le certificat de décès","Déclaration de décès":"la déclaration de décès","Pouvoir":"le pouvoir","Livret de famille":"le livret de famille","Attestation de présence":"l'attestation de présence de la famille","Pièce d'identité":"la pièce d'identité","Demande de fermeture du cercueil":"la demande de fermeture du cercueil","Demande de crémation":"la demande de crémation","Demande d'inhumation":"la demande d'inhumation"}, L=P.map(p=>art[p]).filter(Boolean);
   return "Bonjour,\n\n"+(L.length?"Voici "+(L.length>1?L.slice(0,-1).join(", ")+" et "+L[L.length-1]:L[0])+" pour "+qui()+".":PJ.length?"Voici ce que vous avez demandé pour "+qui()+".":"Pour "+qui()+" : ")+FIN; }
 async function lireReponse(id,ou){ REP={id:id,ou:ou,lu:false,texte:"",de:"",objet:""}; $("cRep").hidden=false; $("cMai").hidden=$("cDem").hidden=true; $("repT").textContent="La mairie"+(ou?(/^[aeiouyéèê]/i.test(ou)?" d'":" de ")+ou:"")+" a répondu";
   if(DEMO) Object.assign(REP,{lu:true,texte:"Bonjour,\n\nIl manque le certificat de décès pour établir l'acte.\n\nCordialement,\nL'état civil",de:"etat.civil@exempleville.example",objet:"RE: Mairie d'Exempleville – Demandes – EXEMPLE Jeanne"});
@@ -686,7 +712,7 @@ async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan
 
 // ===================== Chargement : Annuaire et défunts déjà rentrés =====================
 async function lireAnnuaire(interactive){
-  if(DEMO){ MAIRIES=[["Exempleville","etat.civil@exempleville.example","🔒 Scellés : par la mairie"],["Modèle-sur-Sarre","mairie@modele-sur-sarre.example",""],["Essai-lès-Forbach","",""]].map(x=>({titre:"Mairie de "+x[0],commune:x[0],mail:x[1],bon:x[2],fi:"Exemple inventé",tel:""})); MARBRIERS=["Marbrerie Exemple"]; return; }
+  if(DEMO){ MAIRIES=[["Exempleville","etat.civil@exempleville.example","🔒 Scellés : par la mairie"],["Modèle-sur-Sarre","mairie@modele-sur-sarre.example",""],["Essai-lès-Forbach","",""]].map(x=>({titre:"Mairie de "+x[0],commune:x[0],mail:x[1],bon:x[2],fi:"Exemple inventé",tel:"03 00 00 00 10"})); MARBRIERS=["Marbrerie Exemple"]; return; }
   const t=await token(["Sites.Read.All"],interactive); let u=LISTES+"Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Mail,Telephone,BonASavoir,Fiabilite)&$top=999", L=[], mb=[];
   while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{};
       if(f.TypeLieu==="Mairie (état civil)"&&f.Commune) L.push({titre:f.Title||("Mairie de "+f.Commune),commune:f.Commune,mail:String(f.Mail||"").trim(),tel:f.Telephone||"",bon:f.BonASavoir||"",fi:f.Fiabilite||""});
@@ -755,9 +781,9 @@ PFNAV.page({page:"mairie",titre:"Écrire à la mairie",lien:"mairie.html",nom:()
   envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
 PFESS.cartes([
  {el:$("cDef"),titre:"Le défunt",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
- {el:$("cMai"),titre:"La mairie",clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
+ {el:$("cMai"),titre:"La mairie",clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())&&!adManque()?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
  {el:$("cDem"),titre:"La demande",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
- {el:$("cPj"),titre:"Les pièces jointes",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP}]);
+ {el:$("cPj"),titre:"Les pièces jointes",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP||PJ.some(f=>secretsDe(f).length)}]);
 </script>
 </body>
 </html>
