@@ -9,6 +9,7 @@
 <title>Mails – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
 <!-- 24/12/2026 (l'agence, carte « Mails rangés par dossier », en essai) : les mails de contact@ rangés par défunt, et la réponse depuis l'appli.
      3 onglets : À répondre · À ranger (le dossier n'est pas certain : une personne choisit) · Tous, par défunt.
+     27/12/2026 (« les familles d'abord ») : la demande est reconnue, la réponse et la pièce sont prêtes (lib/demande-famille.js).
      Les règles, la lecture et la réponse sont dans lib/mails-dossier.js. Rien n'est déplacé ni marqué lu dans Outlook.
      ?demo = exemples inventés · ?test=prenom@pf-burkhard.fr = la réponse part seulement à cette adresse. -->
 <style>
@@ -35,14 +36,14 @@ h1{margin:2px 0 0;font-size:34px}
  #lu{display:none}body.un #lu{display:block}body.un .liste,body.un .tete{display:none}body.un #ret{display:block}}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script>
-<script src="lib/nom-cherche.js"></script><script src="lib/dossiers-appli.js"></script><script src="lib/scans-source.js"></script></head>
+<script src="lib/nom-cherche.js"></script><script src="lib/dossiers-appli.js"></script><script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script></head>
 <body>
 <main>
 <div class="tete"><div><small class="m">Pompes Funèbres BURKHARD</small><h1>Mails</h1></div><div class="seg" id="seg" hidden></div></div>
 <button type="button" id="ret">‹ Mails</button>
 <div class="deux"><div class="card col liste" id="liste" aria-live="polite"><div class="vd">Lecture des mails…</div></div><div class="card" id="lu" hidden></div></div>
 </main>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script>
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/demande-famille.js"></script><script src="lib/mails-dossier.js"></script>
 <script>
 "use strict";
 const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test");
@@ -71,24 +72,24 @@ function defunts(L){ PARK={}; JOU.forEach(f=>{ const k=PFNOM.cle(vrai(f.Title));
   D=L.filter(f=>f.Defunt&&garde(f.Defunt)).map(f=>{ const n=PFDOS.split(vrai(f.Defunt)), k=PFNOM.cle(n.p+" "+n.n), a=PFMAILSFAM.adresse(PARK[k]||[]); return {k,id:+f.id||0,prenom:n.p,nom:n.n,nee:f.NomNaissance||n.nee||"",dd:ymd(f.DateDeces),mails:a?[a.toLowerCase()]:[]}; }).sort((a,b)=>b.dd.localeCompare(a.dd)); }
 /* ce que le dossier sait, pour les réponses toutes prêtes */
 function contexte(d){ const i=INFO.filter(f=>+f.DossierID===d.id&&d.id||PFNOM.cle(vrai(f.Title))===d.k).pop()||{};
-  return {salut:PFMAILSFAM.salut(i.Famille||""),mail:d.mails[0]||"",qui:[i.Civilite,PFMAILS.nomD(d)].filter(Boolean).join(" "),
+  return {salut:PFMAILSFAM.salut(i.Famille||""),mail:(PFMAILSFAM.adresse(PARK[d.k]||[])||"").toLowerCase(),fam:i.Famille||"",tel:i.FamilleTel||"",dit:PFDEMANDE.dejaDit(PARK[d.k]),qui:[i.Civilite,PFMAILS.nomD(d)].filter(Boolean).join(" "),
     evts:PLAN.filter(f=>PFNOM.cle(vrai(f.Title))===d.k&&/^(Cérémonie|Crémation|Inhumation|Mise en bière)$/.test(f.TypeInter||"")&&f.Quand&&!/Annulé|Fait/.test(f.Statut||"")).map(f=>({type:f.TypeInter,quand:new Date(f.Quand),lieu:f.Lieu||""})).sort((a,b)=>a.quand-b.quand)}; }
 function exemples(){ const j=(n,h,m)=>{ const d=new Date(); d.setDate(d.getDate()+n); if(h!=null) d.setHours(h,m||0,0,0); return d.toISOString(); };
-  JOU=[{Title:"Marie MARTIN",Motif:"mail=luc.martin@orange.fr",Quand:j(-1)}]; INFO=[{Title:"Marie MARTIN",Civilite:"Madame",Famille:"M. Luc MARTIN"}];
+  JOU=[{Title:"Marie MARTIN",Motif:"mail=luc.martin@orange.fr",Quand:j(-1)}]; INFO=[{Title:"Marie MARTIN",Civilite:"Madame",Famille:"M. Luc MARTIN",FamilleTel:"06 00 00 00 02"}];
   PLAN=[{Title:"Marie MARTIN",TypeInter:"Cérémonie",Quand:j(3,14,30),Lieu:"salle de cérémonie de Forbach"},{Title:"Marie MARTIN",TypeInter:"Crémation",Quand:j(3,16,0),Lieu:"Saint-Avold"}];
   defunts([["Rose DÉMO",-6],["Paul DURAND",0],["Marie MARTIN",-2],["Jean DUPONT",-3],["Jeanne EXEMPLE",-9],["Lucie EXEMPLE",-15],["Louis EXEMPLE",-49],["Anne EXEMPLE",-54]].map((x,i)=>({id:i+1,Defunt:x[0],DateDeces:j(x[1])}))); }
 async function lire(interactive){ if(DEMO) return exemples(); const t=await token(["Sites.ReadWrite.All"],interactive), sel=(l,c)=>tout(LI+encodeURIComponent(l)+"/items?$expand=fields($select="+c+")&$top=999",t);
-  const [dos,jou,plan,info]=await Promise.all([sel("Dossiers","Defunt,DateDeces,NomNaissance"),sel("Journal dossiers","Title,DossierID,Etape,Motif,Quand"),sel("Planning","Title,TypeInter,Quand,Lieu,Statut").catch(()=>[]),sel("InfoDossier","Title,DossierID,Civilite,Famille").catch(()=>[])]);
+  const [dos,jou,plan,info]=await Promise.all([sel("Dossiers","Defunt,DateDeces,NomNaissance"),sel("Journal dossiers","Title,DossierID,Etape,Libelle,Etat,Motif,Quand"),sel("Planning","Title,TypeInter,Quand,Lieu,Statut").catch(()=>[]),sel("InfoDossier","Title,DossierID,Civilite,Famille,FamilleTel").catch(()=>[])]);
   JOU=jou; PLAN=plan; INFO=info; defunts(dos); }
 
 // ===================== L'écran =====================
 let F=[], ONG="", OUV="", ETAT="lit", AVANT=0, T0=0, DOUX=true;
 const O={demo:DEMO,test:TEST,get defunts(){ return D; },jou:()=>JOU,jeton:sc=>token(sc,!DOUX),contexte,
   lien:d=>"dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(PFMAILS.nomD(d)),
-  noter:async n=>{ const r=await PFJOURNAL.noter(n,{jeton:sc=>token(sc,true)}); JOU.push({Title:n.nom,Etape:n.etape,Motif:n.motif||"",Quand:new Date().toISOString()}); return r; },
+  noter:async n=>{ const r=await PFJOURNAL.noter(n,{jeton:sc=>token(sc,true)}); const l={Title:n.nom,Etape:n.etape,Libelle:n.libelle||"",Etat:n.etat||"",Motif:n.motif||"",Quand:new Date().toISOString()}, k=PFNOM.cle(vrai(n.nom)); JOU.push(l); if(k) (PARK[k]=PARK[k]||[]).push(l); return r; },
   change:f=>{ F=PFMAILS.rejuger(O); liste(); if(OUV===f.c){ const n=F.find(x=>x.c===f.c); if(n&&(n.type!==VU.type||(n.dos&&n.dos.k)!==VU.k||n.attend!==VU.attend)) ouvrir(n.c,true); } }};
 let VU={};
-const L3={rep:()=>F.filter(f=>f.attend),ran:()=>F.filter(f=>f.type==="ranger"),tous:()=>F};
+const L3={rep:()=>F.filter(f=>f.attend).sort((a,b)=>!!a.suivre-!!b.suivre||b.t-a.t),ran:()=>F.filter(f=>f.type==="ranger"),tous:()=>F};
 function segments(){ const n={rep:L3.rep().length,ran:L3.ran().length}; $("seg").hidden=false; $("seg").innerHTML=[["rep","À répondre"],["ran","À ranger"],["tous","Tous"]].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===ONG}">${t}${n[k]?`<i>${n[k]}</i>`:""}</button>`).join(""); }
 function liste(){ const el=$("liste"), y=el.scrollTop; if(ETAT==="lit"){ el.innerHTML='<div class="vd">Lecture des mails…</div>'; return; }
   if(ETAT!=="ok"){ $("seg").hidden=true; $("lu").hidden=true; el.innerHTML=ETAT==="co"?'<div class="vd"><b>Connectez-vous</b>Les mails de contact@ s\'affichent ici.<br><button type="button" data-a="co">Se connecter</button></div>'
