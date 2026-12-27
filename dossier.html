@@ -861,7 +861,7 @@ function autre(id,titre,aide,h){ const el=$(id); if(!h){ el.innerHTML=""; return
 /* 22/12 : envoyée une fois = « ✏️ Modifier », tout sur une page (&page=1) ; jamais envoyée = étape par étape, comme avant */
 const infoOK=d=>!!(d&&(d.fait.info||d.fait.infoPoste));
 const versInfo=(d,et)=>vers("info-dossier/",[["id",d.id||""],["etape",et||""],["page",infoOK(d)?"1":""]]);
-function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
+function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+(page.includes("#")?"&":"#")+h; }
 
 /* ---------- la suite conseillée : UNE tuile en bleu, jamais une obligation ----------
    On ne conseille que ce qu'on sait : tant que l'agence n'est pas lue, seuls les brouillons de ce poste comptent. */
