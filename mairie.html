@@ -355,7 +355,7 @@ $("nom").addEventListener("input",()=>{ D.nom=$("nom").value.trim(); maj(); });
 $("dq").addEventListener("input",()=>{ const q=cle($("dq").value); const box=$("dSug");
   if(q.length<2){ box.innerHTML=""; return; }
   const L=DEFUNTS.filter(d=>cle(d.nom+" "+d.prenom).includes(q)||cle(d.prenom+" "+d.nom).includes(q)).slice(0,6);
-  box.innerHTML=L.map(d=>'<button type="button" data-i="'+DEFUNTS.indexOf(d)+'"><b>'+esc((d.nom||"").toUpperCase()+" "+cap(d.prenom))+'</b><span>'+(d.dd?"† "+esc(d.dd.split("-").reverse().join("/")):"")+'</span></button>').join("")
+  box.innerHTML=L.map(d=>'<button type="button" data-i="'+DEFUNTS.indexOf(d)+'"><b>'+esc((d.nom||"").toUpperCase()+" "+cap(d.prenom))+'</b><span>'+(d.dd?(document.documentElement.classList.contains("vol")?"Décès le ":"† ")+esc(d.dd.split("-").reverse().join("/")):"")+'</span></button>').join("")
     ||''; });
 $("dSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) poserDefunt(DEFUNTS[+b.dataset.i],"liste"); });
 $("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=null; D.deLaPorte=false; $("prenom").value=$("nom").value="";
