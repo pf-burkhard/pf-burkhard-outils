@@ -3,7 +3,7 @@
    Lancer : node controle/mails-dossier.js */
 const fs = require("fs"), path = require("path"), lib = f => fs.readFileSync(path.join(__dirname, "..", "lib", f), "utf8");
 global.window = global; global.location = { href: "https://exemple.test/lib/", search: "" }; global.document = { currentScript: null };
-new Function(lib("nom-cherche.js"))(); new Function(lib("mails-dossier.js"))();
+new Function(lib("nom-cherche.js"))(); new Function(lib("mails-prives.js"))(); new Function(lib("mails-dossier.js"))();
 const J = 864e5, T = Date.now(), jour = n => new Date(T - n * J).toISOString().slice(0, 10);
 const def = (prenom, nom, dd, x) => ({ k: PFNOM.cle(prenom + " " + nom), prenom, nom, dd: jour(dd), mails: [], ...x });
 const D = [def("Louis", "MODÈLE", 5), def("Marie-Louise", "SPÉCIMEN", 6), def("Alix", "EXEMPLE", 4, { nee: "TÉMOIN", mails: ["famille@exemple-perso.fr", "commune@gmail.com"] }), def("Sacha", "EXEMPLE", 9, { mails: ["commune@gmail.com"] }),
@@ -19,7 +19,7 @@ const CAS = [
   ["?", "Louis MODÈLE et Alix EXEMPLE"], ["?", "Bonjour", "Je suis la fille de madame Témoin."], ["?", "Question", "Merci. Louis MODÈLE", "Louis MODÈLE|louis@gmail.com"], ["?", "Merci", "À bientôt, Claire MODÈLE", "Claire MODÈLE|claire@gmail.com"],
   ["Alix EXEMPLE", "Question", "Bonjour, à quelle heure ?", "Famille|famille@exemple-perso.fr"], ["?", "Question", "Bonjour", "Mairie|commune@gmail.com"], ["?", "Photo de Louis MODÈLE", "", "Fils|fils@gmail.com"], ["Nora MOREAU", "RE: horaire", "Merci", "Fils|fils@gmail.com"],
   ["?", "Louis MODÈLE", "", "", { receivedDateTime: new Date(T - 40 * J).toISOString() }], ["-", "Catalogue de fin d'année", "Nos nouveautés", PRO], ["-", "Facture 12", "", "MODÈLE Transports|compta@modele-transports.fr"], ["?", "Facture SPÉCIMEN", "", "Spécimen SARL|compta@specimen.fr"], ["?", "Bonjour", "Avez-vous de la place ?"],
-  ["", "TR: SCAN", "Louis MODÈLE"], ["", "Personnel : Louis MODÈLE"], ["", "Non remis : Louis MODÈLE"], ["", "Louis MODÈLE", "", NOUS, VERS("contact@pf-burkhard.fr")], ["", "Louis MODÈLE", "", "", { isDraft: true }],
+  ["", "TR: SCAN", "Louis MODÈLE"], ["", "Personnel : Louis MODÈLE"], ["", "Privé : Louis MODÈLE"], ["", "RE: confidentiel, Louis MODÈLE"], ["Louis MODÈLE", "Effets personnels de Louis MODÈLE"], ["", "Non remis : Louis MODÈLE"], ["", "Louis MODÈLE", "", NOUS, VERS("contact@pf-burkhard.fr")], ["", "Louis MODÈLE", "", "", { isDraft: true }],
   ["Louis MODÈLE", "Mairie d'Exempleville : Louis MODÈLE", "", NOUS, VERS("etat-civil@mairie-exemple.fr")], ["-", "Question", "", NOUS, VERS("claire@gmail.com")]];
 let faux = 0; const dit = (ok, t) => { if (!ok) faux++; console.log((ok ? "✅ " : "❌ ") + t); };
 const lu = f => !f ? "" : f.type === "dossier" ? f.dos.prenom + " " + f.dos.nom : f.type === "ranger" ? "?" : "-", un = (L, R, o) => PFMAILS.juger(L, D, R, { depuis: T - 60 * J, ...o });
@@ -36,4 +36,5 @@ dit(!un([A, B], R(L("Louis MODÈLE", "vu=" + B.receivedDateTime, 0)))[0].attend,
 dit(un([A, B, mail("RE: photo", "Une question", "", { conversationId: "z", receivedDateTime: new Date(T).toISOString() })], R(L("Louis MODÈLE", "vu=" + B.receivedDateTime, 0)))[0].attend, "un nouveau mail après « Rien à répondre » : attend de nouveau");
 D.push(def("Louis", "MODÈLE", 300)); dit(lu(un([mail("Photo de Louis MODÈLE")])[0]) === "?", "deux défunts du même nom et prénom : à ranger");
 dit(!un([mail("Photo de Alix EXEMPLE")], {}, { depuis: T })[0].attend, "avant la mise en service : pas « à répondre »");
-console.log(faux ? "\n❌ " + faux + " faux" : "\nTout est vert"); process.exit(faux ? 1 : 0);
+console.log(faux ? "\n❌ " + faux + " faux" : "\nTout est vert"); if (faux) process.exit(1);
+require("./mails-prives.js");
