@@ -209,8 +209,8 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   <!-- 22/12/2026 (l'agence, maquette validée) : le mail se lit et se corrige ici, plus de fenêtre d'aperçu à ouvrir en plus -->
   <h2><i id="n5">5</i>Le mail</h2>
   <div class="mlE" id="mlE"></div>
-  <input type="text" id="apS" aria-label="Objet du mail">
-  <textarea id="apB" aria-label="Texte du mail" placeholder="Choisissez le défunt et la demande : le mail s'écrit tout seul."></textarea>
+  <input type="text" id="apS" class="no-garde" aria-label="Objet du mail">
+  <textarea id="apB" class="no-garde" aria-label="Texte du mail" placeholder="Choisissez le défunt et la demande : le mail s'écrit tout seul."></textarea>
   <div class="mlP" id="mlP"></div>
   <button type="button" class="b lien" id="mlR" hidden>Reprendre le texte proposé</button>
   <div id="manque"></div>
@@ -542,7 +542,7 @@ async function partir(p){ // 1) brouillon dans contact@, 2) pièces jointes une 
 $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return;
   const p=REP?{to:REP.de,subject:REP.objet,text:mailTexte(),files:PJ.slice(),rep:REP.id}:{to:adresse(),subject:$("apS").value.trim()||objet(),text:mailTexte(),files:PJ.slice()};
   occupe=true; maj(); dire("⏳ Envoi en cours…");
-  try{ const g=await partir(p); let nr=0, noteKo=false;
+  try{ const g=await partir(p); p.parti=g.sent; let nr=0, noteKo=false;
     if(g.sent&&REP){ try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Fait",libelle:"Répondu à la mairie"+(REP.ou?" ("+REP.ou+")":""),motif:"vu=1",preuve:g.conv?"conv="+g.conv:""},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal réponse",e); }
       try{ nr=await rangerScansJoints(p.files,"Réponse"+(REP.ou?" (mairie de "+REP.ou+")":"")); }catch(e){ console.warn(e); } PJ=[]; MAIN.t=false; REP.lu=false; $("cRep").hidden=true; dessinerPj();
       dire(g.demo?"Exemple : rien n'est parti (mode démonstration).":"✅ Réponse partie"+(TQ?" (essai : seulement chez "+esc(TQ)+")":" à la mairie")+"."+(nr?" 📁 Le scan est rangé dans son dossier.":"")); }
@@ -557,7 +557,7 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
       dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).slice(0,80))+")")+" : rien n'est parti.",true); }
-  finally{ occupe=false; maj(); } });
+  finally{ occupe=false; maj(); if(p.parti) try{ PFSAISIE.envoye(); }catch(e){} } });
 
 // ===================== 📎 Scans reçus (dossier SCAN de contact@) : joindre = ranger, en un geste =====================
 /* 16/12 : les scans viennent d'abord du OneDrive (lib/scans-source.js, dossier « Scans/📥 À ranger » rempli par le flux) ;
@@ -775,9 +775,13 @@ window.addEventListener("load",()=>setTimeout(maj,60));   /* 22/12 : la barre du
 <script src="lib/qui.js"></script><script src="lib/journal.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/navigation.js"></script><script src="lib/essentiel.js"></script>
 <script>/* 20/12 22 h 51 (règle de navigation unique, registre §11) : rien n'est perdu si on quitte ; Annuler · Enregistrer · Envoyer en bas ;
    « Envoyer à la mairie » envoie le mail affiché (22/12 : il est sous les yeux), puis « ✅ C'est fait » et la page du défunt. */
-PFNAV.page({page:"mairie",titre:"Écrire à la mairie",lien:"mairie.html",nom:()=>[D.prenom,D.nom].filter(Boolean).join(" ").trim(),
-  etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
-    if(e.r&&!R){ const b=document.querySelector('#dem [data-d="'+e.r+'"]'); if(b){ b.click(); n++; } } return n; }},
+/* 27/12/2026 : le texte d'un mail déjà parti (ou d'une demande commencée) revenait dans la réponse à la mairie et dans la demande suivante.
+   Le brouillon ne garde plus que le texte tapé à la main, et ne le rend qu'à la même demande. Une réponse a son brouillon à elle, qui ne revient que pour le même mail reçu. */
+const HR=new URLSearchParams(location.hash.slice(1)), REP_ID=HR.get("rep")||"";
+PFNAV.page({...(REP_ID?{page:"mairie-reponse-"+REP_ID,titre:"Réponse à la mairie",lien:"mairie.html#rep="+encodeURIComponent(REP_ID)+"&ou="+encodeURIComponent(HR.get("ou")||"")}:{page:"mairie",titre:"Écrire à la mairie",lien:"mairie.html"}),nom:()=>[D.prenom,D.nom].filter(Boolean).join(" ").trim(),
+  etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||"",m:REP_ID,t:MAIN.t?$("apB").value:"",o:MAIN.s?$("apS").value:""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
+    if(e.r&&!R){ const b=document.querySelector('#dem [data-d="'+e.r+'"]'); if(b){ b.click(); n++; } }
+    if((e.m||"")===REP_ID&&(e.r||"")===(R&&R.id||"")) [["apS",e.o],["apB",e.t]].forEach(([i,v])=>{ if(v){ $(i).value=v; $(i).dispatchEvent(new Event("input",{bubbles:true})); n++; } }); return n; }},
   envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
 PFESS.cartes([
  {el:$("cDef"),titre:"Le défunt",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
