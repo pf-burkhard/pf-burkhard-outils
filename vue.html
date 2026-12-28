@@ -153,7 +153,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
  var APP=null;
- function appli(){ return APP=APP||(async function(){ var a=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}}); if(a.initialize) await a.initialize(); return a; })(); }
+ function appli(){ return APP=APP||(async function(){ await PFVERROU.msal(); var a=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}}); if(a.initialize) await a.initialize(); return a; })().catch(function(e){ APP=null; throw e; }); }   /* pas chargée : « Réessayer » la redemande */
  async function jeton(sc){ var app=await appli(), a=app.getAllAccounts()[0]; if(!a) throw new Error("appareil pas relié à l'agence");
   try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
   catch(e){ if(/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken;   /* une fenêtre Microsoft seulement au toucher */
