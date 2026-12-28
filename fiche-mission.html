@@ -1064,8 +1064,8 @@ function reposRepris(){ if(!FD||!String(FD.n??"").trim()) return; let v=""; try{
   for(const k of ["repos","dep","meb"]) if(k in FD&&!String(FD[k]??"").trim()) FD[k]=v; }
 /* 28/12/2026 : le numéro de la famille, tapé une fois, vaut pour toutes les fiches et l'Info de dossier (lib/famille-tel.js). FD._tel = le numéro repris tout seul :
    s'il change dans le dossier, la fiche suit ; un numéro tapé ici gagne. */
-function telRepris(su){ if(!FD||!("tel" in FD)) return; const v=String(su||"").trim()||PFTEL.lire(FD.n), a=String(FD.tel??"").trim(); if(v&&v!==a&&(!a||a===FD._tel)) FD.tel=FD._tel=v; else if(v&&v===a) FD._tel=v; }
-function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTEL.garder(FD.n,FD.tel); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
+function telRepris(su){ if(!FD||!("tel" in FD)) return; const v=String(su||"").trim()||PFTELFAM.lire(FD.n), a=String(FD.tel??"").trim(); if(v&&v!==a&&(!a||a===FD._tel)) FD.tel=FD._tel=v; else if(v&&v===a) FD._tel=v; }
+function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTELFAM.garder(FD.n,FD.tel); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
 function dessinerF(){ deduire(); dessinerF0(); }
 function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:ETAPES&&FM==="i01"?{...FD,note2:[FD._auto2,FD.note2].filter(Boolean).join("\n")}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
   $("out").innerHTML=PAGES.map(hPage).join(""); fit(); $("info").textContent=MODELES[FM].nom+(FD.n?" · "+FD.n:"")+" : la fiche se remplit avec ce que vous tapez à gauche"; }

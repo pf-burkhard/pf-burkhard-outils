@@ -344,12 +344,12 @@ function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k
   if(m==="sarre"){ s("CremaLe",jj(d.rdv)); s("CremaA",hh(d.creh)); o.Crema="Sarrebruck"; }
   return o; }
 /* 28/12/2026 (l'agence : « pourquoi je dois le renoter ? ») : un numéro tapé sur la fiche va au dossier du défunt, donc à toutes les pages. Jamais un numéro incomplet, jamais un vide. */
-async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos; if(!PFTEL.complet(v)) return; const neuf=x=>v!==String(x||"").trim()&&(!String(x||"").trim()||v!==String(d._tel||"").trim());
+async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos; if(!PFTELFAM.complet(v)) return; const neuf=x=>v!==String(x||"").trim()&&(!String(x||"").trim()||v!==String(d._tel||"").trim());
   if(DEF.info&&neuf(DEF.info.FamilleTel)&&(DEF.info._brouillon||!DEF.info.id)) DEF.info.FamilleTel=v;
   if(!o||!o.id||!neuf(o.FamilleTel)) return; if(!DEMO) await gsend("PATCH",G+"Dossiers/items/"+o.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); o.FamilleTel=v; }
 async function versDossier(m,d){ try{ await telDossier(d); }catch(x){ console.warn("téléphone de la famille",x); }
   const f=DEF&&DEF.info; if(!f||f._brouillon||!f.id) return 0;
-  const o=versInfo(m,d); { const v=String(d.tel??"").trim(), a=String(f.FamilleTel||"").trim(); if(PFTEL.complet(v)&&v!==a&&(!a||v!==String(d._tel||"").trim())) o.FamilleTel=v; }
+  const o=versInfo(m,d); { const v=String(d.tel??"").trim(), a=String(f.FamilleTel||"").trim(); if(PFTELFAM.complet(v)&&v!==a&&(!a||v!==String(d._tel||"").trim())) o.FamilleTel=v; }
   const ch=Object.fromEntries(Object.entries(o).filter(([k,v])=>String(f[k]??"").trim()!==v)); if(!Object.keys(ch).length) return 0;
   if(!DEMO){ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"InfoDossier/items/"+f.id+"/fields",t,ch); }
   Object.assign(f,ch); return Object.keys(ch).length; }
