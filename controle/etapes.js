@@ -1,0 +1,69 @@
+/* Contrôle du chemin d'un défunt (lib/etapes.js) : les 5 blocages, et ce qui passe devant quand les bureaux ferment.
+   Lancer : node controle/etapes.js   (aucun nom, rien n'est lu ni écrit)
+   Une étape ajoutée dans lib/etapes.js qui passe devant la mairie, les scellés, le bon ou le marbrier la veille fait échouer ce contrôle. */
+process.env.TZ = "Europe/Paris";
+global.window = {};
+require("../lib/feries.js"); global.PFFERIE = window.PFFERIE;
+require("../lib/laissez-passer.js"); global.PFPASSE = window.PFPASSE;
+require("../lib/etapes.js");
+const E = window.PFETAPES, fautes = [];
+const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
+
+/* ---------- un défunt inventé ---------- */
+const le = (a, m, j, h) => new Date(a, m - 1, j, h === undefined ? 10 : h, 0), L = f => Object.assign({ Etat: "Fait", Quand: "2027-01-04T09:00:00.000Z" }, f);
+const PLAN = (ty, meb, obs, lieu) => [meb && { id: "meb", st: "prev", quand: meb, avecH: true, lieu: "Behren" }, obs && { id: /cr/i.test(ty) ? "cre" : "inh", st: "prev", quand: obs, avecH: true, lieu }].filter(Boolean);
+const calc = (ty, now, meb, obs, plus) => { const cre = /cr/i.test(ty), p = plus || {}, lieu = p.lieu || (cre ? "Saint-Avold" : "Exempleville");
+  return E.calcul(Object.assign({ now, ty, ag: "Behren", infoOk: true, infoId: true, k: { crema: cre ? lieu : "", cim: cre ? "" : lieu }, sc: cre, bon: cre ? false : undefined, R: PLAN(ty, meb, obs, lieu), jou: [], obs: { L: [{ id: "mar", ok: false }], prochain: obs }, rep: {}, necro: false, href: {}, lignes: { g: [], m: [], k: [] }, appel: {}, suiviLu: true, obsLe: obs, nouveau: true }, p)); };
+const ferme = (C, v) => !!(C.V[v] && C.V[v].clos), manque = (C, v) => C.V[v].b.filter(x => !x.ok).map(x => x.n), carte = (C, ag) => (E.courante(C, ag || "Behren") || {}).id;
+
+/* ---------- ce qui est noté au Journal ---------- */
+const OUI = x => L({ Etape: "MAI", Libelle: "La mairie a dit oui, le papier arrive", Motif: "oral=" + x }), OUIC = OUI("fermeture du cercueil,crémation"), OUII = OUI("fermeture du cercueil,inhumation");
+const RDV = L({ Etape: "OBS", Libelle: "Obsèques : scellés prévus", Motif: "rdv=2027-01-07T14:00;par=police;meb=2027-01-07T14:00" }), POSES = L({ Etape: "OBS", Libelle: "Obsèques : scellés posés" }), PASSE = L({ Etape: "OBS", Libelle: "Obsèques : laissez-passer reçu" });
+
+/* ---------- les 5 blocages (mardi 5 janvier 2027 ; mise en bière jeudi, obsèques vendredi) ---------- */
+const MAR = le(2027, 1, 5), JEU = le(2027, 1, 7, 14), VEN = le(2027, 1, 8);
+const sansQui = { equipes: [{ id: "1", r: "meb", txt: "mise en bière", quand: JEU }] };
+egal("1. la fiche des porteurs attend les porteurs", manque(calc("Crémation", MAR, JEU, VEN, sansQui), "fiche"), ["Porteurs"]);
+egal("1. porteurs et heure connus : elle s'imprime", ferme(calc("Crémation", MAR, JEU, VEN), "fiche"), false);
+egal("2. fermer le cercueil attend la mairie et les scellés", manque(calc("Crémation", MAR, JEU, VEN), "cercueil"), ["Accord de la mairie", "Rendez-vous des scellés"]);
+egal("2. « elle a dit oui » et le rendez-vous des scellés l'ouvrent", ferme(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV] }), "cercueil"), false);
+egal("2. une inhumation n'attend que la mairie", manque(calc("Inhumation", MAR, JEU, VEN), "cercueil"), ["Accord de la mairie"]);
+egal("3. partir à la crémation attend les 2 scellés posés", manque(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV] }), "depart"), ["Scellés posés"]);
+egal("3. scellés posés et accord : il part", ferme(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV, POSES] }), "depart"), false);
+egal("3. Sarrebruck attend le laissez-passer, pas l'accord de crémation", manque(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES] }), "depart"), ["Laissez-passer"]);
+egal("3. Sarrebruck, laissez-passer reçu : il part", ferme(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES, PASSE] }), "depart"), false);
+egal("4. inhumer attend la mairie du cimetière et le marbrier", manque(calc("Inhumation", MAR, JEU, VEN), "tombe"), ["Accord de la mairie du cimetière", "Marbrier prévenu"]);
+egal("4. accord et marbrier prévenu : ouvert", ferme(calc("Inhumation", MAR, JEU, VEN, { jou: [OUII], obs: { L: [{ id: "mar", ok: true }], prochain: VEN } }), "tombe"), false);
+const FINI = p => calc("Crémation", le(2027, 1, 20), JEU, VEN, Object.assign({ jou: [OUIC, RDV, POSES], R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => Object.assign(r, { st: "ok" })) }, p));
+egal("5. terminer attend l'urne et le médaillon", manque(FINI({ urne: { g: "appel", s: "" }, lignes: { g: [], m: [{ g: "pose", ou: "nous", s: "" }], k: [] } }), "fin").slice(0, 2), ["Urne", "Médaillon"]);
+egal("5. un tableau pas lu ne bloque rien", ferme(FINI({ suiviLu: false, suiviKO: true }), "fin"), false);
+egal("une étape de Behren n'arrête pas Forbach", E.ouvertes(calc("Inhumation", MAR, JEU, VEN, { ag: "Forbach" }), "Forbach").some(e => e.id === "marbrier"), true);
+
+/* ---------- « la veille » = le dernier jour OUVERT avant ---------- */
+const devant = (quoi, C, voulu) => egal(quoi, ["mairie", "scelles", "bon", "marbrier"].filter(i => C.par[i] && C.par[i].urg), voulu);
+const cre = (quoi, now, meb, obs, voulu) => devant(quoi, calc("Crémation", now, meb, obs), voulu), inh = (quoi, now, obs, voulu) => devant(quoi, calc("Inhumation", now, new Date(+obs - 20 * 36e5), obs), voulu);
+cre("mardi, mise en bière mercredi, crémation jeudi", MAR, le(2027, 1, 6, 14), le(2027, 1, 7), ["mairie", "scelles"]);
+cre("mardi, mise en bière jeudi, crémation vendredi : rien ne presse", MAR, JEU, VEN, []);
+cre("vendredi, tout est lundi", le(2027, 1, 8), le(2027, 1, 11, 9), le(2027, 1, 11, 14), ["mairie", "scelles", "bon"]);
+cre("jeudi, tout est lundi : rien ne presse", le(2027, 1, 7), le(2027, 1, 11, 9), le(2027, 1, 11, 14), []);
+cre("24 décembre, mise en bière le lundi 28 (25 et 26 fériés)", le(2026, 12, 24), le(2026, 12, 28, 9), le(2026, 12, 29), ["mairie", "scelles"]);
+cre("23 décembre, mise en bière le lundi 28 : rien ne presse", le(2026, 12, 23), le(2026, 12, 28, 9), le(2026, 12, 29), []);
+cre("jeudi saint, mise en bière le mardi de Pâques", le(2027, 3, 25), le(2027, 3, 30, 9), le(2027, 3, 31), ["mairie", "scelles"]);
+cre("le matin même", le(2027, 1, 6, 8), le(2027, 1, 6, 14), le(2027, 1, 6, 16), ["mairie", "scelles", "bon"]);
+inh("mardi, inhumation jeudi : le marbrier ouvre la tombe mercredi", MAR, le(2027, 1, 7), ["mairie", "marbrier"]);
+inh("mardi, inhumation vendredi : rien ne presse", MAR, VEN, []);
+inh("vendredi, mise en bière lundi, inhumation mardi : le marbrier ouvre la tombe lundi", le(2027, 1, 8), le(2027, 1, 12), ["mairie", "marbrier"]);
+inh("24 décembre, inhumation le mardi 29", le(2026, 12, 24), le(2026, 12, 29), ["mairie", "marbrier"]);
+
+/* ---------- la carte montrée : ce qui ouvre un cadenas, puis le bon, puis le reste (l'avis de décès n'est pas parti) ---------- */
+const LUN = plus => calc("Crémation", le(2027, 1, 8), le(2027, 1, 11, 14), le(2027, 1, 12), plus), RDVL = Object.assign({}, RDV, { Motif: "rdv=2027-01-11T14:00;par=police;meb=2027-01-11T14:00" });
+egal("vendredi pour lundi : d'abord la mairie", carte(LUN()), "mairie");
+egal("puis les scellés", carte(LUN({ jou: [OUIC] })), "scelles");
+egal("puis le reste, dans l'ordre du chemin", carte(LUN({ jou: [OUIC, RDVL] })), "avis");
+egal("lundi pour une crémation mardi : le bon passe devant l'avis", carte(calc("Crémation", le(2027, 1, 11), le(2027, 1, 11, 14), le(2027, 1, 12), { jou: [OUIC, RDVL] })), "bon");
+egal("rien ne presse : l'ordre du chemin", carte(calc("Crémation", MAR, JEU, VEN)), "avis");
+egal("Forbach, 2 jours avant l'inhumation : le marbrier", carte(calc("Inhumation", MAR, le(2027, 1, 6, 14), le(2027, 1, 7), { ag: "Forbach" }), "Forbach"), "marbrier");
+egal("les choix de la famille ne passent jamais devant", (I => I.indexOf("choix") > Math.max(I.indexOf("bon"), I.indexOf("mairie"), I.indexOf("scelles")))(E.ouvertes(calc("Crémation", MAR, JEU, VEN), "Behren").map(e => e.id)), true);
+
+console.log(fautes.length ? "\n" + fautes.length + " faute(s) : " + fautes.join(" ; ") : "\nLe chemin : tout est bon.");
+process.exit(fautes.length ? 1 : 0);

@@ -1,0 +1,43 @@
+/* Contrôle des règles funéraires de l'appli (lib/regles.js) : 24 h, 14 jours, 48 h, Sarrebruck, départs particuliers, fériés de Moselle.
+   Lancer : node controle/regles.js   (noms inventés, rien n'est lu ni écrit) */
+process.env.TZ = "Europe/Paris";
+global.window = {};
+require("../lib/feries.js"); require("../lib/regles.js");
+const P = window.PFREGLES, fautes = [];
+const T = d => d && d.toLocaleDateString("fr-FR"), n = j => j && j.n;
+const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
+const c = (deces, plus) => P.cadre(Object.assign({ deces, type: "Inhumation" }, plus)), SAR = { type: "Crémation", crema: "Sarrebruck" };
+
+egal("décès le 23/09/2024 : dernier jour le 07/10/2024 (exemple officiel)", T(c("23/09/2024").lim), "07/10/2024");
+egal("passage à l'heure d'hiver", T(c("20/10/2026").lim), "03/11/2026");
+egal("date SharePoint (minuit à Paris, veille en UTC)", T(c("2026-12-09T23:00:00Z").lim), "24/12/2026");
+egal("le dernier jour est encore bon", P.juger("07/10/2024", c("23/09/2024")), null);
+egal("le lendemain : trop tard", n(P.juger("08/10/2024", c("23/09/2024"))), "tard");
+egal("le jour du décès : trop tôt", n(P.juger("10/12/2026", c("10/12/2026"))), "tot");
+egal("le lendemain : pas avant l'heure du décès", n(P.juger("11/12/2026", c("10/12/2026"))), "juste");
+egal("2 jours après : rien à dire", P.juger("12/12/2026", c("10/12/2026")), null);
+egal("Sarrebruck, le lendemain : trop tôt", n(P.juger("11/12/2026", c("10/12/2026", SAR))), "tot");
+egal("Sarrebruck, 2 jours après : pas avant l'heure du décès", n(P.juger("12/12/2026", c("10/12/2026", SAR))), "juste");
+egal("Saint-Avold : 24 h comme partout en France", n(P.juger("11/12/2026", c("10/12/2026", { type: "Crémation", crema: "Saint-Avold" }))), "juste");
+egal("Sarrebourg est en Moselle : 24 h, pas le délai de Sarrebruck", n(P.juger("11/12/2026", c("10/12/2026", { type: "Crémation", crema: "Sarrebourg" }))), "juste");
+egal("procureur : 14 jours après son accord", T(c("01/12/2026", { depart: P.depart("Avant mise en bière : Non\nDépart du délai : procureur 05/12/2026") }).lim), "19/12/2026");
+egal("procureur, pas encore d'accord : pas de dernier jour", [c("01/12/2026", { depart: P.depart("Départ du délai : procureur") }).lim, P.alerte({ cadre: c("01/12/2026", { depart: P.depart("Départ du délai : procureur") }), now: new Date(2026, 11, 20) })], [null, { quoi: "depart", k: "procureur" }]);
+egal("étranger : 14 jours après l'arrivée, sans minimum", (x => [T(x.lim), x.min])(c("01/12/2026", { depart: P.depart("Départ du délai : étranger 08/12/2026") })), ["22/12/2026", null]);
+egal("sans date de décès : on ne dit rien", [c(""), P.juger("11/12/2026", null), P.alerte({ cadre: null })], [null, null, null]);
+egal("date impossible : on ne dit rien", c("31/02/2026"), null);
+const al = (j, obs) => { const a = P.alerte({ cadre: c("10/12/2026"), obs, now: new Date(2026, 11, 10 + j, 15) }); return a && [a.quoi, a.reste, a.grave]; };
+egal("9 jours sans date : rien", al(9), null); egal("10 jours : à fixer", al(10), ["date", 4, false]); egal("12 jours : grave", al(12), ["date", 2, true]); egal("15 jours : dépassé", al(15), ["date", -1, true]);
+egal("date choisie dans le délai : rien", al(12, "24/12/2026"), null); egal("date après le délai : tout de suite", al(1, "28/12/2026"), ["tard", 13, true]); egal("obsèques passées : rien", al(12, "15/12/2026"), null);
+egal("transfert sans cercueil", ["11/12/2026", "12/12/2026", "13/12/2026"].map(j => P.transfert(j, "10/12/2026").slice(0, 8)), ["", "À finir ", "Plus de "]);
+egal("fériés de Moselle et dimanches", ["26/12/2026", "26/03/2027", "27/12/2026", "28/12/2026"].map(j => P.repos(j).split(" :")[0]), ["Jour férié (Saint-Étienne)", "Jour férié (Vendredi saint)", "Dimanche", ""]);
+const J = (cs, rep, h) => ({ Etape: "CONSEIL", Etat: "Info", Motif: "cs=delai:" + cs + ";rep=" + rep, Quand: "2026-12-22T" + (h || "10") + ":00:00Z" }), O = { Etape: "OBS", Etat: "Fait", Libelle: "Obsèques : délai demandé au préfet", Motif: "jour=2026-12-24", Quand: "2026-12-21T10:00:00Z" };
+const tard = P.alerte({ cadre: c("10/12/2026"), obs: "28/12/2026", now: new Date(2026, 11, 22) });
+egal("demandé au préfet : on le sait, pas encore d'accord", (x => [x.ok, !!x.dem])(P.suivi([O], tard)), [false, true]);
+egal("accord donné sans date : vaut pour la date choisie ensuite", P.suivi([O, J("2026-12-24", "fait")], tard).ok, true);
+egal("accord jusqu'au 30 : vaut pour le 28, pas l'inverse", [P.suivi([J("2026-12-30", "fait")], tard).ok, P.suivi([J("2026-12-26", "fait")], tard).ok], [true, false]);
+egal("accord annulé : de nouveau à demander", P.suivi([J("2026-12-24", "fait", "10"), J("2026-12-24", "annule", "11")], tard).ok, false);
+const d = P.prefet({ civ: "Madame", nom: "Alix EXEMPLE", type: "Crémation", deces: "10/12/2026", obs: "28/12/2026", lim: "24/12/2026" });
+egal("demande au préfet : bon article, bonnes dates", [/R\. 2213-35/.test(d), /décédée le jeudi 10 décembre 2026/.test(d), /lundi 28 décembre 2026/.test(d), /undefined|null/.test(d)], [true, true, true, false]);
+egal("chaque règle a sa source et sa date de relecture", Object.values(P.R).every(r => r.t && r.s.includes(P.RELU)), true);
+if (fautes.length) { console.error("\n" + fautes.length + " faute(s)"); process.exit(1); }
+console.log("\nRègles funéraires : tout est bon.");
