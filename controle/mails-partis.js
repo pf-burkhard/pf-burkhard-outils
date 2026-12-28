@@ -6,7 +6,7 @@
 const fs = require("fs"), vm = require("vm"), path = require("path"), LIB = path.resolve(__dirname, "..", "lib");
 const w = { location: { href: "https://exemple.example/lib/", search: "" }, document: { currentScript: null }, console, localStorage: { getItem: () => null, setItem() {} }, sessionStorage: { getItem: () => null, setItem() {} }, setTimeout, URL };
 w.window = w; vm.createContext(w);
-for (const f of ["nom-cherche.js", "mails-partis.js"]) vm.runInContext(fs.readFileSync(path.join(LIB, f), "utf8"), w, { filename: f });
+for (const f of ["nom-cherche.js", "mails-prives.js", "mails-partis.js"]) vm.runInContext(fs.readFileSync(path.join(LIB, f), "utf8"), w, { filename: f });
 const P = w.PFPARTIS, F = "etat.civil@mairie-forbach.example", B = "mairie@behren.example";
 const A = P.ranger([["Forbach", F], ["Behren-lès-Forbach", B], ["Metz", "deces@mairie-metz.example"], ["Freyming-Merlebach", "etatcivil@freyming-merlebach.example"], ["Essaiville", "mairie.essaiville@orange.fr"], ["Hombourg-Haut", "mairie@hombourg-haut.example"], ["Petite-Rosselle", "etatcivil@mairie-petiterosselle.example"], ["Saint-Avold", "courrier@mairie-saint-avold.example"], ["Modeleville", "commune.modeleville@gmail.com"]]);
 const now = Date.parse("2026-12-23T15:00:00Z"), SIGNATURE = "Bien cordialement,\r\n\r\nL'équipe des Pompes Funèbres BURKHARD\r\nPermanence 24h/24 · 7j/7\r\nForbach – Behren";
