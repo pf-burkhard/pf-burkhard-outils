@@ -134,6 +134,8 @@ header .modes button{background:transparent;color:#cbd5e1;border:0;border-radius
 header .modes button.on{background:var(--gold);color:#fff}
 .olbig{display:block;width:100%;text-align:center;font-size:18px;padding:16px 14px;border-radius:12px;background:#0f6cbd;color:#fff!important;font-weight:800;text-decoration:none;border:0;cursor:pointer;box-shadow:0 2px 8px #0f6cbd55}
 .olbig:hover{background:#115ea3}.olbig.locked{background:#9ca3af;box-shadow:none}
+.nFini{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#e9f8ee;color:#14692f;border-radius:18px;padding:22px 16px;margin:0 0 14px}.nFini b{font-size:26px;letter-spacing:-.01em}.nFini span{font-size:17px}.nFini.rt{background:#fff4e5;color:#8a4b00}.nFini.rt b{font-size:21px}
+.olbig.done{background:#fff;color:#1d1d1f!important;border:1.5px solid #d2d2d7;box-shadow:none;font-weight:650;font-size:16px}.olbig.done:hover{background:#f5f5f7}
 .olnote{font-size:13px;color:var(--soft);margin:6px 0 0;text-align:center}
 
 /* 15/12 nuit : sur petit écran, « 🏠 Accueil » reste visible sans remonter (ligne claire collée en haut) */
@@ -635,19 +637,28 @@ function ready(){ const {C}=state(); const E=blocking(C); const why=[]; if(E.len
 function famMail(o){ const n=d.famNom.trim()?`${d.famCiv} ${d.famNom.trim().toUpperCase()}`:d.famCiv; return `Bonjour ${n},\n\nVoici le texte de la nécrologie qui paraîtra dans le Républicain Lorrain${o.photo?", avec la photo jointe":""}.\n\nPouvez-vous bien vérifier les noms, prénoms, dates et lieux, puis nous répondre « OK » ou nous indiquer les corrections ?\n\n────────────\n${o.texte}\n────────────\n\nMerci beaucoup, et nous pensons bien à vous.`; }
 function rlMail(o){ return `Bonjour,\n\n${d.rectif==="1"?"Suite à une erreur, pouvez-vous remplacer la nécrologie envoyée précédemment par celle-ci":"Voici une nécrologie à faire paraître"} sous ${up(d.parCommune)}, le ${fdLong(d.parDate)}${o.photo?", avec la photo en pièce jointe":""}.\n\n${o.texte}\n\nMerci beaucoup !`; }
 const hhmm=t=>{ const x=new Date(t); return x.getHours()+" h "+String(x.getMinutes()).padStart(2,"0"); };
-// La nécro connaît déjà le défunt, la cérémonie, le lieu de repos et la suite : la page Info de dossier les reprend (fiches des porteurs).
-const GO_INFO=`<a class="btn big" id="goInfo" href="../info-dossier/${(q=>q?"?test="+encodeURIComponent(q):"")(new URLSearchParams(location.search).get("test"))}#necro" style="margin-top:14px">📋 Ensuite : Info de dossier → fiches des porteurs</a><p class="olnote">Ce qui est tapé ici est repris : il reste la mise en bière, le cercueil et la suite.</p>`;
+/* 28/12/2026 (l'agence : « j'ai tout fait… trop de boutons… dès qu'on fait enregistrer, que tout est envoyé, c'est clôturé, c'est fini ») :
+   tout envoyé = terminé. Plus de « Ensuite : Info de dossier » ni de « Terminé : nouveau défunt » : la fiche se ferme seule
+   (ouvrir la page pour un autre défunt repart d'une nécro vide depuis le 21/12). Ce qui change APRÈS l'envoi reste signalé
+   tant que ce n'est pas renvoyé : d._ref = le texte au premier toucher qui suit l'envoi (une case remplie toute seule ne compte pas). */
+const FERME=()=>!!(d._doneAv||d._clos||(MODE==="necro"&&d._doneNec));
+const texteEnvoi=x=>{ const y={...x,rectif:"0",parDate:""}, o=applyOverride(build(y)), a=avis(x); return JSON.stringify([o.texte,o.obsBloc,a.nom,a.sous,a.deces,a.cer,a.suite,a.repose,window.PFAVIS&&PFAVIS.localites?PFAVIS.localites(x):""]); };
+const retouche=()=>{ try{ return !!(d._ref&&FERME()&&texteEnvoi(d._ref)!==texteEnvoi(d)); }catch(e){ return false; } };
+const repere=()=>{ if(!FERME()||d._ref) return; const o={}; for(const k in d) if(k[0]!=="_"&&k!=="rectif") o[k]=d[k]; d._ref=JSON.parse(JSON.stringify(o)); };
+["pointerdown","keydown","focusin"].forEach(e=>document.addEventListener(e,ev=>{ if(ev.target.closest&&ev.target.closest("#stepBox,#paper")) repere(); },true));
 function envoiHTML(){
   const {o,C}=state(), r=ready(), E=C.filter(c=>c.t==="err"), W=C.filter(c=>c.t==="warn"), sc=score(C,d), n=E.length+W.length;
   const first=(E[0]||W[0]||{}).m||"";
   const aRL=`<a class="${MODE==="both"?"btn":"olbig"}${r.ok?"":" locked"}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${r.ok?(MODE==="both"?"📰 Nécro seule → Républicain Lorrain":"📨 Envoyer la nécro au Républicain Lorrain"):"🔒 Encore : "+r.why.join(" · ")}</a>`;
-  return `${n?`<div class="issue warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">⚠️ <b>${n} point${n>1?"s":""} à vérifier</b><br><span style="font-weight:400">${esc(first)}</span></span><button class="btn" type="button" id="fixFirst">Corriger</button></div>`:`<div class="issue" style="background:var(--okbg);color:var(--ok)">🟢 Aucune erreur détectée</div>`}
+  const clos=MODE==="both"?!!(d._doneNec&&(d._doneAv||d._clos)):FERME(), rt=clos&&retouche();
+  return `${clos?`<div class="nFini${rt?" rt":""}" role="status"><b>${rt?"✏️ Vous avez changé quelque chose":"✅ C'est fini"}</b><span>${rt?"La correction n'est pas encore envoyée.":MODE==="avis"?"L'avis est parti.":MODE==="necro"||!d._doneAv?"La nécro est partie.":"La nécro et l'avis sont partis."}</span></div>`:""}${n?`<div class="issue warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">⚠️ <b>${n} point${n>1?"s":""} à vérifier</b><br><span style="font-weight:400">${esc(first)}</span></span><button class="btn" type="button" id="fixFirst">Corriger</button></div>`:`<div class="issue" style="background:var(--okbg);color:var(--ok)">🟢 Aucune erreur détectée</div>`}
   ${r.ok&&sc===100?`<p style="text-align:center;font-weight:800;margin:6px 0">🥇 Nécro Zéro faute, bravo !</p>`:""}
   <div class="blk" style="border:0;padding:0;background:none">
    ${MODE==="both"?`<a class="olbig${r.ok?"":" locked"}${d._doneNec?" done":""}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${!r.ok?"🔒 Encore : "+r.why.join(" · "):d._doneNec?"✅ ① Nécro partie au Républicain Lorrain · "+hhmm(d._doneNec)+" <small>(recliquer = renvoyer une correction)</small>":d._brNec?"📝 ① Nécro en brouillon dans Outlook · "+hhmm(d._brNec)+" : pas encore partie <small>(recliquer = l'envoyer d'ici)</small>":"① 📰 Envoyer la nécro au Républicain Lorrain"}</a>${r.ok&&!d._doneNec&&d._brNec?`
    <button class="olbig" type="button" id="necOk" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">✓ Je l'ai envoyée depuis Outlook</button>`:""}
    <button class="olbig${d._doneNec&&publicOk()&&reseauxOk()?"":" locked"}${d._doneAv?" done":""}" type="button" id="avMail2" style="margin-top:10px">${d._doneAv?"✅ ② Avis parti à l'agence + marketing · "+hhmm(d._doneAv)+" <small>(recliquer = renvoyer une correction)</small>":d._doneNec&&d._brAv&&publicOk()&&reseauxOk()?"📝 ② Avis en brouillon dans Outlook · "+hhmm(d._brAv)+" : pas encore parti <small>(recliquer = l'envoyer d'ici)</small>":d._doneNec?(!publicOk()?"② 🔒 Avis : "+publicManque(d).t:reseauxOk()?"② 🪧 Envoyer l'avis de décès (agence + marketing)":"② 🔒 Avis : répondez d'abord « "+PFAVIS.titre()+" » (étape L'avis de décès)"):"② 🪧 Avis de décès : après la nécro"}</button>${d._doneNec&&!d._doneAv&&d._brAv&&reseauxOk()?`
-   <button class="olbig" type="button" id="avOk" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">✓ Je l'ai envoyé depuis Outlook</button>`:""}`:aRL}
+   <button class="olbig" type="button" id="avOk" style="margin-top:10px;background:#fff;color:#0071e3!important;border:2px solid #0071e3;box-shadow:none">✓ Je l'ai envoyé depuis Outlook</button>`:""}${d._doneNec&&!d._doneAv&&!d._clos?`
+   <button class="btn big" type="button" id="sansAv" style="margin-top:10px">Pas d'avis pour ce défunt : terminer</button>`:""}`:aRL}
    <p class="olnote">${MODE==="both"?"":(d._sent?"✅ Déjà préparé · ":"")}${MODE==="both"?"Nécro d'abord, puis l'avis : tout est déjà joint.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p>${MODE!=="necro"?PFAVIS.boutons("avPrint2"):""}</div>
   <details class="blk"><summary style="cursor:pointer;font-weight:800">Plus d'options <span style="font-weight:400;color:#6b7280">· relecture par la famille, Word seul, copier le texte</span></summary>
    <div style="margin-top:10px"><b>👨‍👩‍👧 Relecture par la famille${d.okFam?" ✅":""}</b>
@@ -657,7 +668,7 @@ function envoiHTML(){
    
    <div class="actions" style="margin-top:12px"><button class="btn" type="button" id="wNecro">📝 Nécro dans Word</button><button class="btn" type="button" id="cpObj">📋 Copier l'objet</button><button class="btn" type="button" id="cpRL">📋 Copier le texte</button></div>
    <pre class="mail">${esc("Objet : "+o.objet+"\n\n"+rlMail(o))}</pre></details>
-  ${GO_INFO}<button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>`;
+`;
 }
 const stepOf=k=>{ const i=STEPS.findIndex(s=>s.keys.includes(k)); return i<0?STEPS.length-1:i; };
 
@@ -761,9 +772,9 @@ function bind(){
   const pf=$("photoFile"); if(pf){ pf.onchange=ev=>setPhoto(ev.target.files[0]); const dz=$("drop"); ["dragenter","dragover"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.add("over");})); ["dragleave","drop"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.remove("over");})); dz.addEventListener("drop",ev=>{ const f=ev.dataTransfer.files[0]; if(f) setPhoto(f); }); }
   if(STEPS[cur].id==="avis"){ $("avEd")&&$("avEd").addEventListener("toggle",()=>{ if(AV_EDIT!==$("avEd").open){ AV_EDIT=$("avEd").open; renderSide(); } });
     B.querySelectorAll("[data-av]").forEach(i=>i.oninput=()=>{ d.avisOv=d.avisOv||{}; const k=i.dataset.av, auto=avis({...d,avisOv:{}}).autoLines[k]||""; if(i.value===auto) delete d.avisOv[k]; else d.avisOv[k]=i.value; save(); refreshAvis(); renderSide(); });
-    $("avReset")&&($("avReset").onclick=()=>{ d.avisOv={}; delete d.locMain; save(); renderStep(); }); $("avMail")&&($("avMail").onclick=()=>mailAvis()); $("btnFin")&&($("btnFin").onclick=()=>$("modal").classList.add("on")); }
-  if(STEPS[cur].id==="envoi"){ const {o}=state();
-    $("cpFam").onclick=()=>copy(famMail(o),"✅ Mail famille copié"); $("aFam").addEventListener("click",ev=>{ if($("aFam").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } } }); $("wNecro").onclick=wordNecro; $("btnFin").onclick=()=>$("modal").classList.add("on"); $("cpObj").onclick=()=>copy(o.objet,"✅ Objet copié"); $("cpRL").onclick=()=>copy(rlMail(o),"✅ Texte copié");
+    $("avReset")&&($("avReset").onclick=()=>{ d.avisOv={}; delete d.locMain; save(); renderStep(); }); $("avMail")&&($("avMail").onclick=()=>mailAvis()); }
+  if(STEPS[cur].id==="envoi"){ const {o}=state(); $("sansAv")&&($("sansAv").onclick=()=>{ d._clos=Date.now(); save(); fermer(); });
+    $("cpFam").onclick=()=>copy(famMail(o),"✅ Mail famille copié"); $("aFam").addEventListener("click",ev=>{ if($("aFam").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } } }); $("wNecro").onclick=wordNecro; $("cpObj").onclick=()=>copy(o.objet,"✅ Objet copié"); $("cpRL").onclick=()=>copy(rlMail(o),"✅ Texte copié");
     $("cpPhoto")&&($("cpPhoto").onclick=copyPhoto); $("fixFirst")&&($("fixFirst").onclick=()=>{ const c=state().C.find(x=>x.t==="err")||state().C.find(x=>x.t==="warn"); if(c&&c.f&&c.f[0]) goStep(stepOf(c.f[0])); });
     $("aRL").addEventListener("click",ev=>{ if(!$("aRL").classList.contains("locked")){ d._sent=Date.now(); save(); setTimeout(()=>toast("✅ Brouillon RL ouvert. Après l'envoi : 🆕 nouveau défunt"),300); return; } if($("aRL").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } else toast("🔒 Il manque "+r.why.join(", ")); } });
   }
@@ -967,7 +978,7 @@ function sendBox(p,g){ return new Promise(res=>{
   });
 });}
 /* 22/12 : le texte tel qu'il est parti, pour surligner ce qui change à la correction (lib/necro-corriger.js) */
-function figer(){ if(d._cor) return; const o={}; for(const k in d) if(k[0]!=="_"&&k!=="rectif") o[k]=d[k]; d._avant=JSON.parse(JSON.stringify(o)); }
+function figer(){ delete d._ref; if(d._cor) return; const o={}; for(const k in d) if(k[0]!=="_"&&k!=="rectif") o[k]=d[k]; d._avant=JSON.parse(JSON.stringify(o)); }
 const enEx=()=>!!(window.PFJOURNAL&&PFJOURNAL.demo());
 async function sendDraft(p,w,fallback,fbUrl){
   if(enEx()){ if(w){ try{ w.close(); }catch(x){} } return await sendBox(p,{demo:true,box:BOX}); }   /* 22/12 : en exemples, l'envoi est joué, rien ne sort */
@@ -1104,11 +1115,6 @@ new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true
 // ----- suite du dossier : ce que la page Info de dossier reprend de la nécro (en plus du défunt)
 const NEC_PLUS={obsH:"cerHeure",obsL:"cerLieu",obsC:"cerCommune",obsT:"ceremType",suite:"suite",rep:"repose",repT:"reposeTxt",repM:"morgueCom",repC:"reposeCom"};
 const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").replace(/\s+/g," ").trim(); if(v) o[k]=v; } return o; };
-document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("#goInfo"); if(!a) return;
-  const B={sexe:"sexe",prenom:"prenom",nom:"nom",nee:"nomNaiss",dn:"dob",dd:"dod",cim:"cimetiere",obs:"cerDate"}, x={};
-  for(const k in B){ const v=String(d[B[k]]??"").replace(/\s+/g," ").trim(); if(v) x[k]=v; }
-  try{ localStorage.setItem("burkhard-necro-vers-info",JSON.stringify({t:Date.now(),x:necPlus(x)})); }catch(e){}
-  try{ window.dosSave&&window.dosSave(); }catch(e){} },true);
 (function(){ if(!GRAPH_ON) return;
  const FILE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json", TOOL="Nécro";
  const U="https://graph.microsoft.com/v1.0/me/drive/root:/"+FILE.split("/").map(encodeURIComponent).join("/")+":/content";
@@ -1155,7 +1161,7 @@ document.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.clo
  PFSAISIE.suivre({page:"necro",titre:"Nécro & avis",lien:"necro/",
    prendre:function(){ if(!d||!clean(d.prenom)||!clean(d.nom)) return {nom:""}; d._tS=Date.now(); save();
      var c={}; for(var k in d){ if(k!=="override"||d.override) c[k]=d[k]; }
-     return {nom:cap(d.prenom)+" "+up(d.nom),d:c,envoye:!!(d._doneAv||(MODE==="necro"&&d._doneNec))}; },
+     return {nom:cap(d.prenom)+" "+up(d.nom),d:c,envoye:FERME()&&!retouche(),note:FERME()?"correction pas encore envoyée":d._doneNec?"nécro envoyée, l'avis pas encore":""}; },
    inscrire:function(){ return d&&d.dod?{dd:d.dod,dn:d.dob,nee:d.nomNaiss,sexe:d.sexe}:null; } });
  /* reprise de ce qu'un autre poste a tapé : appelée par l'ouverture « ?defunt= » ci-dessous */
  window.necPartage=async function(q,K,want){ var sh=await PFSAISIE.lire("necro",q); if(!sh||!sh.d) return false;
@@ -1213,24 +1219,28 @@ var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n
    suivant (① nécro au Républicain Lorrain, ② avis à l'agence) ; quand tout est parti : « ✅ C'est fait », puis la page du défunt. */
 (function(){ if(!window.PFNAV) return;
   const nomN=()=>[cap(d.prenom||""),(d.nom||"").toUpperCase()].filter(Boolean).join(" ").trim();
-  const fini=()=>MODE==="both"?!!(d._doneNec&&d._doneAv):MODE==="necro"?!!d._doneNec:!!d._doneAv;
+  const fini=()=>MODE==="both"?!!(d._doneNec&&(d._doneAv||d._clos)):MODE==="necro"?!!d._doneNec:!!d._doneAv;
+  const ferme=()=>fini()&&!retouche();
+  window.fermer=()=>{ const n=nomN(); avant=true; try{ window.PFSAISIE&&PFSAISIE.envoye(); }catch(x){}
+    PFNAV.fait(PFNAV.profil(n,PFNAV.meme(PFNAV.defunt().nom,n)?PFNAV.defunt().id:0),n?"Retour à la page de "+n:"Retour à l'accueil",null,"✅ C'est fini"); };
   const dernier=()=>cur===STEPS.length-1, rap=()=>!!(window.PFNECRAP&&PFNECRAP.actif());   /* 22/12 : lib/necro-corriger.js */
   PFNAV.barre({defunt:nomN,
     jeterTexte:"Ce qui est tapé pour cette "+(MODE==="avis"?"avis":"nécro")+" est effacé. Ce qui est déjà parti ne bouge pas.",
     annuler:async()=>{ try{ window.PFSAISIE&&await PFSAISIE.jeter(); }catch(x){} $("mYes").click(); },
-    enregistrer:async()=>{ if(!nomN()){ goStep(stepOf("nom")); throw new Error("Tapez d'abord le nom du défunt : la nécro est gardée en attendant"); } save(); try{ window.PFSAISIE&&await PFSAISIE.maintenant(true); }catch(x){} return true; },
-    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier(),
+    enregistrer:async()=>{ if(!nomN()){ goStep(stepOf("nom")); throw new Error("Tapez d'abord le nom du défunt : la nécro est gardée en attendant"); } save(); if(ferme()&&!rap()){ fermer(); return false; } try{ window.PFSAISIE&&await PFSAISIE.maintenant(true); }catch(x){} return true; },
+    envoyer:{texte:MODE==="avis"?"Envoyer l'avis":"Envoyer",court:"Envoyer",principal:()=>rap()||dernier()&&!ferme(),
       manque:()=>{ if(rap()) return PFNECRAP.manque(); const r=ready(); const M=r.ok?[]:window.PFNECMANQUE?PFNECMANQUE():[]; return r.ok?[]:M.length?M:[r.E.length+" correction"+(r.E.length>1?"s":"")]; },
       montrer:()=>{ if(rap()) return PFNECRAP.montrer(); const b=$("fixFirst"); if(b&&dernier()) b.click(); else goStep(STEPS.length-1); },
       faire:()=>{ if(rap()) return PFNECRAP.faire(); if(!dernier()){ goStep(STEPS.length-1); return false; }
         if(MODE==="avis"){ Promise.resolve(window.mailAvis()).then(()=>renderStep()); return false; }   /* 21/12 : en « Avis seul », l'envoi part d'ici (il n'y a plus de bouton dans la page) */
+        if(MODE==="both"&&d._doneNec&&d._doneAv&&retouche()){ save(); const h=new URLSearchParams(location.hash.slice(1)); h.set("defunt",nomN()); h.set("corriger","1"); location.hash=h.toString().replace(/\+/g,"%20"); location.reload(); return false; }   /* 28/12 : la correction part par « Corriger » (lib/necro-corriger.js) : la nécro, l'avis ou les deux, avec RECTIFICATION */
         const a=$("aRL"), b=$("avMail2");
         if(MODE!=="avis"&&a&&!d._doneNec&&!a.classList.contains("locked")) a.click();
         else if(b&&!d._doneAv) b.click();   /* 24/12 : l'avis attend une réponse (« à partir du », réseaux) → il la demande, au lieu de renvoyer la nécro */
         else if(a&&!a.classList.contains("locked")) a.click();
         return false; }}});
   let avant=fini(); const ici=()=>Date.now()-Math.max(+d._doneNec||0,+d._doneAv||0)<60000;   /* 22/12 : seulement un envoi fait à l'instant, pas une nécro déjà partie qu'on rouvre pour la corriger */
-  setInterval(()=>{ const f=fini(); if(f&&!avant&&ici()){ const n=nomN(); PFNAV.fait(PFNAV.profil(n,PFNAV.meme(PFNAV.defunt().nom,n)?PFNAV.defunt().id:0),n?"Retour à la page de "+n:"Retour à l'accueil",null,MODE==="avis"?"✅ Avis envoyé":undefined); } avant=f; },800);
+  setInterval(()=>{ const f=fini(); if(f&&!avant&&ici()) fermer(); avant=f; },800);
 })();
 </script>
 </body>
