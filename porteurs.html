@@ -212,7 +212,7 @@ function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRE
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
     :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
   if(PL==="ok"&&LISTE!=="ok"&&LISTE!=="attente") $("etatP").innerHTML+=`<p class="info">⚠️ Liste des porteurs de PRESTIM illisible : écrivez leurs noms dans « Autre porteur ».</p>`;
-  const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div></details>`;
+  const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div><div data-signe></div></details>`;
   $("corps").className="cols no-garde"+(un?" un":"");
   $("corps").innerHTML=un?`<div>${dessinerPan(l)}<div style="height:10px"></div>${bas}</div>`:`<div>${C.map(x=>`<div class="mis${x===l?" on":""}"><button type="button" class="no-pf" data-a="${x.id}" aria-expanded="${x===l}"><i>${ICO[x.type]||"📌"}</i><span class="tx"><b>${esc(x.title)}</b><span>${esc(quoi(x))}</span><strong class="${doffice(x)?"of":x.q.length?"":"vd"}">${x.q.length?(doffice(x)?"✓ ":"")+esc(x.q.join(", ")):"Personne"}</strong></span></button>${mq.matches&&x===l?dessinerPan(x):""}</div>`).join("")}${bas}</div>${mq.matches?"":dessinerPan(l)}`;
   maj(); }
@@ -235,7 +235,7 @@ function contenu(){ const jour=jourSel().toLocaleDateString("fr-FR",{weekday:"lo
 const pret=()=>!!(tous().length&&SELJ&&heure());
 function maj(){ const ok=pret(), c=contenu(), n=tous().length, r=$("rec");
   if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
-  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
+  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps.replace(/\n*Bien cordialement,\s*$/,""):n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
   try{ document.dispatchEvent(new Event("pfnav-maj")); }catch(e){} }
 
 const ligneSel=()=>cartes().find(l=>l.id===SEL);
