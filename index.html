@@ -308,7 +308,7 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 </div>
 <!-- ce qui sert rarement : une ligne discrète tout en bas (rien n'est supprimé) -->
 <details class="mini"><summary>Plus</summary><nav>
-<a href="stats/" data-qui>📊 Statistiques</a>
+<a href="stats/" data-qui data-reserve hidden style="display:none">📊 Statistiques</a><!-- 28/12/2026 (la direction) : seulement sur le profil de la personne qui tient l'appli ; la page, elle, demande son compte (lib/verrou.js) -->
 <a href="annuaire/" data-qui>📒 Annuaire</a>
 <a href="stock.html" data-qui>📦 Stock</a>
 </nav></details>
@@ -320,6 +320,8 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
   function poser(n){ document.querySelectorAll("a[data-qui]").forEach(function(a){ var h=a.getAttribute("data-h")||a.getAttribute("href"); a.setAttribute("data-h",h);
     a.setAttribute("href",n?h+(h.indexOf("?")<0?"?":"&")+"qui="+encodeURIComponent(n):h); }); }
   poser(q); document.addEventListener("pfqui",function(e){ poser(e.detail&&e.detail.qui); }); })();
+(function(){ function reserve(){ var o=!!(window.PFQUI&&PFEQUIPE.est(PFQUI.get(),"appli")); document.querySelectorAll("[data-reserve]").forEach(function(a){ a.hidden=!o; a.style.display=o?"":"none"; }); }
+  document.addEventListener("pfqui",reserve); document.addEventListener("pfequipe",reserve); addEventListener("load",reserve); })();
 </script>
 <script>
 /* mode exemples : bandeau + ?demo sur tous les liens internes (le reste suit grâce à lib/qui.js) */
