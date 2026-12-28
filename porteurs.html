@@ -60,13 +60,13 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 .a4 .f{display:flex;flex-direction:column;height:100%;gap:1.3cqw;font-family:Arial,sans-serif}.a4 h3{margin:0;font-size:2.8cqw;font-weight:700}.a4 .nm{display:flex;gap:4cqw;font-size:1.8cqw}.a4 .nm span{flex:1.7;border-bottom:1px dotted #000;padding-bottom:.6cqw}.a4 .nm span+span{flex:1}
 .a4 table{border-collapse:collapse;width:100%;flex:1;table-layout:fixed}.a4 th,.a4 td{border:1px solid #000;padding:.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}.a4 th small{display:block;font-weight:400;font-size:1.25cqw}
 .a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd,.a4 td.nd{font-weight:400;font-size:1.25cqw;color:#5f6677}.a4 td.nd{font-size:1.5cqw;white-space:nowrap}.a4 td.nd i{display:inline-block;width:1.7cqw;height:1.7cqw;border:1px solid #000;margin:0 .5cqw 0 .9cqw;vertical-align:-.25cqw}.a4 .to{text-align:right;padding-right:1cqw}
-#ptgP{display:none}@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff}body>*{display:none!important}body>#ptgP{display:block!important}#ptgP .a4{border:0;padding:0;width:100%;height:190mm;aspect-ratio:auto;overflow:hidden;break-after:page;break-inside:avoid}#ptgP .a4:last-child{break-after:auto}}
+#ptgP{display:none}@media print{@page{size:A4 landscape;margin:0}body{background:#fff;margin:0!important;padding:0!important}body>*{display:none!important}body>#ptgP{display:block!important}#ptgP .a4{border:0;padding:8mm;box-sizing:border-box;width:297mm;height:209mm;aspect-ratio:auto;overflow:hidden;break-after:page;break-inside:avoid}#ptgP .a4:last-child{break-after:auto}}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script></head>
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
-<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled>⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
+<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled hidden style="display:none">⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
 
 <div id="testBar"></div>
 
@@ -199,18 +199,20 @@ function gens(){ const L=PORTEURS.map(x=>({n:court(x),a:x[0],b:x[1]})), aj=(n,b)
 /* équilibre : la même personne = une seule clé, qu'elle soit écrite « Jean » ou « Jean DUPONT » */
 const cleP=n=>{ const x=prestim(n); return x?"p"+PORTEURS.indexOf(x):norm(n); };
 const nomP=k=>{ const x=/^p\d+$/.test(k)&&PORTEURS[+k.slice(1)]; if(x) return court(x); for(const l of LINES) for(const n of l.q) if(cleP(n)===k) return n; return k; };
+/* 28/12/2026 (la direction) : les chiffres par porteur, seulement sur son profil et son appareil (PFEQUIPE.chiffres) */
+const CHIFFRES=()=>!!(PFEQUIPE.chiffres&&PFEQUIPE.chiffres());
 const equilibre=()=>PFEQ.compter(LINES,{cle:cleP,tout:DEMO});
-function dessinerPan(l){ const E=PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; return `<div class="pan">${l.libre||mq.matches?"":`<h2>${esc(l.title)}</h2>`}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
+function dessinerPan(l){ const E=CHIFFRES()&&PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; return `<div class="pan">${l.libre||mq.matches?"":`<h2>${esc(l.title)}</h2>`}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
   ${MO.length?`<p class="eqL">En bleu clair : les moins pris sur 30 jours.</p>`:""}
   <div class="aut"><input id="autre" class="no-garde" aria-label="Autre porteur" placeholder="Autre porteur (Prénom NOM)" autocomplete="off"><button type="button" class="no-pf" data-plus>Ajouter</button></div>
   ${l.suite&&!l.split?`<button type="button" class="li no-pf" data-split="1">Pas la même équipe à ${l.suite.type==="Convoi"?"la suite":"l'inhumation"}</button>`:(l.suite&&l.split)||(l.tete&&l.tete.split)?`<button type="button" class="li no-pf" data-split="0">Même équipe pour les deux</button>`:""}</div>`; }
 const mq=matchMedia("(max-width:760px)");
-function dessiner(){ $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
+function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
   const l=C.find(x=>x.id===SEL), un=l.libre; dessinerJours();
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
     :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
   if(PL==="ok"&&LISTE!=="ok"&&LISTE!=="attente") $("etatP").innerHTML+=`<p class="info">⚠️ Liste des porteurs de PRESTIM illisible : écrivez leurs noms dans « Autre porteur ».</p>`;
-  const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div></details>`;
+  const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div><div data-signe></div></details>`;
   $("corps").className="cols no-garde"+(un?" un":"");
   $("corps").innerHTML=un?`<div>${dessinerPan(l)}<div style="height:10px"></div>${bas}</div>`:`<div>${C.map(x=>`<div class="mis${x===l?" on":""}"><button type="button" class="no-pf" data-a="${x.id}" aria-expanded="${x===l}"><i>${ICO[x.type]||"📌"}</i><span class="tx"><b>${esc(x.title)}</b><span>${esc(quoi(x))}</span><strong class="${doffice(x)?"of":x.q.length?"":"vd"}">${x.q.length?(doffice(x)?"✓ ":"")+esc(x.q.join(", ")):"Personne"}</strong></span></button>${mq.matches&&x===l?dessinerPan(x):""}</div>`).join("")}${bas}</div>${mq.matches?"":dessinerPan(l)}`;
   maj(); }
@@ -233,7 +235,7 @@ function contenu(){ const jour=jourSel().toLocaleDateString("fr-FR",{weekday:"lo
 const pret=()=>!!(tous().length&&SELJ&&heure());
 function maj(){ const ok=pret(), c=contenu(), n=tous().length, r=$("rec");
   if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
-  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps:n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
+  $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps.replace(/\n*Bien cordialement,\s*$/,""):n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
   try{ document.dispatchEvent(new Event("pfnav-maj")); }catch(e){} }
 
 const ligneSel=()=>cartes().find(l=>l.id===SEL);
