@@ -794,7 +794,7 @@ function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").repla
     if(c.e==="📅") PFMASK.date(i,jour); if(c.e==="⏰") PFMASK.heure(i,heure); });
   // listes qui proposent dès qu'on tape
   const liste=(i,L,fin)=>{ const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
-    const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,8);
+    const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,3);
       box.innerHTML=R.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join(""); box.hidden=!R.length||(R.length===1&&R[0]===i.value); };
     i.addEventListener("focus",voir); i.addEventListener("input",voir);
     i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; if(fin){ const v=fin(i.value); if(v!==i.value) pose(i,v); } },180));
@@ -888,7 +888,7 @@ function specsForm(){ const S=[]; let sec="";
 function specs(){ if(FM!=="i01"&&FM!=="meb") return specsForm(); const i01=FM==="i01", S=[
   {k:"obs",s:"Mise en bière",t:"Inhumation ou crémation ?",ty:"one",o:["Inhumation","Crémation"]},
   {k:"j",s:"Mise en bière",t:"Quel jour, la mise en bière ?",ty:"date"},
-  {k:"rdv",s:"Mise en bière",t:"RDV au dépôt à quelle heure ?",ty:"heure",opt:1,sug:["8:00","8:30","9:00","13:30","14:00"]},
+  {k:"rdv",s:"Mise en bière",t:"RDV au dépôt à quelle heure ?",ty:"heure",opt:1,sug:["8:30","9:00","14:00"]},
   {k:"repos",s:"Mise en bière",t:"Lieu de repos ?",ty:"liste",L:()=>LIEUX_MEB},
   {k:"cerc",s:"Mise en bière",t:"Quel cercueil ?",ty:"ref",L:()=>PFART.CERC},
   {k:"cap",s:"Mise en bière",t:"Quel capiton ?",ty:"ref",L:()=>[...PFART.CAP,"Aucun"]},
@@ -901,7 +901,7 @@ function specs(){ if(FM!=="i01"&&FM!=="meb") return specsForm(); const i01=FM===
   {k:"note",s:"Mise en bière",t:"À savoir pour la mise en bière ?",ty:"note"}];
   if(i01){ S.push({k:"j2",s:"Cérémonie",t:"Quel jour, la cérémonie ?",ty:"date"},
     {k:"egl",s:"Cérémonie",t:"Quelle église ?",ty:"liste",L:()=>EGLISES},
-    {k:"cer",s:"Cérémonie",t:"La cérémonie à quelle heure ?",ty:"heure",sug:["10:00","10:30","14:00","14:30","15:00"]},
+    {k:"cer",s:"Cérémonie",t:"La cérémonie à quelle heure ?",ty:"heure",sug:["10:00","14:00","14:30"]},
     {k:"dons",s:"Cérémonie",t:"Boîte à dons ?",ty:"one",o:["Oui","Non"]});
     if(inCas()) S.push({k:"croix",s:"Cérémonie",t:"Croix de remarque ?",ty:"one",o:["Oui","Non"]},
       {k:"cim",s:"Cérémonie",t:"Inhumation au cimetière de ?",ty:"liste",L:()=>window.PFCIM?PFCIM.liste:[]},
@@ -909,7 +909,7 @@ function specs(){ if(FM!=="i01"&&FM!=="meb") return specsForm(); const i01=FM===
     S.push({k:"note2",s:"Cérémonie",t:"À savoir pour la cérémonie ?",ty:"note"});
     if(crCas()) S.push({k:"crema",s:"Crémation",t:"Quel crématorium ?",ty:"one",o:["Saint-Avold","Sarrebruck"]},
       {k:"crD",s:"Crémation",t:"Quel jour, la crémation ?",ty:"date"},
-      {k:"crH",s:"Crémation",t:"La crémation à quelle heure ?",ty:"heure",sug:["9:00","10:00","11:00","14:00","15:00"]},
+      {k:"crH",s:"Crémation",t:"La crémation à quelle heure ?",ty:"heure",sug:["9:00","10:00","14:00"]},
       {k:"crF",s:"Crémation",t:"Recueil de la famille au crématorium ?",ty:"one",o:["Oui","Non"]});
  }
   S.push({k:"porMeb",s:"Porteurs",t:i01?"Porteurs de la mise en bière ?":"Porteurs ?",ty:"por",opt:1});
