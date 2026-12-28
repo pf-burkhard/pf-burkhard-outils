@@ -387,7 +387,10 @@ const sous=r=>[r.q.s,r.r?"Relancé le "+jm(r.r.quand):""].filter(Boolean).join("
    Une phrase, et les familles à voir : toucher un nom ouvre la boîte sur cette famille (✓ vert = faite aujourd'hui sur ce poste) */
 const COMBIEN={appel:n=>`${n} famille${jeS(n)} à appeler`,date:n=>`${n} date${jeS(n)} à fixer`,bon:n=>`${n} bon${jeS(n)} à envoyer`,dt:n=>`${n} photo${jeS(n)} à envoyer`,pose:n=>n+" à poser",rel:n=>n+" à relancer"};
 const dire=L=>{ const c={}; L.forEach(r=>c[r.q.g]=(c[r.q.g]||0)+1); return Object.keys(c).map((g,i,a)=>`<i>${COMBIEN[g](c[g])}${i<a.length-1?",":""}</i>`).join(" "); };
-function boites(){ const F=faits(), O=TY!=="a"; return `<div class="bts${O?" ouv":""}">${QUATRE.map((t,n)=>{ const T=TYPES[t], la=t===TY, lu=!!VIS[t]&&!ERR[t], A=lu?aNous(t):[], D=lu?VIS[t].filter(r=>fait(r,F)):[], p=dire(A);
+/* 24/12/2026 (l'agence : « soit on rentre par les urnes, soit par un défunt ») : les scellés aussi, une famille par ligne ; ils se suivent sur la page des défunts.
+   Behren seulement (« c'est pas à Forbach de le compléter »), et sans nombre : c'est là-bas qu'on les compte. */
+const scelles=()=>PFEQUIPE.est(par(),"forbach")?"":`<a class="sce" href="${esc(dosPage("#sujet=scelles"))}" style="--c:#fdf0e0;--k:#c96f00"><span class="bgo"><span class="past" aria-hidden="true">🔏</span><span class="tx"><b>Scellés</b></span><span class="pl">Ouvrir</span></span></a>`;
+function boites(){ const F=faits(), O=TY!=="a"; return `<div class="bts${O?" ouv":""}">${O?"":scelles()}${QUATRE.map((t,n)=>{ const T=TYPES[t], la=t===TY, lu=!!VIS[t]&&!ERR[t], A=lu?aNous(t):[], D=lu?VIS[t].filter(r=>fait(r,F)):[], p=dire(A);
   const L=O?[]:D.slice(0,Math.max(0,7-A.length)).concat(A).slice(0,7), ph=ERR[t]?`<span class="ph">Pas lu pour l'instant</span>`:!lu?`<span class="ph">Un instant…</span>`:p?`<span class="ph">${p}</span>`:`<span class="ph ok">✓ C'est tout</span>`;
   return `<section class="boite${la?" la":""}" data-v="${t}" ${teinte(t)} aria-label="${T.nom}"><button type="button" class="bgo" data-do="${ERR[t]&&!O?"relire":"boite"}" data-v="${t}" aria-expanded="${la}">${past(t)}<span class="tx"><b>${T.nom}</b>${ph}</span>${la?`<span class="x" aria-hidden="true">✕</span>`:O?"":`<span class="pl${ERR[t]?" re":""}">${ERR[t]?"Réessayer":"Ouvrir"}</span>`}</button>`
     +(L.length?`<div class="ronds">${L.map(r=>{ const m=nomL(r), ok=!r.nous; return `<button type="button" data-do="boite" data-v="${t}" data-k="${esc(r.k)}"><i class="av${ok?" ok":""}${r.k===FRAIS?" neuf":""}">${ok?"✓":esc(ini(m))}</i><em>${esc(nomSeul(m))}</em></button>`; }).join("")}</div>`:"")+`</section>`+(la?`<div class="ded" ${teinte(t).replace('"',`"--n:${n};`)}>${TAB==="ou"?`<div class="tr"><button type="button" class="bk" data-do="fintour">‹ Retour</button><div class="sst" role="heading" aria-level="2">Où sont les urnes ?</div><div id="tour"></div></div>`:serieVue()+attente()}</div>`:""); }).join("")}</div>`; }
@@ -688,6 +691,7 @@ window.PFLIEU={nom:()=>TY==="a"?"Suivis":TYPES[TY].nom, etat:()=>({v:5,ty:TY,tab
     else { TY=TYPES[x.ty]?x.ty:"a"; TAB=x.tab||""; RUN=x.run; SUR=x.sur; chercher(x.fil||""); OUVRE=null; RETOUR=true; if(FIL||RUN&&(RUN.h==="fini"||/^a/.test(RUN.v))) archives(); }
     QUATRE.forEach(t=>{ if(VIS[t]||ERR[t]) arriver(t); }); dessiner(); }};
 addEventListener("pageshow",e=>{ if(e.persisted) recharger(false); });
+["pfqui","pfequipe"].forEach(n=>document.addEventListener(n,()=>{ if(TY==="a") dessiner(); }));   // la bande des scellés suit la personne choisie
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&!DEMO&&LULE&&Date.now()-LULE>6e5&&!OPT.size) recharger(false); });   // page restée ouverte : relue au retour
 
 if(OUVRE) history.replaceState(history.state,"",adr("")); else if(TY!=="a"&&!TAB) RUN={t:TY,l:null,i:0,v:"",h:""};
