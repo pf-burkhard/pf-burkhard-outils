@@ -59,6 +59,15 @@ E("demande Mr NOM",[mail("demande Mr MODÈLE")],[ligne(1,"Crémation")],"contenu
 E("certificat de décès NOM Prénom",[mail("certificat de décès EXEMPLE Jeanne")],CR(),"contenu(ferm+crém)");
 E("sans pièce jointe : on demande",[mail("fermeture et crémation EXEMPLE Jeanne",{pj:false})],CR(),"contenu(ferm+crém)");
 
+/* --- les feuilles que la lecture reconnaît depuis le 24/12 et le 28/12 --- */
+const AM = "Autorisation de la mairie", CC = "Certificat de crémation";
+E("« autorisation » : peut-être notre demande au titre mal lu, on demande",[mail("décès EXEMPLE Jeanne")],CR(),"contenu(ferm+crém)",{lire:true,lus:[S([AM],["Jeanne","EXEMPLE"])]});
+E("déclaration, fermeture et une « autorisation » : on demande le reste",[mail("décès EXEMPLE Jeanne")],CR(),"contenu(crém)",{lire:true,lus:[S([DD,CD,FE,AM],["Jeanne","EXEMPLE"])]});
+E("tout y est, avec une « autorisation » en plus",[mail("décès EXEMPLE Jeanne")],CR(),"fini",{lire:true,lus:[S([DD,FE,DC,AM],["Jeanne","EXEMPLE"])]});
+E("TR: SCAN lu, seulement une « autorisation » : on demande",[mail("TR: SCAN")],CR(),"nom(ferm+crém)",{lire:true,lus:[S([AM],null)]});
+E("partie médicale visible, donc rien de gardé : on demande",[mail("décès EXEMPLE Jeanne")],CR(),"contenu(ferm+crém)",{lire:true,lus:[S([],null,{non:3})]});
+E("TR: SCAN lu, un certificat de crémation : c'est pour l'urne",[mail("TR: SCAN")],CR(),"rien",{lire:true,lus:[S([CC],["Jeanne","EXEMPLE"])]});
+
 /* --- inhumation dans une autre commune (R. 2213-31) --- */
 E("inhumation demandée à la mairie du décès seulement : la fermeture compte, l'inhumation reste",[mail("fermeture et inhumation EXEMPLE Jeanne")],[ligne(0,"Inhumation",{cim:"Behren-lès-Forbach"})],"note(ferm)");
 E("« décès NOM », cimetière ailleurs : on ne demande que ce que cette mairie peut donner",[mail("décès EXEMPLE Jeanne")],[ligne(0,"Inhumation",{cim:"Behren-lès-Forbach"})],"contenu(ferm)");
