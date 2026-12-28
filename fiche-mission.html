@@ -195,7 +195,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <a class="pfHome" href="index.html" style="position:fixed;top:10px;left:10px;z-index:50;background:#fff;color:#0071e3;font:600 14px -apple-system,system-ui,sans-serif;text-decoration:none;padding:6px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)">🏠 Accueil</a><style>@media print{.pfHome{display:none!important}}</style>
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
-<script src="lib/articles.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -780,12 +780,15 @@ const LIEUX_MEB=["Chambre funéraire de Behren","Chambre funéraire de Forbach",
   "Chambre mortuaire de l'hôpital Robert-Pax, Sarreguemines","Chambre mortuaire du CHS, Sarreguemines","Chambre mortuaire de l'hôpital Mercy, Ars-Laquenexy",
   "Chambre mortuaire de l'hôpital Bel-Air, Thionville","Chambre mortuaire de l'Hôpital Central (CHRU), Nancy","Chambre mortuaire des hôpitaux de Brabois (CHRU), Vandœuvre-lès-Nancy",
   "Chambre mortuaire de Hautepierre (HUS), Strasbourg","Chambre mortuaire du Nouvel Hôpital Civil (HUS), Strasbourg","Chambre mortuaire de la Robertsau (HUS), Strasbourg"];
+/* 28/12/2026 (l'agence : « quand on met 10 puis Entrée, ça met 10 heures ») : la case des scellés est un texte libre, mais un nombre seul (ou après « police ») y est une heure */
+function heureSeule(i){ const fin=()=>{ const v=i.value.trim(), m=v.match(/^((?:police|à|vers|·|\s)*)(\d{1,2}(?:\s*[:hH.]\s*\d{0,2})?|\d{3,4})$/i); if(!m) return; const h=papier(heure(m[2].length===3?"0"+m[2]:m[2])), n=m[1]+h; if(n!==i.value){ i.value=n; i.dispatchEvent(new Event("input",{bubbles:true})); } };
+  i.addEventListener("blur",fin); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fin(); } }); }
 function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   const champ=k=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.k===k) return c; return null; };
   F.querySelectorAll("input[placeholder^='ex.'],textarea[placeholder^='ex.']").forEach(i=>i.placeholder="");
   const pose=(i,v)=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
   // dates et heures : lib/saisie-rapide.js (21 10 → 21/10, 10 30 → 10:30 → « 10 h 30 »)
-  F.querySelectorAll("input[data-k1t]").forEach(i=>{ const c=champ(i.dataset.k1t); if(c&&c.h1&&window.PFMASK) PFMASK.heure(i,heure); });
+  F.querySelectorAll("input[data-k1t]").forEach(i=>{ const c=champ(i.dataset.k1t); if(c&&c.h1&&window.PFMASK) PFMASK.heure(i,heure); if(c&&c.k==="sc") heureSeule(i); });
   F.querySelectorAll("input[data-k]").forEach(i=>{ const c=champ(i.dataset.k); if(!c||!window.PFMASK) return;
     if(c.e==="📅") PFMASK.date(i,jour); if(c.e==="⏰") PFMASK.heure(i,heure); });
   // listes qui proposent dès qu'on tape
@@ -1019,7 +1022,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
       const R=q.k!=="rec"&&z.querySelector('[data-i="rec"]'); if(R&&document.activeElement!==R){ R.value=FD.rec??""; maj("rec"); } };
     I.addEventListener("input",pose); I.addEventListener("change",pose); });
   z.querySelectorAll("[data-i2]").forEach(I2=>{ const q=L.find(x=>x.k===I2.dataset.i2); if(!q) return;
-    if(q.ty==="ouiH"&&window.PFMASK) PFMASK.heure(I2,heure); if(q.ty==="ouiL") LISTE_REF(I2,LIEUX_MEB,x=>x);
+    if(q.ty==="ouiH"&&window.PFMASK) PFMASK.heure(I2,heure); if(q.ty==="scelles") heureSeule(I2); if(q.ty==="ouiL") LISTE_REF(I2,LIEUX_MEB,x=>x);
     const pose=()=>{ const t=I2.value.trim(); FD[q.k]=q.ty==="scelles"?"Police"+(t?" · "+t:""):q.ty==="ouiH"?(t?"Oui · "+t:"Oui"):(t||"Oui"); maj(q.k); };
     I2.addEventListener("input",pose); I2.addEventListener("change",pose); });
   const premier=z.querySelector(".qQ input:not([hidden]),.qQ textarea"); if(premier&&!premier.value) setTimeout(()=>{ try{ premier.focus({preventScroll:true}); }catch(e){} },30);
@@ -1059,7 +1062,10 @@ function reposGarde(){ if(!FD||!String(FD.n??"").trim()) return; const v=["dep",
   if(v) try{ localStorage.setItem(RKEY(),sansOui(v)); }catch(e){} }
 function reposRepris(){ if(!FD||!String(FD.n??"").trim()) return; let v=""; try{ v=localStorage.getItem(RKEY())||""; }catch(e){} if(!v) return;
   for(const k of ["repos","dep","meb"]) if(k in FD&&!String(FD[k]??"").trim()) FD[k]=v; }
-function garder(){ reposGarde(); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
+/* 28/12/2026 : le numéro de la famille, tapé une fois, vaut pour toutes les fiches et l'Info de dossier (lib/famille-tel.js). FD._tel = le numéro repris tout seul :
+   s'il change dans le dossier, la fiche suit ; un numéro tapé ici gagne. */
+function telRepris(su){ if(!FD||!("tel" in FD)) return; const v=String(su||"").trim()||PFTELFAM.lire(FD.n), a=String(FD.tel??"").trim(); if(v&&v!==a&&(!a||a===FD._tel)) FD.tel=FD._tel=v; else if(v&&v===a) FD._tel=v; }
+function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTELFAM.garder(FD.n,FD.tel); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
 function dessinerF(){ deduire(); dessinerF0(); }
 function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:ETAPES&&FM==="i01"?{...FD,note2:[FD._auto2,FD.note2].filter(Boolean).join("\n")}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
   $("out").innerHTML=PAGES.map(hPage).join(""); fit(); $("info").textContent=MODELES[FM].nom+(FD.n?" · "+FD.n:"")+" : la fiche se remplit avec ce que vous tapez à gauche"; }
@@ -1180,7 +1186,7 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   datesPlan(); datesPropres();
   { const av=FD._pl; planGagne(FM,FD,D.pl,av); }
   if(FM==="i02"&&!HEUREV(FD.hd)) FD.hd=avantCrema(FD.creh,FD.recF);   // 21/12 16 h 14 (l'agence) : sur place 2 h avant le recueil, modifiable
-  reposRepris();
+  reposRepris(); telRepris(D.i?D.i.tel:D.tel||(D.x&&D.x.tel));
   /* 20/12/2026 : venu d'un clic dans le Planning (jour, heure) : la 1re date et la 1re heure de la fiche sont déjà mises, si elles sont vides */
   if(D.at&&D.at.j){ const AT_={meb:["j","rdv"],i01:D.ty==="Cérémonie"?["j2","cer"]:["j","rdv"],i02:["jour","creh"],inh:["j","inh"],urne:["j","h"],amb:["j","rdv"],sarre:["rdv","creh"],mbt:["rdv","j"],mbi:["rdv","j"]}[FM];
     if(AT_){ if(!String(FD[AT_[0]]??"").trim()) FD[AT_[0]]=jour(D.at.j); if(D.at.h&&!String(FD[AT_[1]]??"").trim()) FD[AT_[1]]=heure(D.at.h); } }
