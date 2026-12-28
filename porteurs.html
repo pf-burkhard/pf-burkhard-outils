@@ -66,7 +66,7 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
-<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled>⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
+<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled hidden style="display:none">⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
 
 <div id="testBar"></div>
 
@@ -199,13 +199,15 @@ function gens(){ const L=PORTEURS.map(x=>({n:court(x),a:x[0],b:x[1]})), aj=(n,b)
 /* équilibre : la même personne = une seule clé, qu'elle soit écrite « Jean » ou « Jean DUPONT » */
 const cleP=n=>{ const x=prestim(n); return x?"p"+PORTEURS.indexOf(x):norm(n); };
 const nomP=k=>{ const x=/^p\d+$/.test(k)&&PORTEURS[+k.slice(1)]; if(x) return court(x); for(const l of LINES) for(const n of l.q) if(cleP(n)===k) return n; return k; };
+/* 28/12/2026 (la direction) : les chiffres par porteur, seulement sur son profil et son appareil (PFEQUIPE.chiffres) */
+const CHIFFRES=()=>!!(PFEQUIPE.chiffres&&PFEQUIPE.chiffres());
 const equilibre=()=>PFEQ.compter(LINES,{cle:cleP,tout:DEMO});
-function dessinerPan(l){ const E=PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; return `<div class="pan">${l.libre||mq.matches?"":`<h2>${esc(l.title)}</h2>`}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
+function dessinerPan(l){ const E=CHIFFRES()&&PL==="ok"&&LISTE==="ok"?equilibre():null, MO=E?PFEQ.moins(E,PORTEURS.map(x=>cleP(court(x)))):[]; return `<div class="pan">${l.libre||mq.matches?"":`<h2>${esc(l.title)}</h2>`}<div class="g no-pf">${gens().map(x=>{ const on=l.q.some(n=>meme(n,x.n)); const k=cleP(x.n), t=E&&E.n[k]?E.n[k].total:0; return `<button type="button" class="no-pf${on?" on":""}${MO.includes(k)?" mo":""}" data-n="${esc(x.n)}" aria-pressed="${on}">${esc(x.a)}${x.b?`<small>${esc(x.b)}</small>`:""}${t?`<u title="${t} mission${t>1?"s":""} sur 30 jours">${t}</u>`:""}</button>`; }).join("")}</div>
   ${MO.length?`<p class="eqL">En bleu clair : les moins pris sur 30 jours.</p>`:""}
   <div class="aut"><input id="autre" class="no-garde" aria-label="Autre porteur" placeholder="Autre porteur (Prénom NOM)" autocomplete="off"><button type="button" class="no-pf" data-plus>Ajouter</button></div>
   ${l.suite&&!l.split?`<button type="button" class="li no-pf" data-split="1">Pas la même équipe à ${l.suite.type==="Convoi"?"la suite":"l'inhumation"}</button>`:(l.suite&&l.split)||(l.tete&&l.tete.split)?`<button type="button" class="li no-pf" data-split="0">Même équipe pour les deux</button>`:""}</div>`; }
 const mq=matchMedia("(max-width:760px)");
-function dessiner(){ $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
+function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
   const l=C.find(x=>x.id===SEL), un=l.libre; dessinerJours();
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
     :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
