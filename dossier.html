@@ -370,7 +370,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  .et:not(:last-child):after{top:62px;bottom:-14px;left:31px;right:auto;width:3px;height:auto}
  .etDh .act{margin-left:0;width:100%}.etDs{margin-left:0}.dMnP{min-width:240px}#dT{flex-wrap:nowrap!important}#dN{min-width:0;flex:1 1 auto}#dMenu{width:44px;height:44px}#dS{margin-top:-4px;font-size:16px}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <main>
 <div id="bandeau"></div>
@@ -436,6 +436,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <dialog id="pBons" aria-labelledby="pBonsT"><form method="dialog"><button class="fx" aria-label="Fermer">Fermer</button></form>
   <h2 id="pBonsT">Envoyer</h2><p class="pbs" id="pBonsS"></p>
   <h3 class="pbH">👪 Famille</h3><div class="bons" id="famE"></div>
+  <h3 class="pbH">📎 Envoyer des papiers</h3><div class="bons"><a class="card bon" href="#" data-papiers="1"><span class="e">📎</span><b>Famille, assurance, marbrier…</b></a></div><!-- 24/12 : famille, assurance, autres pompes funèbres, marbrier (lib/papiers-envoi.js) -->
   <h3 class="pbH">📄 Bons</h3><div class="bons" id="bons"></div><div id="bonsAutre"></div></dialog>
  <p class="note" id="noteB"></p>
 </section>
@@ -804,7 +805,7 @@ function etatBon(d,k){ return d.fait[k]?pastille("ok","✅ Fait"):d.cours[k]?pas
 function resume(d){
   const cours=d.fic||d.sais||d.cours.necro||d.cours.info||["gravure","medaillon","urne","keskastel"].some(k=>d.cours[k]&&!d.fait[k]);
   return cours?pastille("run","✏️ À reprendre"):""; }
-function sousTitre(d){ return [d.dd?"† "+jfr(d.dd):"",d.obs?"📅 "+jfr(d.obs):"",d.cim?"🪦 "+(window.PFCIM?PFCIM.nom(d.cim):d.cim).replace(/^cimeti[eè]re (communal |de |d'|du )*/i,""):""].filter(Boolean).join(" · "); }
+function sousTitre(d){ return [d.dd?"Décès le "+jfr(d.dd):"",d.obs?"📅 "+jfr(d.obs):"",d.cim?"🪦 "+(window.PFCIM?PFCIM.nom(d.cim):d.cim).replace(/^cimeti[eè]re (communal |de |d'|du )*/i,""):""].filter(Boolean).join(" · "); }
 
 /* ===================== Vue 1 : tous les dossiers =====================
    UNE case, la même que sur l'accueil : on tape comme on veut (ordre, majuscules, accents), les défunts trouvés
@@ -862,7 +863,7 @@ function autre(id,titre,aide,h){ const el=$(id); if(!h){ el.innerHTML=""; return
 /* 22/12 : envoyée une fois = « ✏️ Modifier », tout sur une page (&page=1) ; jamais envoyée = étape par étape, comme avant */
 const infoOK=d=>!!(d&&(d.fait.info||d.fait.infoPoste));
 const versInfo=(d,et)=>vers("info-dossier/",[["id",d.id||""],["etape",et||""],["page",infoOK(d)?"1":""]]);
-function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+"#"+h; }
+function vers(page,plus){ let h="defunt="+encodeURIComponent(nomDe(CUR)); (plus||[]).forEach(([k,v])=>{ if(v) h+="&"+k+"="+encodeURIComponent(v); }); return page+(page.includes("#")?"&":"#")+h; }
 
 /* ---------- la suite conseillée : UNE tuile en bleu, jamais une obligation ----------
    On ne conseille que ce qu'on sait : tant que l'agence n'est pas lue, seuls les brouillons de ce poste comptent. */
@@ -1460,9 +1461,9 @@ function voir(){ const d=CUR; if(!d) return;
   $("tFM").href=ficheURL(d); $("sFM").innerHTML=etatFM(d);
   if($("tEnc")) $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
-  /* 21/12 (Frise) : sous le nom, l'essentiel en pictos : ✝ le jour du décès · 🔥 le crématorium ou 🪦 le cimetière */
+  /* 21/12 (Frise) : sous le nom, l'essentiel en pictos : le jour du décès · 🔥 le crématorium ou 🪦 le cimetière */
   { const k=S.k, cim=k.cim||d.cim, lieu=ty==="Crémation"&&k.crema?"🔥 "+court(k.crema):ty==="Inhumation"&&cim?"🪦 "+court(window.PFCIM?PFCIM.nom(cim):cim):ty==="Crémation"?"🔥":ty==="Inhumation"?"🪦":"";
-    $("dS").textContent=[d.dd?"✝ "+jfr(d.dd).replace(/\/\d{4}$/,""):"",lieu].filter(Boolean).join("   ·   "); }
+    $("dS").textContent=[d.dd?"Décès le "+jfr(d.dd).replace(/\/\d{4}$/,""):"",lieu].filter(Boolean).join("   ·   "); }
   /* 21/12 17 h 15 (l'agence : « une fois le dossier rentré, il n'y a plus d'info-dossier, c'est juste modifier ») : la tuile dit ce qu'on va faire.
      Pas encore complète : « 📋 Compléter » + ce qui manque ; envoyée et complète : « ✏️ Modifier ». (Corriger = nom et dates, reste dans ⋯) */
   { const t=$("tInf"), ok=d.fait.info||d.fait.infoPoste, mq=S.src&&window.PFRECAP?PFRECAP.manque(S.k):[], fin=ok&&!mq.length;
@@ -1568,8 +1569,14 @@ function suiteAppel(d){ const S=sait(d), k=S.k, now=new Date(), J=jouDe(d), M=PF
   const u=(d.plan||[]).filter(p=>/urne|Columbarium|Dispersion|Scellement/i.test(p.type)&&p.quand&&p.quand>now).sort((a,b)=>a.quand-b.quand)[0];
   PFCONFIRME.suite({defunt:nomDe(d),nomDossier:nomDe(d),qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),salut:sal,mail:PFMAILSFAM.adresse(J),cimetiere:k.cim||d.cim||"",texte:der("texte",/gravure/i),type:typeDe(d),evts,
     urne:u?{quand:u.quand,lieu:PFMAILSFAM.lieuUrne(u.type,u.lieu)}:null,sig:window.PFRECAP&&S.src==="info"?PFRECAP.sig(k):""},
-   {demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",jeton:s=>token(s,true),
+   {demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",jeton:s=>token(s,true),papiers:()=>envoyerPapiers(d,true),
     noter:async c=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:PFCONFIRME.libelle(c.l.type,c.voie),etat:"Fait",motif:c.motif},{jeton:s=>token(s,true)}); await relireJou(); }}); }
+/* 24/12/2026 (l'agence : « des mails prédéfinis et adaptés ») : 📎 Envoyer des papiers (lib/papiers-envoi.js). Le dossier donne le nom, la date, l'adresse, les papiers. */
+function envoyerPapiers(d,tel){ const S=sait(d), J=jouDe(d);
+  PFPAPIERS.ouvrir({defunt:nomDe(d),nom:{prenom:d.prenom||"",nom:d.nom||""},qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),civ:civDe(d),deces:d.dd||"",salut:PFMAILSFAM.salut(S.k.fam||""),mail:PFMAILSFAM.adresse(J),
+    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),tel:!!tel},
+   {demo:DEMO,test:TEST,jeton:s=>token(s,true),noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); }}); }
+$("pBons").addEventListener("click",e=>{ if(!e.target.closest("[data-papiers]")) return; e.preventDefault(); $("pBons").close(); if(CUR) envoyerPapiers(CUR); });
 $("pBons").addEventListener("click",e=>{ if(!e.target.closest("[data-suiteappel]")) return; e.preventDefault(); $("pBons").close(); if(CUR) suiteAppel(CUR); });
 
 /* « Envoyer un bon » : la liste des bons s'ouvre par-dessus la page (rien ne change d'adresse) */
@@ -1686,6 +1693,6 @@ fusion(); route();
 if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/feries.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/feries.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
