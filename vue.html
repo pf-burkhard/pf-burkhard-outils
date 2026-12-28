@@ -149,6 +149,8 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  var quandMot=function(d){ return jourMot(d)+(aH(d)?", "+hh(d):""); };
  var page=function(nom,plus){ return "dossier.html"+SUITE+"#defunt="+encodeURIComponent(nom)+(plus||""); };
 
+ /* ce qui part d'ici est signé et noté au nom de la personne qui a ouvert la page, même sur le poste d'un autre (ailleurs : lib/qui.js) */
+ window.PFQUI={get:function(){ return QUI?QUI.k:""; },nom:function(k){ return PFEQUIPE.nom(k); },signe:function(x){ return PFEQUIPE.signer(x,this.get()); }};
  var QUI=null, D=null, DOS=null, RAC=null, LU={obs:"",dos:""}, V={ouv:null,tout:false,bouge:false,a4:false,po:""}, OCC={}, DEP=Date.now(), RELIRE=null, DERNIERE=0, DEDANS=false;
 
  /* ---------- ce que la page lit, avec le compte de l'agence (comme l'accueil) ---------- */
