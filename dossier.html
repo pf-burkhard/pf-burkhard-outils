@@ -477,7 +477,7 @@ try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_
 
 /* ===================== Noms ===================== */
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
-const sansNee=s=>String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").replace(/\s+n[ée]e\s+\S.*$/i,"").trim();
+const sansNee=s=>PFNOM.sansNee(s);   // la règle commune (lib/nom-cherche.js)
 const cle=s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" ");          // même défunt, quel que soit l'ordre des mots
 const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* « Jean DUPONT » → prénom + NOM (les mots en majuscules sont le NOM, sinon le dernier mot) : la règle de toutes les pages */
@@ -1322,7 +1322,7 @@ function passeObs(S){ const D=["mebD","cerD","inD","crD"].map(k=>window.PFOBS&&P
 function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou,ty,sc,cim:S.k.cim||d.cim||"",passe:passeObs(S)};
   if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; $("dTout").open=true; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
-  if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
+  if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,sous:$("dS"),jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true;

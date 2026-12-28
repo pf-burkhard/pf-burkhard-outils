@@ -510,7 +510,7 @@ const SUB=[
  {id:"obseques",t:"Les obsèques",ico:"⛪",keys:["ceremType","cerDate","cerHeure","cerLieu","cerCommune","suite","cimetiere"],ok:()=>!!d.ceremType&&(["none","intim"].includes(d.ceremType)||!!(d.cerDate&&d.cerHeure&&d.cerLieu&&d.cerCommune&&(d.ceremType==="ent"||d.suite))),
   html:()=>{ const noC=["none","intim"].includes(d.ceremType); return `${pick("ceremType",[{v:"rel",e:"⛪",t:"Obsèques religieuses"},{v:"civ",e:"🕊️",t:"Cérémonie civile"},{v:"ent",e:"🪦",t:"Inhumation"},{v:"hom",e:"🌹",t:"Dernier hommage"},{v:"none",e:"➖",t:"Pas d'obsèques"},{v:"intim",e:"🤍",t:"Dans l'intimité"}])}
    ${d.ceremType&&!noC?`${dateIn("cerDate","Date de la cérémonie")}
-    <label>Heure</label><input data-k="cerHeure" type="time" value="${esc(d.cerHeure)}" style="max-width:200px">${sugg("cerHeure",["09:30","10:00","10:30","14:00","14:30","15:00"].map(h=>({t:h.replace(":"," h "),v:h})))}
+    <label>Heure</label><input data-k="cerHeure" type="time" value="${esc(d.cerHeure)}" style="max-width:200px">${sugg("cerHeure",["10:00","14:00","14:30"].map(h=>({t:h.replace(":"," h "),v:h})))}
     <div class="row"><div>${inp("cerLieu","Lieu (tapez 3 lettres : bosco, rémi, cimetière…)","église Saint-Rémi")}</div><div>${inp("cerCommune","Commune","Forbach")}</div></div>
     ${d.ceremType==="ent"?"":`<label>Ensuite (obligatoire)</label>`+pick("suite",[{v:"inh",e:"🪦",t:"Inhumation"},{v:"crem",e:"🔥",t:"Crémation"},{v:"np",e:"🤐",t:"Ne pas préciser",s:"souhait de la famille"}])}
     ${d.suite==="inh"&&d.ceremType!=="ent"?inp("cimetiere","Cimetière de","Behren-lès-Forbach"):""}`:""}`; }},
@@ -788,7 +788,7 @@ function acBind(i){
   const SRC=()=>isL?(LST._s||(LST._s=LST.map(g=>({t:`${g.l}${g.c?" · "+g.c:""}`,l:g.l,c:g.c,e:g.e,n:norm(g.l+" "+g.c)})))):villesN();
   const close=()=>{ if(box){ box.remove(); box=null; } i.dataset.acOpen=""; };
   const pickV=o=>{ close(); d[k]=o.l; if(isL&&o.c) d[ck]=o.c; i.value=o.l; renderStep(k==="cerLieu"?"cerHeure":k); };
-  const show=()=>{ const q=norm(i.value); close(); if(q.length<2) return; list=(isL?SRC().filter(o=>o.n.includes(q)):SRC().filter(o=>o.n.startsWith(q)).concat(q.length>3?SRC().filter(o=>!o.n.startsWith(q)&&o.n.includes(q)).slice(0,20):[])).sort((a,b)=>a.n.indexOf(q)-b.n.indexOf(q)).slice(0,8); if(!list.length||(list.length===1&&list[0].l===i.value)) return;
+  const show=()=>{ const q=norm(i.value); close(); if(q.length<2) return; list=(isL?SRC().filter(o=>o.n.includes(q)):SRC().filter(o=>o.n.startsWith(q)).concat(q.length>3?SRC().filter(o=>!o.n.startsWith(q)&&o.n.includes(q)).slice(0,20):[])).sort((a,b)=>a.n.indexOf(q)-b.n.indexOf(q)).slice(0,3); if(!list.length||(list.length===1&&list[0].l===i.value)) return;
     idx=0; box=document.createElement("div"); box.className="acl"; box.innerHTML=list.map((o,n)=>`<div class="${n===0?"on":""}" data-n="${n}">${k==="etab"?"🏥":isL?(o.e||"⛪"):"📍"} ${esc(o.t)}</div>`).join(""); i.parentNode.appendChild(box); i.dataset.acOpen="1";
     box.querySelectorAll("div").forEach(x=>x.onmousedown=ev=>{ ev.preventDefault(); pickV(list[+x.dataset.n]); }); };
   i.addEventListener("input",show);
@@ -1152,6 +1152,7 @@ const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").
 })();
 })();
 </script>
+<script src="../lib/nom-cherche.js"></script>
 <script src="../lib/renommer.js"></script><script src="../lib/inscrire-dossier.js"></script><script src="../lib/saisie-partagee.js"></script>
 <script>/* 16/12/2026 (l'agence) : ce qui est tapé pour le défunt est enregistré tout seul dans le OneDrive de l'agence (lib/saisie-partagee.js),
    retrouvable depuis l'autre agence et sur la page du défunt. Un défunt dont on connaît le prénom, le NOM et la date de décès
