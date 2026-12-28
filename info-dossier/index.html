@@ -186,8 +186,9 @@ const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${p.txt.slice(
 function suiteCer(){ return d.type==="Inhumation"&&d.cer==="Oui"&&!!d.cerD&&d.inD===d.cerD; }
 function inSuite(){ if(d._inAutre===undefined) d._inAutre=!!((d.inD&&d.cerD&&d.inD!==d.cerD)||pHeure(d.inH)); if(d.type==="Inhumation"&&d.cer==="Oui"&&d.cerD&&pDate(d.cerD)&&(!d.inD||!d._inAutre)){ d.inD=d.cerD; if(!d._inAutre) d.inH=""; } }   // 16/12 : à la suite par défaut (99 %)
 function inHeure(){ const h=pHeure(d.inH); if(h) return h; if(!suiteCer()) return h; const c=pHeure(d.cerH); return c?{min:c.min+60,txt:"à la suite"}:null; }
-const H_COUR=["9h00","10h00","10h30","14h00","14h30","15h00"];   // 16/12 11 h 29 (l'agence : « pour rentrer l'heure, c'est un peu relou »)
-function hBtns(k){ return `<div class="hq">${H_COUR.map(h=>`<button type="button" class="b${d[k]===h?" on":""}" data-hq="${k}" data-v="${h}">${h.replace("h00"," h").replace("h"," h ")}</button>`).join("")}</div>`; }
+/* 28/12/2026 (l'agence : « 3 propositions max, et sinon on le tape ») : trois, celles qui servent pour CE rendez-vous */
+const H_COUR={mebH:["8h30","9h00","14h00"],cerH:["10h00","14h00","14h30"],crH:["10h00","11h00","14h00"]}, H_3=["10h00","14h30","15h00"];   // 16/12 11 h 29 (l'agence : « pour rentrer l'heure, c'est un peu relou »)
+function hBtns(k){ return `<div class="hq">${(H_COUR[k]||H_3).map(h=>`<button type="button" class="b${d[k]===h?" on":""}" data-hq="${k}" data-v="${h}">${h.replace("h00"," h").replace("h"," h ")}</button>`).join("")}</div>`; }
 function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=null) x.setMinutes(h.min); return x.toISOString(); }
 
 // ===================== Données =====================
@@ -226,6 +227,14 @@ const gQuand=t=>{ const x=new Date(t), n=new Date(), h=x.getHours()+" h "+pad(x.
 // ===================== Étapes =====================
 const reposTxt=()=>d.repos==="Autre"||d.repos==="Hôpital"?(d.reposTxt||""):d.repos;
 /* 22/12/2026 (l'agence : « go, tu peux tout construire ») : les cases du défunt en 4 morceaux, partagés par la création (étape 1) et la page Modifier */
+/* 28/12/2026 (l'agence : « c'est la chambre funéraire de Behren, tu vois, automatiquement ») : « Transfert à » dit où repose le défunt. Il suit le transfert
+   tant que personne n'a choisi autre chose à la main ; le lieu n'est alors pas redemandé. */
+function reposDe(v){ v=String(v||"").trim(); if(!v) return ["",""];
+  if(/h[ôo]pital|chambre mortuaire|\bch[urs]{1,2}\b|hospitalor|clinique/i.test(v)||HOPITAUX.some(h=>h.v===v)) return ["Hôpital",v];
+  const c=norm(v), R=REPOS.find(x=>new RegExp("^((la)?(chambrefuneraire|cf)(de|d|du)?)?"+norm(x)+"(lesforbach)?$").test(c)); return R?[R,""]:["Autre",v]; }
+const reposSuit=(v=d.avmA)=>{ const [a,b]=reposDe(v); return !!a&&d.repos===a&&(d.reposTxt||"")===b; };
+const hRepos=()=>`<label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
+   ${d.avm==="Oui"&&reposSuit()&&!d._repM?(d.reposTxt?`<button type="button" class="add" data-repm="1" title="Changer">📍 ${esc(d.reposTxt)} · changer</button>${savoirH("reposTxt")}`:""):d.repos==="Hôpital"?`<label class="l">🏥 Quel hôpital ? (tapez 3 lettres : Forbach, Mercy…)</label><div class="ac"><input class="t" data-k="reposTxt" data-list="HOP" value="${esc(d.reposTxt)}" placeholder="Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach"></div>${savoirH("reposTxt")}`:d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`;
 const hCivil=()=>`${seg("civ",["Monsieur","Madame"])}
    <label class="l">✍️ NOM</label><div class="ac"><input class="t" data-k="_nN" value="${esc(nomCoupe(d.nom).N)}" placeholder="DUPONT : s'il est déjà rentré, il est proposé" autocomplete="off"></div>
    <label class="l">✍️ Prénom</label><input class="t" data-k="_nP" value="${esc(nomCoupe(d.nom).P)}" placeholder="Jean" autocomplete="off">
@@ -241,9 +250,7 @@ const STEPS=[
   sum:()=>[d.avm==="Oui"?"🚑 "+[d.avmDe,d.avmA].filter(Boolean).join(" → "):"",reposTxt()].filter(Boolean).join(" · "),
   html:()=>`<label class="l">🚑 Transfert avant mise en bière ?</label>${seg("avm",["Oui","Non"])}
    ${d.avm==="Oui"?`<div class="row"><div><label class="l">Transfert de</label><div class="ac"><input class="t" data-k="avmDe" data-list="SOR" value="${esc(d.avmDe)}" autocomplete="off"></div>${savoirH("avmDe")}</div><div><label class="l">Transfert à</label><div class="ac"><input class="t" data-k="avmA" data-list="SOR" value="${esc(d.avmA)}" autocomplete="off"></div></div></div>`:""}
-   <label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
-   ${d.repos==="Hôpital"?`<label class="l">🏥 Quel hôpital ? (tapez 3 lettres : Forbach, Mercy…)</label><div class="ac"><input class="t" data-k="reposTxt" data-list="HOP" value="${esc(d.reposTxt)}" placeholder="Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach"></div>${savoirH("reposTxt")}`:""}
-   ${d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`},
+   <div id="rep">${hRepos()}</div>`},
  {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH)&&!(trOui()&&!d.tr)&&!(papOui()&&!d.pap),
   sum:()=>[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente":""].filter(Boolean).join(" · "),
   html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00">${hBtns("mebH")}</div></div>${acBtn("meb")}
@@ -318,7 +325,7 @@ function dQ(k){ const J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."], L=[]
   const ajoute=(x,lib)=>{ const v=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`, p=pDate(v,k==="deces"||k==="depD"); if(p) L.push({v:p.txt,lib}); };
   if(k==="deces"||k==="depD") [0,1,2].forEach(n=>{ const x=new Date(t); x.setDate(x.getDate()-n); ajoute(x,n===0?"Aujourd'hui":n===1?"Hier":"Avant-hier"); });
   else { const c=/^(mebD|cerD|crD|inD)$/.test(k)?cadreR():null, a=c&&k!=="mebD"&&!(k==="cerD"&&d.type==="Crémation")?c.min:null, b=c&&c.lim&&PFREGLES.ecart(c.lim,t)>=0?c.lim:null, va=q=>(!a||PFREGLES.ecart(q,a)>=0)&&(!b||PFREGLES.ecart(q,b)<=0);
-    let n=0, x=new Date(t); while(L.length<6&&n<10){ if((n<2&&!/^(cerD|crD|inD)$/.test(k)||!PFREGLES.repos(x))&&va(x)) ajoute(new Date(x),n===0?"Aujourd'hui":n===1?"Demain":`${J[x.getDay()]} ${x.getDate()}`); x.setDate(x.getDate()+1); n++; } }
+    let n=0, x=new Date(t); while(L.length<3&&n<10){ if((n<2&&!/^(cerD|crD|inD)$/.test(k)||!PFREGLES.repos(x))&&va(x)) ajoute(new Date(x),n===0?"Aujourd'hui":n===1?"Demain":`${J[x.getDay()]} ${x.getDate()}`); x.setDate(x.getDate()+1); n++; } }
   return `<div class="hq dq">${L.map(o=>`<button type="button" class="b${d[k]===o.v?" on":""}" data-dq="${k}" data-v="${esc(o.v)}">${o.lib}</button>`).join("")}</div>`; }
 const DRAP={"Sarrebruck":'<i class="fl de"></i>',"Saint-Avold":'<i class="fl fr"></i>'};   // drapeaux dessinés : les émojis drapeaux s'affichent « DE » / « FR » sous Windows
 const LAB={"Crémation":"🔥 Crémation","Inhumation":"🪦 Inhumation","Monsieur":"👔 Monsieur","Madame":"👗 Madame","Behren":"🏛️ Behren","Forbach":"🏛️ Forbach","Habsterdick":"🏛️ Habsterdick","Hôpital":"🏥 Hôpital","Autre":"✏️ Autre"};
@@ -489,7 +496,10 @@ function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return f
 function nomCoupe(t){ const w=String(t||"").trim().split(/\s+/).filter(Boolean); if(!w.length) return {P:"",N:""};
   let i=w.length; while(i>0&&/\p{Lu}/u.test(w[i-1])&&w[i-1]===w[i-1].toUpperCase()) i--; if(i===w.length||(i===0&&w.length>1)) i=w.length-1;
   return {P:w.slice(0,i).join(" "),N:w.slice(i).join(" ")}; }
-function setK(k,v,re){ if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); if(/^(nom|civ|nee|naiss|deces)$/.test(k)) d._idMod=1; if(HMAIN.test(k)) d._th={...(d._th||{}),[k]:Date.now()}; } d[k]=v; if(k==="famTel"){ PFTELFAM.garder(d.nom,v); d._telVide=!String(v).trim(); } if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (l'agence) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="avm"&&v==="Non"){ d.avmDe=d.avmA=""; } if(k==="avmA"&&!d.repos){ const r=REPOS.find(x=>new RegExp(x,"i").test(v)); if(r){ d.repos=r; document.querySelectorAll('#main button[data-k="repos"]').forEach(b=>b.classList.toggle("on",b.dataset.v===r)); } } if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function reposSuivre(av){ if(d.repos&&!reposSuit(av)) return; const [a,b]=reposDe(d.avmA); d.repos=a; d.reposTxt=b; d._repM=0; const z=$("rep"); if(!z) return; z.innerHTML=hRepos();
+  z.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true)); repMain(z); }
+const repMain=z=>z.querySelectorAll("[data-repm]").forEach(b=>b.onclick=()=>{ d._repM=1; render(); const i=document.querySelector('#rep input'); if(i) i.focus(); });
+function setK(k,v,re){ const av=d.avmA; if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); if(/^(nom|civ|nee|naiss|deces)$/.test(k)) d._idMod=1; if(HMAIN.test(k)) d._th={...(d._th||{}),[k]:Date.now()}; } d[k]=v; if(k==="famTel"){ PFTELFAM.garder(d.nom,v); d._telVide=!String(v).trim(); } if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (l'agence) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="avm"&&v==="Non"){ d.avmDe=d.avmA=""; } if(k==="avmA"||(k==="avm"&&v==="Non")) reposSuivre(av); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 /* 21/12 11 h 44 (l'agence) : on met en bière, 30 min après la famille se recueille (environ 30 min), puis on ferme et on fait les scellés.
    L'heure de « Présentation à la famille » suit la mise en bière (+30 min) tant qu'on ne la tape pas soi-même (comme le recueil à la crémation). */
 const _setK0=setK; setK=function(k,v,re){ if(k==="famA") d._famMain=!!String(v||"").trim(); if(k==="trH") d._trHMain=!!String(v||"").trim();
@@ -508,6 +518,7 @@ function bind(){
   if($("tbB")){ $("tbB").onclick=()=>$("tbIn").click(); $("tbIn").onchange=()=>{ const f=$("tbIn").files[0]; if(!f) return; TOMBE_B=f; if(TOMBE_U) URL.revokeObjectURL(TOMBE_U); TOMBE_U=URL.createObjectURL(f); render();
       if(window.PFTOMBE&&String(d.nom||"").trim()) PFTOMBE.ranger(d.nom,f).then(ok=>{ if(ok) toast("✅ Photo de la tombe gardée dans son dossier",3500); }).catch(e=>{ console.warn("tombe",e); toast("⚠️ Photo pas encore rangée : elle le sera au prochain envoi connecté",5000); }); };
     if(!TOMBE_U&&!TOMBE_LU) tombeLire().then(()=>{ if(TOMBE_U&&$("tbB")) render(); }); }
+  repMain(document);
   document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ac, L=d.ac||[]; d.ac=L.includes(id)?L.filter(x=>x!==id):[...L,id]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-dep]").forEach(b=>b.onclick=()=>{ d._dep=true; render(); });
   document.querySelectorAll("[data-depk]").forEach(b=>b.onclick=()=>{ if(!b.dataset.depk) d._dep=false; if(d.depK!==b.dataset.depk){ d.depK=b.dataset.depk; d.depD=""; d._modif=1; d._t=Date.now(); } save(); render(); });
@@ -543,7 +554,7 @@ function acBind(i,n){ let box=null, idx=0, L=[];
   const close=()=>{ if(box){ box.remove(); box=null; } };
   const pick=o=>{ close(); i.value=o.v||o.t; setK(i.dataset.k,i.value,false); };
   i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; const src=listOf(n);
-    L=src.filter(o=>norm(o.t).startsWith(q)); if(L.length<8) L=L.concat(src.filter(o=>!norm(o.t).startsWith(q)&&norm(o.t+" "+(o.s||"")).includes(q)).slice(0,8)); L=L.slice(0,8); if(!L.length) return;
+    L=src.filter(o=>norm(o.t).startsWith(q)); if(L.length<3) L=L.concat(src.filter(o=>!norm(o.t).startsWith(q)&&norm(o.t+" "+(o.s||"")).includes(q)).slice(0,3)); L=L.slice(0,3); if(!L.length) return;
     idx=0; box=document.createElement("div"); box.className="acl"; box.innerHTML=L.map((o,k)=>`<div class="${k?"":"on"}" data-n="${k}">${o.e?o.e+" ":""}${esc(o.t)}${o.s||o.k?`<small>${esc(o.s||o.k)}</small>`:""}</div>`).join(""); i.parentNode.appendChild(box);
     box.querySelectorAll("div").forEach(x=>x.onmousedown=ev=>{ ev.preventDefault(); pick(L[+x.dataset.n]); }); });
   i.addEventListener("keydown",ev=>{ if(!box) return; if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); idx=(idx+(ev.key==="ArrowDown"?1:-1)+L.length)%L.length; box.querySelectorAll("div").forEach((x,k)=>x.classList.toggle("on",k===idx)); } else if(ev.key==="Enter"||ev.key==="Tab"){ ev.preventDefault(); pick(L[idx]); } else if(ev.key==="Escape") close(); });
