@@ -73,13 +73,16 @@ details.src li{margin:4px 0}
 </style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body>
 <main>
-<nav class="haut"><a class="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
+<div id="verrou"></div>
+<div id="ouvert" hidden>
+<nav class="haut"><a class="home" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a><span id="ferme" style="margin-left:auto"></span></nav>
 <small class="pfEye">Pompes Funèbres BURKHARD</small>
 <h1>📊 Statistiques</h1>
 
 <div id="bandeau"></div>
 <div class="seg" role="group" aria-label="Période" id="seg"><button type="button" data-p="mois" aria-pressed="true">Ce mois</button><button type="button" data-p="trim" aria-pressed="false">Ce trimestre</button><button type="button" data-p="an" aria-pressed="false">Cette année</button></div>
 <div id="zone"><p class="charge">Chargement des chiffres…</p></div>
+</div>
 
 </main>
 <script>
@@ -277,8 +280,9 @@ function connexion(msg){   // toujours dans le contenu : visible au téléphone 
 async function lancer(interactive){
   try{ await charger(interactive); dessiner(); }
   catch(e){ const m=String(e&&e.message||e); connexion(/pas connecté|interaction|login/i.test(m)?"":/cancel/i.test(String(e&&e.errorCode||"")+m)?"Connexion annulée. Touchez le bouton pour recommencer.":"Connexion impossible pour l'instant : "+m); } }
-lancer(false);
 </script>
-<script src="../lib/qui.js"></script>
+<script src="../lib/qui.js"></script><script src="../lib/code.js"></script><script src="../lib/verrou.js"></script>
+<script>/* 28/12/2026 (la direction : « toutes les statistiques, que sur mon profil ») : rien n'est lu ni dessiné avant l'ouverture du verrou */
+PFVERROU.ouvrir({box:$("verrou"),titre:"Statistiques",accueil:"../"+(DEMO?"?demo=1":""),ouvert:()=>{ $("ouvert").hidden=false; $("ferme").innerHTML=PFVERROU.bouton(); lancer(false); }});</script>
 </body>
 </html>
