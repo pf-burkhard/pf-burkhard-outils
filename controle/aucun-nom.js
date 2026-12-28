@@ -12,7 +12,7 @@ const E = s => new Set(s.trim().split(/\s+/));
 const INVENTES_N = E("EXEMPLE MODÈLE MODELE DÉMO DEMO ESSAI SPÉCIMEN SPECIMEN TEST ARCHIVE CONTROLE NOM DUPONT DURAND MARTIN MOREAU LAMBERT MULLER");
 const INVENTES_P = E("Alex Sam Camille Luc Alix Sacha Rose Hugo Marc Jean Jeanne Marie Paul Anne Louis Lucie Henri Claire Odile Odette Émile Hélène Julien Roger Simone Simon Yvette Yves Gilbert Agnès Alice André Rémi Léa Léo Prénom");
 /* mots en majuscules qui suivent ou précèdent un mot à majuscule sans être un nom de personne */
-const MOTS = E("AVA AUJOURD'HUI APRÈS CONSEIL EPR MAI MAIL MOT PORT PRISE REL DU DE SBR SCAN ABS CHRIST ZAMAK DETAIL PUIS UNE URNE COPIE MÊMES TOUT EHPAD SOS LANTZ FORBACH NÉE NON OUI");
+const MOTS = E("AVA AGIRA AUJOURD'HUI APRÈS CONSEIL EPR MAI MAIL MOT PORT PRISE REL DU DE SBR SCAN ABS CHRIST ZAMAK DETAIL PUIS UNE URNE COPIE MÊMES TOUT EHPAD SOS LANTZ FORBACH NÉE NON OUI");
 /* 200 prénoms courants en France, liste générale */
 const COURANTS = E(`Adam Adèle Adrien Alain Albert Alexandre Alexis Alfred Aline Amandine Amélie Anaïs Andrée Angélique Annie Anthony Antoine Antonio Arnaud Arthur Audrey Aurélie Aurélien
  Baptiste Béatrice Benjamin Benoît Bernadette Bernard Brigitte Bruno Carole Caroline Catherine Cécile Cédric Céline Chantal Charles Charlotte Chloé Christelle Christian Christiane Christine Christophe Clément Colette Corinne
