@@ -294,12 +294,12 @@ const DEMANDES=[
   corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure); return "Bonjour,\n\nNous souhaitons obtenir une autorisation de dispersion pour les cendres de "+qui()+(j?", pour le "+j+(h?" à "+h:""):"")+"."+((v.lieu||"").trim()?"\nLieu : "+v.lieu.trim()+".":"")+"\nPourriez-vous nous l'envoyer ?"+FIN; }},
  {id:"sc",e:"🔒",nom:"Scellés",sous:"Fermeture du cercueil et pose des scellés (crémation)",
   champs:[{k:"jour",t:"date",lab:"Jour",c:4,oblig:"le jour"},{k:"heure",t:"time",lab:"Heure",c:3,oblig:"l'heure"},{k:"ou",t:"text",lab:"Où",c:5,ph:"la chambre funéraire de Behren",def:"la chambre funéraire de Behren"}],
-  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure), o=String(v.ou||"").trim(); return "Bonjour,\n\nPour la crémation de "+qui()+", nous souhaitons procéder à la fermeture du cercueil et à la pose des scellés le "+j+(h?" à "+h:"")+(o?", à "+o:"")+".\nEst-ce que cela vous convient ?\n\nMerci beaucoup !"; }},
+  corps:v=>{ const j=jourLong(v.jour), h=heureFr(v.heure), o=String(v.ou||"").trim(); return "Bonjour,\n\nPour la crémation de "+qui()+", nous souhaitons procéder à la fermeture du cercueil et à la pose des scellés"+(j?" le "+j+(h?" à "+h:""):"")+(o?", à "+o:"")+"."+(j?"\nEst-ce que cela vous convient ?":"\nQuel jour vous conviendrait ?")+"\n\nMerci beaucoup !"; }},
  {id:"se",e:"🛋️",nom:"Séjour au salon",sous:"Prévenir le funérarium : salon, mise en bière, départ (essai)",essai:1,
   champs:[{k:"du",t:"date",lab:"Au salon du",c:4,oblig:"le premier jour au salon"},{k:"au",t:"date",lab:"Jusqu'au",c:4,oblig:"le dernier jour au salon"},
    {k:"mebJ",t:"date",lab:"Mise en bière le",c:4,oblig:"le jour de la mise en bière"},{k:"mebH",t:"time",lab:"à",c:2},{k:"cerJ",t:"date",lab:"Départ pour la cérémonie le",c:4},{k:"cerH",t:"time",lab:"à",c:2}],
   corps:v=>{ const jd=jourLong(v.du).replace(/ \d{4}$/,""), ja=jourLong(v.au), mj=jourLong(v.mebJ), mh=heureFr(v.mebH), cj=jourLong(v.cerJ), ch=heureFr(v.cerH);
-   return "Bonjour,\n\n"+qui()+" reposera au salon du "+jd+" au "+ja+".\nLa mise en bière est prévue le "+mj+(mh?" à "+mh:"")+(cj?", et le départ pour la cérémonie le "+cj+(ch?" à "+ch:""):"")+".\nEst-ce que cela vous convient ?\n\nMerci beaucoup !"; }},
+   return "Bonjour,\n\n"+qui()+" reposera au salon"+(jd?" du "+jd:"")+(ja?(jd?" au ":" jusqu'au ")+ja:"")+"."+(mj?"\nLa mise en bière est prévue le "+mj+(mh?" à "+mh:"")+(cj?", et le départ pour la cérémonie le "+cj+(ch?" à "+ch:""):"")+".":cj?"\nLe départ pour la cérémonie est prévu le "+cj+(ch?" à "+ch:"")+".":"")+"\nEst-ce que cela vous convient ?\n\nMerci beaucoup !"; }},
  {id:"au",e:"✏️",nom:"Autre demande",sous:"Exhumation, emplacement… : vous écrivez le texte",libre:1,
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
@@ -455,12 +455,17 @@ $("pjIn").addEventListener("change",()=>{ ajouter([...$("pjIn").files]); $("pjIn
 ["dragleave","drop"].forEach(n=>document.addEventListener(n,e=>{ if(n==="drop"&&e.dataTransfer&&e.dataTransfer.files.length){ e.preventDefault(); ajouter([...e.dataTransfer.files]); } if(n==="drop"||e.target===document.documentElement||!e.relatedTarget) $("drop").classList.remove("sur"); }));
 
 // ===================== Ce qui manque, le bandeau, le bouton =====================
+/* 28/12/2026 (l'agence : « faut pas que ça nous bloque ») : seuls le nom, la demande et une adresse mail sont indispensables.
+   Le reste se passe (« Passer ›») et se rappelle avant l'envoi ; le mail s'écrit sans ce qui n'est pas connu. */
+const DUR={tt:1,texte:1};
+function oublis(){ const L=[]; if(D.nom&&D.prenom&&!D.sexe) L.push("Madame ou Monsieur"); if(REP||!R) return L;
+  for(const c of R.champs) if(!DUR[c.k]&&c.oblig&&!String(V[c.k]||"").trim()) L.push(c.oblig.replace(/^l[ae] |^l'/,"")); return L; }
 function manques(){ const m=[];
-  if(!D.nom||!D.prenom) m.push("le prénom et le NOM du défunt"); else if(!D.sexe) m.push("Madame ou Monsieur");
+  if(!D.nom||!D.prenom) m.push("le prénom et le NOM du défunt");
   if(REP){ if(!REP.lu) m.push("la réponse de la mairie"); else if(!PJ.length&&!MAIN.t) m.push("le papier demandé ou votre réponse"); return m; }
   if(!M) m.push("la mairie"); else if(!mailOk(adresse())) m.push("l'adresse mail de la mairie");
   if(!R) m.push("la demande");
-  else{ for(const c of R.champs) if(c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
+  else{ for(const c of R.champs) if(DUR[c.k]&&c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
     /* 15/12 (l'agence) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
 function maj(){ // boutons Madame / Monsieur
@@ -473,7 +478,7 @@ function maj(){ // boutons Madame / Monsieur
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
   $("pjAide").textContent=R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
   demVue(); $("fin").hidden=!R&&!REP; mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
-  papiers(); const m=manques(), qm=AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
+  papiers(); const m=manques(), ob=oublis(); if(ob.length) AVERT="Pas rempli : "+ob.join(", ")+". Le mail part sans."+(AVERT?" "+AVERT:""); const qm=AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
   { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent="Envoyer"; }
   $("manque").innerHTML=m.length?"":(AVERT?"⚠️ <b>"+esc(AVERT)+"</b>":"")+(TQ?" Essai : le mail part seulement à "+esc(TQ)+".":""); }
 
@@ -756,12 +761,12 @@ PFNAV.page({...(REP_ID?{page:"mairie-reponse-"+REP_ID,titre:"Réponse à la mair
   etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||"",m:REP_ID,t:MAIN.t?$("apB").value:"",o:MAIN.s?$("apS").value:""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
     if(e.r&&!R){ const b=document.querySelector('#dem [data-d="'+e.r+'"]'); if(b){ b.click(); n++; } }
     if((e.m||"")===REP_ID&&(e.r||"")===(R&&R.id||"")) [["apS",e.o],["apB",e.t]].forEach(([i,v])=>{ if(v){ $(i).value=v; $(i).dispatchEvent(new Event("input",{bubbles:true})); n++; } }); return n; }},
-  envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
+  envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",rappel:()=>{ const L=oublis(); return L.length?"Pas rempli : "+L.join(", "):""; },bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
 PFESS.cartes([
- {el:$("cDef"),titre:"Le défunt",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
- {el:$("cMai"),titre:"La mairie",clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
- {el:$("cDem"),titre:"La demande",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
- {el:$("cPj"),titre:"Les pièces jointes",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP}]);
+ {el:$("cDef"),titre:"Le défunt",passer:()=>!!(D.nom&&D.prenom),mi:()=>D.nom&&D.prenom?qui():"",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
+ {el:$("cMai"),titre:"La mairie",passer:()=>true,clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
+ {el:$("cDem"),titre:"La demande",passer:()=>!!R,mi:()=>R?R.nom:"",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
+ {el:$("cPj"),titre:"Les pièces jointes",passer:()=>!REP,mi:()=>"Sans pièce jointe",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP}]);
 </script>
 </body>
 </html>

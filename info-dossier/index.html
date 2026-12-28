@@ -113,7 +113,7 @@ header,.top,#pfdNav{max-width:none!important}
 @media(max-width:1000px){.pgG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.pgG{grid-template-columns:1fr}#main .pgB{padding:18px 18px!important}}
 body.pgM #chips{display:none}
 </style>
-<script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
@@ -226,6 +226,14 @@ const gQuand=t=>{ const x=new Date(t), n=new Date(), h=x.getHours()+" h "+pad(x.
 // ===================== Étapes =====================
 const reposTxt=()=>d.repos==="Autre"||d.repos==="Hôpital"?(d.reposTxt||""):d.repos;
 /* 22/12/2026 (l'agence : « go, tu peux tout construire ») : les cases du défunt en 4 morceaux, partagés par la création (étape 1) et la page Modifier */
+/* 28/12/2026 (l'agence : « c'est la chambre funéraire de Behren, tu vois, automatiquement ») : « Transfert à » dit où repose le défunt. Il suit le transfert
+   tant que personne n'a choisi autre chose à la main ; le lieu n'est alors pas redemandé. */
+function reposDe(v){ v=String(v||"").trim(); if(!v) return ["",""];
+  if(/h[ôo]pital|chambre mortuaire|\bch[urs]{1,2}\b|hospitalor|clinique/i.test(v)||HOPITAUX.some(h=>h.v===v)) return ["Hôpital",v];
+  const c=norm(v), R=REPOS.find(x=>new RegExp("^((la)?(chambrefuneraire|cf)(de|d|du)?)?"+norm(x)+"(lesforbach)?$").test(c)); return R?[R,""]:["Autre",v]; }
+const reposSuit=(v=d.avmA)=>{ const [a,b]=reposDe(v); return !!a&&d.repos===a&&(d.reposTxt||"")===b; };
+const hRepos=()=>`<label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
+   ${d.avm==="Oui"&&reposSuit()&&!d._repM?(d.reposTxt?`<button type="button" class="add" data-repm="1" title="Changer">📍 ${esc(d.reposTxt)} · changer</button>${savoirH("reposTxt")}`:""):d.repos==="Hôpital"?`<label class="l">🏥 Quel hôpital ? (tapez 3 lettres : Forbach, Mercy…)</label><div class="ac"><input class="t" data-k="reposTxt" data-list="HOP" value="${esc(d.reposTxt)}" placeholder="Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach"></div>${savoirH("reposTxt")}`:d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`;
 const hCivil=()=>`${seg("civ",["Monsieur","Madame"])}
    <label class="l">✍️ NOM</label><div class="ac"><input class="t" data-k="_nN" value="${esc(nomCoupe(d.nom).N)}" placeholder="DUPONT : s'il est déjà rentré, il est proposé" autocomplete="off"></div>
    <label class="l">✍️ Prénom</label><input class="t" data-k="_nP" value="${esc(nomCoupe(d.nom).P)}" placeholder="Jean" autocomplete="off">
@@ -241,9 +249,7 @@ const STEPS=[
   sum:()=>[d.avm==="Oui"?"🚑 "+[d.avmDe,d.avmA].filter(Boolean).join(" → "):"",reposTxt()].filter(Boolean).join(" · "),
   html:()=>`<label class="l">🚑 Transfert avant mise en bière ?</label>${seg("avm",["Oui","Non"])}
    ${d.avm==="Oui"?`<div class="row"><div><label class="l">Transfert de</label><div class="ac"><input class="t" data-k="avmDe" data-list="SOR" value="${esc(d.avmDe)}" autocomplete="off"></div>${savoirH("avmDe")}</div><div><label class="l">Transfert à</label><div class="ac"><input class="t" data-k="avmA" data-list="SOR" value="${esc(d.avmA)}" autocomplete="off"></div></div></div>`:""}
-   <label class="l">Où repose ${d.civ||"le défunt"} ?</label>${seg("repos",[...REPOS,"Hôpital","Autre"])}
-   ${d.repos==="Hôpital"?`<label class="l">🏥 Quel hôpital ? (tapez 3 lettres : Forbach, Mercy…)</label><div class="ac"><input class="t" data-k="reposTxt" data-list="HOP" value="${esc(d.reposTxt)}" placeholder="Chambre mortuaire de l'hôpital Marie-Madeleine, Forbach"></div>${savoirH("reposTxt")}`:""}
-   ${d.repos==="Autre"?`<label class="l">Adresse / lieu</label><input class="t" data-k="reposTxt" value="${esc(d.reposTxt)}" placeholder="chambre funéraire de Sarreguemines">`:""}`},
+   <div id="rep">${hRepos()}</div>`},
  {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH)&&!(trOui()&&!d.tr)&&!(papOui()&&!d.pap),
   sum:()=>[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente":""].filter(Boolean).join(" · "),
   html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00">${hBtns("mebH")}</div></div>${acBtn("meb")}
@@ -390,7 +396,9 @@ try{ if(!history.state||history.state.pfEt===undefined) history.replaceState({..
 window.addEventListener("popstate",e=>{ const st=e.state; if(!st||st.pfEt===undefined) return; const n=+st.pfEt; if(n===cur||!(n>=0&&n<STEPS.length)) return; cur=n; ETQ=""; render(); window.scrollTo({top:0}); });
 function trAuto(){ if(d.type!=="Crémation"||d.crema!=="Saint-Avold"||d._trHMain) return; const m=String(d.crH||"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); if(!m) return;
   const t=+m[1]*60+ +(m[2]||0)-(d.rec==="Non"?0:40)-120; if(t<0) return; d.trH=Math.floor(t/60)+"h"+pad(t%60); if(!pDate(d.trD)){ d.trD=""; veille(); } }   // « jour de la crémation… » tapé à la main = le jour de la crémation
-function render(focus){ trAuto(); if(PAGE){ rendPage(); return; }
+/* 28/12/2026 : le numéro déjà tapé ailleurs (fiche de mission, dossier) revient ici ; effacé à la main, il ne revient pas */
+function telConnu(){ if(String(d.famTel||"").trim()||d._telVide||!String(d.nom||"").trim()) return; const x=d.dosId&&DOS.find(o=>o.id===d.dosId), v=x&&x.f.FamilleTel||PFTELFAM.lire(d.nom); if(v) d.famTel=String(v); }
+function render(focus){ telConnu(); trAuto(); if(PAGE){ rendPage(); return; }
   if(ETQ){ const i=STEPS.findIndex(x=>x.id===ETQ); if(i>=0) cur=i; }   // 21/12 : ouverte sur l'étape demandée
   $("chips").innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i===cur?"cur":s.ok()?"ok":""}" data-go="${i}">${s.ok()&&i!==cur?"✅ ":s.ico+" "}${i<5?(i+1)+" · ":""}${s.t}</button>`).join("");
   let h="";
@@ -487,7 +495,10 @@ function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return f
 function nomCoupe(t){ const w=String(t||"").trim().split(/\s+/).filter(Boolean); if(!w.length) return {P:"",N:""};
   let i=w.length; while(i>0&&/\p{Lu}/u.test(w[i-1])&&w[i-1]===w[i-1].toUpperCase()) i--; if(i===w.length||(i===0&&w.length>1)) i=w.length-1;
   return {P:w.slice(0,i).join(" "),N:w.slice(i).join(" ")}; }
-function setK(k,v,re){ if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); if(/^(nom|civ|nee|naiss|deces)$/.test(k)) d._idMod=1; if(HMAIN.test(k)) d._th={...(d._th||{}),[k]:Date.now()}; } d[k]=v; if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (l'agence) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="avm"&&v==="Non"){ d.avmDe=d.avmA=""; } if(k==="avmA"&&!d.repos){ const r=REPOS.find(x=>new RegExp(x,"i").test(v)); if(r){ d.repos=r; document.querySelectorAll('#main button[data-k="repos"]').forEach(b=>b.classList.toggle("on",b.dataset.v===r)); } } if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
+function reposSuivre(av){ if(d.repos&&!reposSuit(av)) return; const [a,b]=reposDe(d.avmA); d.repos=a; d.reposTxt=b; d._repM=0; const z=$("rep"); if(!z) return; z.innerHTML=hRepos();
+  z.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true)); repMain(z); }
+const repMain=z=>z.querySelectorAll("[data-repm]").forEach(b=>b.onclick=()=>{ d._repM=1; render(); const i=document.querySelector('#rep input'); if(i) i.focus(); });
+function setK(k,v,re){ const av=d.avmA; if(k==="_nN"||k==="_nP"){ const c=nomCoupe(d.nom), N=k==="_nN"?v:(document.querySelector('input[data-k="_nN"]')||{value:c.N}).value, P=k==="_nP"?v:(document.querySelector('input[data-k="_nP"]')||{value:c.P}).value; v=[P.trim(),N.trim().toUpperCase()].filter(Boolean).join(" "); k="nom"; } if(k==="repos"&&d.repos!==v&&(d.repos==="Autre"||d.repos==="Hôpital"||v==="Autre"||v==="Hôpital")) d.reposTxt="";   /* 16/12 : changer de choix vide la précision */ if(d[k]!==v){ d._modif=1; d._t=Date.now(); if(k==="nom") nomBientot(); if(/^(nom|civ|nee|naiss|deces)$/.test(k)) d._idMod=1; if(HMAIN.test(k)) d._th={...(d._th||{}),[k]:Date.now()}; } d[k]=v; if(k==="famTel"){ PFTELFAM.garder(d.nom,v); d._telVide=!String(v).trim(); } if(k==="crD"&&re) veille(); if(k==="crema"&&v==="Saint-Avold") veille(); if(k==="conc"&&v==="Nouvelle") d.croix="Oui";   /* 16/12 12 h 08 (l'agence) : nouvelle concession = croix de remarque d'office (modifiable) */ if(k==="avm"&&v==="Non"){ d.avmDe=d.avmA=""; } if(k==="avmA"||(k==="avm"&&v==="Non")) reposSuivre(av); if(k==="cer"&&v==="Non"){ d.cerL=d.cerD=d.cerH=d.dons=""; } save(); if(re) render(); else { renderFiche(); refreshChips(); } }
 /* 21/12 11 h 44 (l'agence) : on met en bière, 30 min après la famille se recueille (environ 30 min), puis on ferme et on fait les scellés.
    L'heure de « Présentation à la famille » suit la mise en bière (+30 min) tant qu'on ne la tape pas soi-même (comme le recueil à la crémation). */
 const _setK0=setK; setK=function(k,v,re){ if(k==="famA") d._famMain=!!String(v||"").trim(); if(k==="trH") d._trHMain=!!String(v||"").trim();
@@ -506,6 +517,7 @@ function bind(){
   if($("tbB")){ $("tbB").onclick=()=>$("tbIn").click(); $("tbIn").onchange=()=>{ const f=$("tbIn").files[0]; if(!f) return; TOMBE_B=f; if(TOMBE_U) URL.revokeObjectURL(TOMBE_U); TOMBE_U=URL.createObjectURL(f); render();
       if(window.PFTOMBE&&String(d.nom||"").trim()) PFTOMBE.ranger(d.nom,f).then(ok=>{ if(ok) toast("✅ Photo de la tombe gardée dans son dossier",3500); }).catch(e=>{ console.warn("tombe",e); toast("⚠️ Photo pas encore rangée : elle le sera au prochain envoi connecté",5000); }); };
     if(!TOMBE_U&&!TOMBE_LU) tombeLire().then(()=>{ if(TOMBE_U&&$("tbB")) render(); }); }
+  repMain(document);
   document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ac, L=d.ac||[]; d.ac=L.includes(id)?L.filter(x=>x!==id):[...L,id]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-dep]").forEach(b=>b.onclick=()=>{ d._dep=true; render(); });
   document.querySelectorAll("[data-depk]").forEach(b=>b.onclick=()=>{ if(!b.dataset.depk) d._dep=false; if(d.depK!==b.dataset.depk){ d.depK=b.dataset.depk; d.depD=""; d._modif=1; d._t=Date.now(); } save(); render(); });
