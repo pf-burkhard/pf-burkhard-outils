@@ -642,7 +642,7 @@ const hhmm=t=>{ const x=new Date(t); return x.getHours()+" h "+String(x.getMinut
    (ouvrir la page pour un autre défunt repart d'une nécro vide depuis le 21/12). Ce qui change APRÈS l'envoi reste signalé
    tant que ce n'est pas renvoyé : d._ref = le texte au premier toucher qui suit l'envoi (une case remplie toute seule ne compte pas). */
 const FERME=()=>!!(d._doneAv||d._clos||(MODE==="necro"&&d._doneNec));
-const texteEnvoi=x=>{ const y={...x,rectif:"0",parDate:""}, o=applyOverride(build(y)), a=avis(x); return JSON.stringify([o.texte,o.obsBloc,a.nom,a.sous,a.deces,a.cer,a.suite,a.repose]); };
+const texteEnvoi=x=>{ const y={...x,rectif:"0",parDate:""}, o=applyOverride(build(y)), a=avis(x); return JSON.stringify([o.texte,o.obsBloc,a.nom,a.sous,a.deces,a.cer,a.suite,a.repose,window.PFAVIS&&PFAVIS.localites?PFAVIS.localites(x):""]); };
 const retouche=()=>{ try{ return !!(d._ref&&FERME()&&texteEnvoi(d._ref)!==texteEnvoi(d)); }catch(e){ return false; } };
 const repere=()=>{ if(!FERME()||d._ref) return; const o={}; for(const k in d) if(k[0]!=="_"&&k!=="rectif") o[k]=d[k]; d._ref=JSON.parse(JSON.stringify(o)); };
 ["pointerdown","keydown","focusin"].forEach(e=>document.addEventListener(e,ev=>{ if(ev.target.closest&&ev.target.closest("#stepBox,#paper")) repere(); },true));
