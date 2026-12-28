@@ -43,7 +43,8 @@ h1{margin:2px 0 0;font-size:34px}
 <button type="button" id="ret">‹ Mails</button>
 <div class="deux"><div class="card col liste" id="liste" aria-live="polite"><div class="vd">Lecture des mails…</div></div><div class="card" id="lu" hidden></div></div>
 </main>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-prives.js"></script><script src="lib/mails-dossier.js"></script>
+<p class="nt" style="border:0;text-align:center"><button type="button" class="ln" id="savoir" style="border:0;background:none;color:#0060c0;font:inherit;font-weight:600;min-height:44px;cursor:pointer">Ce que l'appli fait des mails</button></p>
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-prives.js"></script><script src="lib/information-mails.js"></script><script src="lib/mails-dossier.js"></script>
 <script>
 "use strict";
 const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test");
@@ -93,7 +94,7 @@ const L3={rep:()=>F.filter(f=>f.attend),ran:()=>F.filter(f=>f.type==="ranger"),t
 function segments(){ const n={rep:L3.rep().length,ran:L3.ran().length}; $("seg").hidden=false; $("seg").innerHTML=[["rep","À répondre"],["ran","À ranger"],["tous","Tous"]].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===ONG}">${t}${n[k]?`<i>${n[k]}</i>`:""}</button>`).join(""); }
 function liste(){ const el=$("liste"), y=el.scrollTop; if(ETAT==="lit"){ el.innerHTML='<div class="vd">Lecture des mails…</div>'; return; }
   if(ETAT!=="ok"){ $("seg").hidden=true; $("lu").hidden=true; el.innerHTML=ETAT==="co"?'<div class="vd"><b>Connectez-vous</b>Les mails de contact@ s\'affichent ici.<br><button type="button" data-a="co">Se connecter</button></div>'
-     :ETAT==="ferme"?'<div class="vd"><b>Les mails arrivent bientôt ici</b>En attendant, ils se lisent dans Outlook, comme avant.</div>':ETAT==="autre"?'<div class="vd"><b>Ce poste n\'est pas sur contact@</b>Les mails se lisent avec le compte de l\'agence.</div>':'<div class="vd"><b class="at">Les mails n\'ont pas pu être lus</b>Microsoft ne répond pas.<br><button type="button" data-a="re">Réessayer</button></div>'; return; }
+     :ETAT==="ferme"?'<div class="vd"><b>Les mails arrivent bientôt ici</b>'+PFINFOMAILS.attend()+'</div>':ETAT==="autre"?'<div class="vd"><b>Ce poste n\'est pas sur contact@</b>Les mails se lisent avec le compte de l\'agence.</div>':'<div class="vd"><b class="at">Les mails n\'ont pas pu être lus</b>Microsoft ne répond pas.<br><button type="button" data-a="re">Réessayer</button></div>'; return; }
   segments(); const L=L3[ONG](), un=f=>PFMAILS.ligne(f,ONG==="tous",f.c===OUV);
   if(ONG!=="tous") el.innerHTML=L.length?L.map(un).join(""):`<div class="vd"><b>✓ ${ONG==="rep"?"Rien à répondre":"Rien à ranger"}</b></div>`;
   else { const G=new Map(); L.forEach(f=>{ const k=f.dos?f.dos.k:f.type==="ranger"?"?r":"?a"; if(!G.has(k)) G.set(k,[]); G.get(k).push(f); });
@@ -115,6 +116,7 @@ async function charger(interactive,discret){ if(!discret){ ETAT="lit"; liste(); 
   DOUX=false; liste(); if(!discret&&ETAT==="ok"&&!OUV&&matchMedia("(min-width:821px)").matches){ const L=L3[ONG](); if(L.length) ouvrir(L[0].c); } }
 /* de retour sur la page après quelques minutes : la liste est relue sans rien fermer */
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&ETAT==="ok"&&!DEMO&&Date.now()-T0>3*6e4) charger(false,true); });
+$("savoir").onclick=()=>PFINFOMAILS.lire();
 charger(false);
 </script>
 <script src="lib/dossier-barre.js"></script><!-- « Accueil », comme sur les autres pages -->
