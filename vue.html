@@ -186,12 +186,14 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&Date.now()-DERNIERE>60000&&!fenetre()) RELIRE(); }); }
   setTimeout(dessiner,46000); setInterval(dessiner,60000); }   /* l'heure avance : une mission passée, une vérification trop ancienne */
 
- /* ---------- les défunts : nom et agence ---------- */
+ /* ---------- les défunts : nom et agence ----------
+    Le nom est celui du dossier ; « ecrits » garde les autres façons de l'écrire (« DURAND NÉE EXEMPLE Marie » au Planning). */
  var CONNUS={};
- function connaitre(){ var M={}, add=function(nom,ag){ nom=sansTest(nom); var c=N(nom); if(!c) return; var x=M[c]=M[c]||{c:c,nom:nom,ag:""}; if(!x.ag&&/^(behren|forbach)$/i.test(S(ag))) x.ag=maj(bas(ag)); };
-  if(D) D.plan.forEach(function(f){ add(f.Title,f.Agence); }); (DOS||[]).forEach(function(f){ add(f.Defunt||f.Title,f.Agence); }); if(D) D.info.forEach(function(f){ add(f.Title,f.Agence); }); CONNUS=M; }
+ function connaitre(){ var M={}, add=function(nom,ag,sien){ nom=sansTest(nom); var c=N(nom); if(!c) return; var x=M[c]=M[c]||{c:c,nom:PFNOM.sansNee(nom),ag:"",ecrits:[]}; if(sien) x.nom=nom; if(x.ecrits.indexOf(nom)<0) x.ecrits.push(nom); if(!x.ag&&/^(behren|forbach)$/i.test(S(ag))) x.ag=maj(bas(ag)); };
+  if(D) D.plan.forEach(function(f){ add(f.Title,f.Agence); }); (DOS||[]).forEach(function(f){ add(f.Defunt||f.Title,f.Agence); }); if(D) D.info.forEach(function(f){ add(f.Title,f.Agence,true); }); CONNUS=M; }
+ var nomDe=function(c,f){ return (CONNUS[c]||{}).nom||sansTest(f.Title); };
  /* le défunt d'une ligne de l'accueil : celui dont tous les mots du nom y sont, sinon « Prénom NOM » lu dans le titre */
- function defunt(x){ var t=x.dataset.def||S((x.querySelector("b")||{}).textContent), m=N(t).split(" "), c=Object.keys(CONNUS).filter(function(c){ return c.split(" ").every(function(w){ return m.indexOf(w)>=0; }); }).sort(function(a,b){ return b.length-a.length; })[0];
+ function defunt(x){ var t=x.dataset.def||S((x.querySelector("b")||{}).textContent), m=PFOBS.mots(t), c=Object.keys(CONNUS).filter(function(c){ return c.split(" ").every(function(w){ return m.indexOf(w)>=0; }); }).sort(function(a,b){ return b.length-a.length; })[0];
   if(c) return CONNUS[c]; var r=/((?:[A-ZÀ-Þ][a-zà-ÿ'’-]+[ -])+[A-ZÀ-Þ][A-ZÀ-Þ'’-]+(?: [A-ZÀ-Þ][A-ZÀ-Þ'’-]+)*)/.exec(t); return r?{c:N(r[1]),nom:r[1],ag:""}:null; }
  var CLE=/^(Cérémonie|Convoi|Crémation|Inhumation)$/, valide=function(f){ return !/annul/i.test(S(f.Statut)); }, faite=function(f){ return f.Statut==="Fait"||PFDEF.office(f); }, date=function(f){ var q=f.Quand?new Date(f.Quand):null; return q&&!isNaN(q)?q:null; };
  var de=function(L,c){ return L.filter(function(f){ return N(f.Title)===c; }); }, plan=function(c){ return de(D.plan,c).filter(valide); };
@@ -205,7 +207,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    if(!L.length){ var i=de(D.info,c).pop()||{}; [["CeremonieLe","CeremonieA","Cérémonie"],["CremaLe","CremaA","Crémation"],["InhumLe","InhumA","Inhumation"]].forEach(function(x){ var q=PFOBS.pJ(i[x[0]]); if(!q) return; var h=/^(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(S(i[x[1]])); q=new Date(q); q.setHours(h?+h[1]:0,h?+(h[2]||0):0,0,0); L.push({q:q,ty:x[2]}); }); }
    L.sort(function(u,v){ return u.q-v.q; }); var p=L.filter(function(x){ return x.q>=a&&x.q<fin; })[0]; if(!p) return;
    var E=etat(c), x=X[c], n=dans(p.q), passe=L.every(function(x){ return aH(x.q)?+x.q<Date.now():x.q<a; }), fait=P.length>0&&P.every(faite);
-   out.push({c:c,nom:sansTest(f.Title),ag:(CONNUS[c]||{}).ag||"",q:p.q,ty:p.ty,st:fait?"f":passe?"q":x?"a":!E.C.manques.length?"v":n<=2?"a":"g",manque:x?QUOI[x]:PFOBS.resume(E.C.manques),tout:x?QUOI[x]:"Il manque : "+E.C.manques.map(function(m){ return /porteurs/.test(m)?"porteurs":/accompagnant/.test(m)?"accompagnant":m.replace(/\s*\?$/,""); }).filter(function(m,i,T){ return T.indexOf(m)===i; }).join(", ")}); });
+   out.push({c:c,nom:nomDe(c,f),ag:(CONNUS[c]||{}).ag||"",q:p.q,ty:p.ty,st:fait?"f":passe?"q":x?"a":!E.C.manques.length?"v":n<=2?"a":"g",manque:x?QUOI[x]:PFOBS.resume(E.C.manques),tout:x?QUOI[x]:"Il manque : "+E.C.manques.map(function(m){ return /porteurs/.test(m)?"porteurs":/accompagnant/.test(m)?"accompagnant":m.replace(/\s*\?$/,""); }).filter(function(m,i,T){ return T.indexOf(m)===i; }).join(", ")}); });
   return out.sort(function(u,v){ return u.q-v.q; }); }
  var ETATS={f:["v","✓ Faite"],q:["","C'est fait ?"],v:["v","✓ Prête"],a:["a","À finir"],g:["","En préparation"]};
 
@@ -214,7 +216,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function missions(){ var moi=bas(PFEQUIPE.ecrit(QUI.k)), a=jour0(0), fin=jour0(2), G={}, L=[];
   D.plan.forEach(function(f){ var q=date(f), c=N(f.Title); if(!q||!c||q<a||q>=fin||!valide(f)) return; if(QUI.porte?!PFDEF.qui(f).some(function(n){ return bas(PFEQUIPE.ecrit(n))===moi; }):!CLE.test(f.TypeInter)) return;
    /* cérémonie puis inhumation (ou crémation) du même jour = une seule mission */
-   var k=c+"|"+q.toDateString()+"|"+(CLE.test(f.TypeInter)?"o":L.length), m=G[k]; if(!m){ m=G[k]={c:c,nom:sansTest(f.Title),L:[]}; L.push(m); } m.L.push(f); });
+   var k=c+"|"+q.toDateString()+"|"+(CLE.test(f.TypeInter)?"o":L.length), m=G[k]; if(!m){ m=G[k]={c:c,nom:nomDe(c,f),L:[]}; L.push(m); } m.L.push(f); });
   return L.map(function(m){ m.L.sort(function(u,v){ return date(u)-date(v); }); m.q=date(m.L[0]); m.fin=date(m.L[m.L.length-1]); m.lieu=S(m.L[0].Lieu); m.faite=m.L.every(faite); m.quoi=m.L.map(function(f,i){ var t=f.TypeInter==="Convoi"?"Cérémonie":f.TypeInter; return i?t.toLowerCase():t; }).filter(function(t,i,T){ return T.indexOf(t)===i; }).join(" et ");
    m.passee=!m.faite&&aH(m.fin)&&+m.fin<Date.now()-36e5; m.auj=m.q<jour0(1);
    var ids=[].concat.apply([],m.L.map(function(f){ return UTILE[f.TypeInter]||[]; })); m.manque=ids.length?etat(m.c).C.L.filter(function(x){ return !x.ok&&(ids.indexOf(x.id)>=0||x.id==="typ"); }):null; return m; }).sort(function(u,v){ return u.q-v.q; }); }
@@ -246,7 +248,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    k=PFPLUS.cle(x,b); L.push({k:k,x:x,b:b,r:r,e:T[k]||{},d:r.type==="port"?null:defunt(x),pris:PFCOINCE.pris(x,b)}); }); });
   return L.sort(function(a,b){ return PFCOINCE.rang(a.r)-PFCOINCE.rang(b.r); }); }
  function reprendre(){ return coince().filter(function(l){ var q=l.e.moi&&l.e.moi[QUI.k]; return !(q&&Date.parse(q)>Date.now())&&!(l.e.passe&&Date.parse(l.e.passe.q)>Date.now()); }); }
- var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.d?maj(S(t.replace(l.d.nom,"").replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
+ var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.d?maj(S((l.d.ecrits||[l.d.nom]).reduce(function(t,n){ return t.replace(n,""); },t).replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
  function suite(c){ if(!D) return ""; var L=plan(c).filter(date).sort(function(a,b){ return date(a)-date(b); }), V=L.filter(function(f){ return date(f)>=new Date(); }), p=V.filter(function(f){ return CLE.test(f.TypeInter); })[0]||V[0], d=L.filter(function(f){ return CLE.test(f.TypeInter); }).pop();
   return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+S(p.Lieu):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
  function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(su?" : ":"")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=l.x.querySelector(".ac .pr"), occ=OCC[l.k]?" disabled":"", h;

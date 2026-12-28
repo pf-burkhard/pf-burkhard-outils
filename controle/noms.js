@@ -2,7 +2,7 @@
    28/12/2026 : « DURAND NÉE EXEMPLE Marie » et « DURAND NÉE MODÈLE Jeanne » donnaient le même dossier ; en supprimer un annulait les deux.
    Lancer : node controle/noms.js   (noms inventés, rien n'est lu ni écrit) */
 global.window = global;
-for (const f of ["nom-cherche", "renommer", "supprimer-dossier", "appels"]) require("../lib/" + f + ".js");
+for (const f of ["nom-cherche", "renommer", "supprimer-dossier", "appels", "obseques-controle"]) require("../lib/" + f + ".js");
 const N = window.PFNOM, fautes = [];
 const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
 
@@ -26,5 +26,7 @@ egal("le nom relu sans « née » garde la même clé", toutes.filter(x => N.san
 egal("accents et majuscules gardés", ["Marie Thérèse NÉE EXEMPLE SPÉCIMEN", "NÉE EXEMPLE Marie", "DURAND née EXEMPLE", "Renée DURAND", "", null].map(N.sansNee), ["Marie Thérèse SPÉCIMEN", "EXEMPLE Marie", "DURAND", "Renée DURAND", "", ""]);
 egal("sans nom : jamais la même personne", N.meme("", ""), false);
 egal("suivis (urnes, gravures) : le NOM et le prénom sont bien séparés", ["DURAND NÉE EXEMPLE Marie", "Marie NÉE EXEMPLE DURAND", "Marie DURAND née EXEMPLE"].map(window.PFAPPELS.couper), Array(3).fill({ p: ["MARIE"], n: ["DURAND"] }));
+egal("accueil : le Planning et le dossier parlent de la même personne", ["DURAND NÉE EXEMPLE Marie", "Mme DURAND Marie", "SUPPRIMER TEST DURAND NÉE EXEMPLE Marie"].map(window.PFOBS.norm), Array(3).fill("DURAND MARIE"));
+egal("accueil : le nom se retrouve aussi dans une phrase entière", ["DURAND", "MARIE"].filter(m => !window.PFOBS.mots("Obsèques de DURAND NÉE EXEMPLE Marie : 3/5").includes(m)), []);
 if (fautes.length) { console.error("\n" + fautes.length + " faute(s)"); process.exit(1); }
 console.log("\nNoms : tout est bon.");
