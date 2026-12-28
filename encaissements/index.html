@@ -279,7 +279,7 @@ function totaux(){ const t=R.resume(R.plateau(L,RM.ag).filter(k=>!RM.non[k.e.id]
   $("cTot").textContent=eur(t.total); $("cMot").textContent=t.n?[t.cheques.length?t.cheques.length+" chèque"+(t.cheques.length>1?"s":"")+" : "+eur(t.totC):"",t.especes.length?"espèces : "+eur(t.totE):""].filter(Boolean).join(" · "):"Rien n'est coché.";
   z.textContent=!t.especes.length?"":!nb?"Il reste à compter les billets":d<0?"Billets : il manque "+eur(-d):d>0?"Billets : "+eur(d)+" de trop":"✓ Billets : le compte est bon"; z.style.color=d||!nb?"#8a4b00":"#187a33"; z.hidden=!z.textContent;
   $("cGo").disabled=!t.n||!!d; }
-function voirRemise(num){ const r=R.remise(L,num); $("cA").hidden=true; $("cT").innerHTML="Remise <span style=\"white-space:nowrap\">"+esc(num)+"</span>"; document.title="Remise "+num+" – Pompes Funèbres BURKHARD";
+function voirRemise(num){ const r=R.remise(L,num); $("cA").hidden=true; $("cT").textContent="Remise "+num.replace(/-/g,"\u2011"); document.title="Remise "+num+" – Pompes Funèbres BURKHARD";
   if(!r){ $("cC").innerHTML=`<div class="card vide">Cette remise n'existe pas ou a été défaite.</div>`; return; }
   const et=(i,cl,t,s,b)=>`<div class="etp ${cl}"><span class="r">${cl==="fait"?"✓":i}</span><div class="c"><b>${t}</b>${s||""}${b||""}</div></div>`, dep=r.etat!=="prete";
   $("cC").innerHTML=`<div class="card tot" style="margin:0 0 16px"><div class="big">${eur(r.total)}</div><small>${esc(r.agence)} · ${[r.cheques.length?r.cheques.length+" chèque"+(r.cheques.length>1?"s":"")+" : "+eur(r.totC):"",r.especes.length?"espèces : "+eur(r.totE):""].filter(Boolean).join(" · ")}</small></div>
