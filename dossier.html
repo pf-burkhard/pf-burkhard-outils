@@ -370,7 +370,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  .et:not(:last-child):after{top:62px;bottom:-14px;left:31px;right:auto;width:3px;height:auto}
  .etDh .act{margin-left:0;width:100%}.etDs{margin-left:0}.dMnP{min-width:240px}#dT{flex-wrap:nowrap!important}#dN{min-width:0;flex:1 1 auto}#dMenu{width:44px;height:44px}#dS{margin-top:-4px;font-size:16px}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <main>
 <div id="bandeau"></div>
@@ -803,7 +803,7 @@ function etatBon(d,k){ return d.fait[k]?pastille("ok","✅ Fait"):d.cours[k]?pas
 function resume(d){
   const cours=d.fic||d.sais||d.cours.necro||d.cours.info||["gravure","medaillon","urne","keskastel"].some(k=>d.cours[k]&&!d.fait[k]);
   return cours?pastille("run","✏️ À reprendre"):""; }
-function sousTitre(d){ return [d.dd?"† "+jfr(d.dd):"",d.obs?"📅 "+jfr(d.obs):"",d.cim?"🪦 "+(window.PFCIM?PFCIM.nom(d.cim):d.cim).replace(/^cimeti[eè]re (communal |de |d'|du )*/i,""):""].filter(Boolean).join(" · "); }
+function sousTitre(d){ return [d.dd?"Décès le "+jfr(d.dd):"",d.obs?"📅 "+jfr(d.obs):"",d.cim?"🪦 "+(window.PFCIM?PFCIM.nom(d.cim):d.cim).replace(/^cimeti[eè]re (communal |de |d'|du )*/i,""):""].filter(Boolean).join(" · "); }
 
 /* ===================== Vue 1 : tous les dossiers =====================
    UNE case, la même que sur l'accueil : on tape comme on veut (ordre, majuscules, accents), les défunts trouvés
@@ -1458,9 +1458,9 @@ function voir(){ const d=CUR; if(!d) return;
   $("tFM").href=ficheURL(d); $("sFM").innerHTML=etatFM(d);
   if($("tEnc")) $("tEnc").href="encaissements/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(nomDe(d));
   const S=sait(d), ty=typeDe(d,S), U=UTILES[ty];
-  /* 21/12 (Frise) : sous le nom, l'essentiel en pictos : ✝ le jour du décès · 🔥 le crématorium ou 🪦 le cimetière */
+  /* 21/12 (Frise) : sous le nom, l'essentiel en pictos : le jour du décès · 🔥 le crématorium ou 🪦 le cimetière */
   { const k=S.k, cim=k.cim||d.cim, lieu=ty==="Crémation"&&k.crema?"🔥 "+court(k.crema):ty==="Inhumation"&&cim?"🪦 "+court(window.PFCIM?PFCIM.nom(cim):cim):ty==="Crémation"?"🔥":ty==="Inhumation"?"🪦":"";
-    $("dS").textContent=[d.dd?"✝ "+jfr(d.dd).replace(/\/\d{4}$/,""):"",lieu].filter(Boolean).join("   ·   "); }
+    $("dS").textContent=[d.dd?"Décès le "+jfr(d.dd).replace(/\/\d{4}$/,""):"",lieu].filter(Boolean).join("   ·   "); }
   /* 21/12 17 h 15 (l'agence : « une fois le dossier rentré, il n'y a plus d'info-dossier, c'est juste modifier ») : la tuile dit ce qu'on va faire.
      Pas encore complète : « 📋 Compléter » + ce qui manque ; envoyée et complète : « ✏️ Modifier ». (Corriger = nom et dates, reste dans ⋯) */
   { const t=$("tInf"), ok=d.fait.info||d.fait.infoPoste, mq=S.src&&window.PFRECAP?PFRECAP.manque(S.k):[], fin=ok&&!mq.length;

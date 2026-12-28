@@ -143,7 +143,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   .card{padding:16px 14px 18px}.b.go{width:100%}.top .conn{margin-left:0}}
 @media print{#pfdBan,#drop,.top .conn,#fin{display:none!important}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
 <body>
 <div id="pfdBan" class="pfdSeul" style="display:none"><span>🕊️</span><span class="pfdN"></span><button type="button" id="bChg">Changer<span> de défunt</span></button></div>
 <div class="wrap">
@@ -352,7 +352,7 @@ $("nom").addEventListener("input",()=>{ D.nom=$("nom").value.trim(); maj(); });
 $("dq").addEventListener("input",()=>{ const q=cle($("dq").value); const box=$("dSug");
   if(q.length<2){ box.innerHTML=""; return; }
   const L=DEFUNTS.filter(d=>cle(d.nom+" "+d.prenom).includes(q)||cle(d.prenom+" "+d.nom).includes(q)).slice(0,6);
-  box.innerHTML=L.map(d=>'<button type="button" data-i="'+DEFUNTS.indexOf(d)+'"><b>'+esc((d.nom||"").toUpperCase()+" "+cap(d.prenom))+'</b><span>'+(d.dd?"† "+esc(d.dd.split("-").reverse().join("/")):"")+'</span></button>').join("")
+  box.innerHTML=L.map(d=>'<button type="button" data-i="'+DEFUNTS.indexOf(d)+'"><b>'+esc((d.nom||"").toUpperCase()+" "+cap(d.prenom))+'</b><span>'+(d.dd?"Décès le "+esc(d.dd.split("-").reverse().join("/")):"")+'</span></button>').join("")
     ||''; });
 $("dSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) poserDefunt(DEFUNTS[+b.dataset.i],"liste"); });
 $("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=null; D.deLaPorte=false; $("prenom").value=$("nom").value="";
