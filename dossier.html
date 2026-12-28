@@ -476,7 +476,7 @@ try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_
 
 /* ===================== Noms ===================== */
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
-const sansNee=s=>String(s||"").replace(/\s+/g," ").trim().replace(/^(monsieur|madame|mademoiselle|mme\.?|mlle\.?|m\.)\s+/i,"").replace(/\s+n[ée]e\s+\S.*$/i,"").trim();
+const sansNee=s=>PFNOM.sansNee(s);   // la règle commune (lib/nom-cherche.js)
 const cle=s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" ");          // même défunt, quel que soit l'ordre des mots
 const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* « Jean DUPONT » → prénom + NOM (les mots en majuscules sont le NOM, sinon le dernier mot) : la règle de toutes les pages */
@@ -627,7 +627,7 @@ async function saisies(){ const t=await token(SC_FILES,false);
   /* 16/12 : les autres fiches (Nécro, bons, fiches mission : lib/saisie-partagee.js) portent un titre ; sans titre = Info de dossier */
   /* 16/12 18 h 47 (l'agence : « je supprime, mais ça supprime pas ») : le numéro du FICHIER (F[i].id), pas celui du contenu (vide) */
   L.forEach((p,i)=>{ if(p&&F[i]) p._fid=F[i].id; });
-  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p._fid||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
+  PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p._fid||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,note:p.note||"",par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
   return L.filter(p=>p&&!p.titre&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
 
 /* Le suivi après les obsèques : les tableaux Excel de l'équipe (ceux de la page Suivis), en lecture seule, lus une seule fois
@@ -1207,7 +1207,7 @@ async function planSauver(id,f){ if(DEMO){ id=id||Date.now(); demoTenir("plan",i
   if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return id||+(await r.json()).id; }
 function planPoser(id,f){ const it=COMMUN.plan.find(x=>+x.id===+id); if(it) it.fields={...it.fields,...f}; else COMMUN.plan.push({id:String(id),fields:f}); fusion(); recaler(); }
 async function ecrirePlan(d,r,o){ const p=r.P, sar=estSar(p)||(r.id==="cre"||r.typ==="Crémation")&&/sarre|saar/i.test(r.lieuP||""), noms=o.noms?o.noms.join(", "):"";
-  let f={Statut:o.prevu?"Prévu":"Fait",...(o.prevu?{DateAConfirmer:false}:{}),...(o.lieu?{Lieu:o.lieu}:{}),Quand:o.q.toISOString(),...(o.noms?(sar?{Accompagnant:noms}:{PorteursNoms:noms}):{})}, id=p&&p.id;
+  let f={Statut:o.prevu&&!o.fait?"Prévu":"Fait",...(o.prevu?{DateAConfirmer:false}:{}),...(o.lieu?{Lieu:o.lieu}:{}),Quand:o.q.toISOString(),...(o.noms?(sar?{Accompagnant:noms}:{PorteursNoms:noms}):{})}, id=p&&p.id;
   const it=p&&COMMUN.plan.find(x=>+x.id===p.id), brut=it?it.fields:{}, inf=d.inf?{...d.inf}:null, avant=p&&p.quand||r.quand||null, defaut={Statut:"Prévu",DateAConfirmer:false,Quand:null};
   const a={neuf:!p,f:p?Object.fromEntries(Object.keys(f).map(c=>[c,brut[c]??(c in defaut?defaut[c]:"")])):{Statut:"Annulé"}};
   if(!p){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
@@ -1321,7 +1321,7 @@ function passeObs(S){ const D=["mebD","cerD","inD","crD"].map(k=>window.PFOBS&&P
 function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou,ty,sc,cim:S.k.cim||d.cim||"",passe:passeObs(S)};
   if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; $("dTout").open=true; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
-  if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
+  if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,sous:$("dS"),jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true;
@@ -1450,11 +1450,13 @@ function voir(){ const d=CUR; if(!d) return;
 /* 16/12/2026 (l'agence) : ce qui a été tapé pour ce défunt et pas encore envoyé, sur n'importe quel poste */
 const EMO={"Info de dossier":"📋","Écrire à la mairie":"🏛️","Nécro & avis":"📰","Bon de gravure":"🪦","Commande":"🛒","Bon de médaillon":"🖼️","Bon d'urne":"⚱️","Marbrerie de Keskastel":"🏛️"};
 function voirCom(d){ const el=$("dCom"); if(!el) return;
-  const L=(PLUS.fic||[]).filter(x=>garde(x.nom)&&memeDefunt(d,x.nom));
+  /* 28/12/2026 (l'agence : « pourquoi Nécro & avis est écrit à reprendre ? ») : l'avis parti après la dernière saisie, c'est fini */
+  const aP=Math.max(0,...jouDe(d).filter(f=>/^avis de d[ée]c[èe]s envoy/i.test(f.Libelle||"")).map(f=>Date.parse(f.Quand)||0));
+  const L=(PLUS.fic||[]).filter(x=>garde(x.nom)&&memeDefunt(d,x.nom)&&!(x.lien==="necro/"&&!x.note&&aP&&aP>x.t-6e4));
   if(!L.length){ el.hidden=true; el.innerHTML=""; return; }
   const q=t=>window.PFSAISIE?PFSAISIE.quand(t):"";
   el.innerHTML=`<section class="card com" aria-label="À reprendre"><p class="comL">À reprendre</p>`+L.map(x=>{ const qui=quiNom(x.par);
-    return `<a class="cr" href="${esc(vers(x.lien||"necro/"))}"><span><b>${EMO[x.titre]||(/^Fiche/.test(x.titre)?"🖨️":"📝")} ${esc(x.titre)}</b><small>commencé${qui?" par "+esc(qui):""}${x.poste?" à "+esc(x.poste):""}${x.t?" · dernière saisie "+esc(q(x.t)):""}</small></span><span class="crB">${x.info?"":`<button type="button" class="crx" data-sup="${esc(x.id||"")}" data-nom="${esc(x.nom)}" data-titre="${esc(x.titre)}">Supprimer</button>`}<em>Reprendre ›</em></span></a>`; }).join("")+`</section>`;
+    return `<a class="cr" href="${esc(vers(x.lien||"necro/"))}"><span><b>${EMO[x.titre]||(/^Fiche/.test(x.titre)?"🖨️":"📝")} ${esc(x.titre)}</b><small>${x.note?esc(x.note.charAt(0).toUpperCase()+x.note.slice(1)):"commencé"}${!x.note&&qui?" par "+esc(qui):""}${!x.note&&x.poste?" à "+esc(x.poste):""}${x.t?" · dernière saisie "+esc(q(x.t)):""}</small></span><span class="crB">${x.info?"":`<button type="button" class="crx" data-sup="${esc(x.id||"")}" data-nom="${esc(x.nom)}" data-titre="${esc(x.titre)}">Supprimer</button>`}<em>Reprendre ›</em></span></a>`; }).join("")+`</section>`;
   el.hidden=false; }
 /* 16/12/2026 18 h 08 (l'agence : « il faut qu'on puisse supprimer ») : 1er clic = « Sûr ? », 2e clic = la fiche commencée disparaît
    (fichier renommé « ⚠️ SUPPRIMÉ - … » dans le OneDrive, jamais effacé : lib/saisie-partagee.js) */
