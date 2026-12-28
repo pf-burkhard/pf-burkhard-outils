@@ -113,7 +113,7 @@ header,.top,#pfdNav{max-width:none!important}
 @media(max-width:1000px){.pgG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.pgG{grid-template-columns:1fr}#main .pgB{padding:18px 18px!important}}
 body.pgM #chips{display:none}
 </style>
-<script src="../lib/famille-tel.js"></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
@@ -186,8 +186,9 @@ const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${p.txt.slice(
 function suiteCer(){ return d.type==="Inhumation"&&d.cer==="Oui"&&!!d.cerD&&d.inD===d.cerD; }
 function inSuite(){ if(d._inAutre===undefined) d._inAutre=!!((d.inD&&d.cerD&&d.inD!==d.cerD)||pHeure(d.inH)); if(d.type==="Inhumation"&&d.cer==="Oui"&&d.cerD&&pDate(d.cerD)&&(!d.inD||!d._inAutre)){ d.inD=d.cerD; if(!d._inAutre) d.inH=""; } }   // 16/12 : à la suite par défaut (99 %)
 function inHeure(){ const h=pHeure(d.inH); if(h) return h; if(!suiteCer()) return h; const c=pHeure(d.cerH); return c?{min:c.min+60,txt:"à la suite"}:null; }
-const H_COUR=["9h00","10h00","10h30","14h00","14h30","15h00"];   // 16/12 11 h 29 (l'agence : « pour rentrer l'heure, c'est un peu relou »)
-function hBtns(k){ return `<div class="hq">${H_COUR.map(h=>`<button type="button" class="b${d[k]===h?" on":""}" data-hq="${k}" data-v="${h}">${h.replace("h00"," h").replace("h"," h ")}</button>`).join("")}</div>`; }
+/* 28/12/2026 (l'agence : « 3 propositions max, et sinon on le tape ») : trois, celles qui servent pour CE rendez-vous */
+const H_COUR={mebH:["8h30","9h00","14h00"],cerH:["10h00","14h00","14h30"],crH:["10h00","11h00","14h00"]}, H_3=["10h00","14h30","15h00"];   // 16/12 11 h 29 (l'agence : « pour rentrer l'heure, c'est un peu relou »)
+function hBtns(k){ return `<div class="hq">${(H_COUR[k]||H_3).map(h=>`<button type="button" class="b${d[k]===h?" on":""}" data-hq="${k}" data-v="${h}">${h.replace("h00"," h").replace("h"," h ")}</button>`).join("")}</div>`; }
 function iso(dt,h){ if(!dt) return null; const x=new Date(dt.d); if(h&&h.min!=null) x.setMinutes(h.min); return x.toISOString(); }
 
 // ===================== Données =====================
@@ -324,7 +325,7 @@ function dQ(k){ const J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."], L=[]
   const ajoute=(x,lib)=>{ const v=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`, p=pDate(v,k==="deces"||k==="depD"); if(p) L.push({v:p.txt,lib}); };
   if(k==="deces"||k==="depD") [0,1,2].forEach(n=>{ const x=new Date(t); x.setDate(x.getDate()-n); ajoute(x,n===0?"Aujourd'hui":n===1?"Hier":"Avant-hier"); });
   else { const c=/^(mebD|cerD|crD|inD)$/.test(k)?cadreR():null, a=c&&k!=="mebD"&&!(k==="cerD"&&d.type==="Crémation")?c.min:null, b=c&&c.lim&&PFREGLES.ecart(c.lim,t)>=0?c.lim:null, va=q=>(!a||PFREGLES.ecart(q,a)>=0)&&(!b||PFREGLES.ecart(q,b)<=0);
-    let n=0, x=new Date(t); while(L.length<6&&n<10){ if((n<2&&!/^(cerD|crD|inD)$/.test(k)||!PFREGLES.repos(x))&&va(x)) ajoute(new Date(x),n===0?"Aujourd'hui":n===1?"Demain":`${J[x.getDay()]} ${x.getDate()}`); x.setDate(x.getDate()+1); n++; } }
+    let n=0, x=new Date(t); while(L.length<3&&n<10){ if((n<2&&!/^(cerD|crD|inD)$/.test(k)||!PFREGLES.repos(x))&&va(x)) ajoute(new Date(x),n===0?"Aujourd'hui":n===1?"Demain":`${J[x.getDay()]} ${x.getDate()}`); x.setDate(x.getDate()+1); n++; } }
   return `<div class="hq dq">${L.map(o=>`<button type="button" class="b${d[k]===o.v?" on":""}" data-dq="${k}" data-v="${esc(o.v)}">${o.lib}</button>`).join("")}</div>`; }
 const DRAP={"Sarrebruck":'<i class="fl de"></i>',"Saint-Avold":'<i class="fl fr"></i>'};   // drapeaux dessinés : les émojis drapeaux s'affichent « DE » / « FR » sous Windows
 const LAB={"Crémation":"🔥 Crémation","Inhumation":"🪦 Inhumation","Monsieur":"👔 Monsieur","Madame":"👗 Madame","Behren":"🏛️ Behren","Forbach":"🏛️ Forbach","Habsterdick":"🏛️ Habsterdick","Hôpital":"🏥 Hôpital","Autre":"✏️ Autre"};
@@ -553,7 +554,7 @@ function acBind(i,n){ let box=null, idx=0, L=[];
   const close=()=>{ if(box){ box.remove(); box=null; } };
   const pick=o=>{ close(); i.value=o.v||o.t; setK(i.dataset.k,i.value,false); };
   i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; const src=listOf(n);
-    L=src.filter(o=>norm(o.t).startsWith(q)); if(L.length<8) L=L.concat(src.filter(o=>!norm(o.t).startsWith(q)&&norm(o.t+" "+(o.s||"")).includes(q)).slice(0,8)); L=L.slice(0,8); if(!L.length) return;
+    L=src.filter(o=>norm(o.t).startsWith(q)); if(L.length<3) L=L.concat(src.filter(o=>!norm(o.t).startsWith(q)&&norm(o.t+" "+(o.s||"")).includes(q)).slice(0,3)); L=L.slice(0,3); if(!L.length) return;
     idx=0; box=document.createElement("div"); box.className="acl"; box.innerHTML=L.map((o,k)=>`<div class="${k?"":"on"}" data-n="${k}">${o.e?o.e+" ":""}${esc(o.t)}${o.s||o.k?`<small>${esc(o.s||o.k)}</small>`:""}</div>`).join(""); i.parentNode.appendChild(box);
     box.querySelectorAll("div").forEach(x=>x.onmousedown=ev=>{ ev.preventDefault(); pick(L[+x.dataset.n]); }); });
   i.addEventListener("keydown",ev=>{ if(!box) return; if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); idx=(idx+(ev.key==="ArrowDown"?1:-1)+L.length)%L.length; box.querySelectorAll("div").forEach((x,k)=>x.classList.toggle("on",k===idx)); } else if(ev.key==="Enter"||ev.key==="Tab"){ ev.preventDefault(); pick(L[idx]); } else if(ev.key==="Escape") close(); });
