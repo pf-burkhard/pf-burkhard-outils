@@ -156,6 +156,7 @@ var PFBG=(function(){/* PFENVOI v2 */
 <aside data-pour="g m"><section class="card col2"><h2>Ce qui sera fait</h2><div class="pierre" id="pierre"><div id="pv"></div><div class="ov" id="ov" hidden>photo du médaillon</div></div><p id="pvPos"></p></section></aside>
 </div></form>
 <p class="card" id="rien">Touchez ce qu'il faut commander.</p>
+<div data-signe="court" id="sgn" hidden></div>
 <p id="msg" role="status"></p>
 </main>
 <div class="voile" id="dlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgX"></p><div class="pi"><button type="button" class="b" id="dNo">Annuler</button><button type="button" class="b p" id="dYes">Oui</button></div></div></div>
@@ -219,7 +220,7 @@ function render(){
   if(colum()&&v("coul")!=="Or")$("coul").value="Or";
   document.querySelectorAll("[data-cmd]").forEach(b=>b.setAttribute("aria-pressed",String(C[b.dataset.cmd])));
   document.querySelectorAll("[data-pour]").forEach(e=>{e.hidden=!e.dataset.pour.split(" ").some(k=>C[k])});
-  document.querySelector(".dx").classList.toggle("seul",!(C.g||C.m));$("rien").hidden=C.g||C.m||C.u;
+  document.querySelector(".dx").classList.toggle("seul",!(C.g||C.m));$("rien").hidden=C.g||C.m||C.u;$("sgn").hidden=!C.g;
   document.querySelectorAll("[data-pk]").forEach(b=>{const o=$(b.dataset.pk).value===b.dataset.pv;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});
   document.querySelectorAll("[data-pos]").forEach(b=>{const o=POS.includes(b.dataset.pos);b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});
   $("posBox").hidden=colum();$("chPl").hidden=C.m;$("chPlus").hidden=C.g||C.m;
