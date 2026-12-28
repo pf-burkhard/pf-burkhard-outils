@@ -183,6 +183,7 @@ const V={
    ${ajout()}
    <label class="l" for="mot">Un mot pour SIMO</label><textarea class="c" id="mot" rows="2">${esc(MOT)}</textarea>
    ${!ST.mail||ADR?`<label class="l" for="adr">Adresse mail de SIMO</label><input class="c" id="adr" type="email" autocomplete="off" value="${esc(ST.mail)}">`:""}
+   <div data-signe="court"></div>
    <button class="go" data-f="envoyer">Envoyer à SIMO</button>${ST.mail&&!ADR?`<button class="lien" data-f="adr">À ${esc(ENTEST?TEST||"personne (essai)":ST.mail)} · Changer</button>`:""}</div></div>`; },
  livraison(){ const C=attente(); if(!C.length) return `<div class="card seul"><h2>Aucune livraison attendue</h2><p>${doute()?"Une commande est à confirmer.":"La prochaine arrive après la commande."}</p><button class="go" data-o="commande">Voir la commande</button></div>`;
   const nq=Object.values(MQ).reduce((a,b)=>a+b,0);
