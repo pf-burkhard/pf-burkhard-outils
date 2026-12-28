@@ -138,7 +138,9 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function appli(){ return APP=APP||(async function(){ var a=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}}); if(a.initialize) await a.initialize(); return a; })(); }
  async function jeton(sc){ var app=await appli(), a=app.getAllAccounts()[0]; if(!a) throw new Error("appareil pas relié à l'agence");
   try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
-  catch(e){ if(!/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }   /* une fenêtre Microsoft seulement au toucher */
+  catch(e){ if(/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken;   /* une fenêtre Microsoft seulement au toucher */
+   if(/interaction|login|no_tokens|token_expired|invalid_grant/i.test(String(e&&(e.errorCode||e.name)||""))&&PFTEL.reprendre(app,{scopes:sc,account:a})) return new Promise(function(){});   /* 28/12 : Safari oublie en 24 h, le téléphone se reconnecte tout seul, comme l'accueil */
+   throw e; } }
  async function dossiers(){ if(DEMO){ DOS=exemples.dossiers(); LU.dos="ok"; dessiner(); return; }
   try{ var t=await jeton(["Sites.Read.All"]), L=[], u=G+"Dossiers/items?$select=id,createdDateTime&$expand=fields($select=Title,Defunt,Agence,Urne,Gravure,Medaillon)&$top=999";
    while(u){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error("Dossiers "+r.status); var j=await r.json(); L=L.concat(j.value||[]); u=j["@odata.nextLink"]; }
