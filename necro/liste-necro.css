@@ -97,3 +97,16 @@ body.nl .sech.rsxT{margin-top:0!important}
 body.vueAvis #btnEdit,body.vueAvis #hlBox,body.vueAvis #score{display:none!important}
 @media(max-width:560px){.row.rsxJ{grid-template-columns:1fr;gap:0}}
 .tri td:first-child{width:28px}
+/* 29/12/2026 (l'agence : « la place et le calme ») : l'étape choisie dit déjà son nom, il n'est plus répété au-dessus des cases (il reste lu à voix haute) */
+body.nl .step>h2,body.nl .sech.seul{position:absolute!important;width:1px;height:1px;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.nl .step{position:relative}body.nl .sech.seul+label{margin-top:0}
+/* sur ordinateur : un bandeau fin avec ses boutons à droite, puis « Nécro + avis… », puis les étapes. Mêmes boutons, au même endroit quel que soit le choix. */
+@media screen and (min-width:1001px){
+  body.nl .nlTop{padding-top:18px}
+  .nlCol{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.nlCol>*{flex:1 0 100%;min-width:0}
+  .nlCol>.nlBtns{flex:none;margin:0 0 12px}.nlBtns #btnRead{order:-1} /* absent de l'avis seul : à gauche, il ne fait bouger ni « Nouveau défunt » ni « Registre » */
+  .nlCol>.nlCap:has(+#modes){display:none}
+  body.nl .nlCol>#modes{flex:1 0 100%;margin:0 0 12px}
+  body.nl #pTitle{flex:none}
+}
+@media screen and (max-width:1000px){body.nl .nlTop{padding-top:16px}}

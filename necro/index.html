@@ -545,7 +545,7 @@ const GROUPS=MODE==="mort"?PFMORT.GROUPES:[
  {id:"envoi",t:"Vérifier et envoyer",ico:"📨",ids:["envoi"]}];
 const STEPS=GROUPS.map(g=>{ const S=g.ids.map(i=>SUB.find(s=>s.id===i)).filter(Boolean); if(!S.length) return null; if(g.id==="envoi") return Object.assign(S[0],{id:"envoi"});
   return {id:g.id,t:g.t,ico:g.ico,subs:S,keys:[...new Set(S.flatMap(s=>s.keys))],ok:()=>S.every(s=>s.ok()),
-   html:()=>S.map(s=>`<section class="sec"><h3 class="sech${s.id==="reseaux"?" rsxT":""}">${s.ico} ${s.id==="avis"?"Aperçu et envoi de l'avis":s.t} ${MODE==="avis"?"":badge(POUR[s.id])}</h3>${s.html().replace(/ data-auto="1"/g,"")}</section>`).join("")}; }).filter(Boolean);
+   html:()=>S.map(s=>`<section class="sec"><h3 class="sech${s.id==="reseaux"?" rsxT":s.t===g.t?" seul":""}">${s.ico} ${s.id==="avis"?"Aperçu et envoi de l'avis":s.t} ${MODE==="avis"?"":badge(POUR[s.id])}</h3>${s.html().replace(/ data-auto="1"/g,"")}</section>`).join("")}; }).filter(Boolean);
 
 
 // ---------- avis de décès : rendu image ----------
