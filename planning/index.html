@@ -239,6 +239,23 @@ body{padding:12px 16px 10px}
   .seul{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;border-radius:13px;padding:0 16px;margin:0 0 9px;background:var(--f);color:var(--k);font-weight:700;font-size:16px}
 }
 
+/* 29/12/2026 : l'heure et le nom en gros ; le papier garde tout le détail (.dt), l'écran la ligne courte (.ct) */
+.ct{display:none}
+@media screen{
+  .sem .ct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:15px;white-space:nowrap}.sem .ct>span:first-child{overflow:hidden;text-overflow:ellipsis;max-width:100%}.sem .ct>span+span{flex:none;font-weight:600;color:var(--ink)}.sem .dt{display:none}
+  .sem .qv,.sem .mqB{font-size:15px}.sem .mqB:not(#pf){white-space:nowrap}
+}
+@media screen and (min-width:1001px){
+  .sem .m .hr{font-size:23px;letter-spacing:-.01em}.sem .m b{font-size:18.5px;letter-spacing:-.01em}.sem .m{gap:2px}
+  .ag.grand .sem .m .hr{font-size:26px}.ag.grand .sem .m b{font-size:21px}.ag.grand .sem :is(.ct,.qv,.mqB){font-size:16.5px}
+  .famT .m .hr{font-size:17px}.famT .nm a{font-size:18.5px}.famT .ps1 em{font-size:14.5px}
+}
+/* colonnes étroites (panneau ouvert, petit écran) : l'heure et sa coche restent entières */
+@media screen and (min-width:1001px){body:has(#panel:not([hidden])) .sem .m{padding:8px 9px}body:has(#panel:not([hidden])) .sem .m .hr{font-size:20px;gap:6px}body:has(#panel:not([hidden])) .sem .m .hr .ti{width:30px;height:30px}body:has(#panel:not([hidden])) .sem .m b{font-size:17.5px}body:has(#panel:not([hidden])) .sem .mqB:not(#pf){font-size:14px;padding:2px 8px}}
+@media screen and (min-width:1001px) and (max-width:1200px){.sem .m .hr{font-size:20px;gap:6px}.sem .m .hr .ti{width:30px;height:30px}.sem .m b{font-size:17px}}
+@media screen and (min-width:701px) and (max-width:1000px){.sem .mqB:not(#pf){font-size:13px;padding:2px 7px}}
+@media screen and (max-width:700px){.agL .m .hr:not(#pf){font-size:27px}.agL .m b{font-size:21px}.agL .m{font-size:16.5px}.agL .ps1 em,.agL .mqB{font-size:16.5px}}
+
 /* 29/12/2026 (maquette choisie par l'agence) : tout sur la mission, un seul gros bouton à la fois */
 .m .qv:not(#pf){color:#14612c!important;font-weight:700}.eqN{font:700 15px/1 inherit;font-family:inherit;border:0;background:#fff1e4;color:#8f3a08;border-radius:999px;padding:0 16px;min-height:44px;white-space:nowrap;cursor:pointer}.eqN[hidden]{display:none}@media print{.eqN{display:none!important}}.mqB.ft{background:#fff;border-color:#0071e3;color:#0058b0}button.mqB{font-family:inherit}
 #panel .eq{margin:14px 0 0}#panel .eq h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:21px;letter-spacing:-.01em}#panel .eq h3 button,#panel .nm button,#panel .pt2,#panel .aj2 button{border:0;background:none;color:#0071e3;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 2px;cursor:pointer}
@@ -681,10 +698,15 @@ function nomsDe(l){ const s=suiteDeCer(l), vus=new Set(); return [...quiEtape(l)
 const pastilles=l=>{ const Q=nomsDe(l); return Q.length?`<span class="ps1${l.statut==="Fait"?"":" prv"}">${Q.map(n=>`<em>${esc(n)}</em>`).join("")}</span>`:""; };
 /* le lieu ; le type en toutes lettres seulement si l'icône ne suffit pas */
 const lieuCarte=l=>{ const L=PFNOM.lieu(l.lieu).trim(); return ["Mise en bière","Cérémonie","Crémation","Inhumation","Inhumation d'urne"].includes(l.type)?L||l.type:l.type+(L?" · "+L:""); };
+/* 29/12/2026 (l'agence : lieux et porteurs « tout petits ») : vue Semaine à l'écran, l'heure et le nom en gros, puis une seule ligne courte : la ville,
+   et la 2e heure du jour s'il y en a une (👪 le recueil, 🪦 l'inhumation). Le lieu entier et l'heure des porteurs sont dans le panneau, au toucher, et sur le papier. */
+const villeDe=x=>{ const t=String(x||"").trim(), i=t.lastIndexOf(" · "); return (i>0?t.slice(i+3):t.replace(/^(chambre funéraire|crématorium|cimetière|église)( communale?)? (de |d'|du )(?=\p{Lu})/u,"")).trim(); };
+const courte=(l,s)=>{ const v=villeDe(l.lieu), h=s?(sansHeure(s)?"🪦":"🪦 "+hTxt(hDe(s.start))):!sansHeure(l)&&estCrem(l)&&avecRec(l)?"👪 "+sarFam(l):"";
+  return [["Mise en bière","Cérémonie","Crémation","Inhumation","Inhumation d'urne"].includes(l.type)?v||l.type:l.type+(v?" · "+v:""),h].filter(Boolean); };
 /* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt · o.type : la mission en toutes lettres (téléphone) */
 function carte(l,o){ o=o||{nom:1}; const s=suiteDeCer(l), h=sansHeure(l)?"Heure ?":hTxt(hDe(l.start)), sec=!sansHeure(l)&&AVANT(l)?"👷 Porteurs "+porH(l):!sansHeure(l)&&estCrem(l)?(avecRec(l)?"👪 Famille "+sarFam(l):"sans recueil"):"";
   const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConf(l)?" · à confirmer par la mairie":"");
-  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?PFNOM.lieu(l.lieu):lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
+  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b>${o.type?"":(([v,x])=>`<span class="ct"><span>${esc(v)}</span>${x?`<span>${x}</span>`:""}</span>`)(courte(l,s))}<span class="dt">${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?PFNOM.lieu(l.lieu):lieuCarte(l))}</span>`:""}${sec?`<span class="dt">${sec}</span>`:""}${s?`<span class="dt">puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
 /* vue Semaine : les prénoms, sur une ligne ; une mission faite reste légère */
 function quiVa(l){ const Q=l.statut==="Fait"?[]:nomsDe(l); return Q.length?`<span class="qv">✓ ${Q.map(esc).join(", ")}</span>`:""; }
 const majJ=d=>JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1), parH=(a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start);
