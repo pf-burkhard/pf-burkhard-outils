@@ -249,7 +249,9 @@ body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])
 .mqB.at{background:#ffe0bd;border-color:#e07b1a;color:#7a2e00}.m:has(.mqB.at):not(.sel){box-shadow:0 0 0 2.5px #e07b1a}.m .qv.nv:not(#pf){color:#3a3a3c!important;font-weight:600}@media screen{.m .qv.imp{display:none}}.eqN.atN{background:#ffe0bd;color:#7a2e00}
 #panel .att{background:#fff1e0;border-radius:18px;padding:14px 16px 8px;margin:12px 0 4px}#panel .att b{display:block;font-size:19px;line-height:1.25;color:#7a2e00}#panel .att p{margin:4px 0 0;font-size:16px;color:#3a3a3c}#panel .att .vo{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:2px 0;text-align:left;font:inherit;font-size:16px;line-height:1.35;color:#3a3a3c;cursor:pointer}#panel .att .vo i{margin-left:auto;font-style:normal;color:#7a2e00;font-size:20px}
 #panel .att .gros{margin-top:8px;min-height:56px!important;font-size:18px;white-space:normal}#panel .att .ok0,#panel .attV button{border:0;background:none;color:#5f5f66;font:inherit;font-size:15px;min-height:44px;cursor:pointer}#panel .att .ok0{display:block;margin:0 auto;padding:0 16px}#panel .attV{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:15px;color:#5f5f66}#panel .attV button{color:#0071e3;font-weight:600}
-#panel .attE{background:#fff1e0;color:#7a2e00;border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:16px;font-weight:600;line-height:1.35}#panel:has(.att .gros) .acfB button:first-of-type{background:#e3effd!important;color:#0058b0!important}button.mqB{font-family:inherit}
+#panel .attE{background:#fff1e0;color:#7a2e00;border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:16px;font-weight:600;line-height:1.35}#panel .sC{display:flex;align-items:flex-start;gap:12px}#panel .sC>div{flex:1;min-width:0}#panel .sC>button{flex:none;border:0;background:none;color:#0071e3;font:inherit;font-size:16px;font-weight:600;min-height:44px;margin:-10px 0;padding:0 2px;cursor:pointer}
+#panel .chQ{margin:10px 0 4px}#panel .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#panel .chQ label{display:block;font-size:14.5px;font-weight:600;color:#5f5f66}#panel .chQ input{display:block;width:100%;box-sizing:border-box;height:56px;margin-top:4px;border:1.5px solid #d2d2d7;border-radius:14px;padding:0 14px;font:inherit;font-size:21px;font-weight:700;color:#1d1d1f;background:#fff}#panel .chQ input::placeholder{color:#8e8e93;font-weight:600;opacity:1}#panel .chQ input:focus{outline:0;border-color:#0071e3;box-shadow:0 0 0 3px #0071e333}#panel .chQ .gros{margin-top:12px}#panel .chQ p{margin:10px 0 0;font-size:16px;line-height:1.35}#panel .chQ p:empty{display:none}#panel .chQ p.mt{color:#5f5f66}#panel .chQ p button{border:0;background:none;color:#0058b0;font:inherit;font-weight:700;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
+#panel:has(.att .gros,.chQ .gros) .acfB button:first-of-type{background:#e3effd!important;color:#0058b0!important}button.mqB{font-family:inherit}
 #panel .eq{margin:14px 0 0}#panel .eq h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:21px;letter-spacing:-.01em}#panel .eq h3 button,#panel .nm button,#panel .pt2,#panel .aj2 button{border:0;background:none;color:#0071e3;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 2px;cursor:pointer}
 #panel .ch{display:flex;flex-wrap:wrap;gap:8px}#panel .ch button{border:0;border-radius:14px;min-height:50px;padding:4px 18px;font-size:18px;font-weight:600;font-family:inherit;line-height:1.15;background:#f1f3f7;color:#1d1d1f;cursor:pointer}#panel .ch button.on{background:#dcebfd;color:#0058b0;box-shadow:inset 0 0 0 2px #0071e3}#panel .ch.cf button.on::before{content:"✓ "}#panel .ch button.pr{color:#5f5f66}#panel .ch small{display:block;font-size:12.5px;font-weight:600;color:#8f3a08}
 #panel .aj2{display:flex;gap:8px;margin-top:10px}#panel .aj2 input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:1px solid #d2d2d7;border-radius:14px;padding:0 14px;font:inherit;font-size:16px;background:#fff}
@@ -908,7 +910,7 @@ async function gesteAtt(l,k,b){ const a=alerteDe(l); geler();
   if(k==="attvoulu"){ b.disabled=true; try{ const q=await PFJOURNAL.noter({nom:l.title,etape:"CONSEIL",etat:"Info",dossierId:+(l.f&&l.f.DossierID)||0,libelle:"Planning : "+(a.k==="pris"?"porteurs déjà pris à cette heure":enMin(a.titre))+", c'est voulu",motif:"cs=planning:"+a.cle+";rep=fait"},{jeton:sc=>token(sc,true),direct:true}); if(!DEMO) (JOU=JOU||[]).unshift(q.f); }catch(e){ toast("⚠️ Pas enregistré : "+(e.message||e),true); } dessiner(); return; }
   const c=a.choix[+b.dataset.n]; if(!c) return; const x=parId(c.id); if(!x) return;
   if(c.ouvre==="mission"){ ouvrir(suiteDe(x)||x); return; } if(c.ouvre==="page"){ location.href=pageDe(x); return; }
-  if(c.ouvre==="eq"){ EQ[l.id]=equipe(l); TOUS=true; panneau(); return; } if(c.ouvre){ ouvrirRdv(x); return; }
+  if(c.ouvre==="eq"){ EQ[l.id]=equipe(l); TOUS=true; panneau(); return; } if(c.ouvre){ changer(x,l,c.ouvre); return; }
   b.disabled=true; if(c.qui) await autreEquipe(x,c.qui,l.id); else await deplacerA(x,c.quand,l.id); }
 /* une autre équipe : la même écriture que « Valider l'équipe » (la cérémonie et l'inhumation gardent la même) ; « Annuler » remet les noms d'avant */
 async function autreEquipe(l,Q,ou){ const av=[l,...soeurs(l)].map(x=>{ const sar=estSarre(x); return {id:x.id,champs:{[sar?"Accompagnant":"PorteursNoms"]:sar?x.acc:x.f?String(x.f.PorteursNoms||""):x.por.join(", ")},local:sar?{acc:x.acc}:{por:x.por.slice()},eq:equipe(x)}; });
@@ -923,20 +925,47 @@ async function deplacerA(l,quand,ou){ if(OCC.has(l.id)) return false; const avan
     if(r&&r.f&&r.f._id) await PFJOURNAL.changer(r.f._id,{Etat:"Annulé",Libelle:r.f.Libelle+" (annulé)"},{jeton:sc=>token(sc,true)}); if(x.start) W=lundi(x.start); }};
   if(l.id===SEL) W=lundi(quand); dessiner(); return true; }
 
+// ===================== Changer le jour ou l'heure là où on le lit (29/12/2026) =====================
+/* L'agence : « ça a été modifié à la main, on va pas imprimer inutilement », « quand on modifie l'un, que ça modifie l'autre ». Une heure corrigée au stylo sur la fiche se reporte
+   ici en deux touchers : « Changer », puis « Mettre 11 h ». Avant, il fallait passer par la page du défunt (5 touchers, 6 sur un téléphone). On tape « 11 » ou « 730 » ; une case
+   laissée vide ne change pas ; pour le jour, « 8 » = le 8 le plus proche. L'appli prévient pendant qu'on tape, et le dossier suit (deplacerA). */
+function changer(x,l,f){ CHG={id:x.id,sel:l.id,j:"",h:"",vu:0,deux:null,q:null}; panneau(); const i=$(f==="j"?"chJ":"chH"); if(i) i.focus(); }
+function jourLu(v,ref){ const t=v.replace(/[\/.\s]+$/,""); if(!/^\d{1,2}$/.test(t)) return window.PFMASK?PFMASK.lire(t):null; const b=ref||new Date(), a=jour0(new Date()); let r=null;
+  for(let k=-1;k<3;k++){ const d=new Date(b.getFullYear(),b.getMonth()+k,+t); if(d.getDate()===+t&&d>=a&&(!r||Math.abs(d-b)<Math.abs(r-b))) r=d; } return r; }
+const quandTxt=(q,av)=>[av&&memeJ(q,av)?"":JOURS[q.getDay()]+" "+(q.getDate()===1?"1er":q.getDate())+(av&&q.getMonth()===av.getMonth()?"":" "+MOIS[q.getMonth()]),q.getHours()||q.getMinutes()?hTxt(hDe(q)):""].filter(Boolean).join(" à ");
+/* ce qui est tapé : {q:la nouvelle date, t:ce que dit le bouton} */
+function chLu(){ const x=parId(CHG.id), av=x.start, j=CHG.j.trim(), h=CHG.h.trim(); if(!j&&!h) return {t:!av?"Tapez le jour":sansHeure(x)?"Tapez l'heure":"Tapez la nouvelle heure"};
+  const J=j?jourLu(j,av):av?jour0(av):null, H=h?heureSimple(h.replace(/:$/,"")):av&&!sansHeure(x)?hDe(av):null; if(!J) return {t:"Tapez le jour"}; if(h&&H==null) return {t:"Tapez l'heure"};
+  const q=new Date(J); if(H!=null) q.setHours(Math.floor(H),Math.round(H%1*60),0,0); return av&&+q===+av?{t:"C'est déjà cette heure"}:{q,t:"Mettre "+quandTxt(q,av)}; }
+/* pendant la frappe : le bouton dit ce qu'il fait, et l'appli dit ce qui gêne. L'inhumation à la suite avance avec sa cérémonie. */
+function majCh(){ if(!CHG||!$("chB")) return; const v=chLu(), b=$("chB"); b.textContent=v.t; b.disabled=!v.q; clearTimeout(majCh.t); majCh.t=setTimeout(()=>{ const a=$("chA"); if(!a||!CHG) return; const x=parId(CHG.id); if(!v.q||!x){ a.innerHTML=""; return; }
+  const s=x.start&&suiteDeCer(x), L=pres(v.q).map(m=>s&&m.id===s.id?{...m,quand:new Date(+s.start+(v.q-x.start))}:m), m=ATT.M.find(y=>y.id===x.id)||mis(x), r=PFATTENTION.essai(m,{quand:v.q},L,ATT.o), c=r&&r.choix.find(y=>y.quand&&y.id===x.id), E=r?[]:PFATTENTION.enMemeTemps({...m,quand:v.q},L);
+  a.className=r?"attE":"mt"; a.innerHTML=r?"⚠️ "+enH(r.titre+(r.k==="nuit"?"":" : "+enMin(r.dit)))+(c?` <button type="button" class="no-pf" data-a="chsug" data-ms="${+c.quand}">${enH(c.t)}</button>`:""):E.length?"En même temps : "+enH(E.slice(0,2).map(y=>typeMot(y.l).toLowerCase()+" de "+y.aff+" à "+hTxt(hDe(y.quand))).join(", ")+(E.length>2?" et "+(E.length-2)+" autre"+(E.length>3?"s":""):"")):""; },300); }
+function chgB(l){ if(!CHG||CHG.sel!==l.id) return ""; const x=parId(CHG.id); if(!x||x.statut==="Fait"||x.statut==="Annulé"){ CHG=null; return ""; } CHG.vu=1; const av=x.start;
+  if(CHG.deux) return `<div class="chQ no-pf" role="alert"><p><b>Changé entre-temps sur un autre poste</b></p><div class="cal"><button type="button" class="gros no-pf" data-a="chgarde">Garder ${enH(quandTxt(CHG.deux,CHG.q))}</button><button type="button" class="gros no-pf" data-a="chforce">Mettre ${enH(quandTxt(CHG.q,CHG.deux))}</button></div></div>`;
+  return `<div class="chQ no-pf"><div class="g2"><label>Jour<input id="chJ" class="no-garde" data-loin="1" value="${esc(CHG.j)}" placeholder="${av?JOURS[av.getDay()].slice(0,3)+". "+av.getDate():""}"></label><label>${estCrem(x)?"Heure de la flamme":x.type==="Cérémonie"?"Heure de la cérémonie":x!==l?"Heure de l'inhumation":"Heure"}<input id="chH" class="no-garde" value="${esc(CHG.h)}" placeholder="${av&&!sansHeure(x)?hTxt(hDe(av)):""}"></label></div><p id="chA" role="status"></p><button type="button" class="gros no-pf" id="chB" data-a="chok" disabled></button><button type="button" class="pt2 no-pf" data-a="chnon">Annuler</button></div>`; }
+/* « Mettre » : on relit d'abord la mission. Quelqu'un l'a changée entre-temps : les deux heures, et on choisit d'un toucher. */
+async function mettre(l,force){ const c=CHG, x=c&&parId(c.id), v=force?{q:c.q}:x&&chLu(); if(!x||!v||!v.q||c.oc) return; geler(); c.oc=1; c.q=v.q; if($("chB")) $("chB").disabled=true;
+  if(!force&&!DEMO){ try{ const f=(await gget(G+"Planning/items/"+x.id+"?$expand=fields($select=Quand,Statut)",await token(SC_READ,true))).fields||{}, s=f.Quand?new Date(f.Quand):null, mn=d=>d?Math.floor(+d/6e4):0; if(CHG!==c) return;
+    if(f.Statut==="Annulé"){ CHG=null; toast("Cette mission a été retirée entre-temps",true); recharger(false); return; }
+    if(mn(s)!==mn(x.start)){ x.start=s; if(x.f) x.f.Quand=f.Quand; if(s&&mn(s)!==mn(v.q)){ c.deux=s; c.oc=c.vu=0; dessiner(); return; } if(s){ CHG=null; dessiner(); return; } } }catch(e){} }   // pas de réseau : l'écriture le dira
+  CHG=null; if(!await deplacerA(x,v.q,l.id)&&SEL===l.id&&!CHG){ CHG={...c,vu:0,oc:0,deux:null}; panneau(); } }
+
 function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="Annulé");
   if(!l){ p.hidden=true; p.innerHTML=""; return; }
   if(document.activeElement&&document.activeElement.id==="ajN"&&document.activeElement.value&&panneau.id===l.id) return;   // on est en train d'écrire un nom : la relecture automatique ne l'efface pas
+  if(CHG&&CHG.vu&&CHG.sel===l.id&&panneau.id===l.id&&$("chH")) return;   // on tape une heure : rien ne l'efface
   panneau.id=l.id; const sar=estSarre(l), d=duree(l), fi=fiche(l), suite=LINES.find(x=>suiteDe(x)===l);
   const quand=l.start?JOURS[l.start.getDay()][0].toUpperCase()+JOURS[l.start.getDay()].slice(1)+" "+l.start.getDate()+" "+MOIS[l.start.getMonth()]+(sansHeure(l)?" · heure à préciser":estCrem(l)?"<br>"+famFla(l," · "):AVANT(l)?"<br>👷 Porteurs "+porH(l)+" · ⛪ Cérémonie "+hTxt(hDe(l.start))+" → "+hTxt(hDe(debut(l))+d):" · "+hTxt(hDe(l.start))+" → "+hTxt(hDe(l.start)+d)):"Date à fixer";
-  const AT=attB(l);
+  const CH=chgB(l), AT=CH?"":attB(l), chL=x=>x.statut==="Fait"?"":`<button type="button" class="no-pf" data-a="chgh" data-c="${x.id}" aria-label="Changer le jour ou l'heure : ${esc(x.type)}">Changer</button>`;
   const qui=sar?accs(l):l.por, telDe=n=>(PORTEURS.find(q=>norm(q.n)===norm(n))||{}).t||"";
   p.hidden=false;
   p.innerHTML=`<button class="x" data-a="x" title="Fermer">✕</button><span class="tg" style="background:${TAGBG[CLS(l)]}">${ICO(l)} ${esc(l.type)}</span>
-   <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(PFNOM.lieu(l.lieu))}${estCrem(l)?(t=>`<br>🚐 ${esc([[t.titre,t.dou].filter(Boolean).join(" "),t.manque?"":t.quand].filter(Boolean).join(" · "))}${t.manque&&l.statut!=="Fait"?` · <a class="lkH" href="${esc(lienInfo(l,"&etape=ensuite"))}">Noter l'heure de départ</a>`:""}`)(traj(l)):""}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
+   <h2>${esc(l.title)}</h2>${CH||`<div class="s sC"><div>${quand}<br>${esc(PFNOM.lieu(l.lieu))}${estCrem(l)?(t=>`<br>🚐 ${esc([[t.titre,t.dou].filter(Boolean).join(" "),t.manque?"":t.quand].filter(Boolean).join(" · "))}${t.manque&&l.statut!=="Fait"?` · <a class="lkH" href="${esc(lienInfo(l,"&etape=ensuite"))}">Noter l'heure de départ</a>`:""}`)(traj(l)):""}</div>${chL(l)}</div>${suite?`<div class="s sC"><div>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}</div>${chL(suite)}</div>`:""}`}
    ${RENDU&&RENDU.id===l.id?`<div class="nouv ann no-pf" role="status"><b>✓ ${esc(RENDU.t)}</b><button class="annul" data-a="rendre">↩︎ Annuler</button></div>`:NOUV===l.id?`<div class="nouv ann no-pf" role="status"><b>✓ Posé au planning</b><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`
      :FICHEV===l.id?`<div class="nouv" role="status"><b>La fiche de mission de ${esc(l.title)}</b><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a></div>`:""}
    ${[l,suite].filter(x=>x&&aConf(x)).map(x=>`<div class="acfB"><b>⏳ À confirmer par ${confQui(x)}</b><button data-a="conf" data-c="${x.id}">✓ Confirmé par ${confQui(x)}</button>${x===l?`<button data-a="rdvch">Changer l'heure</button>`:""}</div>`).join("")}
-   ${AT}${FICHEV===l.id||/gros/.test(AT)?`<div class="cal">${etapeP(l)}</div>`:etapeP(l)}
+   ${CH?"":AT}${FICHEV===l.id||/gros/.test(AT+CH)?`<div class="cal">${etapeP(l)}</div>`:etapeP(l)}
    ${estCrem(l)?`<div class="recB no-pf"><b>👪 Recueil de la famille ?</b><span>${["Oui","Non"].map(v=>`<button data-a="rec" data-v="${v}" class="${recL(l)===v?"on":""}">${v}</button>`).join("")}</span>${recL(l)?"":`<small>Pas encore dit : on compte avec recueil</small>`}</div>`:""}
    ${rappelB(l)}
    ${autres(l)}
@@ -948,6 +977,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    ${sar&&l.start&&traj(l).fiche==="sarre"?lienSar(l.start,"go sarP",n=>"🖨️ Les "+n+" de ce jour sur une feuille")+modSar(l.start,"go sarM"):""}
    <div class="tr no-pf"><a href="${esc(fi.url)}"><i aria-hidden="true">🖨️</i>Fiche</a><a href="${esc(pageDe(l))}"><i aria-hidden="true">👤</i>Sa page</a>${recapL(l)?`<a href="${esc(recapL(l))}"><i aria-hidden="true">💌</i>Récap</a>`:""}</div>
    ${(()=>{ const deja=DEJA!==l.id&&l.statut!=="Fait"&&nomsDe(l).length&&!EQ[l.id]&&!commence(l)&&l.start&&!sansHeure(l)&&memeJ(l.start,new Date())?`<button data-a="deja">Déjà fait</button>`:"", ret=l.source==="Info de dossier"?"":`<button class="dg" data-a="retirer">Retirer du planning</button>`; return deja||ret?`<div class="lk">${deja}${ret}</div>`:""; })()}`;
+  if($("chH")){ if(window.PFMASK){ PFMASK.date($("chJ"),v=>v); PFMASK.heure($("chH")); } $("chJ").oninput=e=>{ CHG.j=e.target.value; majCh(); }; $("chH").oninput=e=>{ CHG.h=e.target.value; majCh(); }; majCh(); }
 }
 
 /* 16/12/2026 (l'agence : « pas 20 mails différents ; savoir si on a déjà prévenu la famille, quelle info il leur manque ») :
@@ -1188,7 +1218,9 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
   if(k==="conf"){ const l=LINES.find(x=>String(x.id)===a.dataset.c); if(!l) return; const r=(l.rem||"").replace(ACF,"").replace(ACT,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
   if(/^att/.test(k)){ gesteAtt(l,k,a); return; }
   if(k==="rendre"){ const x=RENDU; if(!x) return; geler(); a.disabled=true; x.fn().then(()=>{ if(RENDU===x) RENDU=null; dessiner(); }).catch(e=>{ dessiner(); toast("⚠️ Pas annulé : "+(e.message||e),true); }); return; }
-  if(k==="rdvch"){ ouvrirRdv(l); return; }
+  if(k==="rdvch"){ changer(l,l); return; }
+  if(k==="chgh"){ const x=parId(a.dataset.c); if(x) changer(x,l); return; } if(k==="chnon"){ CHG=null; panneau(); return; } if(k==="chok"||k==="chforce"){ mettre(l,k==="chforce"); return; } if(k==="chgarde"){ geler(); CHG=null; dessiner(); return; }
+  if(k==="chsug"){ const q=new Date(+a.dataset.ms), x=parId(CHG.id); CHG.h=hTxt(hDe(q)); $("chH").value=CHG.h; if(!x.start||!memeJ(q,jourLu(CHG.j,x.start)||x.start)){ CHG.j=pad(q.getDate())+"/"+pad(q.getMonth()+1); $("chJ").value=CHG.j; } majCh(); return; }
   if(k==="rec"){ const r=PFRECAP.recRem(l.rem,a.dataset.v); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast(a.dataset.v==="Oui"?"👪 Recueil à "+sarFam(l):"Sans recueil : "+l.title); } }); return; }
   if(k==="tous"){ TOUS=true; panneau(); return; }
   if(k==="chg"){ EQ[l.id]=equipe(l); TOUS=true; panneau(); return; }
@@ -1234,7 +1266,7 @@ function feuilleSem(){ const J=semaineJours(), V=visibles(), f=J[J.length-1], m=
       sous:[sh?"":AVANT(l)?"Porteurs "+porH(l):estCrem(l)?(avecRec(l)?"Famille "+sarFam(l):"Sans recueil"):"", estCrem(l)?trajTxt(l).replace("🚐 ",""):"", s?"Puis inhumation"+(sansHeure(s)?"":" "+hTxt(hDe(s.start)))+(y.ville||y.lieu?" · "+(y.ville||y.lieu):""):""].filter(Boolean)}; })}))}; }
 $("print").onclick=()=>{ if(PRET) PFSEMAINE.imprimer(feuilleSem()); };
 $("envoi").onclick=()=>{ if(PRET) PFSEMAINE.envoyer(feuilleSem(),{boite:BOX,test:TEST,demo:DEMO,jeton:sc=>token(sc,true)}); };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&SEL!=null&&!$("pose").open){ SEL=null; dessiner(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&SEL!=null&&!$("pose").open){ if(CHG){ CHG=null; panneau(); return; } SEL=null; dessiner(); } });
 
 // ===================== Démarrage =====================
 if(TEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : seules les lignes « SUPPRIMER TEST » sont affichées, et ce qui est posé ici est marqué « SUPPRIMER TEST ».</div>`;
