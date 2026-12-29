@@ -167,7 +167,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<script src="../lib/defauts.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/correction.js"></script><script src="../lib/tenture.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/prestim-mail.js"></script><script src="../lib/feries.js"></script><script src="../lib/regles.js"></script><script src="../lib/creneau.js"></script><script src="../lib/attention.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/imprimer.js"></script><script src="../lib/bon-joint.js"></script><script src="../lib/feuille-semaine.js"></script><script src="../lib/navigation.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
+<script src="../lib/defauts.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/correction.js"></script><script src="../lib/tenture.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/prestim-mail.js"></script><script src="../lib/feries.js"></script><script src="../lib/regles.js"></script><script src="../lib/creneau.js"></script><script src="../lib/attention.js"></script><script src="../lib/etat-lecture.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/imprimer.js"></script><script src="../lib/bon-joint.js"></script><script src="../lib/feuille-semaine.js"></script><script src="../lib/navigation.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
 .agL{display:none}
 body.attente .top .nb,body.attente .vues,body.attente .vw{display:none!important}
 /* les deux vues, au centre de la barre du haut */
@@ -612,10 +612,12 @@ function demo(){ const L=lundi(new Date()), ouvre=d=>d.getDay()&&!PFFERIE.nom(d)
 function toast(t,err){ /* 21/12/2026 13 h 05 (l'agence) : une réussite = le grand écran de validation, le même partout */
   if(!err&&/^✅/.test(t)&&window.PFNAV){ const i=t.indexOf(" · "); PFNAV.fait(null,i>0?t.slice(i+3):"",null,i>0?t.slice(0,i):t,null,/^✅ Posé/.test(t)); return; }   // 29/12 : posée, il reste à choisir les personnes : on ne bouge pas
   const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2200); }
+/* 29/12/2026 : une panne se dit en mots simples (« Microsoft ne répond pas, réessayez »), jamais « 503 {"error"… » (lib/etat-lecture.js) */
+const enPanne=e=>window.PFLU?PFLU.dire(e):String(e&&e.message||e);
 async function ecrire(l,champs,local){ const avant={...l}; Object.assign(l,local); dessiner();
   if(DEMO) return true;
   try{ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"Planning/items/"+l.id+"/fields",t,champs); if(l.f) Object.assign(l.f,champs); agenda(l); return true; }
-  catch(e){ Object.assign(l,avant); dessiner(); toast("⚠️ Pas enregistré : "+(e.message||e),true); return false; } }
+  catch(e){ Object.assign(l,avant); dessiner(); toast("⚠️ Pas enregistré : "+enPanne(e),true); return false; } }
 /* 21/12/2026 15 h 49 (l'agence : « quand il y a une cérémonie et une inhumation, c'est les deux à la suite, donc on prend les mêmes porteurs ») :
    un porteur coché ou décoché sur la cérémonie l'est aussi sur l'inhumation (ou le convoi) du même défunt le même jour, et l'inverse.
    On peut toujours changer l'une des deux ensuite (la règle ne touche que la ligne sœur qui avait les mêmes porteurs, ou aucun). */
@@ -666,7 +668,7 @@ async function envoyerPrestim(l){ if(ENVOI||!l.start) return; const d=l.start, s
     else { const c=PFPRESTIM.contenu({jour:d,heure:R.base,noms:R.noms,remplace:R.etat==="change"}); if(!DEMO) await PFPRESTIM.envoyer(c,sc=>token(sc,true));
       const M=LINES.filter(x=>x.start&&memeJ(x.start,d)&&x.statut!=="Annulé"), avec=M.filter(x=>equipe(x).length);
       DIT=DIT.concat(PFPRESTIM.noter({jour:d,noms:R.noms,heure:R.base,titres:avec.map(x=>x.title)},{jeton:sc=>token(sc,true)})); } }   // réussi : la mission dit « ✓ PRESTIM prévenu », rien de plus
-  catch(e){ const m=String(e.message||e); dit="⚠️ "+(/Brouillons/.test(m)?m:"Rien n'est parti : "+m); err=true; }
+  catch(e){ const m=String(e.message||e); dit="⚠️ "+(/Brouillons/.test(m)?m:"Rien n'est parti : "+enPanne(e)); err=true; }
   finally{ ENVOI=false; } dessiner(); if(dit) toast(dit,err); }
 async function retirer(l){ if(await ecrire(l,{Statut:"Annulé"},{statut:"Annulé"})){ SEL=null; dessiner(); toast("Retiré du planning"); } }
 async function poser(o){ const nom=(TEST&&!/SUPPRIMER/i.test(o.nom)?"SUPPRIMER TEST "+o.nom:o.nom).trim();
@@ -872,7 +874,7 @@ function ficheB(m){ const l=feuilleDe(m), it=JOU&&itemDe(l); if(!it||!ficheSorti
 async function auStyloFait(m,b){ const l=feuilleDe(m), x=avecTrace(l,itemDe(l)); if(!x) return; geler(); b.disabled=true; let f=null;
   try{ f=(await PFJOURNAL.noter({nom:l.title,etape:"FM",etat:"Fait",dossierId:+(l.f&&l.f.DossierID)||0,libelle:"Fiche de mission corrigée au stylo",motif:x.mo,preuve:x.pv},{jeton:sc=>token(sc,true),direct:true})).f; (JOU=JOU||[]).unshift(f);
     RENDU={id:m.id,t:"Fiche corrigée au stylo",fn:async()=>{ await PFJOURNAL.changer(f._id,{Etat:"Annulé"},{jeton:sc=>token(sc,true)}); JOU=(JOU||[]).filter(y=>y!==f&&String(y._id)!==String(f._id)); }}; }
-  catch(e){ toast("⚠️ Pas noté : "+(e.message||e),true); } dessiner(); }
+  catch(e){ toast("⚠️ Pas noté : "+enPanne(e),true); } dessiner(); }
 /* l'équipe est notée : la mission suivante du jour sans équipe, puis le mail à PRESTIM, puis la fiche */
 function etapePrestim(l,apres){ if(!l.start) return ""; const j=isoJ(l.start), now=new Date(), fic=ficheB(l), R=prestimDu(l.start);
   const reste=apres?[]:visibles().filter(x=>x!==l&&x.start&&memeJ(x.start,l.start)&&x.statut==="Prévu"&&besoin(x)&&!nomsDe(x).length&&(sansHeure(x)||x.start>now)).sort((a,b)=>a.start-b.start);
@@ -920,9 +922,9 @@ function attB(l){ if(l.statut==="Fait"||EQ[l.id]&&equipe(l).length) return ""; c
   return `<div class="att no-pf" role="status"><b>⚠️ ${enH(a.titre)}</b>${a.autre&&parId(a.autre)?`<button type="button" class="vo no-pf" data-a="attvoir" data-c="${a.autre}">${enH(a.dit)} <i aria-hidden="true">›</i></button>`:`<p>${enH(a.dit)}</p>`}${a.choix.slice(0,2).map((c,i)=>`<button type="button" class="${i?"pt2":"gros"} no-pf" data-a="attfait" data-n="${i}">${enH(c.t)}</button>`).join("")}${a.voulu?`<button type="button" class="ok0 no-pf" data-a="attvoulu">C'est voulu</button>`:""}</div>`; }
 async function gesteAtt(l,k,b){ const a=alerteDe(l); geler();
   if(k==="attvoir"){ const x=parId(b.dataset.c); if(x) ouvrir(suiteDe(x)||x); return; }
-  if(k==="attplus"){ const x=ATT.V.find(v=>v.cle===b.dataset.c); if(!x) return; b.disabled=true; try{ await PFJOURNAL.changer(x.f._id,{Etat:"Annulé"},{jeton:sc=>token(sc,true)}); x.f.Etat="Annulé"; (JOU||[]).forEach(f=>{ if(f._id===x.f._id) f.Etat="Annulé"; }); }catch(e){ toast("⚠️ Pas annulé : "+(e.message||e),true); } dessiner(); return; }
+  if(k==="attplus"){ const x=ATT.V.find(v=>v.cle===b.dataset.c); if(!x) return; b.disabled=true; try{ await PFJOURNAL.changer(x.f._id,{Etat:"Annulé"},{jeton:sc=>token(sc,true)}); x.f.Etat="Annulé"; (JOU||[]).forEach(f=>{ if(f._id===x.f._id) f.Etat="Annulé"; }); }catch(e){ toast("⚠️ Pas annulé : "+enPanne(e),true); } dessiner(); return; }
   if(!a) return;
-  if(k==="attvoulu"){ b.disabled=true; try{ const q=await PFJOURNAL.noter({nom:l.title,etape:"CONSEIL",etat:"Info",dossierId:+(l.f&&l.f.DossierID)||0,libelle:"Planning : "+(a.k==="pris"?"porteurs déjà pris à cette heure":enMin(a.titre))+", c'est voulu",motif:"cs=planning:"+a.cle+";rep=fait"},{jeton:sc=>token(sc,true),direct:true}); if(!DEMO) (JOU=JOU||[]).unshift(q.f); }catch(e){ toast("⚠️ Pas enregistré : "+(e.message||e),true); } dessiner(); return; }
+  if(k==="attvoulu"){ b.disabled=true; try{ const q=await PFJOURNAL.noter({nom:l.title,etape:"CONSEIL",etat:"Info",dossierId:+(l.f&&l.f.DossierID)||0,libelle:"Planning : "+(a.k==="pris"?"porteurs déjà pris à cette heure":enMin(a.titre))+", c'est voulu",motif:"cs=planning:"+a.cle+";rep=fait"},{jeton:sc=>token(sc,true),direct:true}); if(!DEMO) (JOU=JOU||[]).unshift(q.f); }catch(e){ toast("⚠️ Pas enregistré : "+enPanne(e),true); } dessiner(); return; }
   const c=a.choix[+b.dataset.n]; if(!c) return; const x=parId(c.id); if(!x) return;
   if(c.ouvre==="mission"){ ouvrir(suiteDe(x)||x); return; } if(c.ouvre==="page"){ location.href=pageDe(x); return; }
   if(c.ouvre==="eq"){ EQ[l.id]=equipe(l); TOUS=true; panneau(); return; } if(c.ouvre){ changer(x,l,c.ouvre); return; }
@@ -1182,7 +1184,7 @@ $("rdv").addEventListener("click",async e=>{ if(!MI||RDV&&$("rN")) return; const
       await poser({nom:MI.nom,type:k==="sta"||k==="sar"?"Crémation":k==="inh"?"Inhumation":MI.ur,quand,lieu,agence:ag,rem:k==="sta"||k==="sar"?PFRECAP.recRem("",V.rec):""}); }
     const url="../missions/"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#defunt="+encodeURIComponent(MI.nom.replace(/^SUPPRIMER TEST\s+/i,""))+"&fiche="+fi.join(",");
     MI=null; $("rdv").close(); window.__ficheURL=url; if(!DEMO) location.href=url; else toast("Exemple : les fiches s'ouvriraient ("+fi.join(", ")+")"); }
-  catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
+  catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+enPanne(x),true); } });
 
 $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R||!$("rN")) return; const j=e.target.closest("[data-j]"), h=e.target.closest("[data-h]"), pp=e.target.closest("[data-pap]"), n=e.target.closest("#rS [data-nom]"), a=e.target.closest("[data-a]");
   if(n){ $("rN").value=n.dataset.nom; $("rS").innerHTML=""; majRdv(); return; }
@@ -1199,7 +1201,7 @@ $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R||!$("rN")) retur
     if(sar&&!R.rec){ a.disabled=false; toast("Recueil de la famille : oui ou non ?",true); return; }
     let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(x){}
     await poser({nom:$("rN").value.trim(),type:sar?"Crémation":R.ty||"Inhumation",quand,lieu,agence:ag,rem:sar?PFRECAP.recRem("",R.rec):[ACF,R.pap?"Papiers : "+R.pap:""].filter(Boolean).join(" · ")}); $("rdv").close(); }
-  catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
+  catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+enPanne(x),true); } });
 
 // ===================== Gestes =====================
 $("prev").onclick=()=>{ if(VUE==="cre") CRP=true; else W=addJ(W,-7); dessiner(); }; $("next").onclick=()=>{ if(VUE==="cre") CRP=false; else W=addJ(W,7); dessiner(); }; $("today").onclick=()=>{ CRP=false; if(VUE!=="cre") W=lundi(new Date()); dessiner(); };
@@ -1233,7 +1235,7 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
   if(k==="conf"){ const l=LINES.find(x=>String(x.id)===a.dataset.c); if(!l) return; const r=(l.rem||"").replace(ACF,"").replace(ACT,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
   if(/^att/.test(k)){ gesteAtt(l,k,a); return; }
   if(k==="stylo"){ auStyloFait(l,a); return; }
-  if(k==="rendre"){ const x=RENDU; if(!x) return; geler(); a.disabled=true; x.fn().then(()=>{ if(RENDU===x) RENDU=null; dessiner(); }).catch(e=>{ dessiner(); toast("⚠️ Pas annulé : "+(e.message||e),true); }); return; }
+  if(k==="rendre"){ const x=RENDU; if(!x) return; geler(); a.disabled=true; x.fn().then(()=>{ if(RENDU===x) RENDU=null; dessiner(); }).catch(e=>{ dessiner(); toast("⚠️ Pas annulé : "+enPanne(e),true); }); return; }
   if(k==="rdvch"){ changer(l,l); return; }
   if(k==="chgh"){ const x=parId(a.dataset.c); if(x) changer(x,l); return; } if(k==="chnon"){ CHG=null; panneau(); return; } if(k==="chok"||k==="chforce"){ mettre(l,k==="chforce"); return; } if(k==="chgarde"){ geler(); CHG=null; dessiner(); return; }
   if(k==="chsug"){ const q=new Date(+a.dataset.ms), x=parId(CHG.id); CHG.h=hTxt(hDe(q)); $("chH").value=CHG.h; if(!x.start||!memeJ(q,jourLu(CHG.j,x.start)||x.start)){ CHG.j=pad(q.getDate())+"/"+pad(q.getMonth()+1); $("chJ").value=CHG.j; } majCh(); return; }
@@ -1271,7 +1273,7 @@ $("pose").addEventListener("click",async e=>{ const ag=e.target.closest("[data-a
   if(T.type==="Crémation"&&!POSE.rec){ toast("Recueil de la famille : oui ou non ?",true); return; }
   const quand=new Date(POSE.jour); quand.setHours(Math.floor(h),Math.round((h%1)*60),0,0); a.disabled=true;
   const rem0=[T.rem||"",cim?"Papiers : "+POSE.pap:""].filter(Boolean).join(" · "), rem=T.type==="Crémation"?PFRECAP.recRem(rem0,POSE.rec):rem0;
-  try{ await poser({nom,type:T.type,rem,quand,lieu,agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+(x.message||x),true); } });
+  try{ await poser({nom,type:T.type,rem,quand,lieu,agence:POSE.agence}); $("pose").close(); }catch(x){ a.disabled=false; toast("⚠️ Pas enregistré : "+enPanne(x),true); } });
 $("pose").addEventListener("input",e=>{ if(e.target.id==="poH") majDispo(); });
 /* 29/12/2026 (l'agence, photos à l'appui) : la semaine s'imprime et s'envoie pareille que l'écran (lib/feuille-semaine.js) : l'heure, la mission en toutes lettres, le nom, le lieu.
    Remplace le tableau de fiche-mission.html, où tout se suivait. Une mission faite reste sur la feuille avec son ✓. Plus aucun nom dans l'adresse de la page. */
@@ -1303,7 +1305,7 @@ function versDossier(){   // 1re arrivée avec #defunt= : la semaine de sa proch
   if(H.get("nouvelle")) setTimeout(()=>ouvrirMission(DEF),0);   // 20/12 (l'agence) : depuis le dossier, le même menu que « Nouvelle mission »
   else if(!c) $("dosB").innerHTML=`<div class="dosB">📅 Rien au planning pour ${esc(DEF)} pour l'instant. Ses dates arrivent ici toutes seules dès que l'<a href="../info-dossier/#defunt=${encodeURIComponent(DEF)}">Info de dossier</a> est envoyée.</div>`; }
 async function recharger(interactive){ try{ await charger(interactive); versDossier(); document.body.classList.remove("attente"); dessiner(); agendaRattraper(); }
-  catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+(e.message||e)); else toast("⚠️ Pas rechargé : "+(e.message||e),true); } }
+  catch(e){ if(!PRET) connexion(/pas connecté|interaction|login/i.test(String(e.message||e))?"":/cancel/i.test(String(e.errorCode||"")+String(e.message||e))?"Connexion annulée. Clique sur le bouton pour recommencer.":"Connexion impossible pour l'instant : "+enPanne(e)); else toast("⚠️ Pas rechargé : "+enPanne(e),true); } }
 /* 21/12 23 h 06 (règles de retour) : on revient à la même semaine, même filtre, même mission ouverte */
 window.PFLIEU={etat:()=>({w:+W,f:F,sel:SEL,v:VUE,j:JT,p:CRP?1:0}), suite:suiteFiches,
   poser:x=>{ DEFVU=true; W=lundi(new Date(x.w)); F=x.f||""; SEL=x.sel||null; if(!FILTRES.some(y=>y[0]===F)) F=""; VUE=/^(fam|cre)$/.test(x.v)?x.v:"sem"; CRP=!!x.p; JT=x.j||0; dessiner.w=+W; dessiner.s=SEL; $("dosB").innerHTML=""; if(PRET) dessiner(); }};
