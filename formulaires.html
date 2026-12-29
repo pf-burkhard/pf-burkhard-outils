@@ -124,9 +124,9 @@ body.aFiche #fiche{max-height:calc(100vh - 210px);overflow:auto;position:sticky;
 <section>
 <div id="msg"></div>
 <div id="info" hidden></div>
-<div id="fiche" hidden></div>
+<div id="fiche" class="no-garde" hidden></div>
 <div data-signe="court" id="sgn" hidden></div>
-<div id="vwrap"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty"><span><span class="doigt"></span> Choisissez le bon à remplir.</span></div></div>
+<div id="vwrap" class="no-garde"><div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div><div id="empty"><span><span class="doigt"></span> Choisissez le bon à remplir.</span></div></div>
 </section></main>
 <script type="module">
 const FORMS=[
@@ -159,12 +159,12 @@ async function libs(){if(pdfjs)return;pdfjs=await import("./lib/pdfjs/pdf.min.mj
 /* RGPD 09/12 : les adresses de particuliers ne sont plus dans le dépôt public : elles sont lues dans le OneDrive contact@ */
 const CFGPATH="1 - OBSÈQUES/Outils – destinataires (ne pas toucher).json";let DEST=null;
 async function dest(f){if(f.to!=="cfg")return f.to;if(!DEST){try{const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+CFGPATH.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+await token()}});DEST=r.ok?await r.json():null}catch(_){DEST=null}}return (DEST&&DEST[f.id])||""}
-const showTo=f=>{$("info").innerHTML=(PFBG.test?`<span><span class="k">À :</span> <b>🧪 ${PFBG.test}</b> (mode test : rien ne part chez ${f.dest})</span>`:`<span><span class="k">À :</span> <b>${f.dest}</b> · ${f.to==="cfg"?(f.toR||"adresse chargée après connexion"):f.to}</span>`)+`<span><span class="k">Depuis :</span> contact@pf-burkhard.fr</span><span class="k">PDF joint automatiquement</span>`};
+const showTo=f=>{$("info").innerHTML=(PFBG.test?`<span><span class="k">À :</span> <b>🧪 ${PFBG.test}</b> (mode test : rien ne part chez ${f.dest})</span>`:`<span><span class="k">À :</span> <b>${f.dest}</b> · ${f.to==="cfg"?(f.toR||"adresse chargée après connexion"):f.to}</span>`)+`<span><span class="k">Depuis :</span> contact@pf-burkhard.fr</span>`};
 async function token(){const a=PFBG.acc();if(!a)throw new Error("login");return (await PFBG.tok(["Files.ReadWrite"],a)).accessToken}
 function who(){const a=PFBG.ready&&PFBG.acc();$("who").textContent="";$("bLogin").hidden=true;$("cnx").hidden=!!a;$("cnx").style.display=a?"none":"flex";$("bPrint").hidden=!a;$("bSend").hidden=!a;return a}
 $("bCnx").onclick=()=>$("bLogin").onclick();
 $("bLogin").onclick=()=>PFBG.login(t=>{say(t.replace(/Recliquez.*$/,"Choisissez votre bon."));who();if(cur)open(cur.id)});
-async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===id));
+async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;if(window.PFFICHE)PFFICHE.garder().catch(e=>console.warn("bon non enregistré",e));cur=f;document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.f===id));
  if(matchMedia("(max-width:900px)").matches){const sec=$("vwrap").parentNode,hd=document.querySelector("header");scrollTo({top:sec.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8,behavior:"smooth"})}   // au téléphone la liste est au-dessus : on descend jusqu'au bon
  $("bSend").disabled=true;$("bPrint").disabled=true;$("bSend").textContent="📨 Envoyer à "+f.short;
  $("info").hidden=$("sgn").hidden=false;showTo(f);
@@ -180,7 +180,7 @@ async function open(id){const f=FORMS.find(x=>x.id===id);if(!f)return;cur=f;docu
   if(window.PFFICHE&&PFFICHE.connu(f.id)){document.body.classList.add("aFiche");$("fiche").hidden=false}else{document.body.classList.remove("aFiche");$("fiche").hidden=true}
   if(window.PFFICHE)PFFICHE.monter({f,doc,fobj,PRE});
   viewer.setDocument(doc);$("empty").style.display="none";$("bSend").disabled=false;$("bPrint").disabled=false;
-  say(PFFICHE&&PFFICHE.connu(f.id)?"✏️ Répondez dans la fiche : tout se reporte tout seul sur le bon. Le bouton « Envoyer » vous attend à la fin.":"✏️ Remplissez le bon directement sur le document, puis « Envoyer à "+f.short+" » ou « Imprimer », en haut.")}
+  if(!(window.PFFICHE&&PFFICHE.connu(f.id)))say("✏️ Remplissez le bon directement sur le document, puis « Envoyer à "+f.short+" » ou « Imprimer », en haut.")}
  catch(x){console.warn(x);$("empty").textContent="⚠️ Le bon n'a pas pu s'ouvrir.";say(x.message==="login"?"🔑 Touchez « Se connecter » (cadre bleu en haut).":"⚠️ Le bon n'a pas pu s'ouvrir depuis le OneDrive ("+x.message+"). Rien n'est parti.",true)}}
 function val(names){const out=[];for(const n of names)for(const o of (fobj[n]||[])){if(!o.id)continue;const v=doc.annotationStorage.getValue(o.id,{value:o.value}).value;if(v&&String(v).trim()){out.push(String(v).trim());break}}return out.join(" ")}
 function goField(names){for(const n of names)for(const o of (fobj[n]||[])){const el=document.querySelector(`[data-element-id="${o.id}"] input,[data-element-id="${o.id}"] textarea`)||document.querySelector(`#pdfjs_internal_id_${o.id}`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>{el.classList.remove("flash");el.focus()},400);return}}}
@@ -200,7 +200,7 @@ $("bSend").onclick=async()=>{const f=cur;if(!f||!doc)return;if(f.to==="cfg"&&!f.
   catch(_){say("Envoi annulé : rien n'est parti.");$("bSend").disabled=false;return}
   say("⏳ Envoi en cours…");const g=await PFBG.sendNow(q);
   let ar="";if(f.arch)try{await PFBG.save(PFBG.arch(f.arch,f.short+" – "+f.type.split(" / ")[0],n,"pdf"),blob);ar=" · 📁 copie rangée dans le dossier du défunt (OneDrive)"}catch(x){console.warn(x)}
-  if(g.sent){ say((PFBG.test?"🧪 TEST : mail parti chez "+PFBG.test:"✅ Parti chez "+f.dest)+" avec le PDF joint"+ar+"."); if(window.PFGESTES&&f.g==="Marbrerie")PFGESTES.apresBon("bon "+f.short+" envoyé"); }
+  if(g.sent){ await PFFICHE.parti(); say((PFBG.test?"🧪 TEST : mail parti chez "+PFBG.test:"✅ Parti chez "+f.dest)+" avec le PDF joint"+ar+"."); if(window.PFGESTES&&f.g==="Marbrerie")PFGESTES.apresBon("bon "+f.short+" envoyé"); }
   else say("📝 Envoi direct impossible : le brouillon est dans Outlook (contact@ › Brouillons), PDF déjà joint. Envoyez-le depuis Outlook.",true)}
  catch(x){console.warn(x);say("⚠️ "+(x.message==="pas connecté"?"Connectez-vous à contact@ (bouton jaune).":"Le mail n'a pas pu partir ("+String(x.message).replace(/\s*\{[\s\S]*$/,"")+")")+" : rien n'est parti.",true)}
  finally{$("bSend").disabled=false}};
@@ -210,12 +210,12 @@ async function avecTirets(){const st=doc.annotationStorage,ch=[];for(const n in 
  ch.forEach(c=>st.setValue(c[0],{value:c[2],formattedValue:c[2]}));try{return await doc.saveDocument()}finally{ch.forEach(c=>{if(st.getValue(c[0],{value:""}).value===c[2])st.setValue(c[0],{value:c[1],formattedValue:c[3]})})}}
 $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom),pre=val(f.prenom),n=f.prenom.length?[nom.toUpperCase(),cap(pre)].filter(Boolean).join(" "):nom;
  const ti=f.short+" – "+f.type.split(" / ")[0]+(n?" – "+n:""),w=PFPRINT.ouvrir(ti);$("bPrint").disabled=true;
- try{const bytes=await avecTirets();if(!PFPRINT.pdf(w,bytes,ti))throw new Error("fenêtre bloquée");/* 16/12 : impression = une ligne « Info » au Journal (l'envoi, lui, est noté par le flux « Suivi des envois » grâce à l'objet normé) */try{if(window.PFJOURNAL&&n)PFJOURNAL.noter({nom:n,etape:"INFO",libelle:(f.g==="Crématoriums"?"Bon crématorium ":f.g==="Marbrerie"?"Bon marbrerie ":"Bon chambre funéraire ")+f.short+" imprimé",etat:"Info"},{app:PFBG.app,unique:10})}catch(x){console.warn("journal",x)}say("🖨️ Le bon s'ouvre dans un nouvel onglet, prêt à imprimer. Si l'impression ne démarre pas : cliquez « 🖨️ Imprimer » en haut de cet onglet.")}
+ try{const bytes=await avecTirets();if(!PFPRINT.pdf(w,bytes,ti))throw new Error("fenêtre bloquée");/* 16/12 : impression = une ligne « Info » au Journal (l'envoi, lui, est noté par le flux « Suivi des envois » grâce à l'objet normé) */try{if(window.PFJOURNAL&&n)PFJOURNAL.noter({nom:n,etape:"INFO",libelle:(f.g==="Crématoriums"?"Bon crématorium ":f.g==="Marbrerie"?"Bon marbrerie ":"Bon chambre funéraire ")+f.short+" imprimé",etat:"Info"},{app:PFBG.app,unique:10})}catch(x){console.warn("journal",x)}PFFICHE.parti();say("🖨️ Le bon s'ouvre dans un nouvel onglet, prêt à imprimer. Si l'impression ne démarre pas : cliquez « 🖨️ Imprimer » en haut de cet onglet.")}
  catch(x){console.warn("impression",x);PFPRINT.fermer(w);say("⚠️ L'impression n'a pas pu démarrer ("+x.message+"). Autorisez les fenêtres pour cette page, puis recliquez.",true)}
  finally{$("bPrint").disabled=false}};
 // 15/12 : barre « Défunt » : tapez le nom, la liste propose tous les dossiers de l'appli ; sinon le nom tapé est pris tel quel
 (function(){const bar=document.createElement("div");bar.className="dosbar";bar.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e5e5ea;padding:10px 28px";
- bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div><p style="font-size:13px;color:#86868b;margin:6px 0 0 16px">Choisi dans la liste : nom et prénom se mettent dans le bon. Pas dans la liste ? Tapez-le, il est pris tel quel.</p>';
+ bar.innerHTML='<b>Défunt</b><div class="dosIn"><input id="dosQ" list="dosL" autocomplete="off" placeholder="Tapez le nom du défunt (ex. Dupont) : tout se remplit tout seul"><datalist id="dosL"></datalist><small id="dosN" style="color:#6e6e73;font-weight:600"></small></div>';
  const h=document.querySelector("header");h.parentNode.insertBefore(bar,h.nextSibling);
  if(PRE.nom||PRE.prenom)$("dosQ").value=[PRE.prenom,(PRE.nom||"").toUpperCase()].filter(Boolean).join(" ");
  let L=[];const lab=x=>(x.nom||"").toUpperCase()+" "+(x.prenom||"")+(x.dd?" · † "+x.dd.split("-").reverse().join("/"):"");
@@ -227,13 +227,19 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
   else{const p=v.split(/\s+/).filter(Boolean),up=p.filter(w=>w.length>1&&w===w.toUpperCase()&&/\p{L}/u.test(w));PRE.nom=up.join(" ")||p.slice(-1).join(" ");PRE.prenom=p.filter(w=>!up.includes(w)&&w!==PRE.nom).join(" ");$("dosN").textContent=v?"✏️ nom pris tel quel":""}
   if(cur)open(cur.id)});
  (async()=>{for(let i=0;i<40&&!(PFBG.ready&&PFBG.acc());i++)await new Promise(r=>setTimeout(r,250));if(PFBG.acc())load()})();})();
+// la barre du bas suit le bon : ouvert, prêt, en cours d'envoi (29/12 : elle ne voyait rien, « Envoyer » était bleu avant même de choisir un bon)
+new MutationObserver(()=>document.dispatchEvent(new Event("pfnav-maj"))).observe($("bSend"),{attributes:true,attributeFilter:["disabled","hidden"]});
 // démarrage
-(async()=>{for(let i=0;i<40&&!PFBG.ready;i++)await new Promise(r=>setTimeout(r,150));who();const f=PRE.f&&FORMS.find(x=>x.id===PRE.f);if(f)open(f.id)})();
+(async()=>{for(let i=0;i<40&&!PFBG.ready;i++)await new Promise(r=>setTimeout(r,150));who();const f=PRE.f&&FORMS.find(x=>x.id===PRE.f);if(f)open(f.id);
+ /* 29/12/2026 (avis réglementation) : une fois par jour et par poste, les saisies trop vieilles s'effacent ; un bon jamais parti est signalé (lib/fiche-bon.js) */
+ try{const j=new Date().toDateString();if(PFBG.acc()&&localStorage.getItem("pfb-bons-menage")!==j){const L=await PFFICHE.menage();localStorage.setItem("pfb-bons-menage",L.length?"":j);
+  if(L.length&&!cur){const p=document.createElement("div");p.id="jamais";L.slice(0,3).forEach(x=>{const a=document.createElement("a");a.className="tile";a.style.cssText="text-decoration:none;color:inherit";a.href="formulaires.html"+location.search+"#defunt="+encodeURIComponent(x.nom);a.innerHTML='<span class="e">⚠️</span><span><b></b><small>Bon jamais envoyé : à envoyer ou à effacer</small></span>';a.querySelector("b").textContent=x.nom;a.onclick=()=>setTimeout(()=>location.reload(),0);p.append(a)});$("list").prepend(p)}}}catch(x){console.warn("ménage des bons",x)}})();
 </script>
 <script src="lib/navigation.js"></script><script src="lib/bon-joint.js"></script>
 <script>/* 20/12 22 h 51 (règle de navigation unique) : Annuler · Enregistrer · Envoyer en bas, « C'est fait » puis la page du défunt.
    Le bon (PDF) se remplit dans la page ; « Envoyer » est le même envoi qu'avant (📨 Envoyer à …). */
-PFNAV.page({page:"crema",titre:"Bon crématorium",lien:"formulaires.html",sansPartage:true,zone:"main",
-  envoyer:{texte:"Envoyer le bon",court:"Envoyer",bouton:"bSend",manque:()=>{ const b=$("bSend"); return !doc?["choisir le bon"]:(b.hidden?["la connexion à contact@"]:b.disabled?["attendre la fin de l'envoi"]:[]); }}});
+PFNAV.page({page:"crema",titre:"Bon crématorium",lien:"formulaires.html",sansPartage:true,zone:"main",vide:()=>!document.querySelector(".tile.on"),
+  enregistrer:async()=>{try{await PFFICHE.garder()}catch(e){console.warn("bon",e);throw new Error("Pas enregistré, Microsoft ne répond pas : réessayez")}return true},annuler:()=>PFFICHE.oublier(),   // 29/12/2026 : le bon est vraiment gardé (lib/fiche-bon.js)
+  envoyer:{texte:"Envoyer le bon",court:"Envoyer",bouton:"bSend",manque:()=>{ const b=document.getElementById("bSend"); return b.hidden?["la connexion à contact@"]:b.disabled?["un instant, le bon s'ouvre"]:[]; },montrer:()=>{ const c=document.getElementById("cnx"); if(c&&!c.hidden) c.scrollIntoView({behavior:"smooth",block:"center"}); }}});
 </script>
 </body></html>
