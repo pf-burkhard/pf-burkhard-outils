@@ -16,8 +16,9 @@
      ?test=prenom@pf-burkhard.fr : le mail ne part qu'à cette adresse, objet « TEST – … » (ignoré par le flux).
      ?demo : exemples inventés, rien ne part. Aucun fond sombre. La page n'écrit nulle part : elle envoie un mail, c'est tout. -->
 <script src="lib/dossiers-appli.js"></script>
-<script src="lib/cimetieres.js"></script><script src="lib/gestes.js"></script>
+<script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/gestes.js"></script>
 <script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) -->
+<script src="lib/feries.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/avant-meb.js"></script><script src="lib/mairie-ouverte.js"></script><!-- 29/12/2026 : le dernier moment pour demander à la mairie -->
 <script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script><script src="lib/scan-lecture.js"></script><!-- 22/12 : le scan est lu dans l'appareil (nom, papiers) -->
 <style>
 *{box-sizing:border-box}
@@ -67,6 +68,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #mFiche{background:#f5f5f7;border-radius:14px;padding:12px 14px;margin-top:10px}
 #mFiche b{font-size:18px}#mFiche .ad{display:block;color:#0071e3;font-weight:600;overflow-wrap:anywhere}
 #mFiche small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
+#mOuv{border-left:4px solid #ff9500;background:#fff8ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#1d1d1f}#mOuv div+div{margin-top:12px}#mOuv b{display:block;font-size:18px}#mOuv span{display:block;font-size:15.5px;margin-top:2px}#mOuv small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
 #mFiche .bas{display:block;background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14.5px}
 .dem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dem button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:16px;padding:14px;min-height:74px;color:#1d1d1f}
@@ -217,6 +219,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
 <section class="card" id="fin">
   <!-- 22/12/2026 (l'agence, maquette validée) : le mail se lit et se corrige ici, plus de fenêtre d'aperçu à ouvrir en plus -->
   <h2><i id="n5">5</i>Le mail</h2>
+  <div id="mOuv" role="status" hidden></div>
   <div class="mlE" id="mlE"></div>
   <input type="text" id="apS" class="no-garde" aria-label="Objet du mail">
   <textarea id="apB" class="no-garde" aria-label="Texte du mail" placeholder="Choisissez le défunt et la demande : le mail s'écrit tout seul."></textarea>
@@ -485,7 +488,13 @@ function manques(){ const m=[];
   else{ for(const c of R.champs) if(DUR[c.k]&&c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
     /* 15/12 (l'agence) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
-function maj(){ // boutons Madame / Monsieur
+/* 29/12/2026 : la bonne mairie, et son dernier moment avant la mise en bière, la crémation ou l'inhumation, dits avant l'envoi (lib/mairie-ouverte.js). Rien ne bloque. */
+function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let V2=[];
+  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; V2=[V2.find(a),V2.find(x=>!a(x))].filter(Boolean); }   /* la bonne mairie, puis son heure */
+  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"?"❓":x.k==="autre"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
+    return '<div><b>'+ic+" "+esc(p.titre)+'</b><span>'+esc(p.suite)+(p.ferme&&M.tel?" "+esc(M.tel):"")+'</span>'+(x.k==="lieu"?'<span><a href="info-dossier/'+q+'#defunt='+encodeURIComponent([cap(D.prenom),D.nom.toUpperCase()].join(" "))+'&etape=repos">Noter le lieu ›</a></span>':"")+(p.note?'<small>'+esc(p.note)+'</small>':"")+'</div>'; }).join("");
+  b.hidden=!h; if(b.innerHTML!==h) b.innerHTML=h; }
+function maj(){ porteMairie(); // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
   // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
   const ban=$("pfdBan"), n=[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "); const montre=!!(D.nom&&D.prenom);
@@ -763,10 +772,10 @@ async function rangerScansJoints(files,typeDem){ const L=files.filter(f=>f._scan
 
 // ===================== Chargement : Annuaire et défunts déjà rentrés =====================
 async function lireAnnuaire(interactive){
-  if(DEMO){ MAIRIES=[["Exempleville","etat.civil@exempleville.example","🔒 Scellés : par la mairie"],["Modèle-sur-Sarre","mairie@modele-sur-sarre.example",""],["Essai-lès-Forbach","",""]].map(x=>({titre:"Mairie de "+x[0],commune:x[0],mail:x[1],bon:x[2],fi:"Exemple inventé",tel:""})); MARBRIERS=["Marbrerie Exemple"]; return; }
-  const t=await token(["Sites.Read.All"],interactive); let u=LISTES+"Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Mail,Telephone,BonASavoir,Fiabilite)&$top=999", L=[], mb=[];
+  if(DEMO){ MAIRIES=[["Exempleville","etat.civil@exempleville.example","🔒 Scellés : par la mairie"],["Modèle-sur-Sarre","mairie@modele-sur-sarre.example",""],["Essai-lès-Forbach","",""]].map(x=>({titre:"Mairie de "+x[0],commune:x[0],mail:x[1],bon:x[2],fi:"Exemple inventé",tel:"",h:PFOUVRE.exemple()})); MARBRIERS=["Marbrerie Exemple"]; return; }
+  const t=await token(["Sites.Read.All"],interactive); let u=LISTES+"Annuaire/items?$expand=fields($select=Title,TypeLieu,Commune,Mail,Telephone,Horaires,BonASavoir,Fiabilite)&$top=999", L=[], mb=[];
   while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{};
-      if(f.TypeLieu==="Mairie (état civil)"&&f.Commune) L.push({titre:f.Title||("Mairie de "+f.Commune),commune:f.Commune,mail:String(f.Mail||"").trim(),tel:f.Telephone||"",bon:f.BonASavoir||"",fi:f.Fiabilite||""});
+      if(f.TypeLieu==="Mairie (état civil)"&&f.Commune) L.push({titre:f.Title||("Mairie de "+f.Commune),commune:f.Commune,mail:String(f.Mail||"").trim(),tel:f.Telephone||"",h:f.Horaires||"",bon:f.BonASavoir||"",fi:f.Fiabilite||""});
       else if(/marbrier/i.test(f.TypeLieu||"")&&f.Title) mb.push(f.Title); });
     u=j["@odata.nextLink"]; }
   L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MAIRIES=L; MARBRIERS=mb; }
@@ -775,14 +784,15 @@ let CIV={}, FAITS={};
 /* 29/12/2026 : « transport avant mise en bière » et « famille présente », pour dire quel papier la mairie va réclamer. Oui ou Non seulement ; deux fiches qui se contredisent = pas su. */
 const faits=()=>D.nom&&D.prenom&&FAITS[cleCiv(D.nom,D.prenom)]||{};
 function lireFaits(f){ const m=/(?:^|\n| · )Avant mise en bière : *([^\n]*)/.exec(String(f.Notes||"")), v=m?m[1].trim():"";
-  return {avm:!v?"":/^non\b/i.test(v)?"Non":"Oui",pf:/^oui/i.test(f.PresenceFamille||"")?"Oui":/^non/i.test(f.PresenceFamille||"")?"Non":""}; }
+  return {avm:!v?"":/^non\b/i.test(v)?"Non":"Oui",pf:/^oui/i.test(f.PresenceFamille||"")?"Oui":/^non/i.test(f.PresenceFamille||"")?"Non":"",f}; }   /* f : les jours et les heures, pour porteMairie() */
 const cleCiv=(nom,prenom)=>cle(nom+" "+prenom).split(" ").sort().join(" ");
 function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s){ D.sexe=s; setTimeout(()=>document.dispatchEvent(new Event("pfnav-maj")),0); } }   /* la barre du bas ne le redemande plus */
 async function lireCivilites(){
-  if(DEMO){ FAITS={[cleCiv("EXEMPLE","Jeanne")]:{avm:"Oui",pf:"Oui"}}; CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
-  const t=await token(["Sites.Read.All"],false), C={}, Z={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite,PresenceFamille,Notes)&$top=999";
+  if(DEMO){ { const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(); }, f={Repos:"Chambre funéraire d'Exempleville",MEBDate:j(2),MEBHeure:"10:00",CremaLe:j(3),CremaA:"14:30"};
+    FAITS={[cleCiv("EXEMPLE","Jeanne")]:{avm:"Oui",pf:"Oui",f},[cleCiv("MODÈLE","Paul")]:{avm:"",pf:"Non",f}}; } CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
+  const t=await token(["Sites.Read.All"],false), C={}, Z={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite,PresenceFamille,Notes,Repos,Cimetiere,MEBDate,MEBHeure,Crema,CremaLe,CremaA,InhumLe,InhumA)&$top=999";
   while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}, s=f.Civilite==="Madame"?"F":f.Civilite==="Monsieur"?"M":""; if(!f.Title||(/SUPPRIMER/i.test(f.Title)&&!TQ)) return;
-      const n=PFDOS.split(f.Title.replace(/^SUPPRIMER TEST\s+/i,"")), k=cleCiv(n.n,n.p), x=lireFaits(f), y=Z[k]; Z[k]=y?{avm:x.avm===y.avm?x.avm:"",pf:x.pf===y.pf?x.pf:""}:x;
+      const n=PFDOS.split(f.Title.replace(/^SUPPRIMER TEST\s+/i,"")), k=cleCiv(n.n,n.p), x=lireFaits(f), y=Z[k]; Z[k]=y?{avm:x.avm===y.avm?x.avm:"",pf:x.pf===y.pf?x.pf:"",f:null}:x;
       if(s) C[k]=k in C&&C[k]!==s?"":s; });
     u=j["@odata.nextLink"]; }
   CIV=C; FAITS=Z; }

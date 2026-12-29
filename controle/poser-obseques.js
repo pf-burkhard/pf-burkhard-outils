@@ -70,6 +70,9 @@ const SEM = n => Array.from({ length: n }, (_, i) => Object.assign(M("Louis MOD�
 egal("28 h puis 5 h : rien ; 2 h de plus déjà posées pour ce défunt : on le dit", [T35(S35(14)), T35(S35(14, { siens: [Object.assign(M("Jean DUPONT", "Sortie de corps", le(2027, 1, 7, 8), ["Sam"]), { statut: "Fait" })] }))], [0, 1]);
 egal("un autre porteur est proposé, le premier sans alerte", S35(15, { gens: ["Sam", "Alex", "Luc"], autres: SEM(15).concat(SEM(15).map(x => Object.assign({}, x, { qui: ["Alex"] }))) }).alertes[0].autre, { l: "Plutôt Luc", de: "Sam", v: "Luc" });
 egal("plus de 48 h : aucun motif possible", (P => [P.max, P.motifKo, P.alertes[0].motifs, P.bloc])(S35(22)), [true, true, [], ""]);
+/* note pas encore remise aux porteurs : ni « pris », ni nom, seulement l'autre mission à la même heure */
+{ const AU = [M("Louis MODÈLE", "Cérémonie", le(2027, 1, 7, 14, 30), ["Sam"])], F = on => { window.PFATTENTION = { PRIS: on }; const P = JE({}, { autres: AU, gens: ["Sam", "Alex"], sel: ["Sam"] }); delete window.PFATTENTION; return [Object.keys(P.pris), P.alertes.map(a => /Sam/.test(a.t)), P.bloc]; };
+  egal("interrupteur éteint puis allumé", [F(false), F(true)], [[[], [false], ""], [["Sam"], [true], ""]]); }
 /* chaque heure proposée tient vraiment : on la reprend, il ne reste plus d'alerte */
 let mauvais = 0, vues = 0; for (let a = 16; a < 36; a++) for (let c = 18; c < 35; c++) { const L = [M("Jean DUPONT", "Cérémonie", le(2027, 1, 7, a >> 1, a % 2 * 30), ["Sam"])], H = (c >> 1) + " h " + (c % 2 ? "30" : "00"), P = JE({ heure: H }, { autres: L, sel: ["Sam"] }), b = P.alertes[0] && P.alertes[0].b; if (!b) continue; vues++; const V = { heure: H }; V[b.ch] = b.v; const Q = JE(V, { autres: L, sel: ["Sam"] }); if (Q.bloc || Q.alertes.some(y => /pris/.test(y.t) && (b.ch === "heure" || /mise en bière/.test(y.t) ))) mauvais++; }
 egal("chaque heure proposée est vraiment libre (" + vues + " essais)", mauvais, 0);
