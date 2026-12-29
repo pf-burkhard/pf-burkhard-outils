@@ -470,7 +470,7 @@ async function reseauxJournal(){ if(!GRAPH_ON||!gAccount()) return;
 function reseauxHTML(){ return PFAVIS.siteOuvert()?PFAVIS.question():`<div>${d.reseaux?"":`<p class="rsxReq">Obligatoire pour envoyer l'avis</p>`}<div class="rsx">${pick("reseaux",[{v:"oui",e:"",t:"Oui"},{v:"non",e:"",t:"Non"}])}</div></div>`; }
 const SUB=[
  {id:"parution",t:"La parution",ico:"📰",keys:["parCommune","parDate","photo","rectif","photoDrop"],ok:()=>!!(d.parCommune&&d.parDate&&d.photo&&(d.photo==="0"||photoURL)),
-  html:()=>{ let pre=false; if(!d.parDate){ const n=new Date(); d.parDate=PFFERIE.parution(plus(n.getHours()*60+n.getMinutes()>=16*60+30?2:1)); pre=true; } if(!clean(d.parCommune)){ const c=clean(d.domicile)||clean(d.lieuCommune)||clean(d.cerCommune); if(c){ d.parCommune=c; pre=true; } } return `${inp("parCommune","Paraît sous la commune de","Forbach")}
+  html:()=>{ let pre=false; if(!d.parDate){ const n=new Date(); d.parDate=PFFERIE.parution(plus(n.getHours()*60+n.getMinutes()>=16*60+30?2:1)); pre=true; } if(!clean(d.parCommune)){ const c=PFAVIS.commune()||clean(d.domicile)||clean(d.lieuCommune)||clean(d.cerCommune); if(c){ d.parCommune=c; pre=true; } } return `${inp("parCommune","Paraît sous la commune de","Forbach")}
    ${dateIn("parDate","Date de parution")}${sugg("parDate",[{t:"Demain",v:plus(1)},{t:"Après-demain",v:plus(2)},{t:"Dans 3 jours",v:plus(3)}].filter(x=>!PFFERIE.sansJournal(x.v)))}
    <label>Photo</label>${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🚫",t:"Sans photo"}])}
    ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}
@@ -611,7 +611,7 @@ function besoinHTML(){
   const NEC=[["Parution (commune, date, photo)",has("parCommune")&&has("parDate")&&d.photo!==""],["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Date du décès",has("dod")],["Âge ou naissance",has("dob")||has("ageMan")],["Famille, vie (facultatif)",true],["Obsèques (encart du bas)",!!d.ceremType]];
   const AV=[["Monsieur / Madame, prénom, NOM",d.sexe&&has("prenom")&&has("nom")],["Née / Dit (facultatif)",true],["Avec ou sans photo",d.photo!==""&&(d.photo==="0"||!!photoURL)],["Décès : date, âge, commune",has("dod")],["Cérémonie : type, date, heure, lieu",!!d.ceremType&&(["none","intim"].includes(d.ceremType)||(has("cerDate")&&has("cerHeure")&&has("cerLieu")))],["Où repose le défunt",!!d.repose&&(d.repose!=="morgue"||has("morgueCom"))&&(d.repose!=="autre"||has("reposeTxt"))&&(d.repose!=="cf"||has("reposeCom"))],...(d.repose&&d.repose!=="non"?[["« À partir du » (ouvert au public)",publicOk()]]:[])];
   const rows=L=>L.map(([t,ok])=>`<tr><td>${ok?"✅":"❌"}</td><td>${t}</td></tr>`).join("");
-  const okA=AV.every(x=>x[1]);
+  const okA=AV.every(x=>x[1]); AV.push(["Commune en haut de l'avis",PFAVIS.localites().length>0]);   /* à taper juste dessous */
   return `
    ${[["📰 La nécro a besoin de",MODE==="avis"?[]:NEC],["🪧 L'avis a besoin de",AV]].map(([t,L])=>[t,L.filter(x=>!x[1])]).filter(x=>x[1].length).map(([t,L])=>`<div class="blk" style="margin-top:0"><h3>${t}</h3><table class="tri">${rows(L)}</table></div>`).join("")}
    ${okA?"":`<div class="issue warn" data-goto="${stepOf(clean(d.repose)&&publicOk()?"ceremType":"repose")}">🟠 Il manque une info pour l'avis → compléter</div>`}`;
@@ -619,14 +619,13 @@ function besoinHTML(){
 function avisHTML(){
   const A=avis(d), {C}=state();
   return `<div id="avBesoin">${besoinHTML()}</div>
+   <div class="blk">${PFAVIS.champCommunes()}</div>
    <div class="blk">
    ${PFAVIS.boutons("avPrint")}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
-   ${PFAVIS.localites().length||AV_EDIT?"":'<button class="link" type="button" id="avLoc" style="min-height:44px">＋ Ajouter une localité</button>'}
-   <details class="blk" id="avEd" ${AV_EDIT?"open":""} style="margin-top:22px;background:#fafafa"><summary style="cursor:pointer;font-weight:800">✏️ Cas rare : modifier le texte à la main${A.edited||d.locMain?" (modifié à la main)":""}</summary>
+   <details class="blk" id="avEd" ${AV_EDIT?"open":""} style="margin-top:22px;background:#fafafa"><summary style="cursor:pointer;font-weight:800">✏️ Cas rare : modifier le texte à la main${A.edited?" (modifié à la main)":""}</summary>
    <p class="kbd" style="margin:6px 0">Chaque ligne de l'avis, modifiable. Videz une ligne pour la faire disparaître.</p>
-   <label>Localités, 5 au plus (Forbach, Spicheren…)</label><input data-loc spellcheck="true" lang="fr" value="${esc(PFAVIS.localites().join(", "))}">
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>{ const v=esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||"")); return `<label>${l}</label>`+(k==="repose"?`<textarea data-av="${k}" rows="2" spellcheck="true" lang="fr">${v}</textarea>`:`<input data-av="${k}" spellcheck="true" lang="fr" value="${v}">`); }).join("")}
-   ${A.edited||d.locMain?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>`;
+   ${A.edited?'<button class="btn" type="button" id="avReset" style="margin-top:10px">↩️ Texte automatique</button>':""}</details>`;
 }
 // ---------- validation & envoi ----------
 let editing=false;
@@ -784,7 +783,7 @@ function bind(){
   const pf=$("photoFile"); if(pf){ pf.onchange=ev=>setPhoto(ev.target.files[0]); const dz=$("drop"); ["dragenter","dragover"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.add("over");})); ["dragleave","drop"].forEach(x=>dz.addEventListener(x,ev=>{ev.preventDefault();dz.classList.remove("over");})); dz.addEventListener("drop",ev=>{ const f=ev.dataTransfer.files[0]; if(f) setPhoto(f); }); }
   if(STEPS[cur].id==="avis"){ $("avEd")&&$("avEd").addEventListener("toggle",()=>{ if(AV_EDIT!==$("avEd").open){ AV_EDIT=$("avEd").open; renderSide(); } });
     B.querySelectorAll("[data-av]").forEach(i=>i.oninput=()=>{ d.avisOv=d.avisOv||{}; const k=i.dataset.av, auto=avis({...d,avisOv:{}}).autoLines[k]||""; if(i.value===auto) delete d.avisOv[k]; else d.avisOv[k]=i.value; save(); refreshAvis(); renderSide(); });
-    $("avReset")&&($("avReset").onclick=()=>{ d.avisOv={}; delete d.locMain; save(); renderStep(); }); $("avMail")&&($("avMail").onclick=()=>mailAvis()); }
+    $("avReset")&&($("avReset").onclick=()=>{ d.avisOv={}; save(); renderStep(); }); $("avMail")&&($("avMail").onclick=()=>mailAvis()); }
   if(MODE==="mort"&&STEPS[cur].id==="envoi") $("fixFirst")&&($("fixFirst").onclick=()=>{ const c=blocking(state().C)[0]||state().C[0]; if(c&&c.f&&c.f[0]) goStep(stepOf(c.f[0])); });
   if(MODE!=="mort"&&STEPS[cur].id==="envoi"){ const {o}=state(); $("sansAv")&&($("sansAv").onclick=()=>{ d._clos=Date.now(); save(); fermer(); });
     $("cpFam").onclick=()=>copy(famMail(o),"✅ Mail famille copié"); $("aFam").addEventListener("click",ev=>{ if($("aFam").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } } }); $("wNecro").onclick=wordNecro; $("cpObj").onclick=()=>copy(o.objet,"✅ Objet copié"); $("cpRL").onclick=()=>copy(rlMail(o),"✅ Texte copié");
