@@ -18,7 +18,7 @@ egal("bon refait : arrivée après le recueillement", voir(o => caseBon(o, "ha",
 egal("bon : une autre heure que le dossier", voir(o => { caseBon(o, "hr", "14h20"); }), ["bon:heure 13 h 20 / 14 h 20"]);
 egal("bon : un autre jour", voir(o => caseBon(o, "jr", "09/01/2027")), ["bon:jour ven. 8/01 / sam. 9/01"]);
 egal("bon : année de naissance", voir(o => caseBon(o, "ne", "12/05/1941")), ["bon:naissance 12/05/1940 / 12/05/1941"]);
-egal("bon : dispersion cochée, columbarium au dossier", voir(o => { caseBon(o, "ci", false); caseBon(o, "cd", true); }), ["bon:cendres Inhumation / Dispersion"]);
+egal("bon : dispersion cochée, columbarium au dossier", voir(o => { caseBon(o, "ci", false); caseBon(o, "cd", true); }), ["bon:cendres Columbarium / Dispersion"]);
 egal("lieu du défunt faux au Planning", voir(o => { o.plan[0].Lieu = "Chambre funéraire de Forbach"; }), ["Mise en bière:lieu Behren / Chambre funéraire de Forbach"]);
 egal("heure différente", voir(o => { o.plan[2].Quand = a(14, 30); }), ["Crémation:quand 14 h / 14 h 30"]);
 egal("jour différent", voir(o => { o.info.CeremonieLe = "09/01/2027"; }), ["Cérémonie:quand sam. 9/01, 10 h 30 / ven. 8/01, 10 h 30"]);
