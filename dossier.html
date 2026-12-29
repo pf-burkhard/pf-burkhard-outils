@@ -325,7 +325,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 .etDh .act{display:flex;gap:6px;margin-left:auto}.etDx{border:0;background:none;font-size:18px;color:#8e8e93;cursor:pointer;padding:6px 8px;border-radius:8px}.etDx:hover{background:#ececf0}
 .etDs{margin:6px 0 0 34px;color:#6e6e73;font-size:15px}.etD .qpan{margin:12px 0 0;padding-left:20px;background:#fff!important}
 /* tuiles : Envoyer, Planning, Fiche de mission, Nécro & avis, Info de dossier */
-#dG6,#dG6.g3{grid-template-columns:repeat(5,1fr)}#tBon{order:1}#tCom{order:2}#tPla{order:3}#tFM{order:4}#tNec{order:5}#tPlq{order:6}
+#dG6,#dG6.g3{grid-template-columns:repeat(5,1fr)}#tBon{order:1}#tCom{order:2}#tPla{order:3}#tFM{order:4}#tNec{order:5}#tPlq{order:6}#tBq{order:7}
 #dG6 .tile{align-items:center;text-align:center;padding:18px 12px 16px}#dG6 .tile .e{font-size:34px}#dG6 .tile small{text-align:center}
 /* la famille, les habits, les papiers : une ligne, les pictos à la place des mots */
 .sait{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:12px 20px;margin-top:14px}.sait .sh{display:none}
@@ -363,7 +363,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 /* 25/12/2026 (l'agence : « simplifiée le plus possible ») : le chemin dit quoi faire ; les autres gestes tiennent en une rangée de boutons bas */
 #vB #dG6#dG6#dG6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px;margin-top:14px}
 #vB #dG6#dG6#dG6>.tile:not([hidden]),#vB #pfsdBar>:is(button,a):not([hidden]){display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-start;gap:4px 12px!important;min-height:68px!important;padding:10px 14px!important;border-radius:18px!important;box-sizing:border-box;margin:0;font-size:16.5px!important;font-weight:700;color:#1f2f4d!important;text-align:left}
-#vB #dG6#dG6#dG6>.tile::after{display:none}#vB #dG6#dG6#dG6>.tile>.e{--t:38px!important;margin:0!important;font-size:22px}#vB #dG6>.tile>b{font-size:16.5px!important;flex:1;min-width:0}#vB #dG6>.tile>small{flex-basis:100%}#vB #dG6>.tile>small:empty{display:none!important}
+#vB #dG6#dG6#dG6>.tile::after{display:none}#vB #dG6#dG6#dG6>.tile>.e{--t:38px!important;margin:0!important;font-size:22px}#vB #dG6>.tile>b{font-size:16.5px!important;flex:1;min-width:0}#vB #dG6>.tile>small{flex-basis:100%}@media(min-width:821px){#vB #dG6#dG6#dG6>.tile:not([hidden]){gap:4px 8px!important;padding:10px!important}#vB #dG6>.tile>b{font-size:15px!important}}#vB #dG6>.tile>small:empty{display:none!important}
 #vB #pfsdBar{display:contents}#pfsdBar>*{order:8}#pfsdScan>.pfIn,#pfsdScan>[data-ic],#pfsdDos>.pfIn{flex:none}
 #vB:has(#sNec .avP) #tNec>b::after{content:" ✓";color:#187a33}
 .dNec{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px}.dNec>span{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dNec:not(:has(.avP)){display:none}
@@ -392,6 +392,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
   <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM"></small></a>
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b></a>
   <a class="card tile" id="tPlq" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">🏷️</span><b>Plaquette</b><small id="sPlq"></small></a><!-- 28/12 : déjà remplie par le dossier (lib/plaquette.js) -->
+  <a class="card tile" id="tBq" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">🏦</span><b>Lettre banque</b><small id="sBq"></small></a><!-- 29/12 : déjà écrite par le dossier (lib/lettre-banque.js) -->
  </div>
  </details>
  <div id="dMot" hidden></div><!-- 💬 22/12 : un mot pour l'autre agence (lib/mots.js) -->
@@ -1459,7 +1460,7 @@ function voir(){ const d=CUR; if(!d) return;
   /* 16/12 18 h 58 (l'agence : « les petites annotations, pourquoi tu les laisses ? ») : sous les boutons, seulement un statut court */
   $("sPla").textContent=""; $("sBon").textContent=FAM_CHAUD; $("tBon").classList.toggle("chaud",!!FAM_CHAUD); if(!$("sInf").querySelector(".mq")) $("sInf").textContent=d.fait.info||d.fait.infoPoste?"✓ Envoyée":"";   /* 21/12 17 h 15 : « Il manque : … » reste sous « Compléter » */
   $("sFM").textContent=/imprim/i.test($("sFM").textContent)&&/✓/.test($("sFM").textContent)?"✓ Imprimée":"";
-  if(window.PFPLAQUE) PFPLAQUE.tuile(d); voirAgences(d,S,ty,sc.utile); voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
+  if(window.PFPLAQUE) PFPLAQUE.tuile(d); if(window.PFBANQUE) PFBANQUE.tuile(d); voirAgences(d,S,ty,sc.utile); voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   voirMails(d);
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
@@ -1691,7 +1692,7 @@ if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
 <script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-prives.js"></script><script src="lib/information-mails.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
-<script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
+<script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><script src="lib/tel-papier.js"></script><script src="lib/lettre-banque.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
 <!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
