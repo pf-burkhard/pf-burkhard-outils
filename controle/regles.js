@@ -55,5 +55,11 @@ egal("début janvier : « 30/12 » est le mois dernier", an("30/12", 2027, 1, 5)
 egal("début janvier : « mercredi 30 décembre » aussi", an("mercredi 30 décembre", 2027, 1, 5), "30/12/2026");
 egal("en été, rien ne change", [an("30/6", 2027, 7, 10), an("1/9", 2027, 7, 10), an("1/2", 2027, 7, 10)], ["30/06/2027", "01/09/2027", "01/02/2028"]);
 egal("une date impossible n'est pas comprise", window.PFDATE.jour("31/2", new Date(2027, 0, 5)), false);
+/* 29/12/2026 : les jours où Le Républicain Lorrain ne paraît pas (lib/feries.js), pour ne jamais proposer une parution le 1er janvier */
+const F = window.PFFERIE;
+egal("le journal ne paraît pas le 1er janvier : le 2", [F.sansJournal("2027-01-01"), F.parution("2027-01-01"), F.alerte("2027-01-01").t], ["le 1er janvier", "2027-01-02", "err"]);
+egal("ni le 25 décembre, ni le 1er mai", [F.parution("2026-12-25"), F.parution("2027-05-01")], ["2026-12-26", "2027-05-02"]);
+egal("lundi de Pâques, lundi de Pentecôte, 15 août : à vérifier", ["2027-03-29", "2027-05-17", "2027-08-15"].map(j => F.alerte(j).t), ["warn", "warn", "warn"]);
+egal("il paraît le 31 décembre, le 26 décembre et le 8 mai", ["2026-12-31", "2026-12-26", "2027-05-08"].map(j => F.alerte(j)), [null, null, null]);
 if (fautes.length) { console.error("\n" + fautes.length + " faute(s)"); process.exit(1); }
 console.log("\nRègles funéraires : tout est bon.");
