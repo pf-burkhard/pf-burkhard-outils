@@ -36,4 +36,7 @@ dit("Je reviens vers vous.", ""); dit("", "");
 dit("Bien reçu.\n\nDe : Pompes Funèbres\nEnvoyé : lundi\nPouvez-vous nous transmettre l'acte de décès ? Ci-joint le certificat de décès", "");
 dit("C'est noté.\nLe lun. 28 déc. 2026 à 10:00, Pompes Funèbres a écrit :\nil nous faut le pouvoir", "");
 dit("Bonjour, il manque le pouvoir.\n________________________________\nDe : Pompes Funèbres\nci-joint le certificat de décès", "demande le pouvoir");
+/* le certificat de décès : seulement pour la mairie qui en a besoin */
+for (const [L, voulu] of [[["acte de décès"], "oui"], [["fermeture du cercueil", "crémation"], "oui"], [["admission en chambre funéraire"], "oui"], [["acte de décès", "fermeture du cercueil", "inhumation"], "oui"], [["inhumation"], "cim"], [["fermeture du cercueil", "inhumation"], ""], [["crémation"], ""], [[], ""]]) {
+  const r = M.certificat(L), p = M.parMail(["Certificat de décès", "Livret de famille", "Pièce d'identité"], L).length, ok = r === voulu && p === (voulu === "oui" ? 1 : 0); if (!ok) ko++; console.log((ok ? "✅ " : "❌ ") + "certificat, demandé : " + (L.join(", ") || "rien") + " → " + (r || "une personne choisit")); }
 console.log(ko ? "\n❌ " + ko + " erreur(s)" : "\n✅ Tout est juste"); process.exit(ko ? 1 : 0);
