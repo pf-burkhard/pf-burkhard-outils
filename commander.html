@@ -404,7 +404,7 @@ function fin(){const n=nomSeul(),L=[C.g?(PFBG.test?"✏️ TEST : mail parti à 
   PFNAV.fait(PFNAV.profil(n,PFNAV.defunt().id),L.join("\n")+(C.m?"":"\n\nRetour à la page "+PFNAV.de(n)),C.m?{texte:"Commander chez DT Céramique ↗",url:"https://dtceramic.fr/commande.asp"}:null,"✅ "+(C.g?"C'est commandé":"C'est noté"))}
 
 /* ---------- la barre Annuler · Enregistrer · Envoyer ---------- */
-PFNAV.barre({defunt:()=>nomSeul()||PFNAV.defunt().nom,jeterTexte:"Cette commande est effacée. Ce qui est déjà envoyé ou noté au suivi ne bouge pas.",
+PFNAV.barre({simple:true,vide:()=>!C.g&&!C.m&&!C.u,defunt:()=>nomSeul()||PFNAV.defunt().nom,jeterTexte:"Cette commande est effacée. Ce qui est déjà envoyé ou noté au suivi ne bouge pas.",
  annuler:async()=>{if(window.pfbJeter)await pfbJeter()},
  enregistrer:async()=>{if(!v("prenom")||!v("nom")){tout=true;voirDef();$(v("prenom")?"nom":"prenom").focus();throw new Error("Tapez d'abord le nom du défunt : la commande est gardée en attendant")}if(window.PFSAISIE)await PFSAISIE.maintenant(true);if(window.PFFAITS&&PFFAITS.renvoyer)await PFFAITS.renvoyer();return true},
  envoyer:{texte:"Envoyer",court:"Envoyer",faire:envoyer,manque:()=>manques().map(x=>x[0]),montrer:()=>{const m=manques()[0];if(!m)return;let e=$(m[1]);if(!e)return;if(DEF().includes(m[1])){VUS.add(m[1]);voirDef()}if(e.type==="hidden")e=e.nextElementSibling;e.scrollIntoView({behavior:"smooth",block:"center"});const f=e.matches("input,textarea")?e:e.querySelector("button");if(f)setTimeout(()=>f.focus({preventScroll:true}),300)}}});
