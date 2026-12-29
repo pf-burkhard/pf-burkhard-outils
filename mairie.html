@@ -84,6 +84,17 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #scR .s .v:after{content:"🔍";position:absolute;right:6px;bottom:6px;font-size:15px;background:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 #scR .s .j{display:block;width:100%;margin-top:6px;border:1px solid #cfe3fb;background:#fff;color:#0071e3;border-radius:10px;font-weight:700;font-size:15px;min-height:44px;padding:6px}
 #scR .s.on .j{background:#e4f8ea;border-color:#bfe8cb;color:#187a33}
+#relire{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(900px,100vw);max-width:none;height:min(94dvh,1200px);max-height:none;border-radius:24px;background:#f5f5f7;color:#1d1d1f;overflow:hidden}
+#relire[open]{display:flex;flex-direction:column}#relire::backdrop{background:rgba(120,128,145,.45)}
+#relire .rh{display:flex;gap:12px;align-items:center;padding:16px 20px;background:#fff;border-bottom:1px solid #e5e5ea}#relire .rh div{flex:1;min-width:0}#relire h2{margin:0;font-size:22px}#relire small{display:block;color:#6e6e73;font-size:15px;overflow-wrap:anywhere}
+#relire .rx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#e8e8ed;font-size:17px;cursor:pointer}
+#relire .rp{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;outline:none}#relire section{background:#fff;border-radius:18px;padding:14px;margin:0 0 16px;position:relative}
+#relire .rt{display:flex;align-items:center;gap:10px;margin:0 0 10px}#relire .rt b{flex:1;font-size:18px;overflow-wrap:anywhere}#relire .rt button{min-height:44px;padding:0 12px;border:0;background:none;color:#0060c0;font:inherit;font-weight:600;cursor:pointer}
+#relire canvas,#relire .rv img{display:block;width:100%;height:auto;border:1px solid #e5e5ea;border-radius:8px;margin:0 0 10px}#relire .rv p{margin:0;padding:40px 0;text-align:center;color:#6e6e73}
+#relire .papier{padding:40px 30px;border:1px solid #e5e5ea;border-radius:8px;text-align:center}#relire .papier i{display:block;height:10px;background:#e5e5ea;border-radius:5px;margin:22px 0}
+#relire .rc{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 14px;margin-top:10px;border:1.5px solid #0071e3;border-radius:14px;font-weight:650;font-size:17px;cursor:pointer}#relire .rc input{flex:none;width:26px;height:26px;margin:0;accent-color:#0071e3}#relire .rf{display:block;height:2px}
+#relire .rb{display:flex;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5ea}#relire .rb span{flex:1;color:#6e6e73;font-size:16px;font-weight:600}#relire .rb .go{width:auto;margin:0;min-height:52px;padding:0 32px}
+@media(max-width:700px){#relire{height:100dvh;border-radius:0}#relire .rh{padding:max(12px,env(safe-area-inset-top)) 14px 12px}#relire .rp{padding:12px}}
 #grand{position:fixed;inset:0;z-index:1000;background:rgba(245,245,247,.97);display:flex;flex-direction:column}
 #grand .gh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e5e5ea;background:#fff}
 #grand .gh b{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -480,8 +491,8 @@ function maj(){ // boutons Madame / Monsieur
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
   $("pjAide").textContent=R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
   demVue(); $("fin").hidden=!R&&!REP; mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
-  papiers(); const m=manques(), ob=oublis(); if(ob.length) AVERT="Pas rempli : "+ob.join(", ")+". Le mail part sans."+(AVERT?" "+AVERT:""); const qm=AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
-  { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent="Envoyer"; }
+  papiers(); const m=manques(), ob=oublis(); if(ob.length) AVERT="Pas rempli : "+ob.join(", ")+". Le mail part sans."+(AVERT?" "+AVERT:""); const rl=aRelire(), qm=rl?"Relire et envoyer":AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
+  { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent=rl?"Relire":"Envoyer"; }
   $("manque").innerHTML=m.length?"":(AVERT?"⚠️ <b>"+esc(AVERT)+"</b>":"")+(TQ?" Essai : le mail part seulement à "+esc(TQ)+".":""); setTimeout(autoJoindre,0); }
 
 // ===================== Le mail, sous les yeux =====================
@@ -521,10 +532,13 @@ async function partir(p){ // 1) brouillon dans contact@, 2) pièces jointes une 
     await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/send",await token(["Mail.Send"],true)); g.sent=true; }
   catch(x){ console.warn("envoi",x); g.err=x; }
   return g; }
-$("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return;
+$("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return; if(aRelire()) return relire();
   const p=REP?{to:REP.de,subject:REP.objet,text:mailTexte(),files:PJ.slice(),rep:REP.id}:{to:adresse(),subject:$("apS").value.trim()||objet(),text:mailTexte(),files:PJ.slice()};
   occupe=true; maj(); dire("⏳ Envoi en cours…");
   try{ const g=await partir(p); p.parti=g.sent; let nr=0, noteKo=false;
+    /* 29/12 : la trace de ce qui est parti (à quelle mairie, pour quoi, quels papiers ; le Journal ajoute qui et quand), sans garder de copie */
+    if(g.sent&&p.files.some(f=>f._od)&&window.PFJOURNAL){ const ou=REP?REP.ou||"":M&&M.commune||"", L=[...new Set(p.files.flatMap(f=>{ const n=nomsPap(f); return n.length?n:["papier sans nom"]; }))];
+      try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Info",libelle:("Papiers envoyés à la mairie"+(ou?" ("+ou+")":"")+" : "+L.join(", ")).slice(0,250),motif:"ou="+ou+";pour="+(REP?"réponse":(demandees()||[]).join(",")||typeObjet())+";pieces="+L.join(",")},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal papiers",e); noteKo=true; } }
     if(g.sent&&REP){ try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Fait",libelle:"Répondu à la mairie"+(REP.ou?" ("+REP.ou+")":""),motif:"vu=1",preuve:g.conv?"conv="+g.conv:""},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal réponse",e); }
       try{ nr=await rangerScansJoints(p.files,"Réponse"+(REP.ou?" (mairie de "+REP.ou+")":"")); }catch(e){ console.warn(e); } PJ=[]; MAIN.t=false; REP.lu=false; $("cRep").hidden=true; dessinerPj();
       dire(g.demo?"Exemple : rien n'est parti (mode démonstration).":"✅ Réponse partie"+(TQ?" (essai : seulement chez "+esc(TQ)+")":" à la mairie")+"."+(nr?" 📁 Le scan est rangé dans son dossier.":"")); }
@@ -600,23 +614,26 @@ $("scR").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if
 /* 22/12/2026 (maquette validée) : 📁 ce qui est déjà rangé dans le dossier du défunt (OneDrive de l'agence) se joint en un geste.
    29/12/2026 (l'agence : « que ce soit plus simple » ; la moitié des mails qui reviennent des mairies réclament un papier oublié) :
    les papiers attendus pour CETTE demande se joignent tout seuls, à la vue de tous, et se retirent en un geste. Jamais les autres.
-   Le certificat de décès est d'abord lu dans l'appareil : partie médicale visible ou page illisible, il n'est pas joint tout seul. */
-let SOND=[], SOND_K="", AUTO_NON={}, AUTO_OCC=false;
+   Avis réglementaire du même jour : la demande ET la mairie d'abord, à son adresse de l'Annuaire (jamais une adresse tapée) ; le certificat de décès est lu dans l'appareil,
+   toutes ses pages : partie médicale, page pas reconnue, autre nom ou panne, il n'est pas joint tout seul. Puis une personne regarde chaque papier avant l'envoi (relire()). */
+let SOND=[], SOND_K="", AUTO_NON={}, AUTO_OCC=false, AUTO_M="";
 const papDe=x=>PFLECTURE.duNom(x.name).filter(p=>p!=="Livret de famille"&&p!=="Pièce d'identité");
 async function octetsDossier(x){ const r=await fetch(GR+"me/drive/items/"+encodeURIComponent(x.id)+"/content",{headers:{Authorization:"Bearer "+await token(["Files.ReadWrite"],false)}}); if(!r.ok) throw new Error("fichier "+r.status); return r.blob(); }
 async function autoJoindre(){ if(AUTO_OCC||occupe||!window.PFLECTURE) return;
   /* un autre défunt : ses papiers à lui, jamais ceux d'avant */
   if(SOND_K&&nomDef()!==SOND_K){ const n=PJ.length; PJ=PJ.filter(f=>!f._od); SOND=[]; SOND_K=""; AUTO_NON={}; if(n!==PJ.length) dessinerPj(); dessinerSond(); if(D.dossier&&D.dossier.id) lireSonDossier().then(maj).catch(e=>console.warn("son dossier",e)); return maj(); }
-  if(!SOND.length) return; const AT=REP||REL||!R?[]:PFLECTURE.attendus(demandees());
+  /* autre mairie, autre demande : tout se regarde à nouveau */
+  const km=[adresse(),R&&R.id,(demandees()||[]).join()].join("|"); if(km!==AUTO_M){ AUTO_M=km; if(PJ.some(f=>f._vu)){ PJ.forEach(f=>{ f._vu=f._ok=false; }); return maj(); } }
+  if(!SOND.length) return; const AT=REP||REL||!R||!M||!M.mail||adresse()!==M.mail?[]:PFLECTURE.attendus(demandees()).concat(PFLECTURE.siRange(demandees()));
   const trop=PJ.filter(f=>f._auto&&!f._pap.some(p=>AT.includes(p))); if(trop.length){ PJ=PJ.filter(f=>!trop.includes(f)); dessinerPj(); dessinerSond(); return maj(); }
   const eux=new Set(PJ.flatMap(f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name))), L=[];
   for(const p of AT){ if(eux.has(p)||OUI[p]) continue; const x=SOND.find(x=>!AUTO_NON[x.id]&&papDe(x).includes(p)); if(x&&!L.includes(x)&&!SOND.some(y=>AUTO_NON[y.id]===1&&papDe(y).includes(p))) L.push(x); }
-  if(!L.length) return; AUTO_OCC=true; const k=SOND_K, r0=R;
+  if(!L.length) return; AUTO_OCC=true; const k=SOND_K, r0=R, m0=adresse();
   try{ for(const x of L){ try{ const bl=DEMO?new Blob([new Uint8Array([37,80,68,70])]):await octetsDossier(x);
-        if(!DEMO&&papDe(x).includes("Certificat de décès")){ const l=await PFLECTURE.lire("od|"+x.id,async()=>new Uint8Array(await bl.arrayBuffer()),[D]); if(l.medical||l.rate||!l.papiers.length){ AUTO_NON[x.id]=2; x.garde=l.medical?"partie médicale visible, regardez-le":"pas reconnu, regardez-le"; continue; } }
-        if(k!==nomDef()||r0!==R||occupe) break; await joindreDossier(x,bl,true); }
+        if(!DEMO&&papDe(x).includes("Certificat de décès")){ const l=await PFLECTURE.lire("od|"+x.id,async()=>new Uint8Array(await bl.arrayBuffer()),[D]); if(l.medical||l.rate||l.nonLues.length||l.n>=15||!l.papiers.includes("Certificat de décès")||l.autre||l.qui&&!PFLECTURE.meme(l.qui,D)){ AUTO_NON[x.id]=2; x.garde=l.medical?"partie médicale visible, regardez-le":"pas sûr, regardez-le"; continue; } }
+        if(k!==nomDef()||r0!==R||m0!==adresse()||occupe) break; await joindreDossier(x,bl,true); }
       catch(e){ console.warn("papier du dossier",e); AUTO_NON[x.id]=2; } } }
-  finally{ AUTO_OCC=false; } dessinerPj(); dessinerSond(); maj(); }
+  finally{ AUTO_OCC=false; PFLECTURE.oublier("od|"); } dessinerPj(); dessinerSond(); maj(); }
 async function joindreDossier(x,bl,auto){ const f=new File([bl],x.name,{type:/pdf$/i.test(x.name)?"application/pdf":/png$/i.test(x.name)?"image/png":"image/jpeg"}); await ajouter([f]);
   const g=PJ.find(z=>!z._od&&(z===f||z.name.replace(/\.[a-z]+$/i,"")===x.name.replace(/\.[a-z]+$/i,""))); if(g){ g._od=x.id; g._pap=PFLECTURE.duNom(x.name); g._auto=!!auto; } }
 async function lireSonDossier(){ const k=nomDef(); if(!k||!D.prenom||k===SOND_K) return; SOND_K=k; SOND=[];
@@ -624,12 +641,42 @@ async function lireSonDossier(){ const k=nomDef(); if(!k||!D.prenom||k===SOND_K)
   else if(window.PFDOSSIER){ const r=await fetch(GR+"me/drive/root:/"+PFDOSSIER.dossier({nom:D.nom,prenom:D.prenom}).split("/").map(encodeURIComponent).join("/")+":/children?$select=id,name,size,file&$top=100",{headers:{Authorization:"Bearer "+await token(["Files.ReadWrite"],false)}});
     if(r.ok) SOND=((await r.json()).value||[]).filter(f=>f.file&&/\.(pdf|jpe?g|png)$/i.test(f.name)&&!/^photo/i.test(f.name)&&!/SUPPRIMER/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name)).slice(0,12); }
   dessinerSond(); }
-function dessinerSond(){ const b=$("doR"); b.hidden=!SOND.length; b.innerHTML=SOND.length?'<div class="t">📁 Dans son dossier</div><div class="l">'+SOND.map((x,i)=>{ const on=PJ.some(f=>f._od===x.id); return '<button type="button" data-od="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i>'+(on?"✓":"＋")+'</i>'+esc(x.name.replace(/^\d{4}-\d\d-\d\d – /,"").replace(/^Scan – /,"").replace(/\.[a-z]+$/i,""))+(x.garde&&!on?" ("+esc(x.garde)+")":"")+'</button>'; }).join("")+'</div>':""; }
+function dessinerSond(){ const b=$("doR"); b.hidden=!SOND.length; b.innerHTML=SOND.length?'<div class="t">📁 Dans son dossier</div><div class="l">'+SOND.map((x,i)=>{ const on=PJ.some(f=>f._od===x.id); return '<button type="button" data-od="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i>'+(on?"✓":"＋")+'</i>'+esc(x.name.replace(/^\d{4}-\d\d-\d\d – /,"").replace(/^Scan – /,"").replace(/\.[a-z]+$/i,""))+(x.garde&&!on?" ("+esc(x.garde)+")":"")+'</button>'; }).join("")+'</div>'+(!REP&&!REL&&R&&M&&mailOk(adresse())&&adresse()!==M.mail?'<p class="att">Adresse tapée à la main : vérifiez-la, puis touchez les papiers à joindre.</p>':""):""; }
 $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]"); if(!b||b.disabled) return; const x=SOND[+b.dataset.od], i=PJ.findIndex(f=>f._od===x.id);
   if(i>=0){ AUTO_NON[x.id]=1; PJ.splice(i,1); dessinerPj(); dessinerSond(); maj(); return; } b.disabled=true;
   try{ await joindreDossier(x,DEMO?new Blob([new Uint8Array([37,80,68,70])]):await octetsDossier(x),false); }
   catch(y){ dire("⚠️ Ce document n'a pas pu être joint ("+esc(String(y&&y.message||y).slice(0,60))+").",true); }
   dessinerPj(); dessinerSond(); maj(); });
+/* ---------- 29/12/2026 (avis réglementaire) : 👀 relire les papiers du dossier avant l'envoi ----------
+   Une seule page à faire défiler : tous les papiers du mail, l'un sous l'autre. « Envoyer » s'allume quand le bas de chacun a été vu ;
+   le certificat de décès (et tout papier pas reconnu) demande en plus une case. Un papier qui ne s'affiche pas se retire. Sans papier du dossier, rien ne change. */
+const nomsPap=f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name);
+const aCocher=f=>{ const L=nomsPap(f); return !L.length||L.includes("Certificat de décès"); };
+const regarde=f=>!!f._vu&&(!aCocher(f)||!!f._ok);
+const aRelire=()=>PJ.some(f=>f._od)&&!PJ.every(regarde);
+async function relire(){ if($("relire")) return; const w=document.createElement("dialog"); w.id="relire"; w.setAttribute("aria-labelledby","rlT");
+  w.innerHTML='<div class="rh"><div><h2 id="rlT">Relire avant d\'envoyer</h2><small>'+esc(qui())+" → "+esc(REP?REP.de:(M?M.titre+" · ":"")+adresse())+'</small></div><button type="button" class="rx" aria-label="Fermer">✕</button></div><div class="rp" tabindex="0" aria-label="Les papiers"></div><div class="rb"><span role="status"></span><button type="button" class="b go">Envoyer</button></div>';
+  document.body.appendChild(w); const P=w.querySelector(".rp"), go=w.querySelector(".go"), st=w.querySelector(".rb span"), fin=()=>{ io.disconnect(); w.remove(); maj(); };
+  const etat=()=>{ const v=PJ.filter(f=>f._vu).length, c=PJ.some(f=>f._vu&&!regarde(f)), ko=PJ.some(f=>f._ko); go.disabled=!PJ.length||!PJ.every(regarde);
+    st.textContent=!PJ.length?"Plus aucun papier.":!go.disabled?"":ko?"Un papier ne s'affiche pas : retirez-le.":v<PJ.length?"Faites défiler : "+v+" sur "+PJ.length+(v>1?" vus":" vu"):c?"Il reste la case à cocher.":""; };
+  const io=new IntersectionObserver(E=>{ E.forEach(e=>{ if(e.isIntersecting&&e.target._f){ e.target._f._vu=true; io.unobserve(e.target); } }); etat(); },{root:P});
+  w.addEventListener("cancel",e=>{ e.preventDefault(); fin(); }); w.querySelector(".rx").onclick=fin;
+  go.onclick=()=>{ if(go.disabled) return; fin(); $("bVoir").click(); };
+  w.showModal(); P.focus(); etat();
+  for(const f of PJ.slice()){ const s=document.createElement("section"), n=nomsPap(f); f._ko=false;
+    s.innerHTML='<div class="rt"><b>'+esc(n.length?n.join(", "):f.name)+'</b><button type="button">Retirer</button></div><div class="rv"><p>Ouverture…</p></div>'+(aCocher(f)?'<label class="rc"><input type="checkbox"'+(f._ok?" checked":"")+'><span>Je ne vois aucune partie médicale</span></label>':"")+'<i class="rf"></i>'; P.appendChild(s);
+    s.querySelector("button").onclick=()=>{ const i=PJ.indexOf(f); if(i>=0) PJ.splice(i,1); if(f._od) AUTO_NON[f._od]=1; s.remove(); dessinerPj(); dessinerSond(); maj(); etat(); };
+    const c=s.querySelector("input"); if(c) c.onchange=()=>{ f._ok=c.checked; etat(); }; }
+  let i=0; const S=[...P.children]; for(const f of PJ.slice()){ const s=S[i++], v=s.querySelector(".rv"); if(!w.isConnected) return; if(!s.isConnected) continue;
+    try{ if(DEMO&&f._od) v.innerHTML='<div class="papier"><b>'+esc(nomsPap(f)[0]||f.name)+'</b><i></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i><i></i><i></i><i style="width:80%"></i></div>';
+      else{ const b=new Uint8Array(await f.arrayBuffer());
+        if(!PFSCANS.estPdf(b)){ const im=await PFSCANS.enImage(b); v.innerHTML=""; v.appendChild(im); }
+        else{ if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
+          const doc=await pdfjs.getDocument({data:b,isEvalSupported:false}).promise, l=Math.min(820,P.clientWidth-32)*Math.min(2,window.devicePixelRatio||1); v.innerHTML="";
+          for(let n=1;n<=doc.numPages;n++){ if(!w.isConnected) return; const pg=await doc.getPage(n), vp=pg.getViewport({scale:l/pg.getViewport({scale:1}).width}), c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; c.setAttribute("role","img"); c.setAttribute("aria-label","Page "+n+" sur "+doc.numPages); v.appendChild(c); await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; }
+          doc.destroy(); } }
+      const z=s.querySelector(".rf"); z._f=f; io.observe(z); }
+    catch(e){ console.warn("relire",e); f._ko=true; v.innerHTML="<p>Ce papier ne s'affiche pas.</p>"; etat(); } } }
 /* ---------- 22/12/2026 (l'agence, carte « Oui, en essai ») : 📎 ce que le scan contient ----------
    Le scan joint est lu dans l'appareil (lib/scan-lecture.js). On compare aux papiers attendus pour ce qu'on demande :
    « ✓ dans le scan » ou « manque ». Une page mal lue se corrige en un geste (« Il y est »). Rien n'est jamais bloqué. */
