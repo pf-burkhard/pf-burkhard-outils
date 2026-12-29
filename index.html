@@ -736,14 +736,14 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/sarrebruck.js"></script>
+<script src="lib/sarrebruck.js"></script><script src="lib/mails-suivis.js"></script><!-- 29/12/2026 : ce que les mails disent tout seuls : crémation confirmée, pas de réponse, mail parti d'Outlook (?demo&mails) -->
 <script>
 /* 22/12/2026 (l'agence, maquette validée 8 h 52) : 📨 le bon nom à Sarrebruck, chez ceux qui font les dossiers (comme la mairie).
    Lu seulement si ce poste est déjà connecté ; la fenêtre Microsoft ne s'ouvre qu'au clic. */
 (function(){ var box=document.getElementById("fbSbr"), moi=""; try{ moi=localStorage.getItem("pfb_par")||""; }catch(e){}
   if(!box||!window.PFSBR||PFEQUIPE.est(moi,"forbach","fleurs")) return;
   var Q=new URLSearchParams(location.search), app=null, m=null;
-  if(Q.has("demo")){ window.addEventListener("load",function(){ PFSBR.monter({box:box,demo:true}); }); return; }
+  if(Q.has("demo")){ window.addEventListener("load",function(){ PFSBR.monter({box:box,demo:true,suivis:Q.has("mails")}); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
