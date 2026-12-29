@@ -555,7 +555,7 @@ function loadImg(k,src){ return IMG[k]||(IMG[k]=new Promise(r=>{ const i=new Ima
 let LAY=[], avisTour=0;
 /* 24/12/2026 : l'avis se dessine à un seul endroit, lib/avis/affiche.js, en 2 versions (lib/avis-versions.js) : écran, mail, copie et papier sont identiques */
 function refreshAvis(){ clearTimeout(avisTimer); avisTimer=setTimeout(async()=>{ const tour=++avisTour, panne=x=>document.querySelectorAll("[data-avpanne]").forEach(i=>i.hidden=!x); PFAVIS.texteApercu();
-  try{ const c=await PFAVIS.toile(PFAVIS.vue()); if(tour!==avisTour) return; avisURL=c.toDataURL("image/jpeg",0.92); panne(false); }catch(e){ console.warn("aperçu de l'avis",e); panne(true); return; }
+  try{ const c=await PFAVIS.toile(PFAVIS.vue(),true); if(tour!==avisTour) return; avisURL=c.toDataURL("image/jpeg",0.92); panne(false); }catch(e){ console.warn("aperçu de l'avis",e); panne(true); return; }
   document.querySelectorAll("[data-avisimg]").forEach(i=>i.src=avisURL); PFAVIS.poserCadre(); PFPARTAGE.preparer(); const ov=document.getElementById("avov"); if(ov&&!ov.contains(document.activeElement)){ ov.innerHTML=ovLines(); bindOv(); } },120); }
 function ovLines(){ if(!AV_EDIT) return ""; return LAY.filter(l=>l.t).map(l=>`<div class="avl" contenteditable="true" spellcheck="true" lang="fr" data-avl="${l.k}" style="top:${((l.y-l.s*(l.pas/2+.3375))/1754*100).toFixed(2)}%;font-size:${(l.s/1240*100).toFixed(3)}cqw;line-height:${l.pas};font-weight:${l.w}">${esc(l.t)}</div>`).join(""); }
 function bindOv(){ document.querySelectorAll("[data-avl]").forEach(e=>{ const k=e.dataset.avl;
@@ -619,9 +619,9 @@ function manqueAvis(){
   return M; }
 function besoinHTML(){ const M=manqueAvis(); return M.length?`<div class="avBloc" role="status"><b>🔴 Il manque</b>${M.map(([t,k])=>`<button type="button" class="no-pf" data-gof="${k}">${t}<i>›</i></button>`).join("")}</div>`:""; }
 function avisHTML(){
+  PFCADRE.defaut();
   const A=avis(d), {C}=state();
   return `<div id="avBesoin">${besoinHTML()}</div>
-   <div id="avFond">${PFCADRE.question()}</div>
    <div class="blk" id="avCom">${PFAVIS.champCommunes()}</div>
    <div class="blk">
    ${PFAVIS.boutons("avPrint")}${PFAVISFAM.html()}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
@@ -813,7 +813,7 @@ const PKEY="burkhard-necro-photo";
 function storePhoto(){ if(!photoURL) return; const im=new Image(); im.onload=()=>{ const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc); c.getContext("2d").drawImage(im,0,0,c.width,c.height); try{ localStorage.setItem(PKEY,c.toDataURL("image/jpeg",0.85)); }catch(x){} }; im.src=photoURL; }
 function restorePhoto(){ try{ const u=localStorage.getItem(PKEY); if(u){ photoBlob=dataBlob(u); photoURL=URL.createObjectURL(photoBlob); return true; } }catch(x){} return false; }
 function wipeDraft(){ try{ localStorage.removeItem(KEY); localStorage.removeItem(PKEY); }catch(x){} }
-function setPhoto(f){ if(!f||!f.type.startsWith("image/")){ toast("Ce fichier n'est pas une image"); return; } PFCADRE.nouvelle(photoBlob,f); save(); if(photoURL) URL.revokeObjectURL(photoURL); photoBlob=f; photoURL=URL.createObjectURL(f); storePhoto(); toast("✅ Photo déposée"); renderStep(); }
+function setPhoto(f){ if(!f||!f.type.startsWith("image/")){ toast("Ce fichier n'est pas une image"); return; } PFCADRE.nouvelle(photoBlob,f); save(); if(photoURL) URL.revokeObjectURL(photoURL); photoBlob=f; photoURL=URL.createObjectURL(f); storePhoto(); toast("✅ Photo déposée"); renderStep(); if(MODE!=="mort") PFCADRE.prete(); }
 /* 16/12 soir (l'agence) : la photo est gardée avec le défunt (OneDrive de l'agence, lib/photo-defunt.js) dès que son nom est connu,
    et reprise sur un autre poste : plus besoin de la redéposer. */
 let phRange={k:"",b:null}, phRepris="";
@@ -1105,7 +1105,7 @@ async function outlookAvis(){
   if(!publicOk()){ publicBloque(); return; }
   if(!reseauxOk()){ reseauxBloque(); return; }
   if(!await verifie()) return;
-  if(!await PFCADRE.demander()||!await PFAVISFAM.accord()) return;
+  if(!await PFAVISFAM.accord()) return;
   if(!sendGuard("avis")) return;
   /* 21/12 (grand audit 🔴 3) : déjà parti d'un AUTRE poste dans les 30 dernières minutes ? on le dit avant de renvoyer */
   if(window.PFJOURNAL&&PFJOURNAL.recent&&!window._quiet){ const x=await PFJOURNAL.recent([cap(d.prenom),up(d.nom)].filter(Boolean).join(" "),/^Avis de d[ée]c[èe]s envoy/i,30,{app:()=>msalApp});
@@ -1120,7 +1120,7 @@ async function outlookAvis(){
 }
 // 🖨 14/12 : l'avis est le seul document imprimé → impression directe A4, pleine page.
 async function printAvis(){ const L=state().C.find(c=>c.t==="err"&&c.f.some(k=>["reposeTxt","reposeCom","morgueCom"].includes(k)));   /* 28/12/2026 : jamais une feuille avec « à la morgue de [commune] », même si l'alerte est cochée « vu » */
-  if(L){ toast("🔒 "+L.m,9000); try{ goField(L.f[0]); }catch(x){} return; } if(!publicOk()){ publicBloque(); return; } if(!await verifie()) return;
+  if(L){ toast("🔒 "+L.m,9000); try{ goField(L.f[0]); }catch(x){} return; } if(!publicOk()){ publicBloque(); return; } if(!await verifie()||!await PFAVISFAM.accord()) return;
   const titre="Avis de décès – "+String(avis(d).nom).replace(/\s+/g," "), w=PFPRINT.ouvrir(titre);
   try{ const f=await PFAVIS.pdf("papier"); if(!PFPRINT.pdf(w,f,titre)){ toast("⚠️ Autorisez les fenêtres pour imprimer l'avis",8000); return; } }
   catch(x){ console.warn("impression de l'avis",x); PFPRINT.fermer(w); toast("⚠️ L'avis n'a pas pu se préparer : rechargez la page, puis réessayez",9000); return; }
