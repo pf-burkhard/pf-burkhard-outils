@@ -196,7 +196,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
 <script src="lib/nom-cherche.js"></script>
-<script src="lib/articles.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -217,13 +217,13 @@ const T=(span,txt,fill,sz=44)=>({t:"T",span,txt,fill,sz});                      
 const JSEM=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 function papier(v,maj){ let s=String(v??""); if(!s.trim()) return s;
   s=s.replace(/(^|[^\d\/A-Za-zÀ-ÿ])(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim)\.?\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d\/])/gi,(t,a,J,M,A)=>{
-    const now=new Date(); let x=A?new Date(A.length<3?2000+ +A:+A,M-1,+J):new Date(now.getFullYear(),M-1,+J);
-    if(!A&&x<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) x=new Date(now.getFullYear()+1,M-1,+J);
+    const now=new Date(); let x=A?new Date(A.length<3?2000+ +A:+A,M-1,+J):new Date(now.getFullYear()-1,M-1,+J);
+    for(let n=0;!A&&n<2&&x<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60);n++) x=new Date(now.getFullYear()+n,M-1,+J);
     if(x.getMonth()!==M-1||x.getDate()!==+J) return t;
     return a+JSEM[x.getDay()]+" "+x.getDate()+(Math.abs(x-now)>25*864e5?"/"+String(M).padStart(2,"0"):""); });
   s=s.replace(/\b(\d{1,2}) h 00\b/g,"$1 h");
   return maj?s.replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/,m=>m.charAt(0).toUpperCase()+m.slice(1)):s; }
-const V=(span,lab,val,o={})=>({t:"V",span,lab,val:papier(val,1),ls:15,vs:28,col:"000000",lc:"555555",b:true,...o});   // étiquette + valeur modifiable
+const V=(span,lab,val,o={})=>({t:"V",span,lab,val:papier(o.nom?PFNOM.beau(val):PFNOM.lieu(val),1),ls:15,vs:28,col:"000000",lc:"555555",b:true,...o});   // étiquette + valeur modifiable
 const BIG=(span,lab,val,C,vs=44)=>V(span,lab,val,{ls:20,vs,col:C,lc:C});                                 // la même en grand, couleur de la fiche
 const N=(span,val)=>({t:"N",span,val:papier(val)});
 /* 21/12/2026 13 h 19 (l'agence : « Obsèques de, cercueil, capiton, emblème : pas besoin, ils le savent, on a juste à l'écrire ») :
@@ -490,7 +490,7 @@ const EMBL=s=>(window.PFART&&PFART.trouve(PFART.EMB,s))||String(s??"").trim();  
 const DEPOT="Behren · ";             // on complète l'heure du rendez-vous dans Word
 function depuisInfo(m,i,premiere){
   const t=k=>String(i[k]??"").trim(), oui=k=>low(i[k])==="oui", L=(...a)=>a.filter(Boolean).join("\n"), J=(...a)=>a.filter(Boolean).join(" · ");
-  const n=[t("civ"),t("nom"),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
+  const n=[t("civ"),PFNOM.beau(t("nom")),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
   const repos=({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick",autre:""})[low(i.repos)]??t("repos");
   const cr=/cr[ée]m/i.test(t("obs")), inhu=/inhum/i.test(t("obs"));
   const contact=J(t("fam"),t("tel"));
@@ -501,8 +501,8 @@ function depuisInfo(m,i,premiere){
   const urne=t("urne")&&"Urne : "+t("urne")+(t("urneC")?" · urne cendrier : "+low(i.urneC):"");
   // i.pap, i.emp, i.mar = colonnes Papiers, Emplacement, Marbrier de l'Info de dossier ; i.trLe / i.trA = transfert vers Saint-Avold.
   // Les notes peuvent aussi les porter, une par ligne : « Transfert Saint-Avold : JJ/MM/AAAA 15h00 », « Papiers : … », « Emplacement : … », « Marbrier : … »
-  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai) : (.+)$/;   // 21/12 (l'agence) : « Avant mise en bière : … » (Info de dossier) n'est pas une remarque, jamais imprimé
-  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
+  const X={}, CLE=/^(Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai|Après la crémation) : (.+)$/;   // 21/12 (l'agence) : « Avant mise en bière : … » (Info de dossier) n'est pas une remarque, jamais imprimé
+  const libres=String(i.notes??"").split(/\r?\n| · (?=(?:Transfert Saint-Avold|Papiers|Emplacement|Marbrier|Avant mise en bi[eè]re|Recueil de la famille|À confirmer|N° AVA|Départ du délai|Après la crémation) : )/).map(x=>x.trim()).filter(x=>{ const k=x.match(CLE); if(k) X[k[1]]=k[2].trim(); return x&&!k; }).join("\n");
   const recI=cr?(recNon(X["Recueil de la famille"]||t("rec"))?"Non":recOui(X["Recueil de la famille"]||t("rec"))?"Oui":""):"";   // 21/12 : Info de dossier « Recueil de la famille : Oui|Non »
   const trf=(X["Transfert Saint-Avold"]||"").match(/^(\S+)(?:\s+(.+))?$/)||[], trLe=t("trLe")||trf[1]||"", trA=t("trA")||trf[2]||"";
   const transfert=cr&&trLe&&"Transfert au crématorium : "+jour(trLe)+(trA?" à "+heure(trA):"");
@@ -1067,8 +1067,10 @@ function reposRepris(){ if(!FD||!String(FD.n??"").trim()) return; let v=""; try{
    s'il change dans le dossier, la fiche suit ; un numéro tapé ici gagne. */
 function telRepris(su){ if(!FD||!("tel" in FD)) return; const v=String(su||"").trim()||PFTELFAM.lire(FD.n), a=String(FD.tel??"").trim(); if(v&&v!==a&&(!a||a===FD._tel)) FD.tel=FD._tel=v; else if(v&&v===a) FD._tel=v; }
 function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTELFAM.garder(FD.n,FD.tel); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
+/* 29/12/2026 : la ligne « Crémation … » se calcule toute seule ; celle déjà rangée dans la remarque ne s'écrit plus une 2e fois */
+function avecAuto2(d){ return [d._auto2,...String(d.note2||"").split("\n").filter(l=>!(d._auto2&&/^\s*Crémation\b.*(recueil|mise en flamme)/i.test(l)))].filter(x=>String(x||"").trim()).join("\n"); }
 function dessinerF(){ deduire(); dessinerF0(); }
-function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:ETAPES&&FM==="i01"?{...FD,note2:[FD._auto2,FD.note2].filter(Boolean).join("\n")}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
+function dessinerF0(){ ZONES=[]; LISTE=[FM]; const d=FM==="meb"?{...FD,por:FD.porMeb,porMeb:FD.porMeb}:ETAPES&&FM==="i01"?{...FD,note2:avecAuto2(FD)}:FD, p=MODELES[FM].f(d); PAGES=$("cRet").checked&&RSEC[FM]?avecRetour(p,FM,d):[p];
   $("out").innerHTML=PAGES.map(hPage).join(""); fit(); $("info").textContent=MODELES[FM].nom+(FD.n?" · "+FD.n:"")+" : la fiche se remplit avec ce que vous tapez à gauche"; }
 
 /* 21/12/2026 (l'agence : « 3 crémations à Sarrebruck le même jour : les 3 sur une seule feuille A4, ça fait des économies d'encre ») :
@@ -1144,7 +1146,7 @@ async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   if(m==="meb"&&!String(d.porMeb??"").trim()) d.porMeb=d.por;
   { const K=m==="i01"&&x.part?["j2","cer","egl","por"]:PLJ[m], pl={}; if(K) [x.j,x.h,x.lieu,x.por].forEach((v,i)=>{ if(K[i]) pl[K[i]]=v||""; }); if(m==="i01"&&x.part&&x.ih){ pl.inh=x.ih; pl.cim=x.il||""; }   // les fiches du jour : le Planning gagne toujours (sauf le lieu, s'il n'a pas bougé)
     const lx=b._pl||{}, av={}; LIEU_PL.forEach(k=>{ if(k in pl&&k in lx) av[k]=lx[k]; }); for(const k in pl) if(!(k in av)) av[k]=LIEU_PL.includes(k)?pl[k]:pl[k]?"\u0000":""; planGagne(m,d,pl,av); }
-  if(m==="i01"&&!x.i&&d._auto2) d.note2=[d._auto2,d.note2].filter(Boolean).join("\n");
+  if(m==="i01"&&!x.i&&d._auto2) d.note2=avecAuto2(d);
   ["rdv","rdv2"].forEach(q=>{ if(/^\s*(behren|forbach)\s*·?\s*$/i.test(String(d[q]??""))) d[q]=""; });   // « Behren · » : le dépôt ne s'écrit pas
   const k=m==="i01"?(x.part?["j2","cer"]:["j","rdv"]):DATE_J[m];
   if(k){ if(x.j) d[k[0]]=x.j;   // on imprime les fiches de CE jour : le jour du Planning gagne toujours
