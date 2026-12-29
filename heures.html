@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heures des porteurs – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
 <!-- 29/12/2026 (la direction : « qu'on puisse revérifier si tout est calculé, combien d'heures a fait chacun ») : page RÉSERVÉE (lib/verrou.js, comme les statistiques).
-     LECTURE SEULE : le Planning et la liste des porteurs de PRESTIM. Rien n'est écrit chez Microsoft, rien n'est envoyé, aucun service extérieur, aucune IA.
+     LECTURE SEULE pour le Planning et la liste des porteurs. Aucun service extérieur, aucune IA.
+     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, choisie et relue par la personne, depuis contact@), puis le scan est rangé dans Scans/année/mois.
      Semaine : les missions « faites » donnent qui et quoi, avec la durée habituelle du type ; on ne touche que ce qui diffère de la feuille. Facture : le PDF est lu sur l'appareil, jamais gardé.
      Ce qui est tapé reste sur l'appareil, seulement s'il est à soi (lib/code.js), et s'efface 4 mois après la semaine. Ailleurs : rien n'est gardé.
      Jamais de moyenne par personne, de classement ni de compteur d'écarts ; une heure oubliée se signale comme une heure en trop. Le calcul : lib/heures-porteurs.js. -->
@@ -50,14 +51,17 @@ input.faux{border-color:#b3261e!important;background:#fff3f2!important}
 .go{display:block;width:100%;min-height:54px;margin:16px 0 0;border:0;border-radius:15px;background:#0071e3;color:#fff;font-size:18px;font-weight:700}
 .e{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}.e+.e{border-top:1px solid #f0f0f2}.e b{font-weight:600;font-size:18px}.e small{grid-column:1/3;color:#5f5f66;font-size:15.5px}.e em{font-style:normal;font-weight:700;color:#b3261e;white-space:nowrap}.e em.or{color:#8a4b00}
 .dep{display:block;text-align:center;padding:34px 20px;border:2px dashed #c7d9ee;border-radius:22px;background:#fff;cursor:pointer;font-size:19px;font-weight:700;color:#0071e3}.dep small{display:block;color:#6e6e73;font-size:15px;font-weight:400;margin-top:4px}.dep.la{background:#eaf3fe}.dep input{position:absolute;opacity:0;width:1px;height:1px}.dep:focus-within{outline:3px solid rgba(0,113,227,.4)}
+.env{margin-top:18px}.env h2{margin:0 4px 10px;font-size:21px}.vues{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.v{background:#fff;border-radius:18px;padding:8px;text-align:center}.v.on{box-shadow:0 0 0 3px #0071e3}.v>button:first-child{width:100%;border:0;background:none;padding:0;color:inherit}.v .im{display:flex;align-items:center;justify-content:center;height:150px;overflow:hidden;border-radius:12px;background:#f1f1f5;color:#6e6e73;font-size:14px}.v .im canvas{max-width:100%;max-height:100%}.v b{display:block;font-size:15px;margin-top:8px}
+.dep.pt{padding:16px;font-size:17px}.ml{margin-top:12px;padding:16px 18px;font-size:16px}.ml p{margin:8px 0 0;color:#424245}.go:disabled{opacity:.45;cursor:default}
 #mail textarea{width:100%;min-height:230px;border:1px solid #d2d2d7;border-radius:16px;padding:14px;font-family:inherit;font-size:16px;line-height:1.4;background:#fff;color:inherit;margin-top:14px}
 #ouvert button:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
 [hidden]{display:none!important}
 #fp{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*{display:none!important}body>#fp{display:block!important}
 #fp section{width:297mm;height:209mm;padding:9mm 11mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;break-after:page;color:#000;font-family:Arial,sans-serif}#fp section:last-child{break-after:auto}#fp h2{margin:0;font-size:22pt;color:#000}#fp p{margin:0;display:flex;justify-content:space-between;font-size:16pt}
-#fp table{flex:1;width:100%;border-collapse:collapse;table-layout:fixed}#fp th,#fp td{border:1px solid #000;padding:1mm 2mm;text-align:center;font-size:13pt;color:#000;background:none}#fp td:nth-child(3){text-align:left}#fp tr{height:8%}#fp tr:first-child{height:10%}#fp .to td{font-weight:700;font-size:15pt;text-align:center}#fp .to td:first-child{text-align:right}#fp .si{display:grid;grid-template-columns:1fr 1fr;gap:8mm}#fp .si div{border:1px solid #000;height:30mm;padding:2mm 3mm;font-size:12pt}}
+#fp table{flex:1;width:100%;border-collapse:collapse;table-layout:fixed}#fp th,#fp td{border:1px solid #000;padding:1mm 2mm;text-align:center;font-size:13pt;color:#000;background:none}#fp td:nth-child(3){text-align:left}#fp td:nth-child(4){color:#777}#fp tr{height:8%}#fp tr:first-child{height:10%}#fp .to td{font-weight:700;font-size:15pt;text-align:center}#fp .to td:first-child{text-align:right}#fp .si{display:grid;grid-template-columns:1fr 1fr;gap:8mm}#fp .si div{border:1px solid #000;height:30mm;padding:2mm 3mm;font-size:12pt}}
 @media(max-width:600px){main{padding:12px 14px 44px}h1{font-size:30px}.l,.tt{grid-template-columns:minmax(0,1fr) 88px 40px}.x{width:40px}}
-</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/defauts.js"></script><script src="lib/prestim-mail.js"></script><script src="lib/feries.js"></script><script src="lib/heures-porteurs.js"></script></head>
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/defauts.js"></script><script src="lib/prestim-mail.js"></script><script src="lib/feries.js"></script><script src="lib/scans-source.js"></script><script src="lib/creneau.js"></script><script src="lib/heures-porteurs.js"></script></head>
 <body>
 <main>
 <div id="verrou"></div>
@@ -93,7 +97,7 @@ const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhar
 async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
   app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
   try{ await app.handleRedirectPromise(); }catch(x){} return app; }
-async function token(interactive){ await msalInit(); const a=acc(); const sc=["Sites.Read.All"];
+async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["Sites.Read.All"];
   if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
   if(!interactive) throw new Error("pas connecté");
   const dem={scopes:sc,account:a||undefined,loginHint:BOX};
@@ -137,30 +141,66 @@ function carteP(x){ const o=OUV===x.k, n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).
   return `<div class="p"><button type="button" class="pT no-pf" data-o="${esc(x.k)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b><small class="${x.d?"al":""}" data-s>${x.d?esc(ditD(x)):n?s1(n,"mission"):"Aucune mission"}</small></span><em data-m>${H.txt(x.m)}</em><i aria-hidden="true">${o?"⌃":"›"}</i></button>${o?`<div class="dd">
    ${x.L.map(l=>{ const v=(x.e.mod||{})[l.id]; return v===0?`<div class="l non"><span>${esc(l.type)}<small>${esc(quoi(l))}</small></span><button type="button" class="rem no-pf" data-re="${esc(l.id)}">Remettre</button></div>`:`<div class="l"><span>${esc(l.type)}${l.suite?" et la suite":""}<small>${esc(quoi(l))}</small></span><input type="text" autocomplete="off" data-i="${esc(l.id)}" aria-label="Durée : ${esc(l.type)}" value="${H.txt(v==null?l.m:v)}"><button type="button" class="x no-pf" data-ot="${esc(l.id)}" aria-label="Retirer : ${esc(l.type)}">✕</button></div>`; }).join("")}
    ${(x.e.plus||[]).map((l,i)=>`<div class="l"><span>${esc(l.t)}</span><input type="text" autocomplete="off" data-p="${i}" aria-label="Durée : ${esc(l.t)}" placeholder="2h30" value="${l.m==null?"":H.txt(l.m)}"><button type="button" class="x no-pf" data-op="${i}" aria-label="Retirer : ${esc(l.t)}">✕</button></div>`).join("")}
-   <div class="aj">${["Cimetière","Lavage","Bureau","Autre"].map(t=>`<button type="button" class="no-pf" data-aj="${t}">＋ ${t}</button>`).join("")}</div>
+   <p class="info" style="margin:4px 0 0">Tapez 2h30, ou 14h-16h30 lu sur la feuille.</p><div class="aj">${["Cimetière","Lavage","Bureau","Autre"].map(t=>`<button type="button" class="no-pf" data-aj="${t}">＋ ${t}</button>`).join("")}</div>
    <div class="tt"><label for="tot">Total écrit sur sa feuille</label><input type="text" id="tot" autocomplete="off" data-t placeholder="${H.txt(x.m)}" value="${x.e.tot==null?"":H.txt(x.e.tot)}"><span></span></div></div>`:""}</div>`; }
 function dessinerSem(){ const s=H.semaine(LUN), W=semaine(s), cours=addJ(LUN,7)>AUJ, nav=`<div class="nav no-pf"><button type="button" class="no-pf" data-n="-7" aria-label="Semaine d'avant">‹</button><div><b>Semaine ${num(s)}</b><span>${bornes(LUN)}</span></div><button type="button" class="no-pf" data-n="7" aria-label="Semaine d'après"${cours?" disabled":""}>›</button></div>`;
   const A=W.P.attente, manque=A.length?`<p class="info">⚠️ ${s1(A.length,"mission")} ${A.length>1?"ne sont pas comptées":"n'est pas comptée"} : ${A.every(x=>x.quoi==="nom")?"personne n'est noté":"« C'est fait » n'est pas touché"}. <button type="button" class="no-pf" data-pl>Ouvrir le Planning</button></p>`:"";
   const inc=W.P.inconnus.length?`<p class="info">⚠️ Pas trouvé chez PRESTIM, donc pas compté : ${esc(W.P.inconnus.join(", "))}.</p>`:"";
   if(W.fini){ const E=W.K.filter(x=>x.d);
-    return nav+`<div class="carte">${E.length?`<div class="un"><span>${s1(E.length,"total à corriger","totaux à corriger")}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`+E.map(x=>`<div class="e" style="border-top:1px solid #f0f0f2"><b>${esc(x.n)}</b><em>${x.d>0?"+":"−"}${H.txt(Math.abs(x.d))}</em><small>Écrit ${H.txt(x.e.tot)}, ses missions font ${H.txt(x.m)}. À voir avec cette personne.</small></div>`).join(""):`<div class="un"><span>${A.length?"Contrôlé, sauf "+s1(A.length,"mission"):"✅ Tout est juste"} · ${H.txt(W.m)}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`}</div>${manque}${inc}${E.length?`<button type="button" class="go no-pf" data-ml>Préparer le mail à PRESTIM</button>`:W.K.length?`<button type="button" class="go no-pf" data-im>Imprimer ${W.K.length>1?"les "+W.K.length+" feuilles":"la feuille"} à signer</button>`:""}`; }
-  const reste=GENS.filter(g=>!W.K.some(x=>x.k===g.k));
+    return nav+`<div class="carte">${E.length?`<div class="un"><span>${s1(E.length,"total à corriger","totaux à corriger")}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`+E.map(x=>`<div class="e" style="border-top:1px solid #f0f0f2"><b>${esc(x.n)}</b><em>${x.d>0?"+":"−"}${H.txt(Math.abs(x.d))}</em><small>Écrit ${H.txt(x.e.tot)}, ses missions font ${H.txt(x.m)}. À voir avec cette personne.</small></div>`).join(""):`<div class="un"><span>${A.length?"Contrôlé, sauf "+s1(A.length,"mission"):"✅ Tout est juste"} · ${H.txt(W.m)}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`}</div>${manque}${inc}${E.length?`<button type="button" class="go no-pf" data-ml>Préparer le mail à PRESTIM</button>`:W.K.length?dessinerSuite(W):""}`; }
+  const imp=aImprimer().length, reste=GENS.filter(g=>!W.K.some(x=>x.k===g.k));
   return nav+(W.change?`<p class="info">Le Planning a changé depuis votre contrôle : à revoir.</p>`:"")+(W.K.length?`<div class="carte">${W.K.map(carteP).join("")}</div>`:`<div class="carte"><div class="un">Aucune heure notée cette semaine</div></div>`)
     +(AJP&&reste.length?`<div class="aj" style="border:0">${reste.map(g=>`<button type="button" class="no-pf" data-ag="${esc(g.k)}">${esc(g.n)}</button>`).join("")}</div>`:reste.length?`<button type="button" class="lien no-pf" data-ap style="margin:8px 4px 0">＋ Un autre porteur</button>`:"")
-    +manque+inc+(cours?`<p class="info">Semaine en cours : elle se contrôle une fois finie.</p>`:W.K.length?`<button type="button" class="go no-pf" data-ok>✓ ${finir(W)}</button>`:"")
+    +manque+inc+(imp?`<button type="button" class="${cours?"go":"lien"} no-pf" data-im${cours?"":' style="margin:8px 4px 0;display:block"'}>Imprimer ${imp>1?"les "+imp+" feuilles":"la feuille"} à remplir</button>`:"")+(cours?`<p class="info">Semaine en cours : elle se contrôle une fois finie.</p>`:W.K.length?`<button type="button" class="go no-pf" data-ok>✓ ${finir(W)}</button>`:"")
     +(DEMO||garde()?"":`<p class="info">Rien n'est gardé sur cet appareil. Sur le vôtre, choisissez un code avec 🔒, en haut.</p>`); }
-/* 29/12/2026 (la direction : « il faut qu'on trouve la solution pour simplifier la chose ») : la feuille de la semaine sort déjà remplie, plus d'addition à la main.
-   L'heure vient du Planning, la durée du contrôle. Rien n'est présenté comme l'heure pointée : le porteur corrige à la main, puis signe. Le numéro du dossier, jamais le nom du défunt. */
-function imprimer(){ const s=H.semaine(LUN), W=semaine(s); let p=$("fp"); if(!p){ p=document.createElement("div"); p.id="fp"; document.body.appendChild(p); }
-  p.innerHTML=W.K.map(x=>{ const L=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).map(l=>[jourTxt(l.j),hTxt(l.h),l.type+(l.suite?" et la suite":""),l.dossier,H.txt((x.e.mod||{})[l.id]??l.m)]).concat((x.e.plus||[]).map(l=>["","",l.t,"",H.txt(l.m)])); while(L.length<9) L.push(["","","","",""]);
-    return `<section><h2>Heures de la semaine ${num(s)}</h2><p><b>${esc(x.n)}</b><span>${bornes(LUN)} ${H.lundiDe(s).getFullYear()}</span></p><table><tr><th style="width:17%">Jour</th><th style="width:11%">Heure prévue</th><th>Mission</th><th style="width:11%">Dossier</th><th style="width:12%">Durée</th><th style="width:17%">Corrigé à la main</th></tr>${L.map(l=>`<tr>${l.map(v=>`<td>${esc(v)}</td>`).join("")}<td></td></tr>`).join("")}<tr class="to"><td colspan="4">TOTAL</td><td>${H.txt(x.m)}</td><td></td></tr></table><div class="si"><div>Signature du porteur</div><div>Tampon et signature des Pompes Funèbres BURKHARD</div></div></section>`; }).join(""); print(); }
+/* 29/12/2026 (la direction : « il faut qu'on trouve la solution pour simplifier la chose ») : la feuille sort avec les missions déjà écrites.
+   Avis PF - Réglementation du même jour (C. trav. D. 3171-8, L. 3171-4) : les heures RÉELLES restent VIDES, jamais préremplies ; seule l'heure prévue est écrite, en gris.
+   La durée habituelle sert au contrôle ici, elle n'est pas sur la feuille. Le numéro du dossier, jamais le nom du défunt. */
+const aImprimer=()=>{ const P=H.prevoir(LINES,LUN,{trouver,agence,tous:true}).porteurs; return Object.keys(P).map(k=>({n:nomDe(k),L:P[k]})).sort((a,b)=>a.n.localeCompare(b.n,"fr")); };
+function imprimer(){ const s=H.semaine(LUN); let p=$("fp"); if(!p){ p=document.createElement("div"); p.id="fp"; document.body.appendChild(p); }
+  p.innerHTML=aImprimer().map(x=>{ const L=x.L.map(l=>[jourTxt(l.j),l.dossier,l.type+(l.suite?" et la suite":""),hTxt(l.h)]); while(L.length<9) L.push(["","","",""]);
+    return `<section><h2>Heures de la semaine ${num(s)}</h2><p><b>${esc(x.n)}</b><span>${bornes(LUN)} ${H.lundiDe(s).getFullYear()}</span></p><table><tr><th style="width:16%">Jour</th><th style="width:9%">Dossier</th><th>Mission</th><th style="width:9%">Heure prévue</th><th style="width:11%">Début réel</th><th style="width:11%">Fin réelle</th><th style="width:9%">Pause</th><th style="width:12%">Durée réelle</th></tr>${L.map(l=>`<tr>${l.map(v=>`<td>${esc(v)}</td>`).join("")}<td></td><td></td><td></td><td></td></tr>`).join("")}<tr class="to"><td colspan="7">TOTAL</td><td></td></tr></table><div class="si"><div>J'ai vérifié et corrigé les heures. Elles correspondent à mon travail réel.<br>Date et signature du porteur :</div><div>Tampon et signature des Pompes Funèbres BURKHARD :</div></div></section>`; }).join(""); print(); }
+/* une fois contrôlée : l'envoi */
+function dessinerSuite(W){ const E=W.E; if(ENV) return dessinerEnvoi();
+  return E.envoye?`<div class="carte" style="margin-top:12px"><div class="un"><span>📨 Envoyé à PRESTIM le ${E.envoye.slice(8,10)}/${E.envoye.slice(5,7)}</span></div></div><button type="button" class="lien no-pf" data-en style="margin:8px 4px">Envoyer à nouveau</button>`:`<button type="button" class="go no-pf" data-en>Envoyer les feuilles signées</button>`; }
+/* 29/12/2026 (la direction : « un lien direct, on appuie, on scanne, ça va direct ») : le scan arrivé de l'imprimante, ou des photos. Rien n'est coché d'avance : un scan peut être le papier d'une famille. */
+let ENV=null;   // {etat:"lit"|"ok"|"panne", L:[{id,titre,s,b,vue}], sel, msg, occ}
+const mailFeuille=()=>{ const s=H.semaine(LUN); return {sujet:(ENTEST?"TEST ":"")+"PRESTIM – Heures des porteurs – Semaine "+num(s)+" – Pompes Funèbres BURKHARD",corps:"Bonjour,\n\nVoici les heures des porteurs pour la semaine "+num(s)+", du "+bornes(LUN)+" : les feuilles signées sont jointes.\n\nMerci beaucoup.\nBien cordialement,"}; };
+function dessinerEnvoi(){ const x=ENV.L.find(y=>y.id===ENV.sel), m=mailFeuille(), a=PFPRESTIM.dest();
+  return `<div class="env"><h2>Quelle feuille signée ?</h2>${ENV.etat==="lit"?`<p class="info">Lecture des scans…</p>`:""}${ENV.etat==="panne"?`<p class="info al">Les scans n'ont pas pu être lus. <button type="button" class="no-pf" data-en>Réessayer</button></p>`:""}${ENV.etat==="ok"&&!ENV.L.length?`<p class="info">Aucun scan depuis 7 jours.</p>`:""}
+   <div class="vues">${ENV.L.map(y=>`<div class="v${y===x?" on":""}"><button type="button" class="no-pf" data-sc="${esc(y.id)}" aria-pressed="${y===x}"><span class="im" data-vue="${esc(y.id)}"></span><b>${esc(y.titre)}</b></button><button type="button" class="lien no-pf" data-zo="${esc(y.id)}">Voir</button></div>`).join("")}</div>
+   <label class="dep pt no-pf">📷 Prendre ou choisir des photos<input type="file" id="pho" accept="image/jpeg,image/png,application/pdf" multiple></label>
+   ${x?`<div class="carte ml"><b>${esc(m.sujet)}</b><p>${esc(m.corps.replace(/\nBien cordialement,$/,"")).replace(/\n/g,"<br>")}</p></div><p class="info">La feuille dit autre chose ? Touchez d'abord « Modifier », en haut.</p>`:""}
+   ${ENV.msg?`<p class="info al" role="alert">${esc(ENV.msg)}</p>`:""}
+   <button type="button" class="go no-pf" data-pa${!x||ENV.occ||(!a&&!DEMO)?" disabled":""}>${ENV.occ?"Envoi…":"Envoyer à PRESTIM"}</button><button type="button" class="lien no-pf" data-fe style="margin:8px 4px"${ENV.occ?" hidden":""}>Annuler</button></div>`; }
+async function ouvrirEnvoi(){ const E=ENV={etat:"lit",L:[],sel:""}; dessiner();
+  try{ if(DEMO) E.L=[feuilleDemo("ex1","Aujourd'hui à 9 h 12"),feuilleDemo("ex2","Hier à 16 h 40",1)];
+    else E.L=(await PFSCANS.lister(await token(true,["Files.ReadWrite"]),{grouper:true})).filter(s=>Date.now()-Date.parse(s.recu)<7*864e5).slice(0,8).map(s=>{ const d=new Date(s.recu); return {id:s.id,s,titre:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})+" à "+hTxt(+d)}; });
+    E.etat="ok"; }catch(e){ console.warn("scans",e); E.etat="panne"; }
+  if(ENV===E) dessiner(); }
+const octetsDe=async x=>x.b||(x.b=await PFSCANS.octets(x.s,await token(true,["Files.ReadWrite"])));
+async function vues(){ const E=ENV; for(const x of E?E.L:[]){ if(!x.vue&&!x.rate) try{ const b=await octetsDe(x); if(PFSCANS.estPdf(b)){ await lirePdfjs(); const t=pdfjs.getDocument({data:b.slice(0)}), p=await (await t.promise).getPage(1), v=p.getViewport({scale:360/p.getViewport({scale:1}).width}), c=document.createElement("canvas"); c.width=v.width; c.height=v.height; await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise; t.destroy(); x.vue=c; } else x.vue=await PFSCANS.enImage(b,360); }catch(e){ console.warn("vue",e); x.rate=1; }
+    if(ENV!==E) return; const z=[...document.querySelectorAll("[data-vue]")].find(y=>y.dataset.vue===x.id); if(z&&x.vue&&!z.firstChild) z.appendChild(x.vue); else if(z&&x.rate) z.textContent="Aperçu indisponible"; } }
+/* les photos : réduites, une par page, un seul PDF */
+async function photos(F){ const E=ENV; E.msg=""; try{ let b; F=[...F];
+    if(F.length===1&&/pdf$/i.test(F[0].type)) b=new Uint8Array(await F[0].arrayBuffer());
+    else { const P=[]; for(const f of F){ if(/pdf$/i.test(f.type)) throw new Error("un PDF seul, ou des photos"); const c=await PFSCANS.enImage(new Uint8Array(await f.arrayBuffer()),1700); P.push(new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82))).arrayBuffer())); } b=await PFSCANS.enPdf(P); }
+    const x={id:"ph"+Date.now(),titre:F.length>1?F.length+" photos":/pdf$/i.test(F[0].type)?"PDF choisi":"1 photo",b}; E.L.unshift(x); E.sel=x.id; }catch(e){ console.warn("photos",e); E.msg="Ces fichiers ne s'ouvrent pas : des photos, ou un seul PDF."; } if(ENV===E) dessiner(); }
+async function partir(){ const E=ENV, x=E&&E.L.find(y=>y.id===E.sel), s=H.semaine(LUN); if(!x||E.occ) return; E.occ=1; E.msg=""; dessiner();
+  try{ const m=mailFeuille(), nom="Heures porteurs – Semaine "+s.replace(".","-")+".pdf"; if(DEMO) await new Promise(r=>setTimeout(r,500)); else { const b=await octetsDe(x), p=PFSCANS.estPdf(b)?b:await PFSCANS.enPdf([b]);
+      await PFPRESTIM.envoyer({...m,pieces:[{nom,b:p}]},sc=>token(true,sc));
+      /* parti : le scan quitte « À ranger ». Un rangement raté ne change rien à l'envoi, le scan reste dans la liste. */
+      if(x.s&&!ENTEST) try{ const d=new Date(x.s.recu), M=String(d.getMonth()+1).padStart(2,"0"); await PFSCANS.deplacer(x.s,"11 - APPLI BURKHARD/Scans/"+d.getFullYear()+"/"+M+" - "+d.toLocaleDateString("fr-FR",{month:"long"})+"/"+H.iso(d)+" – "+nom,await token(true,["Files.ReadWrite"])); }catch(e){ console.warn("rangement",e); } }
+    S[s].envoye=H.iso(new Date()); ENV=null; note(); }
+  catch(e){ console.warn("envoi",e); E.occ=0; E.msg=String(e&&e.message||e).replace(/^Microsoft \d+.*/,"Microsoft n'a pas répondu : regardez « Éléments envoyés » dans contact@ avant de recommencer."); dessiner(); } }
 /* pendant la frappe : les totaux changent, la case garde le curseur */
 function majP(){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), p=document.querySelector('.pT[aria-expanded="true"]'); if(!x||!p) return; p.querySelector("[data-m]").textContent=H.txt(x.m);
   const n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).length+(x.e.plus||[]).length, d=p.querySelector("[data-s]"); d.textContent=x.d?ditD(x):n?s1(n,"mission"):"Aucune mission"; d.className=x.d?"al":""; $("tot").placeholder=H.txt(x.m); const b=document.querySelector("[data-ok]"); if(b) b.textContent="✓ "+finir(semaine(H.semaine(LUN))); }
 
 // ===================== La facture =====================
 let pdfjs=null;
-async function lignesPdf(file){ if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; }
+async function lirePdfjs(){ if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; } }
+async function lignesPdf(file){ await lirePdfjs();
   const t=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}), d=await t.promise, T=[];
   try{ for(let i=1;i<=d.numPages;i++){ const c=await (await d.getPage(i)).getTextContent(), L=[];
     c.items.filter(x=>x.str&&x.str.trim()).forEach(x=>{ const y=x.transform[5], l=L.find(z=>Math.abs(z.y-y)<3); (l||(L.push({y,m:[]}),L[L.length-1])).m.push([x.transform[4],x.str]); });
@@ -189,12 +229,12 @@ function mail(){ $("mail").innerHTML=`<textarea id="txt" class="no-garde" aria-l
 
 // ===================== Écran et gestes =====================
 function dessiner(){ $("mail").innerHTML=""; document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===VUE)); $("seg").hidden=PL!=="ok";
-  $("zone").innerHTML=PL==="attente"?`<p class="info">Lecture du Planning…</p>`:PL==="deconnecte"?`<div class="carte"><div class="un">Cet appareil n'est pas relié au compte de l'agence</div></div><button type="button" class="go no-pf" data-cx>Se connecter</button>`:PL==="erreur"?`<div class="carte"><div class="un">⚠️ ${esc(PLMSG)}</div></div><p class="info">Rien n'est contrôlé pour l'instant.</p><button type="button" class="go no-pf" data-cx>Réessayer</button>`:VUE==="sem"?dessinerSem():dessinerFac(); }
+  $("zone").innerHTML=PL==="attente"?`<p class="info">Lecture du Planning…</p>`:PL==="deconnecte"?`<div class="carte"><div class="un">Cet appareil n'est pas relié au compte de l'agence</div></div><button type="button" class="go no-pf" data-cx>Se connecter</button>`:PL==="erreur"?`<div class="carte"><div class="un">⚠️ ${esc(PLMSG)}</div></div><p class="info">Rien n'est contrôlé pour l'instant.</p><button type="button" class="go no-pf" data-cx>Réessayer</button>`:VUE==="sem"?dessinerSem():dessinerFac(); if(ENV&&$("zone").querySelector("[data-vue]")) vues(); }
 function note(){ garder(); dessiner(); }
-$("seg").onclick=e=>{ const b=e.target.closest("[data-v]"); if(b){ VUE=b.dataset.v; dessiner(); } };
+$("seg").onclick=e=>{ const b=e.target.closest("[data-v]"); if(b){ VUE=b.dataset.v; ENV=null; dessiner(); } };
 $("zone").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset, s=H.semaine(LUN);
   if("cx" in d){ PL="attente"; dessiner(); lancer(true); }
-  else if(d.n){ LUN=addJ(LUN,+d.n); OUV=""; AJP=false; dessiner(); }
+  else if(d.n){ if(ENV&&ENV.occ) return; ENV=null; LUN=addJ(LUN,+d.n); OUV=""; AJP=false; dessiner(); }
   else if("o" in d){ OUV=OUV===d.o?"":d.o; dessiner(); }
   else if(d.ot){ const x=sEnt(OUV); (x.mod=x.mod||{})[d.ot]=0; note(); }
   else if(d.re){ delete sEnt(OUV).mod[d.re]; note(); }
@@ -203,16 +243,21 @@ $("zone").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!
   else if("ap" in d){ AJP=true; dessiner(); }
   else if("ag" in d){ sEnt(d.ag); OUV=d.ag; AJP=false; note(); }
   else if("ok" in d){ const f=$("zone").querySelector("input.faux"); if(f){ f.focus(); return; } const W=semaine(s), E=S[s]=S[s]||{p:{}}; W.K.forEach(x=>{ const y=E.p[x.k]=E.p[x.k]||{}; y.plus=(y.plus||[]).filter(l=>l.m); if(!x.L.length&&!y.plus.length&&y.tot==null) delete E.p[x.k]; else y.ok=x.m; }); E.fini=true; OUV=""; AJP=false; note(); scrollTo({top:0,behavior:"smooth"}); }
-  else if("mo" in d){ S[s].fini=false; note(); }
+  else if("mo" in d){ if(ENV&&ENV.occ) return; ENV=null; S[s].fini=false; note(); }
   else if("pl" in d) location.href="planning/"+(DEMO?"?demo=1":"");
   else if(d.sm){ LUN=H.lundiDe(d.sm); VUE="sem"; OUV=""; dessiner(); }
   else if("ml" in d) mail();
   else if("im" in d) imprimer();
+  else if("en" in d) ouvrirEnvoi();
+  else if("fe" in d){ ENV=null; dessiner(); }
+  else if(d.sc){ if(!ENV.occ){ ENV.sel=ENV.sel===d.sc?"":d.sc; dessiner(); } }
+  else if(d.zo){ const x=ENV.L.find(y=>y.id===d.zo); PFSCANS.zoom(()=>octetsDe(x),x.titre); }
+  else if("pa" in d) partir();
   else if("ex" in d){ FAC={etat:"ok",F:H.facture(factureDemo())}; dessiner(); } });
 /* une durée : « 3 », « 2h30 », « 2,5 ». Illisible : la case le montre et le dernier total juste reste */
 $("zone").addEventListener("input",e=>{ const i=e.target, d=i.dataset; if(i.type==="file") return; const v=i.value.trim(), m=H.lire(v), vide=!v; i.classList.toggle("faux",!vide&&m==null); if(!vide&&m==null) return; const x=sEnt(OUV);
   if("t" in d){ if(vide) delete x.tot; else x.tot=m; } else if("p" in d) x.plus[+d.p].m=vide?null:m; else if("i" in d){ x.mod=x.mod||{}; if(vide) delete x.mod[d.i]; else x.mod[d.i]=m; } garder(); majP(); });
-$("zone").addEventListener("change",e=>{ const i=e.target; if(i.id==="pdf"){ if(i.files[0]) ouvrirFacture(i.files[0]); return; } if(i.classList.contains("faux")) return; const m=H.lire(i.value); if(m!=null) i.value=H.txt(m); else if("i" in i.dataset){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), l=x&&x.L.find(y=>y.id===i.dataset.i); if(l) i.value=H.txt(l.m); } });
+$("zone").addEventListener("change",e=>{ const i=e.target; if(i.id==="pdf"){ if(i.files[0]) ouvrirFacture(i.files[0]); return; } if(i.id==="pho"){ if(i.files.length) photos(i.files); return; } if(i.classList.contains("faux")) return; const m=H.lire(i.value); if(m!=null) i.value=H.txt(m); else if("i" in i.dataset){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), l=x&&x.L.find(y=>y.id===i.dataset.i); if(l) i.value=H.txt(l.m); } });
 $("zone").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches("input[type=text]")){ e.preventDefault(); const L=[...$("zone").querySelectorAll("input[type=text]")], n=L[L.indexOf(e.target)+1]; n?n.focus():e.target.blur(); } });
 ["dragover","dragleave","drop"].forEach(t=>addEventListener(t,e=>{ const z=$("dep"); if(!z||VUE!=="fac") return; e.preventDefault(); z.classList.toggle("la",t==="dragover"); if(t==="drop"&&e.dataTransfer.files[0]) ouvrirFacture(e.dataTransfer.files[0]); }));
 
@@ -220,8 +265,12 @@ $("zone").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches("
 function demo(){ PORTEURS=[["Alix","EXEMPLE"],["Camille","ESSAI"],["Louis","MODÈLE"],["Sacha","DÉMO"]]; EQUIPE=["Rose"]; gens(); LINES=[]; let id=1;
   const B=H.lundi(AUJ), mk=(s,j,h,Title,TypeInter,Statut,P)=>{ Title=Title.replace(/-\d+$/,""); const d=addJ(B,s*7+j); d.setHours(Math.floor(h),h%1*60); LINES.push(ligne(id++,{Title,TypeInter,Statut,Quand:d.toISOString(),Lieu:"Forbach",PorteursNoms:P,DossierID:100+id})); }, T="Alix, Camille, Louis, Sacha";
   for(let s=-6;s<0;s++){ mk(s,1,10,"Anne TEST"+s,"Mise en bière","Fait","Alix, Louis"); mk(s,2,14.5,"Anne TEST"+s,"Cérémonie","Fait",T); mk(s,2,15.5,"Anne TEST"+s,"Inhumation","Fait",T); mk(s,3,9,"Paul TEST"+s,"Sortie de corps","Fait","Camille, Sacha, Rose"); mk(s,4,10,"Paul TEST"+s,"Cérémonie","Fait",T); if(s%2) mk(s,4,16,"Lucie TEST"+s,"Inhumation d'urne","Fait","Louis"); }
+  mk(0,2,10,"Luc TEST","Mise en bière","Prévu","Alix, Camille"); mk(0,3,14,"Luc TEST","Cérémonie","Prévu",T);
   mk(-1,5,11,"Hugo TEST","Mise en bière","Prévu","Alix, Sacha");
   for(let s=-6;s<-1;s++){ const k=H.semaine(addJ(B,s*7)), W=semaine(k), E=S[k]={fini:true,p:{}}; W.K.forEach(x=>E.p[x.k]={ok:x.m}); } }
+/* un faux scan : la feuille de la semaine, dessinée */
+function feuilleDemo(id,titre,autre){ const c=document.createElement("canvas"), x=c.getContext("2d"); c.width=720; c.height=510; x.fillStyle="#fff"; x.fillRect(0,0,720,510); x.fillStyle="#1d1d1f"; x.font="700 30px Arial"; x.fillText(autre?"AUTRE PAPIER (EXEMPLE)":"Heures de la semaine "+num(H.semaine(LUN)),40,60); x.font="22px Arial"; if(!autre) x.fillText("Alix EXEMPLE",40,100); x.strokeStyle="#6e6e73"; for(let i=0;i<8;i++) x.strokeRect(40,130+i*34,640,34); if(!autre){ x.font="italic 40px Georgia"; x.fillText("Alix",70,460); }
+  const b=Uint8Array.from(atob(c.toDataURL("image/jpeg",.9).split(",")[1]),y=>y.charCodeAt(0)); return {id,titre,b,vue:c}; }
 function factureDemo(){ const B=H.lundi(AUJ), T=[]; let tot=0; GENS.forEach((g,i)=>{ const p=g.n.split(" "); [-5,-4,-3,-2].forEach(s=>{ const k=H.semaine(addJ(B,s*7)), x=semaine(k).K.find(y=>y.k===g.k); if(!x) return; const m=x.m+(i===2&&s===-3?180:0), v=(m/60).toFixed(2).replace(".",","); tot+=m; T.push(p[1]+" "+p[0]+" : PORTEUR Semaine "+k,"Semaine "+k+" "+v+" 100,00"); }); }); T.push("Nb Heures "+(tot/60).toFixed(2).replace(".",",")); return T; }
 
 // ===================== Démarrage =====================
