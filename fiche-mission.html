@@ -199,7 +199,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
 <script src="lib/nom-cherche.js"></script>
-<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/journal.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -1123,6 +1123,14 @@ async function uneSarre(x){ const n=String(x.n??"").trim();
   if(!String(d.recF??"").trim()&&x.recF) d.recF=x.recF;   // 21/12 : la réponse du Planning / de l'Info de dossier si la fiche n'a rien dit
   d.rec=recNon(d.recF)?"":b._recMain&&String(b.rec??"").trim()?b.rec:moins40(d.creh);   // recueil = flamme − 40 min, sauf heure tapée à la main
   return d; }
+/* 29/12/2026 (l'agence : « une fois qu'elles sont sorties… ») : à l'impression, chaque fiche de la feuille est notée au dossier (Journal, Etape FM),
+   comme depuis la page Fiches mission (avant : au clic dans le Planning, même sans imprimer, et sans dire de quelles missions elle parle). Cette page n'est pas connectée :
+   la ligne attend sur ce poste (lib/journal.js), le Planning resté ouvert l'envoie tout de suite. */
+let SORTIES=false;
+async function noterSorties(){ if(SORTIES||!window.PFJOURNAL) return; const L=(D.L||[]).filter(x=>x.pv&&x.mo&&String(x.n||"").trim()); if(!L.length) return; SORTIES=true;
+  for(const x of L) try{ await PFJOURNAL.noter({nom:x.n,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:x.mo,preuve:x.pv,origine:"Fiches du jour"},{unique:30}); }catch(e){ console.warn("fiche sortie",e); }
+  try{ new BroadcastChannel("pfb_fiche").postMessage({t:"sorties",L:L.map(x=>({n:x.n,mo:x.mo,pv:x.pv}))}); }catch(e){} }
+addEventListener("beforeprint",()=>{ if(D.m==="jour"||D.m==="sarreJour") noterSorties(); });
 async function sarreJour(){ FM="sarre"; REMPLI=true; document.body.classList.add("sarJ"); sel.style.display="none"; $("bWord").style.display=$("lRet").style.display="none";
   $("out").innerHTML=`<p style="text-align:center;color:#86868b;font:17px -apple-system,Arial;margin:40px">Préparation de la feuille…</p>`;
   const L=await Promise.all((D.L||[]).map(uneSarre));
