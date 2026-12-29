@@ -225,7 +225,7 @@ const hAff=v=>v?+v.slice(0,2)+" h"+(v.slice(3)==="00"?"":" "+v.slice(3)):"";
 const contenu=()=>PFPRESTIM.contenu({jour:jourSel(),heure:heure(),noms:tous()});
 const pret=()=>!!(tous().length&&SELJ&&heure());
 function maj(){ const ok=pret(), c=contenu(), n=tous().length, r=$("rec");
-  if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
+  if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" data-h="1" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
   $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps.replace(/\n*Bien cordialement,\s*$/,""):n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
   try{ document.dispatchEvent(new Event("pfnav-maj")); }catch(e){} }
 
@@ -243,7 +243,7 @@ document.querySelector("main").addEventListener("click",e=>{ const b=e.target.cl
 document.querySelector("main").addEventListener("change",e=>{
   if(e.target.id==="heure"){ const v=hLue(e.target.value); if(v) HM[SELJ]=v; else delete HM[SELJ]; e.target.value=hAff(heure()); maj(); }
   else if(e.target.id==="date"){ const m=e.target.value.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const an=m[3]?(m[3].length<3?2000+ +m[3]:+m[3]):AUJ.getFullYear()-1; let x=new Date(an,m[2]-1,+m[1]); for(let n=1;!m[3]&&n<3&&x<addJ(AUJ,-60);n++) x=new Date(an+n,m[2]-1,+m[1]); if(isNaN(x)||x.getDate()!==+m[1]) return; AUTREJ=false; choisirJour(iso(x)); } });
-document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target.id==="autre"){ e.preventDefault(); ajouterAutre(); } else if(e.target.id==="heure"||e.target.id==="date") e.target.blur(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target.id==="autre"){ e.preventDefault(); ajouterAutre(); } });   // l'heure et la date : Entrée = case suivante, comme partout (lib/saisie-rapide.js)
 mq.addEventListener("change",()=>dessiner());
 
 // ===================== Enregistrer au Planning =====================

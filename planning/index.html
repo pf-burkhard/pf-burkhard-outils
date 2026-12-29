@@ -869,7 +869,7 @@ function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_
    ${seul?"":`<label>Quoi ?</label><div class="qu no-pf" id="poQ"></div><div id="poQ2" class="no-pf"></div>`}
    <div id="poC">
    <label>Défunt</label><input id="poN" autocomplete="off" placeholder="Tapez quelques lettres du nom"><div class="poS" id="poS"></div>
-   <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h).replace(" h","h").replace(" ",""))}" placeholder="14h30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><datalist id="poCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="fx" id="poOf"></div></div></div>
+   <div class="row2"><div><label>Heure</label><input id="poH" value="${esc(hTxt(h))}" placeholder="14 h 30" inputmode="numeric"></div><div><label id="poOl">Lieu</label><input id="poO" autocomplete="off"><datalist id="poCim">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist><div class="fx" id="poOf"></div></div></div>
    <div id="poPw"><label>Qui s'occupe des papiers ?</label><div class="seg pap" id="poP">${PAPIERS().map(n=>`<button type="button" data-pap="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
    <div id="poRw"><label>👪 Recueil de la famille ?</label><div class="seg pap" id="poR">${["Oui","Non"].map(v=>`<button type="button" data-rec="${v}">${v}</button>`).join("")}</div><div style="font-size:13px;color:#86868b;margin-top:4px">Pas d'heure à taper : 40 min avant la mise en flamme</div></div>
    <div class="dispo" id="poD"></div></div>
@@ -878,7 +878,7 @@ function ouvrirPose(jour,h){ let ag="Behren"; try{ ag=localStorage.getItem("pfb_
   $("poN").addEventListener("input",()=>{ const m=norm($("poN").value).split(" ").filter(Boolean), tous=[...new Set([...DOSNOMS,...LINES.map(l=>l.title)])];
     const r=m.length?tous.filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,6):[];
     $("poS").innerHTML=r.filter(n=>norm(n)!==norm($("poN").value)).map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}</button>`).join(""); });
-  if(window.PFMASK) PFMASK.heure($("poH"),v=>v);
+  if(window.PFMASK) PFMASK.heure($("poH"));
   $("poS").addEventListener("click",e=>{ const b=e.target.closest("button[data-nom]"); if(!b) return; $("poN").value=b.dataset.nom; $("poS").innerHTML=""; crDossier(); $("poH").focus(); });
   $("poN").addEventListener("change",crDossier);
   dlg.showModal(); majPose(); setTimeout(()=>{ const x=POSE.k?$("poN"):dlg.querySelector("#poQ button"); x&&x.focus(); },30); }
@@ -938,7 +938,7 @@ function ouvrirRdv(old){ MI=null; if(!PRET){ toast("Le planning n'est pas encore
     const r=m.length?tous.filter(n=>{ const x=norm(n); return m.every(w=>x.includes(w)); }).slice(0,5):[];
     $("rS").innerHTML=r.filter(n=>norm(n)!==norm($("rN").value)).map(n=>`<button type="button" data-nom="${esc(n)}">🕊️ ${esc(n)}</button>`).join(""); majRdv(); });
   $("rC").addEventListener("input",majRdv);
-  if(window.PFMASK){ PFMASK.heure($("rA"),v=>v); PFMASK.date($("rD"),v=>v); }   // 10 → 10: → 10:30 ; 21 → 21/ → 21/10
+  if(window.PFMASK){ PFMASK.heure($("rA")); PFMASK.date($("rD"),v=>v); }   // 10 → 10 h → 10 h 30 ; 21 → 21/ → 21/10
   $("rA").addEventListener("input",()=>{ const h=heureSimple($("rA").value.replace(/:$/,"")); RDV.h=h; majRdv(); });
   $("rD").addEventListener("input",()=>{ const v=$("rD").value, d=window.PFMASK&&(PFMASK.lire(v)||(/^\d{1,2}\/?$/.test(v)?PFMASK.lire(v.replace("/","")+"/"+(new Date().getMonth()+1)):null)); RDV.j=d||null; majRdv(); });
   dlg.showModal(); majRdv(); }
@@ -1013,7 +1013,7 @@ function majMi(){ const z=$("mQ"), ok=$("mOk"); if(!MI.nom){ z.innerHTML=""; ok.
      <div class="mG"><input data-v="${k}" data-c="j" inputmode="numeric" autocomplete="off" aria-label="Le jour" placeholder="📅" value="${esc(V.j)}"><input data-v="${k}" data-c="h" inputmode="numeric" autocomplete="off" aria-label="L'heure" placeholder="⏰" value="${esc(V.h)}">${k==="inh"||k==="urn"?`<input data-v="${k}" data-c="c" list="rCim2" autocomplete="off" aria-label="Cimetière" placeholder="🪦" value="${esc(V.c)}">`:""}</div>${k==="sta"||k==="sar"?`<div class="rP" style="margin-top:6px"><span style="align-self:center;font-weight:600">👪 Recueil ?</span>${["Oui","Non"].map(v=>`<button type="button" data-mrec="${k}|${v}" class="${V.rec===v?"on":""}">${v}</button>`).join("")}</div>`:""}</div>`; }).join("")
     +`<datalist id="rCim2">${(window.PFCIM?PFCIM.liste:[]).map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`; }
   z.innerHTML=h;
-  z.querySelectorAll("input[data-v]").forEach(i=>{ if(window.PFMASK){ i.dataset.c==="j"?PFMASK.date(i,v=>v):i.dataset.c==="h"?PFMASK.heure(i,v=>v):0; }
+  z.querySelectorAll("input[data-v]").forEach(i=>{ if(window.PFMASK){ i.dataset.c==="j"?PFMASK.date(i,v=>v):i.dataset.c==="h"?PFMASK.heure(i):0; }
     i.addEventListener("input",()=>{ MI.v[i.dataset.v][i.dataset.c]=i.value; }); i.addEventListener("change",()=>{ MI.v[i.dataset.v][i.dataset.c]=i.value; }); });
   const fi=fichesDe(MI.C); ok.hidden=!fi.length; ok.textContent=fi.length>1?"🖨️ Faire les fiches de mission ›":"🖨️ Faire la fiche de mission ›"; }
 function lireJ(v){ v=String(v||"").trim(); if(!v) return null; const d=window.PFMASK&&(PFMASK.lire(v)||(/^\d{1,2}\/?$/.test(v)?PFMASK.lire(v.replace("/","")+"/"+(new Date().getMonth()+1)):null)); return d||null; }
