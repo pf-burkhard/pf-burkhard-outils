@@ -7,7 +7,7 @@ const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 require("./mails-partis.js");   /* 23/12/2026 : à qui est un mail parti d'Outlook (noms inventés) */
 const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.io/pf-burkhard-outils/";
-const PAGES = ["", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html", "contrats.html", "mails.html", "copier/#Texte%20inventé"];
+const PAGES = ["", "vue.html", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html", "mails.html", "copier/#Texte%20inventé"];
 const BROUILLONS = {
   "burkhard-info-dossier-v1": { nom: "Jeanne CONTROLE", deces: "2026-12-18" },
   "burkhard-necro-v4": { prenom: "Paul", nom: "Controle", dod: "2026-12-18" },
@@ -25,6 +25,7 @@ const BROUILLONS = {
       const f = path.join(ROOT, p); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: "" }); });
     await c.addInitScript(B => { try { if (sessionStorage.getItem("ctl")) return; sessionStorage.setItem("ctl", "1"); sessionStorage.setItem("pfb_qui_vu", "1");
       for (const k in B) localStorage.setItem(k, typeof B[k] === "string" ? B[k] : JSON.stringify(B[k])); } catch (e) {} }, BROUILLONS);
+    if (!PAGES.includes("contrats.html")) PAGES.push("contrats.html");   // « Prévoir ses obsèques »
     for (const p of PAGES) {
       const pg = await c.newPage(), err = [];
       pg.on("pageerror", e => err.push(e.message));
