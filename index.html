@@ -454,7 +454,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
      quelqu'un d'autre (3 derniers jours) s'affiche ici aussi, avec « Faire la fiche » et « ✓ Vu ». */
   var MOISC=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."], JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
   function suiteQ(){ return Q.has("demo")?"?demo=1":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):""; }
-  function plan(it){ var f=it.f, d=new Date(f.Quand), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||""), ty=sar?"accompagnement Sarrebruck":String(f.TypeInter||"mission").toLowerCase();
+  function plan(it){ var f=it.f, d=new Date(f.Quand), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||""), ty=sar?"crémation à Sarrebruck":String(f.TypeInter||"mission").toLowerCase();
     var h=isNaN(d)?"":JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):"");
     var nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""), q="defunt="+encodeURIComponent(nom)+"&type="+encodeURIComponent(f.TypeInter||"")+(f.Lieu?"&lieu="+encodeURIComponent(f.Lieu):"");
     return '<div data-id="'+esc(it.id)+'" data-quoi="fiche de mission" data-court="'+esc("Fiche : "+(f.TypeInter||"mission").toLowerCase()+(h?", "+h:"")+(/À confirmer/.test(f.Remarques||"")?" (à confirmer)":""))+'" data-lim="'+esc(f.Quand)+'"><i>📅</i><div><b>'+esc(PFEQUIPE.nom(f.SaisiPar)||f.SaisiPar||"Quelqu'un")+' a posé : '+esc(nom)+'</b><span>'+esc([ty,h,sar?"":f.Lieu].filter(Boolean).join(" · "))+(/À confirmer/.test(f.Remarques||"")?" · ⏳ à confirmer par la mairie":"")+'</span></div>'
@@ -463,7 +463,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
      seulement. Dès 2 fiches : UNE ligne, et on coche celles qui sont sorties, toutes d'un coup si on veut. */
   function mission(it){ var f=it.f, d=new Date(f.Quand), nom=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""), sar=f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||"");
     return {id:it.id,nom:nom,type:f.TypeInter||"",quand:f.Quand,lieu:f.Lieu||"",por:window.PFDEF?PFDEF.qui(f):[],url:"missions/"+suiteQ()+"#defunt="+encodeURIComponent(nom)+"&type="+encodeURIComponent(f.TypeInter||"")+(f.Lieu?"&lieu="+encodeURIComponent(f.Lieu):""),
-      txt:(sar?"Accompagnement Sarrebruck":f.TypeInter||"Mission")+(isNaN(d)?"":" · "+JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):""))}; }
+      txt:(sar?"Crémation à Sarrebruck":f.TypeInter||"Mission")+(isNaN(d)?"":" · "+JC[d.getDay()]+" "+d.getDate()+" "+MOISC[d.getMonth()]+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):""))}; }
   function enUne(P){ var L=P.map(function(it){ return it.f; }).sort(function(a,b){ return Date.parse(a.Quand)-Date.parse(b.Quand); }), N=[]; L.forEach(function(f){ var n=String(f.Title||"").replace(/^SUPPRIMER TEST\s+/i,""); if(N.indexOf(n)<0) N.push(n); });
     return '<div data-id="fiches" data-k="fiches:'+esc(P.map(function(it){ return it.id; }).sort().join(","))+'" data-lim="'+esc(L[0].Quand)+'"><i>🖨️</i><div><b>'+P.length+' fiches de mission à sortir</b><span>'+esc(N.join(", "))+'</span></div><div class="ac"><a class="pr" href="#" role="button" data-sorties>Voir les fiches</a></div></div>'; }
   var SORT={};   /* ce que cette page vient de noter : une lecture partie juste avant ne le fait pas revenir */
@@ -685,7 +685,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
@@ -789,6 +789,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 <script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/ecrire.js"></script><script>/* 24/12/2026 (l'agence) : 💬 écrire à l'équipe */(function(){ var Q=new URLSearchParams(location.search); PFECRIRE.monter({bouton:document.getElementById("ecrire"),box:document.getElementById("fbEq"),demo:Q.has("demo"),test:Q.has("test")}); })();</script><script src="lib/coince.js"></script><script src="lib/chemin-accueil.js"></script><script src="lib/a-faire-jeu.js"></script><!-- 22/12 : « Faire, pas valider » ; la fenêtre « 🔔 Du nouveau » (« C'est vu ») est retirée -->
+<script src="lib/derniere-version.js"></script><!-- 🔄 29/12/2026 : l'accueil laissé ouvert prend la dernière version tout seul, jamais pendant une saisie -->
 <script src="lib/connus.js" data-menage></script><!-- 29/12/2026 : une fois par mois, efface l'historique du compteur « Comment nous avez-vous connus ? » ; rien à l'écran -->
 </body>
 </html>
