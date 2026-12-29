@@ -112,6 +112,14 @@ header,.top,#pfdNav{max-width:none!important}
 .pgK{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;font-size:16px;align-content:start}.pgK span{color:#6e6e73}.pgK b{font-weight:600;overflow-wrap:anywhere}.pgK .or{color:#9a4b00}
 @media(max-width:1000px){.pgG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.pgG{grid-template-columns:1fr}#main .pgB{padding:18px 18px!important}}
 body.pgM #chips{display:none}
+/* 29/12/2026 : au téléphone, le haut prenait près de la moitié de l'écran ; le défunt tient sur une ligne, le titre aussi */
+@media screen and (max-width:700px){
+ #pfdBan#pfdBan{flex-wrap:nowrap;gap:2px 10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+ #pfdBan#pfdBan .pfdN{flex:1;min-width:0;font-size:17px;line-height:1.2}
+ #pfdBan#pfdBan .pfdT{display:none}
+ #pfdBan#pfdBan button{flex:none;margin-left:0}#pfdBan#pfdBan button span{display:none}
+ .top h1:not(#pf):not(#pf_):not(#pf__){font-size:26px!important;min-height:0!important;padding:2px 0!important;white-space:nowrap}
+}
 </style>
 <script src="../lib/famille-tel.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
@@ -415,7 +423,7 @@ function render(focus){ telConnu(); trAuto(); if(PAGE){ rendPage(); return; }
      (étape d'avant ; à la 1re : la page du défunt, ou l'accueil), et le retour du navigateur / le glissé du doigt = l'étape d'avant (voir pasNav). */
   const nomR=String(d.nom||"").trim(), haut=cur>0?`<button type="button" class="rtH" data-go="${cur-1}">‹ ${esc(STEPS[cur-1].t)}</button>`
     /* 21/12 23 h 06 : 🏠 et le « ‹ » du lieu d'où l'on vient sont tout en haut (lib/partout.js) ; ici, seulement un brouillon repris sans adresse */
-    :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc("Page de "+nomR)}</a>`:"";
+    :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc(window.PFNAV?"Page "+PFNAV.de(nomR):"Page de "+nomR)}</a>`:"";
   h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
   if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
   $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire */
