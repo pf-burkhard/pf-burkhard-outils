@@ -447,6 +447,9 @@ function pageLien(){ document.querySelectorAll("[data-va]").forEach(b=>b.onclick
 // ===================== Rendu =====================
 /* 21/12/2026 16 h 27 : chaque changement d'étape laisse une marque dans l'historique du navigateur (même adresse, état « pfEt »),
    pour que « ← » du navigateur, le glissé sur iPhone ou Mac reviennent à l'étape d'avant au lieu de quitter la fiche. Rien n'est perdu (save()). */
+/* 29/12/2026 : une étape complète ET déjà vue ne se repasse pas (corriger l'étape 2 ramène à « Vérifier », sans retraverser 3, 4 et 5).
+   Une étape remplie d'avance (AVA, Nécro) mais jamais vue se montre : le cercueil ou les habits peuvent y manquer. */
+function suivante(){ const vu=d._vu||(d._vu={}); vu[STEPS[cur].id]=1; let n=cur+1; while(n<5&&STEPS[n].ok()&&(d._infoId||vu[STEPS[n].id])) n++; return n; }
 function pasNav(avant){ if(avant===cur) return; try{ history.pushState({pfEt:cur},"",location.href); }catch(x){} }
 try{ if(!history.state||history.state.pfEt===undefined) history.replaceState({...(history.state||{}),pfEt:cur},"",location.href); }catch(x){}
 window.addEventListener("popstate",e=>{ const st=e.state; if(!st||st.pfEt===undefined) return; const n=+st.pfEt; if(n===cur||!(n>=0&&n<STEPS.length)) return; cur=n; ETQ=""; render(); window.scrollTo({top:0}); });
@@ -495,7 +498,7 @@ function envoiHTML(){
   /* 20/12 22 h 51 (règle de navigation, registre §11) : en bas, la barre Annuler · Enregistrer · Envoyer (lib/navigation.js).
      Enregistrer marche toujours (même incomplet) ; seul « Envoyer à l'agence » attend ce qui manque. Ici : l'état, en clair. */
   const fait=d._sent?`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">✅ Enregistré à ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())}${d._mail?` · bon de travail envoyé à l'agence à ${new Date(d._mail).getHours()} h ${pad(new Date(d._mail).getMinutes())}`:""}</div>`:"";
-  return `${fait}${P.length?`<div class="miss">${TRANSMET?"Pour transmettre à "+VERS:"Pour que le dossier soit complet"}, il manque :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ compléter</a>`).join("<br>")}<br><span style="font-weight:500">Vous pouvez enregistrer dès maintenant et finir plus tard.</span></div>`:(d._sent?"":`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Tout est prêt</div>`)}
+  return `${fait}${P.length?`<div class="miss">${TRANSMET?"Pour transmettre à "+VERS:"Pour que le dossier soit complet"}, il manque :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ compléter</a>`).join("<br>")}</div>`:(d._sent?"":`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Tout est prêt</div>`)}
    ${recapLignes()}
    ${RECAP_ON?`<div class="after"><a data-recap="1" href="#">💌 Récap pour la famille</a></div>`:""}
    `;
@@ -568,7 +571,7 @@ const _setK0=setK; setK=function(k,v,re){ if(k==="famA") d._famMain=!!String(v||
     if(f!==d.famA){ d.famA=f; save(); const i=document.querySelector('input[data-k="famA"]'); if(i&&document.activeElement!==i) i.value=f; else if(!i&&k==="pf") render(); } } };
 function refreshChips(){ if(PAGE) return; document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(PAGE){ ouvBloc(STEPS[+b.dataset.go].id,true); return; } if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } const avant=cur; cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); pasNav(avant); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(PAGE){ ouvBloc(STEPS[+b.dataset.go].id,true); return; } if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } const avant=cur; cur=Math.max(0,Math.min(STEPS.length-1,b.closest(".nav")?suivante():+b.dataset.go)); pasNav(avant); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-hq]").forEach(b=>b.onclick=()=>setK(b.dataset.hq,b.dataset.v,true));
@@ -1213,12 +1216,15 @@ render();
 /* 20/12 22 h 51 (règle de navigation unique) : Annuler · Enregistrer · Envoyer, toujours en bas, au même endroit */
 if(window.PFNAV){
   window.PFBARRE=PFNAV.barre({
+    /* 29/12/2026 (l'agence : « enregistrer ou transmettre à Behren, on peut encore améliorer ») : les deux écrivaient la même chose, et Behren
+       voit le dossier dans les deux cas. Un seul bouton : « Transmettre à Behren » quand tout est là, « Enregistrer » sinon ; à Behren, Enregistrer. */
+    simple:true, un:true, fin:()=>cur===5||PAGE,
     defunt:()=>d.nom, id:()=>d.dosId,
     enregistrer:()=>send({}),
     /* 21/12/2026 (mission « Un seul circuit ») : Envoyer = « Transmettre à Behren » (depuis Forbach) ou « … à Forbach » ;
        puis « ✅ Transmis à Behren » 3 secondes et retour à l'accueil (menu → faire → menu). L'autre agence le voit dans « À faire » (lib/transmis.js). */
-    envoyer:!TRANSMET?null:{texte:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, court:"Transmettre", faire:()=>send({mail:true}).then(ok=>{ if(ok){ d._tr=Date.now(); save(); } return ok; }),
-      apres:()=>({titre:"✅ Transmis à "+VERS, texte:VERS+" le voit tout de suite sur son accueil. Retour au menu.", url:PFNAV.accueil()}), manque:()=>problems().map(p=>p.m.replace(/ : oui ou non$/,"")),
+    envoyer:!TRANSMET?null:{texte:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, court:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, faire:()=>send({mail:true}).then(ok=>{ if(ok){ d._tr=Date.now(); save(); } return ok; }),
+      apres:()=>({titre:"✅ Transmis à "+VERS, texte:VERS+" le voit sur son accueil.", url:PFNAV.accueil()}), manque:()=>problems().map(p=>p.m.replace(/ : oui ou non$/,"")),
       montrer:()=>{ const P=problems(); if(P[0]&&PAGE) ouvBloc(P[0].s,true); else if(P[0]){ cur=STEPS.findIndex(s=>s.id===P[0].s); render(); window.scrollTo({top:0,behavior:"smooth"}); } }, principal:()=>PAGE||cur===5},
     jeterTexte:"Ce qui est tapé et pas encore enregistré est effacé. Ce qui est déjà enregistré dans l'appli ne bouge pas.",
     annuler:async()=>{ clearTimeout(pTimer); const nom=String(d.nom||"").trim(), c={...d}; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0));
