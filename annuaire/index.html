@@ -59,7 +59,7 @@ small.m{display:block}h1{margin:2px 0 18px}
  .ac.pc{display:none}#ok{bottom:84px}}
 @media(max-width:600px){main{padding:16px 16px 100px}h1{margin-bottom:14px}.co{padding:12px 16px 4px}.li{padding:9px 16px}}
 @media(min-width:861px){.ac.tl{display:none}}
-</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
+</style><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script></head>
 <body><main>
 <small class="m">Pompes Funèbres BURKHARD</small>
 <h1>Annuaire</h1>
@@ -192,7 +192,7 @@ $("L").addEventListener("click",e=>{ const b=e.target.closest(".li"); if(b) ouvr
 PC.addEventListener("change",()=>{ if(TOUS.length){ $("D").classList.remove("on"); premier(liste()); } });
 async function go(interactive){ const r=await charger(interactive);
   if(r===null){ $("L").innerHTML='<div class="login"><h2>Se connecter à contact@</h2><p style="color:#6e6e73">Une seule fois sur ce poste.</p><button type="button" class="go" id="co">Se connecter</button></div>'; $("co").onclick=()=>go(true); return; }
-  if(!r){ $("L").innerHTML='<div class="vide">L\'Annuaire n\'est pas là.<br><button type="button" class="lien" onclick="location.reload()">Réessayer</button></div>'; return; } puces(); premier(liste()); if(PC.matches) $("q").focus(); }
+  if(!r){ $("L").innerHTML='<div class="vide">L\'Annuaire n\'est pas là.<br><button type="button" class="lien" onclick="location.reload()">Réessayer</button></div>'; return; } let v=""; if(location.hash==="#rech") try{ v=sessionStorage.getItem("pfb_rech")||""; }catch(e){} if(v&&!$("q").value){ $("q").value=v; } puces(); premier(liste()); if(PC.matches) $("q").focus(); }
 go(false);
 </script>
 <script src="../lib/dossier-barre.js"></script>

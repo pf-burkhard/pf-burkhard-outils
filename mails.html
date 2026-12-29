@@ -30,11 +30,12 @@ h1{margin:2px 0 0;font-size:34px}
 .vd{padding:44px 24px;text-align:center;color:#6e6e73}.vd b{display:block;font-size:21px;color:#1d1d1f;margin-bottom:4px}.vd button{margin-top:16px;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:#0071e3;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .nt{margin:0;padding:12px 16px;color:#6e6e73;font-size:15px;border-top:1px solid #f0f0f2}
 .at{color:#8a4b00}
+.ferme{display:flex;align-items:center;min-height:52px;padding:4px 16px;border-bottom:1px solid #f0f0f2;color:#0060c0;font-weight:650;text-decoration:none}
 #ret{display:none;min-height:44px;padding:0;margin:0 0 8px;border:0;background:none;color:#0060c0;font:inherit;font-weight:600;cursor:pointer}
 @media(max-width:820px){main{padding:16px 14px 90px}h1{font-size:30px}.seg{width:100%}.seg button{font-size:15.5px}.deux{display:block}.col{position:static;max-height:none}#lu{padding:18px 16px}
  #lu{display:none}body.un #lu{display:block}body.un .liste,body.un .tete{display:none}body.un #ret{display:block}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/dossiers-appli.js"></script><script src="lib/scans-source.js"></script></head>
 <body>
 <main>
@@ -42,7 +43,8 @@ h1{margin:2px 0 0;font-size:34px}
 <button type="button" id="ret">‹ Mails</button>
 <div class="deux"><div class="card col liste" id="liste" aria-live="polite"><div class="vd">Lecture des mails…</div></div><div class="card" id="lu" hidden></div></div>
 </main>
-<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script>
+<p class="nt" style="border:0;text-align:center"><button type="button" class="ln" id="savoir" style="border:0;background:none;color:#0060c0;font:inherit;font-weight:600;min-height:44px;cursor:pointer">Ce que l'appli fait des mails</button></p>
+<script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/confirmation.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-prives.js"></script><script src="lib/information-mails.js"></script><script src="lib/mails-dossier.js"></script>
 <script>
 "use strict";
 const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), TEST=Q.has("test");
@@ -82,7 +84,7 @@ async function lire(interactive){ if(DEMO) return exemples(); const t=await toke
   JOU=jou; PLAN=plan; INFO=info; defunts(dos); }
 
 // ===================== L'écran =====================
-let F=[], ONG="", OUV="", ETAT="lit", AVANT=0, T0=0, DOUX=true;
+let F=[], FERMES=[], ONG="", OUV="", ETAT="lit", AVANT=0, T0=0, DOUX=true;
 const O={demo:DEMO,test:TEST,get defunts(){ return D; },jou:()=>JOU,jeton:sc=>token(sc,!DOUX),contexte,
   lien:d=>"dossier.html"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"")+"#defunt="+encodeURIComponent(PFMAILS.nomD(d)),
   noter:async n=>{ const r=await PFJOURNAL.noter(n,{jeton:sc=>token(sc,true)}); JOU.push({Title:n.nom,Etape:n.etape,Motif:n.motif||"",Quand:new Date().toISOString()}); return r; },
@@ -92,12 +94,14 @@ const L3={rep:()=>F.filter(f=>f.attend),ran:()=>F.filter(f=>f.type==="ranger"),t
 function segments(){ const n={rep:L3.rep().length,ran:L3.ran().length}; $("seg").hidden=false; $("seg").innerHTML=[["rep","À répondre"],["ran","À ranger"],["tous","Tous"]].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===ONG}">${t}${n[k]?`<i>${n[k]}</i>`:""}</button>`).join(""); }
 function liste(){ const el=$("liste"), y=el.scrollTop; if(ETAT==="lit"){ el.innerHTML='<div class="vd">Lecture des mails…</div>'; return; }
   if(ETAT!=="ok"){ $("seg").hidden=true; $("lu").hidden=true; el.innerHTML=ETAT==="co"?'<div class="vd"><b>Connectez-vous</b>Les mails de contact@ s\'affichent ici.<br><button type="button" data-a="co">Se connecter</button></div>'
-     :ETAT==="autre"?'<div class="vd"><b>Ce poste n\'est pas sur contact@</b>Les mails se lisent avec le compte de l\'agence.</div>':'<div class="vd"><b class="at">Les mails n\'ont pas pu être lus</b>Microsoft ne répond pas.<br><button type="button" data-a="re">Réessayer</button></div>'; return; }
+     :ETAT==="ferme"?'<div class="vd"><b>Les mails arrivent bientôt ici</b>'+PFINFOMAILS.attend()+'</div>':ETAT==="autre"?'<div class="vd"><b>Ce poste n\'est pas sur contact@</b>Les mails se lisent avec le compte de l\'agence.</div>':'<div class="vd"><b class="at">Les mails n\'ont pas pu être lus</b>Microsoft ne répond pas.<br><button type="button" data-a="re">Réessayer</button></div>'; return; }
   segments(); const L=L3[ONG](), un=f=>PFMAILS.ligne(f,ONG==="tous",f.c===OUV);
   if(ONG!=="tous") el.innerHTML=L.length?L.map(un).join(""):`<div class="vd"><b>✓ ${ONG==="rep"?"Rien à répondre":"Rien à ranger"}</b></div>`;
   else { const G=new Map(); L.forEach(f=>{ const k=f.dos?f.dos.k:f.type==="ranger"?"?r":"?a"; if(!G.has(k)) G.set(k,[]); G.get(k).push(f); });
     const K=[...G.keys()].filter(k=>k[0]!=="?").concat(["?r","?a"].filter(k=>G.has(k)));
     el.innerHTML=K.length?K.map(k=>`<div class="gr">${k==="?r"?"À ranger":k==="?a"?"Autres mails":`<a href="${esc(O.lien(G.get(k)[0].dos))}">${esc(PFMAILS.nomD(G.get(k)[0].dos))}</a>`}</div>`+G.get(k).map(un).join("")).join(""):'<div class="vd"><b>Aucun mail</b></div>'; }
+  /* « confidentiel » dans l'objet : l'appli ne le lit pas, elle dit seulement qu'il attend ; lu dans Outlook, la ligne part */
+  if(FERMES.length) el.insertAdjacentHTML("afterbegin",`<a class="ferme" href="${esc(FERMES.length===1&&/^https:/.test(FERMES[0])?FERMES[0]:DEMO?"#":"https://outlook.office.com/mail/")}"${DEMO?"":' target="_blank" rel="noopener"'}>🔒 ${FERMES.length} mail${FERMES.length>1?"s":""} à ouvrir dans Outlook ›</a>`);
   el.insertAdjacentHTML("beforeend",AVANT?`<p class="nt at">Les mails d'avant le ${new Date(AVANT).toLocaleDateString("fr-FR")} ne sont pas affichés.</p>`:ONG==="tous"?`<p class="nt">Les ${PFMAILS.JOURS} derniers jours. Tout l'historique est sur la page du défunt.</p>`:""); el.scrollTop=y; }
 function ouvrir(c,garde){ const f=F.find(x=>x.c===c); if(!f) return; const petit=matchMedia("(max-width:820px)").matches; OUV=c; VU={type:f.type,k:f.dos&&f.dos.k,attend:f.attend}; $("lu").hidden=false; PFMAILS.vue($("lu"),f,O); liste();
   if(petit&&!garde&&!document.body.classList.contains("un")){ document.body.classList.add("un"); history.pushState({mail:1},""); } if(petit&&!garde) scrollTo(0,0); }
@@ -107,11 +111,12 @@ $("ret").onclick=()=>history.back();
 $("seg").onclick=e=>{ const b=e.target.closest("[data-o]"); if(!b) return; ONG=b.dataset.o; $("liste").scrollTop=0; liste(); };
 $("liste").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.fil){ DOUX=false; ouvrir(b.dataset.fil); } else if(b.dataset.a) charger(true); };
 async function charger(interactive,discret){ if(!discret){ ETAT="lit"; liste(); } DOUX=!interactive;
-  try{ await lire(interactive); const r=await PFMAILS.boite(O); F=r.fils; AVANT=r.avant||0; ETAT="ok"; T0=Date.now(); F=PFMAILS.rejuger(O); if(!ONG) ONG=L3.rep().length?"rep":L3.ran().length?"ran":"tous"; }
-  catch(e){ console.warn("mails",e); if(discret) return; ETAT=e.autre?"autre":e.co||/interaction|consent|login_required|user_cancelled|popup/i.test(String(e.errorCode||e.message))?"co":"ko"; }
+  try{ await lire(interactive); const r=await PFMAILS.boite(O); F=r.fils; FERMES=r.fermes||[]; AVANT=r.avant||0; ETAT="ok"; T0=Date.now(); F=PFMAILS.rejuger(O); if(!ONG) ONG=L3.rep().length?"rep":L3.ran().length?"ran":"tous"; }
+  catch(e){ console.warn("mails",e); if(discret) return; ETAT=e.ferme?"ferme":e.autre?"autre":e.co||/interaction|consent|login_required|user_cancelled|popup/i.test(String(e.errorCode||e.message))?"co":"ko"; }
   DOUX=false; liste(); if(!discret&&ETAT==="ok"&&!OUV&&matchMedia("(min-width:821px)").matches){ const L=L3[ONG](); if(L.length) ouvrir(L[0].c); } }
 /* de retour sur la page après quelques minutes : la liste est relue sans rien fermer */
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&ETAT==="ok"&&!DEMO&&Date.now()-T0>3*6e4) charger(false,true); });
+$("savoir").onclick=()=>PFINFOMAILS.lire();
 charger(false);
 </script>
 <script src="lib/dossier-barre.js"></script><!-- « Accueil », comme sur les autres pages -->

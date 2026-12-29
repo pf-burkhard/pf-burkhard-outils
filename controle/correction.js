@@ -27,6 +27,19 @@ egal("l'heure revenue comme avant : rien", qui([SBR(q(3)), HEURE(q(4), "Crémati
 egal("changement d'heure annulé : rien", qui([SBR(q(3)), HEURE(q(4), "Crémation", q(8, "10:00"), q(8, "11:00"), "Annulé")]), []);
 egal("étape passée : rien", qui([SBR(q(2)), HEURE(q(3), "Crémation", q(4, "10:00"), q(4, "11:00"))]), []);
 egal("chacun seulement ce qui le concerne", qui([SBR(q(2)), MAI(q(2), "Forbach", "acte de décès"), MAI(q(2), "Behren", "fermeture du cercueil"), HEURE(q(3), "Mise en bière", q(7, "10:00"), q(7, "11:00")), CH(q(3), "naiss", "12/03/1938", "13/03/1938")]), ["Crématorium de Sarrebruck : naiss", "Mairie de Forbach : naiss", "Mairie de Behren : naiss+meb"]);
+/* 29/12 : les envois ajoutés depuis */
+const CREM = HEURE(q(4), "Crémation", q(8, "14:00"), q(8, "10:30")), INH = HEURE(q(4), "Inhumation", q(8, "10:00"), q(8, "11:00"));
+egal("dossier de crémation envoyé : le crématorium du Planning", qui([L("OBS", "Obsèques : dossier de crémation envoyé", q(3), "pour=crema;a=accueil@exemple.fr"), CREM], cre), ["Crématorium de Sarrebruck : cre"]);
+egal("l'adresse notée à l'envoi est reprise", K.calculer({ nom: "Jeanne MODÈLE", now, ...cre, jou: [L("OBS", "Obsèques : papiers envoyés au crématorium", q(3), "pour=crema;a=accueil@exemple.fr"), CREM] }).R[0].a, "accueil@exemple.fr");
+egal("journal : nécrologie, avis payant, correction du bon", ["Nécrologie envoyée au Républicain Lorrain", "Avis mortuaire envoyé à Libra Memoria", "Avis de décès envoyé (contact@ et marketing)"].map(l => qui([L("NECRO", l, q(3)), INH])[0]), Array(3).fill("L'avis et la nécrologie : inh"));
+egal("relecture par la famille : pas le journal", qui([L("NECRO", "Nécrologie envoyée à la famille pour relecture", q(3)), INH]), []);
+egal("rectification envoyée au journal : rien", qui([L("NECRO", "Nécrologie envoyée au Républicain Lorrain", q(3)), INH, L("NECRO", "Rectification de nécrologie envoyée au Républicain Lorrain", q(4, "11:00"))]), []);
+egal("marbrier prévenu, puis l'heure change", qui([L("OBS", "Obsèques : marbrier prévenu", q(3)), INH]), ["Le marbrier : inh"]);
+egal("papiers envoyés à la mairie", qui([L("MAI", "Papiers envoyés à la mairie (Forbach) : acte", q(3), "ou=Forbach;pour=inhumation;pieces=acte de décès"), INH]), ["Mairie de Forbach : inh"]);
+egal("préfecture", qui([L("MAIL", "Laissez-passer demandé à la préfecture", q(3), "pour=prefecture;a=bureau@exemple.fr"), INH]), ["Préfecture : inh"]);
+egal("scellés prévus, puis la mise en bière change", qui([L("OBS", "Obsèques : scellés prévus", q(3), "rdv=x;par=police;meb=x"), HEURE(q(4), "Mise en bière", q(7, "10:00"), q(7, "11:00"))]), ["Les scellés (police) : meb"]);
+egal("notaire : jamais dérangé pour une heure", qui([L("MAIL", "Papiers envoyés : notaire", q(3), "pour=notaire;a=etude@exemple.fr"), INH]), []);
+egal("fleuriste prévenue à la main, puis ça change encore", qui([SBR(q(3)), INH, COR(q(4, "10:00"), "autre|fleurs@exemple.fr", "inh"), HEURE(q(4, "15:00"), "Inhumation", q(8, "11:00"), q(8, "14:00"))]), ["fleurs@exemple.fr : inh"]);
 egal("une autre demande à la mairie ne corrige pas la première", qui([MAI(q(2), "Forbach", "acte de décès"), NOM(q(3)), MAI(q(4), "Forbach", "inhumation")]), ["Mairie de Forbach : nom"]);
 egal("la ligne du flux = la même mairie", qui([MAI(q(2, "09:00"), "Forbach", "inhumation"), L("E11", "Demande à la mairie : inhumation", q(2, "09:04")), NOM(q(3))]), ["Mairie de Forbach : nom"]);
 egal("marbrier et graveur", qui([L("N4", "Bon envoyé à la marbrerie de Keskastel", q(2)), L("N5", "Bon gravure envoyé à JS Gravure", q(2)), CH(q(3), "cim", "Forbach", "Behren")]), ["Marbrerie de Keskastel : cim", "JS Gravure : cim"]);
