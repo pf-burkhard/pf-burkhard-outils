@@ -1239,6 +1239,7 @@ function qAlerte(){ const a=$("qA"), r=ETAT_R[OUV], d=ETAT_A&&ETAT_A[0], q=a&&qQ
   const e=X.essai(x,{quand:q,qui:QSEL||[]},L,o), t=v=>esc(X.insec(v)); if(!e){ const E=X.enMemeTemps({...x,quand:q},L); if(E.length) a.innerHTML="En même temps : "+t(E.slice(0,2).map(y=>y.type.toLowerCase()+" de "+y.aff+" à "+X.heure(y.quand)).join(", ")+(E.length>2?" et "+(E.length-2)+" autre"+(E.length>3?"s":""):"")); return; }
   QATT=e.choix.filter(c=>(c.qui||c.quand)&&String(c.id)===String(x.id)).slice(0,2); a.className="qA at"; a.innerHTML=`<b>⚠️ ${t(e.titre)}</b><span>${t(e.dit)}</span>`+QATT.map((c,i)=>`<button type="button" data-qa="${i}">${t(c.t)}</button>`).join(""); }
 document.addEventListener("input",e=>{ if(!/^q[JH]$/.test(e.target.id||"")) return; clearTimeout(qAlerte.t); qAlerte.t=setTimeout(qAlerte,300); });
+const revoirTape=()=>{ const J=$("qJ"), H=$("qH"), j=J&&J.value, h=H&&H.value, X=qLieu(); revoirEtat(); if(J&&$("qJ")){ $("qJ").value=j; $("qH").value=h; qLieu(X); ouvMask(); } };   // une erreur ne fait rien retaper
 function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.focus(); if(OUV) qAlerte(); }
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
   if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
@@ -1267,9 +1268,9 @@ async function remettrePlan(d,a){ await planSauver(a.id,a.f); planPoser(a.id,a.f
   if(a.heure&&a.heure._id){ const x={Etat:"Annulé",Libelle:String(a.heure.Libelle||"")+" (annulé)"}; await scJournal(x,a.heure._id); lignesJ().forEach(f=>{ if(String(f._id)===String(a.heure._id)) Object.assign(f,x); }); }
   fusion(); recaler(); }
 async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P;
-  let q=null; if(!defaire){ const j=PFMASK.lire(($("qJ").value||"").trim().replace(/\/$/,"")); if(!j){ QERR="Date ?"; revoirEtat(); return; }
+  let q=null; if(!defaire){ const j=PFMASK.lire(($("qJ").value||"").trim().replace(/\/$/,"")); if(!j){ QERR="Date ?"; revoirTape(); return; }
     const m=String($("qH").value||"").match(/(\d{1,2})\s*(?:h|:)?\s*(\d{0,2})/); q=new Date(j); if(m&&+m[1]<24) q.setHours(+m[1],+(m[2]||0),0,0); else q.setHours(0,0,0,0);
-    if(!prevu&&q.getTime()>Date.now()+12*36e5){ QERR="Ce jour n'est pas encore passé : Enregistrer garde la date, « C'est fait » se touche après."; revoirEtat(); return; } }
+    if(!prevu&&q.getTime()>Date.now()+12*36e5){ QERR="Ce jour n'est pas encore passé : Enregistrer garde la date, « C'est fait » se touche après."; revoirTape(); return; } }
   const elL=$("qL"), lieu=!defaire&&LIEU_ICI[r.id]&&elL&&elL.tagName==="INPUT"?elL.value.replace(/\s+/g," ").trim():"", lieuCh=lieu!==""&&lieu!==String(r.id==="inh"?(p&&p.lieu||sait(d).k.cim||d.cim||""):r.lieuP||"");
   const noms=QSEL.slice(), prevue=p?p.quand:null;
   try{ if(defaire){ const f={Statut:p.src==="Page du défunt"?"Annulé":"Prévu"}; await planSauver(p.id,f); planPoser(p.id,f); } else await ecrirePlan(d,r,{q,noms,lieu:lieuCh?lieu:"",prevu});
@@ -1278,7 +1279,7 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P;
     if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":noms.join(", "),defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
     if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase(),null,true); }   // 29/12 : on vient de choisir les personnes, on reste sur la page
-  catch(x){ QERR="Pas enregistré : "+(x.message||x); revoirEtat(); } }
+  catch(x){ QERR="Pas enregistré : "+(x.message||x); revoirTape(); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
   if(prevu&&CI&&h&&chg){ if(d.inf){ d.inf[CI[0]]=PFHEURE.jj(q); d.inf[CI[1]]=PFHEURE.hh(q); if(DEMO) demoTenir("info",d.infId,{[CI[0]]:d.inf[CI[0]],[CI[1]]:d.inf[CI[1]]}); }
