@@ -1,7 +1,7 @@
 /* Contrôle de lib/croise.js : ce que disent le dossier, le Planning, le bon envoyé et la fiche imprimée d'un même défunt.
    Les vraies erreurs doivent se voir, et rien ne doit s'allumer pour rien. Lancer : node controle/croise.js   (noms inventés, rien n'est lu ni écrit) */
 global.window = global;
-["heure-partout", "mission-suivi", "crema-trajet", "croise"].forEach(f => require("../lib/" + f + ".js"));
+["heure-partout", "mission-suivi", "crema-trajet", "avant-meb", "croise"].forEach(f => require("../lib/" + f + ".js"));
 const C = window.PFCROISE, fautes = [];
 const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
 const NOW = new Date(2027, 0, 7, 17, 0), a = (h, m = 0, j = 8) => new Date(2027, 0, j, h, m).toISOString();
@@ -36,6 +36,7 @@ egal("heures écrites autrement", voir(o => { o.info.CremaA = "14:00"; caseBon(o
 egal("lieux écrits autrement, faute de frappe", voir(o => { o.plan[0].Lieu = "Behrn les Forbach"; o.info.Repos = "Chambre funéraire de Behren"; o.plan[1].Lieu = "Forbach"; o.plan[2].Lieu = "St Avold"; o.J = []; }).filter(x => !/Mise en bi/.test(x)), []);
 egal("mise en bière ailleurs, écrit au dossier", voir(o => { o.info.Notes += " · Lieu de mise en bière : Hôpital de Forbach"; o.plan[0].Lieu = "Hôpital Forbach"; o.J = []; }), []);
 egal("départ avant la mise en bière", voir(o => { o.info.Notes += " · Avant mise en bière : Hôpital de Forbach → Habsterdick"; o.info.Repos = "Hôpital de Forbach"; o.plan[0].Lieu = "Chambre funéraire de Stiring-Wendel"; o.J = []; }), []);
+egal("elle repose à l'hôpital, mise en bière posée à Behren : un transfert, pas une contradiction", voir(o => { o.info.Repos = "Hôpital de Forbach"; o.info.Notes = String(o.info.Notes || "").replace(/(^|\n| · )Avant mise en bière[^·\n]*/, ""); o.J = []; }).filter(x => /lieu/.test(x)), []);
 egal("cases vides", voir(o => { o.info.Naissance = ""; o.info.CremaA = ""; o.info.CeremonieLieu = ""; o.bon.bons.sta = {}; }), []);
 egal("pas d'heure au Planning (minuit)", voir(o => { o.plan[2].Quand = a(0); o.bon = null; }), []);
 egal("pas de bon, pas de fiche", voir(o => { o.bon = null; o.J = []; }), []);
