@@ -1371,7 +1371,7 @@ function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLU
   if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,sous:$("dS"),jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   /* 29/12 : une réponse à finir (« Oui », « Ne sait pas ») reste sous les yeux ; la simple question attend dans « Autres actions » */
   { const c=$("dCtr"), A=$("dAut"), dehors=!c.hidden&&c.classList.contains("card"); if(dehors===A.contains(c)&&!c.contains(document.activeElement)) dehors?A.before(c):A.querySelector("summary").after(c); }
-  if(window.PFHOM&&PFHOM.infos&&d.inf) PFHOM.infos([d.inf]);
+  if(window.PFHOM&&PFHOM.infos&&d.inf){ if(COMMUN.lu.plan) PFHOM.plan(COMMUN.plan); PFHOM.infos([d.inf]); }
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFHOM) PFHOM.dossier({...o,muet:s=>token(s,false),demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||""});

@@ -564,7 +564,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
   async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
     var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques,PorteursNoms,Accompagnant)&$top=999", P=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
-    PLANS=P; return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
+    PLANS=P; if(window.PFHOM&&PFHOM.plan) PFHOM.plan(P); return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
         return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&!faitSeul(it); })
       .sort(function(x,y){ return Date.parse(y.createdDateTime)-Date.parse(x.createdDateTime); })
       .map(function(it){ return {k:"plan",id:"p-"+it.id,mod:it.createdDateTime,f:it.fields}; }); }catch(e){ RATE=true; return []; } }
@@ -704,7 +704,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/croise.js"></script><script src="lib/demain-pret.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script><script src="lib/envoi.js"></script><script src="lib/hommages.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/croise.js"></script><script src="lib/demain-pret.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script><script src="lib/cimetieres.js"></script><script src="lib/envoi.js"></script><script src="lib/hommages.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
