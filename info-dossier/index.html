@@ -996,9 +996,15 @@ window.PFNOMDEF=i=>{ if(i.dataset.pfRech||(typeof NOUV!=="undefined"&&NOUV&&!d.d
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#pfdBan button"); if(!b) return; ev.stopImmediatePropagation(); ev.preventDefault();
   garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); setTimeout(()=>{ const n=document.querySelector('input.t[data-k="_nN"]'); if(n){ n.scrollIntoView({block:"center",behavior:"smooth"}); n.focus(); } },120); },true);
 // un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
-async function prendreDossier(x){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d._nomAppli=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
+async function prendreDossier(x,lu){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d._nomAppli=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
   if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
-  await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
+  await fillFromInfo(x.id,lu); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
+/* 29/12/2026 (contrôle : « Mise en bière, jour : à compléter » alors qu'il venait d'être donné sur la page du défunt) : ce poste garde la dernière
+   fiche ; sans rien de tapé en attente, on la relit à l'ouverture. Rien de lu, ou quelqu'un tape déjà : on ne touche à rien. */
+async function relireFiche(){ if(d._modif||!d.dosId||!d._infoId) return; const x=DOS.find(v=>v.id===d.dosId); if(!x) return; const k=d.dosId, garde={}; let lu;
+  try{ lu=await lireInfo(x.id,await token(SC_READ,false)); }catch(e){ return; }
+  if(d._modif||d.dosId!==k||!((lu.value||[])[0]||{}).fields) return;
+  ["_sent","_mail","_tr","_ok1","_vu","_more"].forEach(c=>{ if(d[c]) garde[c]=d[c]; }); await prendreDossier(x,lu); Object.assign(d,garde); save(); render(); }
 /* 21/12/2026 (l'agence, carte « 1 · Une heure partout ») : UNE heure par étape. Le Planning peut avoir changé depuis (« Changer l'heure »,
    fiche de mission, autre agence). Règle : la saisie la plus récente gagne. Une heure tapée ICI à la main (d._th, l'instant de la frappe)
    plus récente que la dernière modification de la ligne du Planning est écrite au Planning ; sinon c'est l'heure du Planning qui revient
@@ -1015,13 +1021,15 @@ function harmoniser(plan){ const pris=[]; if(!window.PFHEURE||!plan) return pris
     const x=L[0]; if(!x) continue; const q=x.fields.Quand, nd=PFHEURE.jj(q), nh=PFHEURE.hh(q);
     const pd=pDate(d[kD]), ph=ty==="Inhumation"?inHeure():pHeure(d[kH]);
     if(pd&&pd.txt===nd&&ph&&ph.min===PFHEURE.minutes(nh)) continue;                       // déjà la même heure
-    const main=tMain(kD,kH); if(main&&main>Date.parse(x.lastModifiedDateTime||0)) continue;   // tapée ici après : elle gagne (écrite au Planning à l'envoi)
+    const main=tMain(kD,kH), vide=!String(d[kD]||"").trim()&&!(d._th&&d._th[kD]);   // 29/12/2026 (contrôle) : une case jamais remplie ici ne « gagne » pas, sinon « Cérémonie : Oui » effaçait le jour de la mise en bière donné sur la page du défunt
+    if(!vide&&main&&main>Date.parse(x.lastModifiedDateTime||0)) continue;   // tapée ici après : elle gagne (écrite au Planning à l'envoi)
     if(ty==="Inhumation"&&d.cer==="Oui"&&d.cerD===nd){ const c=pHeure(d.cerH); if(c&&c.min+60===PFHEURE.minutes(nh)){ d.inD=nd; d.inH=""; d._inAutre=false; pris.push("inhumation à la suite"); continue; } }
     d[kD]=nd; d[kH]=nh; if(ty==="Inhumation"){ d._inAutre=true; } if(ty==="Crémation") veille&&veille();
     pris.push(ty.toLowerCase()+" "+fdc(nd)+" "+nh.replace("h00"," h").replace("h"," h ")); }
   return pris; }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
-async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const j=await gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
+const lireInfo=(id,t)=>gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
+async function fillFromInfo(id,lu){ try{ const t=await token(SC_READ,false); const j=lu||await lireInfo(id,t);
     const f=(j.value||[])[0]&&j.value[0].fields; if(!f) { DOSN.textContent="✅ Repris du dossier"; return; }
     const M={civ:"Civilite",nee:"NeeNom",naiss:"Naissance",deces:"Deces",fam:"Famille",famTel:"FamilleTel",mebD:"MEBDate",mebH:"MEBHeure",pf:"PresenceFamille",famA:"FamilleArrive",cerc:"Cercueil",cap:"Capiton",emb:"Embleme",soins:"Soins",habil:"Habillage",habits:"Habits",pap:"Papiers",emp:"Emplacement",mar:"Marbrier",tr:"TransportApresMEB",notes:"Notes",
       cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",dons:"BoiteDons",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",urne:"UrneModele",urneC:"UrneCendrier",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA",conc:"Concession",croix:"CroixRemarque"};
@@ -1095,7 +1103,7 @@ async function send(o){ o=o||{}; trAuto();
       catch(x){ console.warn("relecture avant envoi",x); } }
     if(gardes.length) console.info("gardé (changé ailleurs depuis l'ouverture) :",gardes.join(", "));
     if(infoId) await gsend("PATCH",G+"InfoDossier/items/"+infoId+"/fields",t,IF); else { const c=await gsend("POST",G+"InfoDossier/items",t,{fields:IF}); infoId=+c.id; }
-    d._infoId=infoId; if(d._base) for(const k in IF) d._base[k]=IF[k]==null?"":String(IF[k]);   // 21/12 lot béton : ce qui vient d'être écrit devient la base
+    d._infoId=infoId; d._base=d._base||{}; for(const k in IF) d._base[k]=IF[k]==null?"":String(IF[k]);   // 21/12 lot béton : ce qui vient d'être écrit devient la base
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
     const lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
     const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),reposTxt(),lst(d.cerc,d.cap,d.emb.replace(" · "," "),d.pf==="Oui"?"famille présente"+(d.famA?" à "+d.famA:""):d.pf==="Non"?"sans la famille":"")],
@@ -1240,6 +1248,7 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); lo
       if(x) await prendreDossier(x);
       else { if(ok) d.dosId=0; const o=d.nom&&OUT.find(o=>norm(nomOutil(o))===norm(d.nom)); if(o){ depuisNecro(o,true); DOSN.textContent="📰 Repris de : "+((o.outils||[]).join(", ")||"la saisie"); } }
       save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom; }
+    else if(ok) await relireFiche();
     await reprendrePartage(); return; }
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
   if(!d._sent&&!NOUV) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
