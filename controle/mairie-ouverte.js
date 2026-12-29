@@ -48,7 +48,8 @@ dit("à l'hôpital, rien de noté : on demande", lieu({ ...D0, Repos: "Hôpital 
 dit("pas de lieu : on demande", lieu(D0).quoi === "lieu");
 dit("deux lieux différents : on demande", lieu({ ...D0, Repos: "Hôpital Exemple", Notes: "Avant mise en bière : Hôpital Exemple → Behren\nLieu de mise en bière : Forbach" }).quoi === "lieu");
 ["Départ du délai : procureur", "Départ du délai : étranger 28/12/2026", "Lieu de mise en bière : Domicile"].forEach(n => dit("pas de calcul : " + n, lieu({ ...D0, Repos: "Behren", Notes: n }).quoi === "main"));
-dit("pas de calcul : Sarrebruck", lieu({ ...D0, Repos: "Behren", Crema: "Sarrebruck" }).quoi === "main");
+dit("Sarrebruck : fermé en France, la commune est connue", lieu({ ...D0, Repos: "Behren", Crema: "Sarrebruck" }).commune === "Behren-lès-Forbach");
+dit("fermé à Sarrebruck : hors de France", lieu({ ...D0, Repos: "Behren", Crema: "Sarrebruck", Notes: "Lieu de mise en bière : Sarrebruck" }).quoi === "hors");
 
 /* un dossier : quelle mairie, avant quoi */
 const L = [{ c: "Behren-lès-Forbach", h: T, tel: "00" }, { c: "Exempleville", h: "Mer 14h-16h" }, { c: "Deux", h: T }, { c: "Deux", h: "Mer 8h-9h" }, { c: "Remarque", h: "Lun 9h-11h (sauf vacances)" }, { c: "Vérifié", h: T, b: "État civil : Mer 9h-15h\nPermanence décès : Sam 9h-11h\nContrôlé le : 20/12/2026" }, { c: "Vieux", h: T, b: "État civil : Mer 9h-15h\nPermanence décès : Sam 9h-11h\nContrôlé le : 01/02/2026" }], M = O.chercheur(L);
@@ -75,6 +76,21 @@ p = O.phrase(O.dossier({ ...f, Cimetiere: "Vérifié" }, ["inhumation"], M, d(30
 dit("fermée : la permanence et l'interdit", p.ferme && /permanence décès \(Sam 9h-11h\)\. Sans autorisation reçue, ne pas fermer le cercueil et ne pas confirmer l'heure\.$/.test(p.suite), p);
 dit("sans heure, l'heure n'est pas inventée", net(O.phrase(O.dossier({ ...f, MEBHeure: "" }, ["fermeture du cercueil"], M, mer), mer).suite).startsWith("Mise en bière samedi : "));
 
+/* Sarrebruck : la fermeture jusqu'à la mise en bière, jamais jusqu'à la crémation */
+const sb = { ...D0, Crema: "Sarrebruck", Repos: "Behren", MEBDate: "02/01/2027", MEBHeure: "10:00", CremaLe: "08/01/2027", CremaA: "9:00" }, vs = O.voir(sb, ["fermeture du cercueil", "crémation"], M, mer);
+dit("Sarrebruck : la fermeture est calculée, le reste à vérifier", vs.map(y => y.k).join() === "porte,sar" && vs[0].quoi === "la mise en bière", vs);
+dit("fermé hors de France : aucun rappel", O.voir({ ...sb, Notes: "Lieu de mise en bière : Sarrebruck" }, ["fermeture du cercueil", "crémation"], M, mer).length === 0);
+
+/* un mail par mairie */
+const TT = ["acte de décès", "acte international", "fermeture du cercueil", "inhumation"], pt = (o, q, g) => O.partage({ ...f, ...g }, q || TT, o).map(y => y.ou + ":" + y.dem.join("+")).join(" | ");
+dit("deux mairies, deux mails", pt({ cim: "Exempleville" }) === "Behren-lès-Forbach:acte de décès+acte international+fermeture du cercueil | Exempleville:inhumation", pt({ cim: "Exempleville" }));
+dit("même mairie, un seul mail", pt({ cim: "Behren" }).split("|").length === 1);
+dit("cimetière pas reconnu, un seul mail", pt({ cim: "" }).split("|").length === 1);
+dit("décès ailleurs : l'acte d'abord, à la mairie du décès", pt({ cim: "Forbach", deces: "Forbach" }) === "Forbach:acte de décès+acte international+inhumation | Behren-lès-Forbach:fermeture du cercueil", pt({ cim: "Forbach", deces: "Forbach" }));
+dit("trois mairies", pt({ cim: "Exempleville", deces: "Forbach" }).split("|").length === 3);
+dit("lieu de fermeture inconnu : rien n'est séparé", pt({ cim: "Exempleville" }, TT, { Repos: "" }) === ":" + TT.join("+"));
+dit("la commune du cimetière", PFMAIRIE.communeCim("Cimetière Sainte-Croix de Exempleville", M) === "Exempleville" && PFMAIRIE.communeCim("Ailleurs", M) === "");
+
 /* la liste de l'accueil : le jour est donné, le contrôle dit pareil n'importe quand */
 const vrai = Date, fixe = +d(13, 1, 2027, 11); global.Date = class extends vrai { constructor(...a) { a.length ? super(...a) : super(fixe); } static now() { return fixe; } };   /* mercredi 13/01/2027, 11 h */
 const dem = (h, ou, q) => [{ Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "ou=" + (ou || "Behren-lès-Forbach") + ";dem=fermeture du cercueil,inhumation", Quand: h.toISOString() }].concat(q || []);
@@ -90,6 +106,16 @@ dit("tout reçu : plus rien", B(dem(il(3), "", [{ Title: "Alix EXEMPLE", Etape: 
 const ch = { ...g, Repos: "Forbach" };
 dit("le lieu a changé après la demande : dit", (y => y.k === "chg" && y.ou === "Forbach" && y.dem.join() === "fermeture du cercueil")(B(dem(il(3)), seul, ch)[0] || {}));
 dit("« C'est voulu » : plus rien", B(dem(il(1), "", [{ Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "lieu=Forbach", Quand: il(0.5).toISOString() }]), seul, ch).length === 0);
+/* deux mairies : le mail oublié reste, chaque réponse va à la bonne mairie */
+const mail = (h, ou, q, x) => ({ Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "ou=" + ou + ";dem=" + q, Quand: il(h).toISOString(), ...x }), g2 = { ...g, Cimetiere: "Exempleville" }, B2 = (j, i) => B(j, O.chercheur([{ c: "Behren-lès-Forbach", h: T }, { c: "Exempleville", h: T }]), i || g2)[0] || {};
+dit("rien d'envoyé : deux mails prêts", (B2([]).deux || []).length === 2);
+let y2 = B2([mail(1, "Behren-lès-Forbach", "acte de décès,fermeture du cercueil")]);
+dit("le 2e mail pas parti : la ligne reste", y2.k === "env" && y2.u.dem.join() === "inhumation" && y2.u.ou === "Exempleville", y2);
+dit("l'acte seul est parti : la fermeture reste, à la bonne mairie", (z => z.k === "env" && z.u.dem[0] === "fermeture du cercueil" && z.u.ou === "Behren-lès-Forbach")(B2([mail(1, "Forbach", "acte de décès")])), B2([mail(1, "Forbach", "acte de décès")]));
+const deuxM = [mail(80, "Behren-lès-Forbach", "acte de décès,fermeture du cercueil"), mail(1, "Exempleville", "inhumation")];
+dit("les 2 sont partis : seule l'ancienne se relance", (z => z.k === "rel" && z.R.ou === "Behren-lès-Forbach" && z.R.reste.length === 2)(B2(deuxM)), B2(deuxM));
+dit("« Déjà fait » : plus rien", !B2([mail(1, "Behren-lès-Forbach", "fermeture du cercueil"), { Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "fait=1", Quand: il(0.5).toISOString() }]).k);
+dit("un seul mail, même commune : comme avant", !B(dem(il(1)), seul).length);
 global.Date = vrai;
 
 console.log(ko ? ko + " défaut(s) sur " + n : "✅ mairie ouverte : " + n + " contrôles");

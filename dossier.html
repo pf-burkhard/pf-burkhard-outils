@@ -854,7 +854,7 @@ function prochainePlan(d){ const p=prochaine(d); return p?"Prochaine : "+(p.type
 /* 21/12/2026 (l'agence : « quand on a fait quelque chose, qu'on le sache, de façon simple ») : le mail à la mairie est noté au Journal
    par le flux « Suivi des envois » (objet « Mairie de … ») ou par un geste ; la tuile 🏛️ le montre comme les bons.
    23/12 : un mail parti d'Outlook compte aussi (lib/mairie-suivi.js) ; s'il ne demande qu'une partie, la tuile dit ce qui reste. */
-function etatMairie(d){ try{ const m=PFMAIRIE.tuile(jouDe(d),typeDe(d)); return m.fait?pastille("ok","✅ Fait"):m.reste.length?pastille("run","⏳ Reste : "+m.reste.map(x=>x.split(" ")[0]).join(", ")):""; }catch(e){ return ""; } }
+function etatMairie(d){ try{ const m=PFMAIRIE.tuile(jouDe(d),typeDe(d),d.cim); return m.fait?pastille("ok","✅ Fait"):m.reste.length?pastille("run","⏳ Reste : "+m.reste.map(x=>x.split(" ")[0]).join(", ")):""; }catch(e){ return ""; } }
 function etatBon(d,k){ return d.fait[k]?pastille("ok","✅ Fait"):d.cours[k]?pastille("run","⏳ En cours"):""; }
 /* 21/12/2026 (l'agence, photo de « Tous les dossiers » : « le menu, il est trop lourd ») : UNE seule pastille au plus par ligne,
    seulement quand il reste quelque chose à reprendre (fiche commencée, pas encore envoyée). Le détail est sur la page du défunt. */
@@ -1390,7 +1390,7 @@ let MAI_OUV=/(^|[#&])mairie=1(&|$)/.test(location.hash);
 /* les obsèques sont passées : plus rien à demander à la mairie */
 function passeObs(S){ const D=["mebD","cerD","inD","crD"].map(k=>window.PFOBS&&PFOBS.pJ(S.k[k])).filter(Boolean); return D.length>0&&Math.max(...D)<new Date().setHours(0,0,0,0); }
 function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLUS.jou?jouDe(d):[],nomDe:quiNom,jeton:s=>token(s,true),apres:relireJou,ty,sc,cim:S.k.cim||d.cim||"",passe:passeObs(S)};
-  if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
+  if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,crema:/cr[ée]m/i.test(ty)?S.k.crema:"",lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; $("dTout").open=true; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
   if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,sous:$("dS"),jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
   /* 29/12 : une réponse à finir (« Oui », « Ne sait pas ») reste sous les yeux ; la simple question attend dans « Autres actions » */
