@@ -474,7 +474,7 @@ const SUB=[
   html:()=>{ let pre=false; if(!d.parDate){ const n=new Date(); d.parDate=PFFERIE.parution(plus(n.getHours()*60+n.getMinutes()>=16*60+30?2:1)); pre=true; } if(!clean(d.parCommune)){ const c=PFAVIS.commune()||clean(d.domicile)||clean(d.lieuCommune)||clean(d.cerCommune); if(c){ d.parCommune=c; pre=true; } } return `${inp("parCommune","Paraît sous la commune de","Forbach")}
    ${dateIn("parDate","Date de parution")}${sugg("parDate",[{t:"Demain",v:plus(1)},{t:"Après-demain",v:plus(2)},{t:"Dans 3 jours",v:plus(3)}].filter(x=>!PFFERIE.sansJournal(x.v)))}
    <label>Photo</label>${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🚫",t:"Sans photo"}])}
-   ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}
+   ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}<br>Jamais de photo du corps</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}
    <label class="toggle"><input type="checkbox" data-k="rectif" ${d.rectif==="1"?"checked":""}> 🔁 C'est une rectification (remplace une nécro déjà envoyée)</label>`; }},
  {id:"sexe",t:"Monsieur ou Madame ?",ico:"🕊️",keys:["sexe"],ok:()=>!!d.sexe,
   html:()=>`${pick("sexe",[{v:"M",e:"👔",t:"Monsieur"},{v:"F",e:"👗",t:"Madame"}],true)}`},
@@ -522,7 +522,7 @@ const SUB=[
     ${d.suite==="inh"&&d.ceremType!=="ent"?inp("cimetiere","Cimetière de","Behren-lès-Forbach"):""}`:""}`; }},
  {id:"photo",t:"La photo",ico:"📷",keys:["photo","photoDrop"],ok:()=>!!(d.photo&&(d.photo==="0"||photoURL)),
    html:()=>`${pick("photo",[{v:"1",e:"📷",t:"Avec photo"},{v:"0",e:"🕊️",t:"Sans photo"}])}
-   ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}`},
+   ${d.photo==="1"?`<label class="drop" id="drop"><div class="ph">${photoURL?`<img src="${photoURL}" alt="">`:"📷"}</div><div><b>${photoURL?"✅ Photo déposée":"Déposer la photo ici"}</b><div class="kbd">${photoURL?"Cliquez pour la changer":"Glissez la photo envoyée par la famille, ou cliquez pour la choisir"}<br>Jamais de photo du corps</div></div><input type="file" id="photoFile" accept="image/*"></label>`:""}`},
  {id:"repose",t:"Où repose le défunt ?",ico:"🏛️",keys:["repose","reposeTxt","reposeCom","morgueCom","reposeQuand","reposeDes","reposeHeure","tRepose"],ok:()=>!!d.repose&&(d.repose!=="cf"||!!clean(d.reposeCom))&&(d.repose!=="morgue"||!!clean(d.morgueCom))&&(d.repose!=="autre"||!!clean(d.reposeTxt))&&(MODE==="mort"||publicOk()),
   html:()=>`${pick("repose",Object.entries(REPOSE).filter(([v])=>REPOSE_VUS.includes(v)||d.repose===v).map(([v,r])=>({v,e:{behren:"🏛️",pax:"🏛️",hab:"🏛️",cf:"🏛️",non:"🚫",morgue:"🏛️",dom:"🏠",autre:"✏️"}[v],t:r.t,s:v==="non"?"la ligne n'apparaît pas":""})))}
     ${d.repose==="cf"?inp("reposeCom","Chambre funéraire de (commune)","Sarreguemines"):""}
@@ -621,6 +621,7 @@ function besoinHTML(){ const M=manqueAvis(); return M.length?`<div class="avBloc
 function avisHTML(){
   const A=avis(d), {C}=state();
   return `<div id="avBesoin">${besoinHTML()}</div>
+   <div id="avFond">${PFCADRE.question()}</div>
    <div class="blk" id="avCom">${PFAVIS.champCommunes()}</div>
    <div class="blk">
    ${PFAVIS.boutons("avPrint")}${PFAVISFAM.html()}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
@@ -1104,7 +1105,7 @@ async function outlookAvis(){
   if(!publicOk()){ publicBloque(); return; }
   if(!reseauxOk()){ reseauxBloque(); return; }
   if(!await verifie()) return;
-  if(!await PFAVISFAM.accord()) return;
+  if(!await PFCADRE.demander()||!await PFAVISFAM.accord()) return;
   if(!sendGuard("avis")) return;
   /* 21/12 (grand audit 🔴 3) : déjà parti d'un AUTRE poste dans les 30 dernières minutes ? on le dit avant de renvoyer */
   if(window.PFJOURNAL&&PFJOURNAL.recent&&!window._quiet){ const x=await PFJOURNAL.recent([cap(d.prenom),up(d.nom)].filter(Boolean).join(" "),/^Avis de d[ée]c[èe]s envoy/i,30,{app:()=>msalApp});
