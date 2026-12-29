@@ -70,7 +70,7 @@ main button.lb:hover,main a.lb:hover{background:#fafbfd}
 main .ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--ambC)}
 main .l.urg .ic{background:var(--rouC)}main .l.pris .ic{background:var(--vertC)}
 main .tx{flex:1;display:block;overflow-wrap:anywhere}
-main .nm{display:block;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre)}main .nm b{font-weight:inherit;margin-right:4px}main .nm em{font-style:normal;font-weight:500;font-size:15px;color:var(--gris);white-space:nowrap}
+main .nm{display:block;font-size:17.5px;font-weight:650;line-height:1.25;color:var(--encre)}main .nm b{font-weight:inherit}main .nm em{font-style:normal;font-weight:500;font-size:15px;color:var(--gris);white-space:nowrap}
 main .qu{display:block;font-size:16px;line-height:1.35;color:var(--amb);font-weight:500;margin-top:2px}main .l.urg .qu{color:var(--rou)}main .l.pris .qu,main .qu.ok{color:var(--vert)!important}
 main .dt{display:block;font-size:15px;line-height:1.35;color:var(--gris);margin-top:2px}
 main .ac{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 16px 79px}
@@ -164,7 +164,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  async function dossiers(){ if(DEMO){ DOS=exemples.dossiers(); LU.dos="ok"; dessiner(); return; }
   try{ var t=await jeton(["Sites.Read.All"]), L=[], u=G+"Dossiers/items?$select=id,createdDateTime&$expand=fields($select=Title,Defunt,Agence,Urne,Gravure,Medaillon)&$top=999";
    while(u){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error("Dossiers "+r.status); var j=await r.json(); L=L.concat(j.value||[]); u=j["@odata.nextLink"]; }
-   DOS=L.map(function(it){ return Object.assign({cree:it.createdDateTime},it.fields||{}); }).filter(function(f){ return TEST?/SUPPRIMER/i.test(S(f.Defunt||f.Title)):!/SUPPRIMER/i.test(S(f.Defunt||f.Title)); }); LU.dos="ok"; }
+   DOS=L.map(function(it){ var f=it.fields||{}; return Object.assign({cree:it.createdDateTime},f,{Title:PFNOM.beau(f.Title),Defunt:PFNOM.beau(f.Defunt)}); }).filter(function(f){ return TEST?/SUPPRIMER/i.test(S(f.Defunt||f.Title)):!/SUPPRIMER/i.test(S(f.Defunt||f.Title)); }); LU.dos="ok"; }
   catch(e){ console.warn("dossiers",e); LU.dos="ko"; } dessiner(); }
  async function familles(){ var b=$("fp"); if(DEMO){ b.innerHTML=PFPREVENIR.lignes(exemples.familles(),SUITE); window.PFFAITS=exemples.faits; return; }
   try{ b.innerHTML=PFPREVENIR.lignes(await PFPREVENIR.lire({test:!!TEST,jeton:jeton}),SUITE); PFLU.ok("fp"); }catch(e){ console.warn("familles à prévenir",e); PFLU.ko("fp"); } dessiner(); }
@@ -219,7 +219,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   D.plan.forEach(function(f){ var q=date(f), c=N(f.Title); if(!q||!c||q<a||q>=fin||!valide(f)) return; if(QUI.porte?!PFDEF.qui(f).some(function(n){ return bas(PFEQUIPE.ecrit(n))===moi; }):!CLE.test(f.TypeInter)) return;
    /* cérémonie puis inhumation (ou crémation) du même jour = une seule mission */
    var k=c+"|"+q.toDateString()+"|"+(CLE.test(f.TypeInter)?"o":L.length), m=G[k]; if(!m){ m=G[k]={c:c,nom:nomDe(c,f),L:[]}; L.push(m); } m.L.push(f); });
-  return L.map(function(m){ m.L.sort(function(u,v){ return date(u)-date(v); }); m.q=date(m.L[0]); m.fin=date(m.L[m.L.length-1]); m.lieu=S(m.L[0].Lieu); m.faite=m.L.every(faite); m.quoi=m.L.map(function(f,i){ var t=f.TypeInter==="Convoi"?"Cérémonie":f.TypeInter; return i?t.toLowerCase():t; }).filter(function(t,i,T){ return T.indexOf(t)===i; }).join(" et ");
+  return L.map(function(m){ m.L.sort(function(u,v){ return date(u)-date(v); }); m.q=date(m.L[0]); m.fin=date(m.L[m.L.length-1]); m.lieu=PFNOM.lieu(S(m.L[0].Lieu)); m.faite=m.L.every(faite); m.quoi=m.L.map(function(f,i){ var t=f.TypeInter==="Convoi"?"Cérémonie":f.TypeInter; return i?t.toLowerCase():t; }).filter(function(t,i,T){ return T.indexOf(t)===i; }).join(" et ");
    m.passee=!m.faite&&aH(m.fin)&&+m.fin<Date.now()-36e5; m.auj=m.q<jour0(1);
    var ids=[].concat.apply([],m.L.map(function(f){ return UTILE[f.TypeInter]||[]; })); m.manque=ids.length?etat(m.c).C.L.filter(function(x){ return !x.ok&&(ids.indexOf(x.id)>=0||x.id==="typ"); }):null; return m; }).sort(function(u,v){ return u.q-v.q; }); }
  var pret=function(m){ return !m.manque?"":m.manque.length?'<span class="p a">Pas prêt</span>':'<span class="p v">Tout est prêt</span>'; };
@@ -252,11 +252,11 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  function reprendre(){ return coince().filter(function(l){ var q=l.e.moi&&l.e.moi[QUI.k]; return !(q&&Date.parse(q)>Date.now())&&!(l.e.passe&&Date.parse(l.e.passe.q)>Date.now()); }); }
  var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.d?maj(S((l.d.ecrits||[l.d.nom]).reduce(function(t,n){ return t.replace(n,""); },t).replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
  function suite(c){ if(!D) return ""; var L=plan(c).filter(date).sort(function(a,b){ return date(a)-date(b); }), V=L.filter(function(f){ return date(f)>=new Date(); }), p=V.filter(function(f){ return CLE.test(f.TypeInter); })[0]||V[0], d=L.filter(function(f){ return CLE.test(f.TypeInter); }).pop();
-  return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+S(p.Lieu):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
+  return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+PFNOM.lieu(S(p.Lieu)):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
  function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(su?" : ":"")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=l.x.querySelector(".ac .pr"), occ=OCC[l.k]?" disabled":"", h;
   var nom=l.d?l.d.nom:t==="port"?S(su.replace(/\s*pas déclarés.*$/i,"")):t==="mail"?S(su.replace(/^mail pas arrivé\s*:\s*/i,"")):su, det=[l.d&&suite(l.d.c),rt?maj(S(rt[2].replace(/^\s*·\s*/,""))):(t==="mail"?"Objet : ":"")+S((l.x.querySelector("div:not(.ac) span")||{}).textContent)].filter(Boolean);
   if(!l.d&&t!=="port") qu=QUOI[t]||(rt?rt[1]:l.r.txt);
-  h='<li class="l '+(l.pris?"pris":l.r.urgent?"urg":"")+'"><button type="button" class="lb" data-k="l|'+esc(l.k)+'" data-a="ouvre" data-l="'+esc(l.k)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+(ICO[t]||S((l.x.querySelector("i")||{}).textContent)||"⏳")+'</span><span class="tx"><span class="nm"><b>'+esc(nom)+'</b>'+(l.d&&l.d.ag?'<em>'+esc(l.d.ag)+'</em>':'')+'</span>'
+  h='<li class="l '+(l.pris?"pris":l.r.urgent?"urg":"")+'"><button type="button" class="lb" data-k="l|'+esc(l.k)+'" data-a="ouvre" data-l="'+esc(l.k)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+(ICO[t]||S((l.x.querySelector("i")||{}).textContent)||"⏳")+'</span><span class="tx"><span class="nm"><b>'+esc(nom)+'</b>'+(l.d&&l.d.ag?' <em>'+esc(l.d.ag)+'</em>':'')+'</span>'
    +'<span class="qu">'+(l.pris?(l.pris.par===QUI.k?"✋ C'est pour moi, l'équipe le voit":"✋ "+esc(PFEQUIPE.dit(l.pris.par))+" s'en occupe"):esc(qu))+'</span>'+(P&&!l.pris?'<span class="dt">Passé à '+esc(P.a)+" "+esc(jourMot(new Date(P.le)))+', toujours pas réglé</span>':'')
    +(o?(l.pris?'<span class="dt">'+esc(qu)+'</span>':'')+det.map(function(x){ return '<span class="dt">'+esc(x)+'</span>'; }).join(""):"")+'</span><span class="ch" aria-hidden="true">›</span></button>';
   if(o){ var lien=B&&B.getAttribute("href"), mot=S(B&&B.textContent).replace(/^[^\wÀ-ÿ]+/,""), ici=lien&&lien!=="#", cible=l.d?(l.d.ag?[l.d.ag]:AGENCES):[];
