@@ -1,5 +1,5 @@
 /* Contrôle de lib/heure-partout.js et lib/crema-trajet.js (29/12/2026) : ce qui dépend d'une heure la suit. L'inhumation suit la cérémonie, la famille suit
-   la mise en bière, le transfert suit la crémation ; une heure choisie à la main n'est jamais écrasée : les deux sont montrées.
+   la mise en bière, le transfert suit la crémation, le transfert avant mise en bière se demande ; une heure choisie à la main n'est jamais écrasée : les deux sont montrées.
    L'accueil retrouve les inhumations restées à l'ancienne heure.
    Lancer : node controle/heures-suivent.js   (noms inventés, aucun réseau : les réponses de Microsoft sont simulées ici) */
 process.env.TZ = "Europe/Paris";
@@ -37,6 +37,23 @@ egal("famille : une autre heure tapée, elle arriverait avant : on demande", fam
 egal("famille : la mise en bière change seulement de jour : l'heure ne change pas", fam(le(2, 14), le(4, 14), "14h30"), "rien");
 egal("famille : pas d'heure notée : rien", fam(le(2, 14), le(2, 16), ""), "rien");
 egal("la remarque du Planning dit la même heure", H.famRem("👪 famille présente à 14h30 · Tallys", "16h30"), "👪 famille présente à 16h30 · Tallys");
+
+/* ---------- le transfert avant mise en bière ---------- */
+const sor = (a, c, s, m) => { const x = H.amener({ avant: a, apres: c, sor: s, maintenant: m || le(1, 9) }); return !x ? "rien" : (x.vers ? dit({ vers: x.vers }) : "à fixer") + (x.tard ? " trop tard" : ""); };
+egal("transfert : même écart, plus tard", sor(le(4, 14), le(4, 16), le(4, 10)), "le 4 à 12h00 ?");
+egal("transfert : même écart, plus tôt, il ne tenait plus", sor(le(4, 14), le(4, 9, 30), le(4, 11)), "le 4 à 6h30 ? trop tard");
+egal("transfert : la veille, la mise en bière change de jour", sor(le(5, 10), le(6, 10), le(4, 15)), "le 5 à 15h00 ?");
+egal("transfert : sans heure, le jour suit, jamais « 0 h » inventé", sor(le(5, 10), le(6, 14), le(5)), "le 6 à 0h00 ?");
+egal("transfert : la mise en bière change d'heure, il n'a pas d'heure : rien", sor(le(5, 10), le(5, 14), le(5)), "rien");
+egal("transfert : même écart en pleine nuit, il ne tient plus : à fixer", sor(le(5, 14), le(5, 8), le(5, 9)), "à fixer trop tard");
+egal("transfert : même écart en pleine nuit, il tient encore : rien", sor(le(5, 14), le(5, 11), le(5, 8)), "rien");
+egal("transfert : déjà parti : rien", sor(le(5, 14), le(5, 16), le(5, 8), le(5, 9)), "rien");
+egal("transfert : le nouvel horaire serait passé : à fixer", sor(le(5, 14), le(5, 10), le(5, 11), le(5, 9)), "à fixer trop tard");
+egal("transfert : l'heure de la mise en bière est la même : rien", sor(le(5, 14), le(5, 14), le(5, 9)), "rien");
+const LS = (st, por) => [{ id: "3", fields: { Title: "Louis MODÈLE", TypeInter: "Sortie de corps", Quand: le(5, 9).toISOString(), Statut: st, PorteursNoms: por || "" } }];
+egal("transfert « Fait » ou « Annulé » : jamais touché", [H.ligneSor(LS("Fait")), H.ligneSor(LS("Annulé")), !!H.ligneSor(LS("Prévu"))], [null, null, true]);
+const QS = (por, tard) => { const q = H.questionSor("Louis MODÈLE", le(5, 16), LS("Prévu", por)[0], { vers: le(5, 11), tard }); return [q.bleu, q.note]; };
+egal("porteurs déjà prévus : « Garder » en bleu, et c'est dit ; sauf s'il ne tient plus", [QS(""), QS("Alex, Sam"), QS("Alex, Sam", true)], [[true, ""], [false, "Porteurs déjà prévus."], [true, "Porteurs déjà prévus."]]);
 
 /* ---------- le transfert, avant la crémation ---------- */
 const NA = (j, h) => "Recueil de la famille : Oui\nTransfert Saint-Avold : " + j + " " + h, trf = o => { const x = C.suit(o); return !x ? "rien" : x.garde ? "gardé" : "le " + x.vers.getDate() + (x.h ? " à " + x.vers.getHours() + "h" + String(x.vers.getMinutes()).padStart(2, "0") : ", heure à fixer") + (x.seule ? "" : x.tard ? " ? trop tard" : " ?"); };
@@ -116,5 +133,7 @@ const deplacer = (a, b, plus) => { return H.apresPlanning(Object.assign({ nom: "
   egal("Sarrebruck, départ un autre jour : la crémation change, le départ garde son jour et c'est dit", [M.I.Notes, H.jj(M.L.Planning.find(x => x.id === "5").fields.Quand), r.dit], [NL, "04/01/2027", "départ gardé : lun. 4 janv. à 13 h 30"]);
   M = crem(le(6, 15), NS, "🚐 Départ 13 h 30"); r = await bouger("Crémation", le(6, 15), le(6, 10), { sansQuestion: true });
   egal("Sarrebruck, le départ ne tient plus et la feuille est déjà sortie : rien ne bouge, et c'est dit", [M.I.Notes, M.rem(1), r.dit], [NS, "🚐 Départ 13 h 30", "départ à vérifier : 13 h 30"]);
+  M = crem(le(6, 10), "", "", [{ id: "5", fields: { Title: "Louis MODÈLE", TypeInter: "Sortie de corps", Quand: le(2, 10).toISOString(), Statut: "Prévu", PorteursNoms: "Alex" } }]); r = await bouger("Mise en bière", le(2, 14), le(2, 16), { sansQuestion: true, maintenant: MAINT });
+  egal("transfert avant mise en bière : jamais déplacé tout seul, c'est dit avec la famille", [H.hh(M.L.Planning.find(x => x.id === "5").fields.Quand), r.dit, r.inh.attente], ["10h00", "transfert avant mise en bière à vérifier : 10 h · famille aussi : 16 h 30", true]);
   if (fautes.length) { console.error("\n" + fautes.length + " défaut(s)"); process.exit(1); }
 })();
