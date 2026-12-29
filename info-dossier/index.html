@@ -598,6 +598,13 @@ function ficheMissionURL(){ const i={civ:d.civ,nom:d.nom,nee:d.nee,repos:reposTx
   return "../fiche-mission.html?v=3#"+encodeURIComponent(JSON.stringify({m:"auto",i})); }
 
 // ===================== Saisie =====================
+/* 29/12/2026 (l'agence : « quand on modifie l'un, il faut que ça modifie l'autre ») : le transfert suit la crémation. Prévu le même jour, il change de jour avec elle ; un autre jour, choisi, reste.
+   L'heure « 2 h avant le recueil » se recalcule, sauf si elle a été tapée. Avant, la crémation du 6 passée au 7 laissait le transfert au 6. La même règle sur les autres pages : PFCREMA.suit */
+function trSuit(){ const c=(pDate(d.crD)||{}).txt; if(!c) return; if(d._crJ&&d._crJ!==c&&(pDate(d.trD)||{}).txt===d._crJ) d.trD=c; d._crJ=c; }
+const trCase=()=>["trD","trH"].forEach(k=>{ const i=document.querySelector(`input[data-k="${k}"]`); if(i&&document.activeElement!==i&&i.value!==d[k]) i.value=k==="trH"?hLis(d[k]):d[k]; });
+/* ce qui a été tapé à la main reste, même rouvert sur un autre poste : une heure de famille ou de transfert qui n'est pas celle que l'appli aurait calculée */
+function aLaMain(){ const h=v=>(pHeure(v)||{}).min; d._crJ=(pDate(d.crD)||{}).txt||""; if(d.famA) d._famMain=!(h(d.famA)===h(d.mebH)+30);
+  if(d.trH){ const t=h(d.crH)-(d.rec==="Non"?0:40)-120; d._trHMain=!((pDate(d.trD)||{}).txt===d._crJ&&(h(d.trH)===t||h(d.crH)===undefined)); } }
 /* 21/12/2026 16 h 14 (l'agence) : le transfert vers Saint-Avold se fait le jour de la crémation (plus la veille), le corps sur place 2 h avant le recueil */
 function veille(){ if(d.trD) return false; const p=pDate(d.crD); if(!p) return false; const x=new Date(p.d); d.trD=`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; save(); return d.crema==="Saint-Avold"; }
 /* 16/12 soir (l'agence) : NOM et Prénom dans deux cases, le NOM d'abord ; la fiche garde un seul « Prénom NOM » (d.nom). */
@@ -611,9 +618,9 @@ function setK(k,v,re){ const av=d.avmA; if(k==="_nN"||k==="_nP"){ const c=nomCou
 /* 21/12 11 h 44 (l'agence) : on met en bière, 30 min après la famille se recueille (environ 30 min), puis on ferme et on fait les scellés.
    L'heure de « Présentation à la famille » suit la mise en bière (+30 min) tant qu'on ne la tape pas soi-même (comme le recueil à la crémation). */
 const _setK0=setK; setK=function(k,v,re){ if(k==="famA") d._famMain=!!String(v||"").trim(); if(k==="trH") d._trHMain=!!String(v||"").trim();
-  _setK0(k,v,re); if(k in STK) stkMaj();
+  _setK0(k,v,re); if(k in STK) stkMaj(); if(/^(crD|crH|crema)$/.test(k)){ const a=d.trD+d.trH; trSuit(); trAuto(); if(d.trD+d.trH!==a){ save(); trCase(); } }
   if((k==="mebH"||k==="pf")&&d.pf==="Oui"&&!d._famMain){ const p=pHeure(d.mebH); const f=p&&p.min+30<24*60?(Math.floor((p.min+30)/60))+"h"+String((p.min+30)%60).padStart(2,"0"):"";
-    if(f!==d.famA){ d.famA=f; save(); const i=document.querySelector('input[data-k="famA"]'); if(i&&document.activeElement!==i) i.value=f; else if(!i&&k==="pf") render(); } } };
+    if(f!==d.famA){ d.famA=f; save(); const i=document.querySelector('input[data-k="famA"]'); if(i&&document.activeElement!==i) i.value=hLis(f); else if(!i&&k==="pf") render(); } } };
 function refreshChips(){ if(PAGE) return; document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(PAGE){ ouvBloc(STEPS[+b.dataset.go].id,true); return; } if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } const avant=cur; cur=Math.max(0,Math.min(STEPS.length-1,b.closest(".nav")?suivante():+b.dataset.go)); pasNav(avant); render(); window.scrollTo({top:0,behavior:"smooth"}); });
@@ -1085,7 +1092,7 @@ async function relireFiche(){ if(d._modif||!d.dosId||!d._infoId) return; const x
    fiche de mission, autre agence). Règle : la saisie la plus récente gagne. Une heure tapée ICI à la main (d._th, l'instant de la frappe)
    plus récente que la dernière modification de la ligne du Planning est écrite au Planning ; sinon c'est l'heure du Planning qui revient
    dans la fiche (et dans l'Info de dossier), jamais l'inverse en silence. Lignes « Fait » ou « Annulé » : on n'y touche pas ici. */
-const HMAIN=/^(dpD|dpH|trM|mebD|mebH|cerD|cerH|crD|crH|inD|inH|type|cer)$/;
+const HMAIN=/^(dpD|dpH|trM|trD|trH|mebD|mebH|famA|cerD|cerH|crD|crH|inD|inH|type|cer)$/;
 const HTYPES=[["Mise en bière","mebD","mebH",()=>true],["Cérémonie","cerD","cerH",()=>d.cer==="Oui"],["Crémation","crD","crH",()=>d.type==="Crémation"],["Inhumation","inD","inH",()=>d.type==="Inhumation"]];
 const tMain=(kD,kH)=>Math.max(0,...[kD,kH,"type","cer"].map(k=>+(d._th&&d._th[k])||0));
 async function planDuDefunt(t){ const T=x=>String(x||""); return (await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Statut,Source,Lieu,Remarques)&$top=999",t))
@@ -1103,7 +1110,9 @@ function harmoniser(plan){ const pris=[]; if(!window.PFHEURE||!plan) return pris
     const main=tMain(kD,kH), vide=!String(d[kD]||"").trim()&&!(d._th&&d._th[kD]);   // 29/12/2026 (contrôle) : une case jamais remplie ici ne « gagne » pas, sinon « Cérémonie : Oui » effaçait le jour de la mise en bière donné sur la page du défunt
     if(!vide&&main&&main>Date.parse(x.lastModifiedDateTime||0)) continue;   // tapée ici après : elle gagne (écrite au Planning à l'envoi)
     if(ty==="Inhumation"&&d.cer==="Oui"&&d.cerD===nd){ const c=pHeure(d.cerH); if(c&&c.min+60===PFHEURE.minutes(nh)){ d.inD=nd; d.inH=""; d._inAutre=false; pris.push("inhumation à la suite"); continue; } }
-    d[kD]=nd; d[kH]=nh; if(ty==="Inhumation"){ d._inAutre=true; } if(ty==="Crémation") veille&&veille();
+    const fa=ty==="Mise en bière"&&d.pf==="Oui"&&pd&&PFHEURE.famille({avant:iso(pd,ph||null),apres:q,fam:d.famA});   // 29/12 : la famille qui venait 30 min après la mise en bière la suit
+    d[kD]=nd; d[kH]=nh; if(ty==="Inhumation"){ d._inAutre=true; } if(ty==="Crémation"){ veille&&veille(); trSuit(); trAuto(); }
+    if(fa&&fa.seule){ d.famA=PFHEURE.hh(fa.vers); d._famMain=false; }
     pris.push((ty.toLowerCase()+" "+fdc(nd)+" "+nh.replace("h00"," h").replace("h"," h ")).trim()); }
   /* 29/12/2026 : le départ vers Sarrebruck, changé au Planning ou sur la fiche, revient ici aussi */
   if(estSb()){ const P=plan.map(v=>({...v.fields,_v:v})), tl=PFCREMA.ligneT(P), c=P.find(x=>x.TypeInter==="Crémation"&&x.Statut!=="Annulé"), x=tl||c&&PFCREMA.remH(c.Remarques)&&c;
@@ -1119,6 +1128,16 @@ async function suiteEnvoi(plan,nom){ d._garde=null; if(!plan||!window.PFHEURE||d
   else if(d._inAutre&&pi&&av&&!PFHEURE.memeMinute(av,c)&&tMain("inD","inH")<=tMain("cerD","cerH")){ inh=new Date(iso(pi,pHeure(d.inH))); x=PFHEURE.inhumation({avant:av,apres:c,inh}); }
   if(!x) return true; const r=x.seule?"vers":await PFHEURE.demander({nom,cer:c,inh,vers:x.vers}); if(!r) return false;
   const q=r==="vers"?x.vers:inh, s=PFHEURE.suite(c,q); d.inD=PFHEURE.jj(q); d.inH=s?"":PFHEURE.hh(q); d._inAutre=!s; delete d._inPl; if(r==="garder") d._garde={cer:c.toISOString(),inh:inh.toISOString()}; save(); return true; }
+/* 29/12/2026 : la famille et le transfert, la même règle (lib/heure-partout.js, lib/crema-trajet.js). Pendant la saisie ils ont suivi tout seuls ; s'ils avaient leur heure à eux et
+   qu'elle ne tient plus (la famille avant la mise en bière, le transfert après le recueil, le départ vers Sarrebruck), la question se pose ici. Une heure retapée après coup ne se rediscute pas. */
+const qDe=(D,H)=>{ const p=pDate(D); return p?new Date(iso(p,pHeure(H)||null)):null; }, tQ=(...K)=>Math.max(0,...K.map(k=>+(d._th&&d._th[k])||0));
+async function tientEnvoi(plan,nom){ if(!plan||!window.PFHEURE) return true; const lm=d.pf==="Oui"&&ligneP(plan,"Mise en bière"), m=lm&&qDe(d.mebD,d.mebH), lc=d.type==="Crémation"&&ligneP(plan,"Crémation"), c=lc&&qDe(d.crD,d.crH);
+  const f=m&&tQ("famA")<=tQ("mebD","mebH")&&PFHEURE.famille({avant:lm.fields.Quand,apres:m,fam:d.famA});
+  if(f){ const r=f.seule?"vers":await PFHEURE.demander({nom,cer:m,inh:qDe(d.mebD,d.famA),vers:f.vers,mots:PFHEURE.MOTS.fam}); if(!r) return false; if(r==="vers"){ d.famA=PFHEURE.hh(f.vers); d._famMain=false; save(); } }
+  const x=c&&tQ("trD","trH","dpD","dpH","trM")<=tQ("crD","crH")&&PFCREMA.suit({avant:lc.fields.Quand,apres:c,notes:notesPack(),sar:estSb()});
+  if(x&&!x.garde){ const r=x.seule?"vers":await PFHEURE.demander({nom,cer:c,inh:x.de,vers:x.vers,tard:!!x.tard,mots:PFHEURE.MOTS[x.dep?"dep":"trf"]}); if(!r) return false;
+    if(r==="vers"){ const j=PFHEURE.jj(x.vers), h=x.h?PFHEURE.hh(x.vers):""; if(x.dep){ d.dpD=j===PFHEURE.jj(c)?"":j; d.dpH=h; } else { d.trD=j; d.trH=h; d._trHMain=false; } save(); } }
+  return true; }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
 const lireInfo=(id,t)=>gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
 async function fillFromInfo(id,lu){ try{ const t=await token(SC_READ,false); const j=lu||await lireInfo(id,t);
@@ -1127,7 +1146,7 @@ async function fillFromInfo(id,lu){ try{ const t=await token(SC_READ,false); con
       cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",dons:"BoiteDons",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",urne:"UrneModele",urneC:"UrneCendrier",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA",conc:"Concession",croix:"CroixRemarque"};
     for(const k in M) if(f[M[k]]) d[k]=String(f[M[k]]);
     if(d.emb&&window.PFART) d.emb=PFART.trouve(EMB,d.emb)||d.emb;   // 21/12 (l'agence) : « ZARMACH CHRIST » (AVA) → notre article, avec sa référence
-    notesUnpack(d.notes);
+    notesUnpack(d.notes); aLaMain();
     if(f.Repos){ if(REPOS.includes(f.Repos)) d.repos=f.Repos; else { d.repos=/^(chambre mortuaire|h[ôo]pital|chu|chr|ch )/i.test(f.Repos)||HOPITAUX.some(h=>h.v===f.Repos)?"Hôpital":"Autre"; d.reposTxt=f.Repos; } }
     if(f.Options) d.options=String(f.Options).split(";").filter(Boolean);
     d._infoId=+((j.value||[])[0].id); DOSN.textContent="✅ Repris du dossier et de la dernière fiche";
@@ -1155,7 +1174,7 @@ async function send(o){ o=o||{}; trAuto();
     const t=await token(SC_WRITE,true);
     const nom=(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
     let hPris=[], hPlan=null; try{ hPlan=await planDuDefunt(t); hPris=harmoniser(hPlan); }catch(x){ console.warn("heure partout (envoi)",x); }   // 21/12 : jamais d'écrasement silencieux du Planning
-    if(!(await suiteEnvoi(hPlan,nom))) return false;
+    if(!(await suiteEnvoi(hPlan,nom))||!(await tientEnvoi(hPlan,nom))) return false;
     /* 22/12/2026 (l'agence, une crémation absente du Planning) : « mercredi 23 décembre » est rangé en chiffres, donc lu par toutes les pages.
        Une date qu'on ne comprend pas n'empêche pas d'enregistrer, mais on le DIT, et la mission déjà posée n'est pas annulée. */
     ["naiss","deces","depD","mebD","cerD","crD","trD","dpD","inD"].forEach(k=>{ const p=pDate(d[k],/^(deces|naiss|depD)$/.test(k)); if(p) d[k]=p.txt; });
@@ -1203,7 +1222,7 @@ async function send(o){ o=o||{}; trAuto();
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
     const lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
     const T2=estSb()&&trajD().autre;
-    const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),String(d.mebL||"").trim()||reposTxt(),lst(d.cerc,d.cap,d.emb.replace(" · "," "),d.pf==="Oui"?"famille présente"+(d.famA?" à "+d.famA:""):d.pf==="Non"?"sans la famille":"")],
+    const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),String(d.mebL||"").trim()||reposTxt(),lst(d.cerc,d.cap,d.emb.replace(" · "," "),famRem())],
       ["Cérémonie",dCer&&iso(dCer,hCer),d.cerL,d.dons==="Oui"?"Boîte à dons":""],
       /* 21/12/2026 (l'agence : « M. X. 3 fois au Planning », « il est dans Mise en bière alors que c'est un transfert ») : à Saint-Avold, le transfert
          et la crémation sont UNE seule mission (le Planning la montre « 🔥 Transfert créma »). Plus de 2e ligne « Transfert » : l'heure de départ
@@ -1275,9 +1294,10 @@ async function fichesMission(){
     let imgs=await faire(2); if(imgs.reduce((n,x)=>n+x.length,0)>2.4e6) imgs=await faire(1.3);   // un mail Outlook reste sous 4 Mo
     return {imgs,docx:b64(new Uint8Array(await w.FICHES.docx())),codes:w.FICHES.codes()}; }
   finally{ f.remove(); } }
-/* ce qui est déjà écrit dans les Remarques du Planning reste ; seuls le recueil et l'heure de départ de la crémation suivent l'Info de dossier.
+/* ce qui est déjà écrit dans les Remarques du Planning reste ; seuls la famille à la mise en bière, le recueil et l'heure du transfert suivent l'Info de dossier.
    Heure vide ici et jamais donnée ici : celle qui vient de la fiche de mission reste. */
-function remMaj(ty,av,rq,depAv){ if(!av) return rq?{Remarques:rq}:{}; if(ty!=="Crémation") return {}; let r=av; const T=estSb()?trajD():{h:""}, h=T.autre?"":T.h;
+const FAMR=/famille présente(?: à [^·]*[^·\s])?|sans la famille/, famRem=()=>d.pf==="Oui"?"famille présente"+(d.famA?" à "+d.famA:""):d.pf==="Non"?"sans la famille":"";
+function remMaj(ty,av,rq,depAv){ if(!av) return rq?{Remarques:rq}:{}; if(ty==="Mise en bière"){ const n=famRem()?av.replace(FAMR,famRem()):av; return n!==av?{Remarques:n}:{}; } if(ty!=="Crémation") return {}; let r=d.crema==="Saint-Avold"?PFCREMA.remAv(av,d.trH):av; const T=estSb()?trajD():{h:""}, h=T.autre?"":T.h;
   if(d.rec&&window.PFRECAP&&PFRECAP.recDe(r)!==d.rec) r=PFRECAP.recRem(r,d.rec); if(PFCREMA.remH(r)!==h&&(h||depAv||!estSb()||T.autre||T.mode==="P")) r=PFCREMA.rem(r,h); return r!==av?{Remarques:r}:{}; }
 async function mailRecap(nom,agence,corr=!!d._sent){ if(TEST&&!TEST_MAIL) return;   // essai sans adresse de l'agence : aucun mail
   const t=await token(SC_MAIL,true);

@@ -61,7 +61,7 @@ iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:
 </div>
 <div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
-<script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -298,8 +298,10 @@ function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut
   if(m==="mbt"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); if(String(d.cre??"").trim()) add("Crémation",d.rdv,d.creh,d.cre,""); }
   if(m==="mbi"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); add("Inhumation",d.rdv,d.inh,d.cim,d.por); }
   if(m==="inh") add("Inhumation",d.j,d.inh||d.rdv,d.cim,d.por);
-  if(m==="i02"){ const sb=/sarre|saar/i.test(d.cre||""), a=dateLue(String(d.jour||"")), b=dateLue(String(d.crJ||"")); if(sb&&a&&b&&!memeJ(a,b)) add("Transfert",d.jour,d.hd,"Crématorium de Sarrebruck",d.por);
-    else add("Crémation",jourCrema(d),d.creh,d.cre||"Saint-Avold",sb?"":d.por,sb?{acc:PN(d.por),dep:PFCREMA.heure(d.hd)}:{}); }
+  if(m==="i02"){ const sb=/sarre|saar/i.test(d.cre||""), a=dateLue(String(d.jour||"")), b=dateLue(String(d.crJ||"")); const tl=sb&&PFCREMA.ligneT(PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)));
+    if(sb&&a&&(tl||b&&!memeJ(a,b))){ add("Transfert",d.jour,d.hd,"Crématorium de Sarrebruck",d.por);   /* la crémation est ce jour-là ou un autre : changée sur cette fiche, sa ligne suit aussi */
+      if(touche(d,"crJ","creh")) add("Crémation",jourCrema(d),d.creh,"Sarrebruck","",{autre:1}); }
+    else add("Crémation",jourCrema(d),d.creh,d.cre||"Saint-Avold",sb?"":d.por,sb?{acc:PN(d.por),dep:PFCREMA.heure(d.hd)}:{av:hh(d.hd)}); }
   if(m==="sarre") add("Crémation",d.rdv,d.creh,"Sarrebruck",""
     ,{acc:String(d.acc??"").trim()});
   if(m==="urne") add("Inhumation d'urne",d.j,d.h||d.rdv,d.cim,d.por);
@@ -325,7 +327,7 @@ async function versPlanning(nom,m,fiche,d,imprimee){
       ||(UNIQUE&&mien.length===1?mien[0]:null);
     /* pas d'heure sur la fiche et le même jour déjà noté avec son heure : on garde l'heure (jamais « minuit ») */
     const garderH=ex&&!x.aH&&ex.Quand&&memeJ(new Date(ex.Quand),x.q);
-    const f={...(garderH?{}:{Quand:x.q.toISOString()}),DateAConfirmer:false,...(x.lieu?{Lieu:x.lieu}:{}),...(x.por?{PorteursNoms:x.por}:{}),...(x.acc?{Accompagnant:x.acc}:{}),...(x.dep&&PFCREMA.remH(ex&&ex.Remarques)!==x.dep?{Remarques:PFCREMA.rem(ex&&ex.Remarques,x.dep)}:{})};
+    const f={...(garderH?{}:{Quand:x.q.toISOString()}),DateAConfirmer:false,...(x.lieu?{Lieu:x.lieu}:{}),...(x.por?{PorteursNoms:x.por}:{}),...(x.acc?{Accompagnant:x.acc}:{}),...(x.dep&&PFCREMA.remH(ex&&ex.Remarques)!==x.dep?{Remarques:PFCREMA.rem(ex&&ex.Remarques,x.dep)}:{}),...(x.av&&ex&&PFCREMA.remAv(ex.Remarques,x.av)!==String(ex.Remarques||"")?{Remarques:PFCREMA.remAv(ex.Remarques,x.av)}:{})};
     /* 21/12/2026 (« une heure partout ») : la fiche change l'heure d'une mission déjà notée → « Heure changée » au Journal (l'autre agence le voit) ;
        l'Info de dossier suit avec versDossier() ; la fiche sort juste après, donc elle n'est pas « à refaire » */
     const hAv=ex&&!garderH&&ex.Quand&&ex.Statut!=="Fait"&&window.PFHEURE&&PFHEURE.CH[x.type]&&!PFHEURE.memeMinute(ex.Quand,x.q)?ex.Quand:"";
@@ -335,16 +337,17 @@ async function versPlanning(nom,m,fiche,d,imprimee){
     else { let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
       const F={Title:titre,TypeInter:x.type,Statut:"Prévu",Agence:ag,SaisiPar:QUI||"Fiches mission",Source:"Fiche mission",...f};
       let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}).catch(e=>{ if(x.type!=="Transfert") throw e; return gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Sarrebruck"}}); }); id=+r.id; } lig={id,...F}; PLAN.push(lig); faits.push("＋ "+x.type); }
-    /* 29/12/2026 : la cérémonie change sur la fiche, l'inhumation suit ou se demande (lib/heure-partout.js). La feuille est déjà sortie : pas de question ici, l'accueil la pose */
-    if(hAv&&x.type==="Cérémonie"){ const vr=DEF&&DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null);
-      const R=await PFHEURE.suivre({nom,avant:hAv,apres:x.q.toISOString(),G,page:"Fiche de mission",sansQuestion:!!imprimee,jeton:sc=>token(sc,false),
+    /* 29/12/2026 : la cérémonie change sur la fiche, l'inhumation suit ou se demande ; la crémation change, le transfert suit (lib/heure-partout.js), sauf sur la fiche de transfert
+       qui porte elle-même son jour et son heure. La feuille est déjà sortie : pas de question ici, l'accueil la pose, ou c'est dit sous la fiche */
+    if(hAv&&(x.type==="Cérémonie"||x.type==="Crémation"&&m!=="i02")){ const vr=DEF&&DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null);
+      const R=await PFHEURE.suivre({nom,type:x.type,avant:hAv,apres:x.q.toISOString(),G,page:"Fiche de mission",sansQuestion:!!imprimee,jeton:sc=>token(sc,false),
         poser:async(id,ch)=>{ const p=PLAN.find(y=>String(y.id)===String(id)); if(!p) return false; if(!DEMO) await gsend("PATCH",G+"Planning/items/"+id+"/fields",t,ch); Object.assign(p,ch); },
         poserInfo:async ch=>{ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",t,ch); Object.assign(vr,ch); }},
-       {dosId:DEF&&DEF.dos?DEF.dos.id:0,info:vr?{id:vr.id,fields:{...vr,Ceremonie:vr.Ceremonie||"Oui"}}:null,lignes:PLAN.filter(p=>cle(p.Title)===cle(nom)).map(({id,...fields})=>({id,fields}))}); if(R&&R.dit) suivi.push(R); }
+       {dosId:DEF&&DEF.dos?DEF.dos.id:0,info:vr?{id:vr.id,fields:{...vr,Ceremonie:vr.Ceremonie||"Oui"}}:null,lignes:PLAN.filter(p=>cle(p.Title)===cle(nom)).map(({id,...fields})=>({id,fields}))}); if(R&&R.dit) suivi.push({...R,type:x.type}); }
     /* cérémonie + inhumation (ou convoi) le même jour = la même équipe, comme au Planning ; une équipe déjà différente n'est pas touchée */
     const suite=x.type==="Cérémonie"?PLAN.find(p=>cle(p.Title)===cle(nom)&&["Inhumation","Convoi"].includes(p.TypeInter)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand&&memeJ(new Date(p.Quand),x.q)):null;
     if(suite&&x.por&&PN(suite.PorteursNoms)!==x.por&&(!PN(suite.PorteursNoms)||PN(suite.PorteursNoms)===porAv)){ if(!DEMO) await gsend("PATCH",G+"Planning/items/"+suite.id+"/fields",t,{PorteursNoms:x.por}); suite.PorteursNoms=x.por; }
-    if(!(m==="i01"&&x.type==="Crémation")) sorties.push({type:lig.TypeInter,quand:lig.Quand,lieu:lig.Lieu,por:sar?PFDEF.qui(lig):PFDEF.noms(lig.PorteursNoms),suite:suite?{type:suite.TypeInter,quand:suite.Quand,lieu:suite.Lieu}:null}); }
+    if(!(x.autre||m==="i01"&&x.type==="Crémation")) sorties.push({type:lig.TypeInter,quand:lig.Quand,lieu:lig.Lieu,por:sar?PFDEF.qui(lig):PFDEF.noms(lig.PorteursNoms),suite:suite?{type:suite.TypeInter,quand:suite.Quand,lieu:suite.Lieu}:null}); }
   const preuve=PFMISSION.trace(sorties);   // ce que dit la feuille : le Planning saura dire « changé depuis la fiche »
   if(!DEMO){ const now=new Date().toISOString(), dosId=DEF&&DEF.dos?DEF.dos.id:0;
     await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Preuve:preuve,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
@@ -379,6 +382,7 @@ function partir(u){ const a=document.createElement("a"); a.href=u; a.className="
 /* 16/12/2026 19 h 12 (l'agence : « quand tu remplis la fiche, ça se remplit dans le dossier automatiquement ») :
    à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */
 const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():""; };
+const maj1=t=>String(t||"").replace(/^./,c=>c.toUpperCase());
 const hh=v=>{ const x=heureLue(v); return x?x[0]+"h"+(x[1]?pad(x[1]):""):""; };
 /* 29/12/2026 (l'agence : « quand tu fais la fiche de mission, il reste plein de choses à remplir ») : le reste de la fiche remonte aussi (emblème, présence de la famille,
    transfert et papiers après la mise en bière, boîte à dons, croix, concession), et les fiches « avant mise en bière ». Un « Oui » sans précision (transfert vers où ?) n'écrit rien.
@@ -393,7 +397,7 @@ function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k
   if(m==="mbi"){ type("Inhumation"); s("InhumA",hh(d.inh)); s("Cimetiere",d.cim); s("Concession",conc(d.conc)); }
   if(m==="inh"){ type("Inhumation"); s("Concession",conc(d.conc)); }
   if(m==="i02"||m==="sarre") type("Crémation");
-  if(m==="meb"||m==="i01"){ s("MEBDate",jj(d.j)); if(m==="meb") s("MEBHeure",hh(d.rdv)); s("Cercueil",d.cerc); s("Capiton",d.cap); }
+  if(m==="meb"||m==="i01"){ s("MEBDate",jj(d.j)); if(m==="meb"||d._b&&hh(d._b.rdv)&&touche(d,"rdv")) s("MEBHeure",hh(d.rdv));   /* 29/12 : l'heure connue du dossier, changée sur la fiche « mise en bière + cérémonie » : le Planning la prenait, pas le dossier ni le récap */ s("Cercueil",d.cerc); s("Capiton",d.cap); }
   if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl);
     if(/cr[ée]m/i.test(d.obs||"")){ s("CremaLe",jj(d.crD)); s("CremaA",hh(d.crH)); s("Crema",/sarre|saar/i.test(d.crema||"")?"Sarrebruck":/avold/i.test(d.crema||"")?"Saint-Avold":""); } }
   if(m==="inh"){ s("InhumLe",jj(d.j)); s("InhumA",hh(d.inh));   /* 29/12 : jamais le rendez-vous au dépôt à la place de l'heure du cimetière */ s("Cimetiere",d.cim); }
@@ -412,6 +416,8 @@ async function versDossier(m,d){ if(d.ten&&!d._tenA) try{ await PFTENT.retenir(P
   const o=versInfo(m,d), vide=k=>!String(f[k]??"").trim();
   /* 29/12/2026 : seulement ce que la fiche CHANGE. Ce qu'elle a repris du dossier (d._b, fiche-mission.html) n'y est pas réécrit : une fiche ouverte avant une correction la défaisait à l'impression */
   if(d._b){ const B=versInfo(m,{...d._b}); for(const k in B) if(k[0]!=="_"&&o[k]===B[k]&&!vide(k)) delete o[k]; }
+  /* le jour ou l'heure du transfert changés sur la fiche : le dossier les garde aussi (l'Info de dossier, le bon et la fiche suivante les lisent là) */
+  if(m==="i02"&&touche(d,"jour","crJ","creh","hd")&&dateLue(d.jour||"")){ const a=dateLue(d.jour), b=dateLue(String(d.crJ||"")); if(!/sarre|saar/i.test(d.cre||"")) o.Notes=PFCREMA.notesTrf(f.Notes,a,hh(d.hd)); else if(touche(d,"jour","crJ","hd")) o.Notes=PFCREMA.notesDep(f.Notes,b&&!memeJ(a,b)?jj(d.jour):"",hh(d.hd)); }
   if(o._cer&&vide("Ceremonie")) o.Ceremonie=o._cer; if(o._type&&vide("Obseques")) o.Obseques=o._type; delete o._cer; delete o._type;   // jamais un « Non » ou un choix de la famille retourné par une fiche
   /* 29/12/2026 : le registre et la tenture répondus sur la fiche vont au dossier, la fiche suivante ne les redemande pas. Une tenture écrite d'après le lieu n'est pas une réponse. */
   if(["meb","i01","mbt","mbi"].includes(m)){ const L=String(f.Options||"").split(";").map(x=>x.trim()).filter(Boolean), N=L.slice(); for(const [k,t] of [["reg","Registre"],...(d._tenA?[]:[["ten","Tenture"]])]){ const v=String(d[k]??""); if(!/^(oui|non)$/i.test(v)) continue;
@@ -439,12 +445,12 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   /* 22/12/2026 : une date écrite mais pas comprise ne passe plus sous silence : on reste sur la fiche et on le dit */
   const flou=r.sans.filter(x=>x.brut); if(flou.length){ E.innerHTML=`<div class="att">⚠️ Pas au Planning : ${esc(flou.map(x=>x.type.toLowerCase()+", date pas comprise « "+x.brut+" »").join(" ; "))}. Écrivez par ex. 23/12.</div>`;
     rendre(); return; }
-  const sv=r.suivi[0], svT=sv&&sv.dit.replace(/^./,c=>c.toUpperCase());   // 29/12 : l'inhumation a suivi la cérémonie : ça se dit
-  if(sv&&sv.ko){ E.innerHTML=`<div class="att">⚠️ Cérémonie changée, mais ${esc(sv.dit.replace(/^⚠️ /,""))}</div>`; rendre(); return; }
-  if(e.data.va==="apres"){ const s=ensuite(r.sorties), u=s?s.url:lienDos(); if(sv&&window.PFNAV) return PFNAV.fait(u,svT,null,"✅ Cérémonie changée"); return partir(u); }
+  const sv=r.suivi[0], svT=sv&&r.suivi.map(x=>maj1(x.dit)).join(" · "), svQ=sv&&"✅ "+sv.type+" changée", ko=r.suivi.find(x=>x.ko||x.attente);   // 29/12 : l'inhumation a suivi la cérémonie, le transfert la crémation : ça se dit
+  if(ko){ E.innerHTML=`<div class="att">⚠️ ${esc(ko.type)} changée, mais ${esc(ko.dit.replace(/^⚠️ /,""))}</div>`; rendre(); return; }
+  if(e.data.va==="apres"){ const s=ensuite(r.sorties), u=s?s.url:lienDos(); if(sv&&window.PFNAV) return PFNAV.fait(u,svT,null,svQ); return partir(u); }
   const P="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
   /* 20/12 (règle de navigation, point 4) : « ✅ C'est fait » 2 secondes, puis le profil du défunt */
-  if(window.PFNAV) PFNAV.fait(P,svT||"Retour à la page "+PFNAV.de(DEF.nom),null,sv?"✅ Cérémonie changée":null); else location.href=PFDOSNUM.adresse(P); });
+  if(window.PFNAV) PFNAV.fait(P,svT||"Retour à la page "+PFNAV.de(DEF.nom),null,sv?svQ:null); else location.href=PFDOSNUM.adresse(P); });
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
@@ -452,7 +458,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
     let sc=null; try{ sc=await versScelles(e.data.m,e.data.d||{}); }catch(x){ console.warn("scellés",x); }   // raté : la page du défunt le demande encore
     APRES=ensuite(r.sorties)||{url:lienDos(),txt:"La suite"}; let gros=false; try{ const f=$("fr"); gros=!!f.contentDocument.getElementById("qVal"); if(gros) f.contentWindow.postMessage({t:"pfb_fiche_suite",txt:APRES.txt,sc:sc?1:0},location.origin); }catch(x){}
     E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${APRES&&!gros?`<a href="${esc(APRES.url)}">${APRES.txt} ›</a>`:`<a href="${esc(lienPlan())}">Voir ›</a>`}</div>`
-      +r.suivi.map(x=>x.ko?`<div class="att">${esc(x.dit)}</div>`:`<div class="fait">✓ ${esc(x.dit.replace(/^./,c=>c.toUpperCase()))}</div>`).join("")
+      +r.suivi.map(x=>x.ko||x.attente?`<div class="att">${esc(x.ko?x.dit:"⚠️ "+maj1(x.dit))}</div>`:`<div class="fait">✓ ${esc(x.dit.replace(/^./,c=>c.toUpperCase()))}</div>`).join("")
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }

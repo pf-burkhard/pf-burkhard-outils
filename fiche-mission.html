@@ -1015,7 +1015,12 @@ function tenReg(m,d){ if(!d||!FTEN.includes(m)) return d; const s=v=>String(v??"
    Elle reste modifiable (_recMain = tapée à la main) ; « Sans » → pas d'heure de recueil. */
 function recAuto(){ if(recNon(FD.recF)){ FD.rec=""; FD._recMain=0; FD.discours=""; return; }   // pas de recueil = pas de discours
   if(recOui(FD.recF)&&!FD._recMain) FD.rec=moins40(FD.creh); }
-function deduire(){ if(FM==="sarre") recAuto(); if(FM==="i02"&&!FD._hdMain){ const a=hdAuto(FD); if(a||versSarre(FD)||veille(FD)) FD.hd=a; } if(!ETAPES) return;
+/* 29/12/2026 (l'agence : « quand on modifie l'un, que ça modifie l'autre ») : la famille vient 30 min après la mise en bière. La mise en bière change d'heure : la famille la suit,
+   sauf une heure choisie autrement. La même règle que le dossier et le Planning (lib/heure-partout.js) ; _meb = l'heure de mise en bière d'avant */
+const FAMH={meb:["rdv","pf"],i01:["rdv","pf"],mbt:["j","h"],mbi:["j","h"]};
+function famSuit(m,d,av){ const K=FAMH[m], n=K?hNum(d[K[0]]):null, a=av===undefined?d._meb:av, f=K&&/\d/.test(String(d[K[1]]??""))?hNum(d[K[1]]):null; if(n==null) return;
+  if(a!=null&&a!==n&&f!=null&&(f===a+30||f===a)) d[K[1]]=hFmt(n+f-a); d._meb=n; }
+function deduire(){ famSuit(FM,FD); if(FM==="sarre") recAuto(); if(FM==="i02"&&!FD._hdMain){ const a=hdAuto(FD); if(a||versSarre(FD)||veille(FD)) FD.hd=a; } if(!ETAPES) return;
   tenReg(FM,FD);
   if(FM==="i01"){ const c=hNum(FD.cer); if(c!=null&&!FD._rdv2Main) FD.rdv2=hFmt(c-60);   // RDV au dépôt = 1 h avant la cérémonie
     if(!FD._depMain){ const t=val("tr"); FD.dep=(!estNon(t)&&sansOui(t))||val("repos"); }
@@ -1098,7 +1103,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
       return (window.PFART&&PFART.trouve(R,x))||R.find(y=>s2(y)===Q)||R.find(y=>s2(y.replace(/^.*·\s*/,""))===Q)||(R.filter(y=>s2(y).includes(Q)).length===1?R.find(y=>s2(y).includes(Q)):x); });
     if(q.ty==="liste") LISTE_REF(I,q.L(),x=>q.k==="cim"&&window.PFCIM?PFCIM.commune(x)||x:x);
     if(q.ty==="por"){ const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(String))]; LISTE_REF(I,PN,x=>x,true); }
-    const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
+    const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="hd") FD._hdMain=!!I.value.trim(); if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
       const R=q.k!=="rec"&&z.querySelector('[data-i="rec"]'); if(R&&document.activeElement!==R){ R.value=FD.rec??""; maj("rec"); } };
     I.addEventListener("input",pose); I.addEventListener("change",pose); });
   z.querySelectorAll("[data-i2]").forEach(I2=>{ const q=L.find(x=>x.k===I2.dataset.i2); if(!q) return;
@@ -1236,6 +1241,7 @@ function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").tr
     if(k==="jour"&&m==="i02"&&!versSarre(d)&&!vide(d.crJ)&&!vide(d.jour)){ if(v){ if(!veille(d)) d.jour=jour(v); d.crJ=jour(v); } continue; }   // Saint-Avold : c'est la crémation qui est au Planning ; un transfert la veille garde son jour, celui du même jour suit
     if(/^(por|porMeb|acc)$/.test(k)){ d[k]=v; continue; } if(!v) continue;
     const w=DJ.includes(k)?jour(v):heure(v), h0=hNum(d[k]), h1=hNum(w); if(d[k]===w) continue; d[k]=w;
+    if(FAMH[m]&&k===FAMH[m][0]) famSuit(m,d,h0);
     if(k==="cer"){ d._rdv2Main=0; if(h1!=null) d.rdv2=hFmt(h1-60); }
     if(k==="creh"&&m==="i02"&&!versSarre(d)&&!veille(d)){ d._hdMain=false; d._hdI=""; d.hd=avantCrema(d.creh,d.recF); }
     if(!DJ.includes(k)&&(k==="inh"&&m==="inh"||k==="h"&&m==="urne")&&h0!=null&&h1!=null&&hNum(d.rdv)!=null) d.rdv=hFmt(hNum(d.rdv)+h1-h0); }
