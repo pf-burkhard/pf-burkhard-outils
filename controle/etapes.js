@@ -52,6 +52,16 @@ egal("3. Sarrebruck, laissez-passer reçu : il part", ferme(calc("Crémation", M
 egal("4. inhumer attend la mairie du cimetière et le marbrier", manque(calc("Inhumation", MAR, JEU, VEN), "tombe"), ["Accord de la mairie du cimetière", "Marbrier prévenu"]);
 egal("4. accord et marbrier prévenu : ouvert", ferme(calc("Inhumation", MAR, JEU, VEN, { jou: [OUII], obs: { L: [{ id: "mar", ok: true }], prochain: VEN } }), "tombe"), false);
 const FINI = p => calc("Crémation", le(2027, 1, 20), JEU, VEN, Object.assign({ jou: [OUIC, RDV, POSES], R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => Object.assign(r, { st: "ok" })) }, p));
+/* 29/12/2026 : le médaillon avance d'un pas à chaque geste, le bon déjà fait n'est jamais redemandé */
+{ const DT = { g: [], m: [{ g: "dt", ou: "nous", s: "" }], k: [] }, q = { quand: "2027-01-19T09:00:00.000Z" }, pas = (epr, rep, m) => { const e = FINI({ epr, rep: rep || {}, lignes: m === undefined ? DT : { g: [], m, k: [] } }).par.medaillon || {}; return [e.t, (e.b || {}).l]; };
+  const CMD = { "et:medaillon:cmd": { rep: "fait" } };
+  egal("médaillon au suivi, pas de bon : faire le bon", pas({}), ["Commander le médaillon à DT Céramique", "Faire le bon"]);
+  egal("bon fait : commander chez DT, plus jamais « Faire le bon »", pas({ commande: q }), ["Commander le médaillon à DT Céramique", "Ouvrir DT Céramique"]);
+  egal("commandé chez DT : on attend l'ébauche", pas({ commande: q }, CMD), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]);
+  egal("ébauche arrivée, sans avoir touché « C'est fait » : elle part à la famille", pas({ commande: q, recue: q }), ["Envoyer l'ébauche du médaillon à la famille", "Relire et envoyer"]);
+  egal("ébauche à refaire : on attend la suivante, rien n'est recommandé", pas({ commande: q, refaire: q }), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]);
+  egal("la famille a dit oui : valider chez DT", pas({ commande: q, recue: q, envoyee: q, validee: q }, CMD), ["Valider l'ébauche chez DT Céramique", "Ouvrir DT Céramique"]);
+  egal("suivi pas lu, bon fait : on attend l'ébauche", pas({ commande: q }, {}, []), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]); }
 egal("5. terminer attend l'urne et le médaillon", manque(FINI({ urne: { g: "appel", s: "" }, lignes: { g: [], m: [{ g: "pose", ou: "nous", s: "" }], k: [] } }), "fin").slice(0, 2), ["Urne", "Médaillon"]);
 egal("5. un tableau pas lu ne bloque rien", ferme(FINI({ suiviLu: false, suiviKO: true }), "fin"), false);
 egal("une étape de Behren n'arrête pas Forbach", E.ouvertes(calc("Inhumation", MAR, JEU, VEN, { ag: "Forbach" }), "Forbach").some(e => e.id === "marbrier"), true);
