@@ -1072,6 +1072,10 @@ function reposRepris(){ if(!FD||!String(FD.n??"").trim()) return; let v=""; try{
    s'il change dans le dossier, la fiche suit ; un numéro tapé ici gagne. */
 function telRepris(su){ if(!FD||!("tel" in FD)) return; const v=String(su||"").trim()||PFTELFAM.lire(FD.n), a=String(FD.tel??"").trim(); if(v&&v!==a&&(!a||a===FD._tel)) FD.tel=FD._tel=v; else if(v&&v===a) FD._tel=v; }
 function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTELFAM.garder(FD.n,FD.tel); try{ localStorage.setItem(FKEY(),JSON.stringify({t:Date.now(),d:FD})); }catch(e){} }
+/* 29/12/2026 (l'agence : « je l'ai mis dans les fiches mission ») : le numéro part au dossier dès qu'on quitte la case, sans attendre l'impression (missions/index.html, telDossier) */
+let TELDIT="";
+function telDire(){ const t=String(FD&&FD.tel||"").trim(); if(window.parent===window||!FD||!FD.n||t===TELDIT||t===FD._tel||!PFTELFAM.complet(t)) return; TELDIT=t; window.parent.postMessage({t:"pfb_fiche_tel",n:FD.n,tel:t,_tel:FD._tel||""},location.origin); }
+["focusout","click"].forEach(x=>document.addEventListener(x,()=>setTimeout(telDire,60)));
 /* 29/12/2026 : la ligne « Crémation … » se calcule toute seule ; celle déjà rangée dans la remarque ne s'écrit plus une 2e fois */
 function avecAuto2(d){ return [d._auto2,...String(d.note2||"").split("\n").filter(l=>!(d._auto2&&/^\s*Crémation\b.*(recueil|mise en flamme)/i.test(l)))].filter(x=>String(x||"").trim()).join("\n"); }
 function dessinerF(){ deduire(); dessinerF0(); }
