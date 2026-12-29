@@ -66,7 +66,7 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
-<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled hidden style="display:none">⚖️ Équilibre</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
+<div class="hdP"><h1>Porteurs</h1><div class="hdB"><button type="button" class="ptg" id="eqB" title="Combien de missions pour chacun" disabled hidden style="display:none">⚖️ Équilibre</button><button type="button" class="ptg" id="heB" title="Contrôler les heures et la facture de PRESTIM" hidden style="display:none">⏱️ Heures</button><button type="button" class="ptg" id="ptg" title="La feuille où les porteurs pointent leurs heures">🖨️ Feuille de pointage</button></div></div>
 
 <div id="testBar"></div>
 
@@ -203,7 +203,7 @@ function dessinerPan(l){ const E=CHIFFRES()&&PL==="ok"&&LISTE==="ok"?equilibre()
   <div class="aut"><input id="autre" class="no-garde" aria-label="Autre porteur" placeholder="Autre porteur (Prénom NOM)" autocomplete="off"><button type="button" class="no-pf" data-plus>Ajouter</button></div>
   ${l.suite&&!l.split?`<button type="button" class="li no-pf" data-split="1">Pas la même équipe à ${l.suite.type==="Convoi"?"la suite":"l'inhumation"}</button>`:(l.suite&&l.split)||(l.tete&&l.tete.split)?`<button type="button" class="li no-pf" data-split="0">Même équipe pour les deux</button>`:""}</div>`; }
 const mq=matchMedia("(max-width:760px)");
-function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
+function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; $("heB").hidden=!CHIFFRES(); $("heB").style.display=CHIFFRES()?"":"none"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
   const l=C.find(x=>x.id===SEL), un=l.libre; dessinerJours();
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
     :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
@@ -294,6 +294,9 @@ $("eqB").onclick=()=>PFEQ.ouvrir({lignes:()=>LINES,gens:PORTEURS.map(x=>({k:cleP
   noter:(g,suite)=>PFAFAIT.ouvrir({nom:g[0].title,demo:DEMO,jeton:sc=>token(true,sc),gens:gens().map(x=>x.n),
     groupes:[g.map(l=>({_id:l.id,_l:l,Title:l.title,TypeInter:l.type,Lieu:l.lieu,Quand:l.start.toISOString(),Statut:l.statut,PorteursNoms:l.sar?"":l.q0,Accompagnant:l.sar?l.q0:""}))],
     change:P=>{ P.forEach(p=>{ const l=p._l; l.statut=p.Statut; l.q0=(l.sar?p.Accompagnant:p.PorteursNoms)||""; l.q=PFDEF.noms(l.q0); }); suite(); }})});
+
+/* ⏱️ les heures et la facture de PRESTIM : page réservée (heures.html), le bouton ne se voit que là où les chiffres se voient */
+$("heB").onclick=()=>{ location.href="heures.html"+(DEMO?"?demo=1":""); };
 
 // ===================== Démarrage =====================
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
