@@ -42,4 +42,14 @@ egal("22 h à minuit puis 0 h 30 : la même journée, pas un repos trop court", 
 egal("une mission passe minuit, reprise le matin : on le dit que le départ soit avant ou après minuit", [R([P(23, 30, 7)], [P(11, 30, 8)]), R([P(0, 15, 8)], [P(11, 30, 8)])].map(L => L.length), [1, 1]);
 egal("après minuit, la journée de la veille continue", k(R([P(9), P(17)], [P(0, 30, 8)])), ["amplitude"]);
 egal("10 h à cheval sur minuit", k(R([P(16), P(18), P(20), P(22)], [P(0, 5, 8), P(2, 5, 8)])), ["jour"]);
+/* 35 h par semaine, du lundi au dimanche */
+const N = (j, h, nom, type, o) => M(nom || "Louis MODÈLE " + j + h, type || "Mise en bière", q(h, 0, j), ["Sam"], o), sem = (n, d) => Array.from({ length: n }, (_, i) => N((d || 4) + (i / 4 | 0), 8 + (i % 4) * 2)), sm = (L, plus) => R(L, plus).filter(x => x.k === "semaine");
+egal("34 h : rien ; 35 h : on le dit, sans le total", [sm(sem(16), [N(9, 8)]), sm(sem(17), [N(9, 8, "", "Crémation")]).map(x => [x.t, x.d])], [[], [["d'après nos missions prévues, celle-ci le ferait arriver à 35 h ou plus cette semaine", "du 4 janvier"]]]);
+egal("le lundi d'après : une autre semaine ; le dimanche : la même", [11, 10].map(j => sm(sem(17), [N(j, 8)]).length), [0, 1]);
+egal("déjà au-dessus, mission d'une autre semaine : rien à redire", sm(sem(18), [N(12, 8)]), []);
+egal("dimanche 23 h à lundi : coupé à minuit, 1 h dans chaque semaine", [16, 17].map(n => sm(sem(n), [N(10, 23)]).length), [0, 1]);
+egal("48 h : le maximum n'est pas dépassé ; 50 h : ne pas placer", [23, 24].map(n => k(R(sem(n), [N(10, 8)])).filter(x => /semaine|max/.test(x))), [["semaine"], ["max"]]);
+egal("une mission sans heure cette semaine-là : durée inconnue", k(R([N(6, 0)], [N(8, 8)])), ["inconnu"]);
+egal("cérémonie et cimetière du même défunt : 3 h en tout, comme sur la feuille PRESTIM", [15, 16].map(n => sm(sem(n), [N(9, 9, "Alix EXEMPLE", "Cérémonie"), N(9, 13, "Alix EXEMPLE", "Inhumation")]).length), [0, 1]);
+egal("mise en bière de 4 h : la crémation qui suit est dedans", [15, 16].map(n => sm(sem(n), [N(9, 8, "Alix EXEMPLE"), N(9, 11, "Alix EXEMPLE", "Crémation")]).length), [0, 1]);
 console.log(faux ? "\n" + faux + " faute(s)" : "\nQui est pris : tout est bon."); process.exit(faux ? 1 : 0);
