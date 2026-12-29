@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heures des porteurs – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- 29/12/2026 (la direction : « qu'on puisse revérifier si tout est calculé, combien d'heures a fait chacun ») : page RÉSERVÉE (lib/verrou.js, comme les statistiques).
+     LECTURE SEULE pour le Planning et la liste des porteurs. Aucun service extérieur, aucune IA.
+     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, photo ou PDF, relue par la personne). Avis PF - Réglementation du même jour : JAMAIS par contact@, que toute l'agence ouvre.
+     Elle part de la boîte de la personne et se range dans SON OneDrive, Heures des porteurs/AAAA-MM - mois ; au bout d'un an, la page rappelle de supprimer le mois.
+     Semaine : les missions « faites » donnent qui et quoi, avec la durée habituelle du type ; on ne touche que ce qui diffère de la feuille. Facture : le PDF est lu sur l'appareil, jamais gardé.
+     Ce qui est tapé reste sur l'appareil, seulement s'il est à soi (lib/code.js), et s'efface 4 mois après la semaine. Ailleurs : rien n'est gardé.
+     Jamais de moyenne par personne, de classement ni de compteur d'écarts ; une heure oubliée se signale comme une heure en trop. Le calcul : lib/heures-porteurs.js. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f5f7;color:#1d1d1f}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:18px 20px 56px}
+.haut{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:4px 0 14px}
+.ret{display:inline-flex;align-items:center;min-height:44px;color:#0071e3;font-weight:600;text-decoration:none}
+.pfEye{display:block;color:#6e6e73;font-weight:600;font-size:13px;margin:0 0 2px 2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.bandeau{margin:0 0 14px;padding:10px 16px;border-radius:14px;background:#fff4e5;color:#8a4b00;font-size:16px;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#e8e8ed;border-radius:14px;padding:4px;gap:2px;margin:0 0 14px}
+#ouvert button{font-family:inherit;cursor:pointer}
+.seg button{min-height:44px;font-size:16px;font-weight:600;border:0;border-radius:11px;background:none;color:#424245}
+.seg button[aria-pressed="true"]{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.nav{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;margin:0 0 12px}
+.nav button{width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#fff;color:#0071e3;font-size:26px;line-height:1}.nav button:disabled{opacity:.35;cursor:default}
+.nav b{display:block;font-size:21px}.nav span{color:#6e6e73;font-size:15px}
+.carte{background:#fff;border-radius:22px;overflow:hidden}
+.un{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;font-size:20px;font-weight:700}
+.p+.p{border-top:1px solid #f0f0f2}
+.pT{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:0 12px;align-items:center;text-align:left;border:0;background:none;color:inherit;padding:14px 18px;min-height:66px;font-size:18px}
+.pT b{font-weight:600}.pT small{display:block;color:#6e6e73;font-size:15px}.pT em{font-style:normal;font-size:21px;font-weight:700;white-space:nowrap}.pT i{font-style:normal;color:#86868b}
+.pT small.al,.al{color:#b3261e;font-weight:600}
+.dd{padding:0 18px 16px}
+.l{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f0f0f2}
+.l small{display:block;color:#6e6e73;font-size:15px}.l.non span,.l.non small{color:#86868b;text-decoration:line-through}
+.l input,.tt input{width:100%;height:46px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:inherit;font-family:inherit;font-size:17px;font-weight:600;text-align:center;padding:0 6px}
+input.faux{border-color:#b3261e!important;background:#fff3f2!important}
+.x{width:44px;height:44px;padding:0;border:0;background:none;color:#6e6e73;font-size:19px}
+.l .rem{grid-column:2/4;min-height:44px;border:0;background:none;color:#0071e3;font-size:16px;font-weight:600}
+.aj{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-top:1px solid #f0f0f2}
+.aj button{min-height:44px;padding:0 14px;border:0;border-radius:13px;background:#f1f1f5;color:#0071e3;font-size:16px;font-weight:600}
+.tt{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;align-items:center;padding-top:10px;border-top:1px solid #f0f0f2}.tt label{color:#1d1d1f;margin:0;font-size:17px;font-weight:400}
+.dit{margin:10px 0 0;font-size:16px}.dit:empty{display:none}
+.info{color:#5f5f66;font-size:16px;margin:12px 4px}.info button,.un button,.lien{min-height:44px;border:0;background:none;padding:0 4px;color:#0071e3;font-size:16px;font-weight:600}
+.go{display:block;width:100%;min-height:54px;margin:16px 0 0;border:0;border-radius:15px;background:#0071e3;color:#fff;font-size:18px;font-weight:700}
+.e{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}.e+.e{border-top:1px solid #f0f0f2}.e b{font-weight:600;font-size:18px}.e small{grid-column:1/3;color:#5f5f66;font-size:15.5px}.e em{font-style:normal;font-weight:700;color:#b3261e;white-space:nowrap}.e em.or{color:#8a4b00}
+.dep{display:block;text-align:center;padding:34px 20px;border:2px dashed #c7d9ee;border-radius:22px;background:#fff;cursor:pointer;font-size:19px;font-weight:700;color:#0071e3}.dep small{display:block;color:#6e6e73;font-size:15px;font-weight:400;margin-top:4px}.dep.la{background:#eaf3fe}.dep input{position:absolute;opacity:0;width:1px;height:1px}.dep:focus-within{outline:3px solid rgba(0,113,227,.4)}
+.env{margin-top:18px}.env h2{margin:0 4px 10px;font-size:21px}.vues{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.v{background:#fff;border-radius:18px;padding:8px;text-align:center}.v.on{box-shadow:0 0 0 3px #0071e3}.v>button:first-child{width:100%;border:0;background:none;padding:0;color:inherit}.v .im{display:flex;align-items:center;justify-content:center;height:150px;overflow:hidden;border-radius:12px;background:#f1f1f5;color:#6e6e73;font-size:14px}.v .im canvas{max-width:100%;max-height:100%}.v b{display:block;font-size:15px;margin-top:8px}
+.dep.pt{padding:16px;font-size:17px}.ml{margin-top:12px;padding:16px 18px;font-size:16px}.ml p{margin:8px 0 0;color:#424245}.go:disabled{opacity:.45;cursor:default}
+#mail textarea{width:100%;min-height:230px;border:1px solid #d2d2d7;border-radius:16px;padding:14px;font-family:inherit;font-size:16px;line-height:1.4;background:#fff;color:inherit;margin-top:14px}
+#ouvert button:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+[hidden]{display:none!important}
+#fp{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*{display:none!important}body>#fp{display:block!important}
+#fp section{width:297mm;height:209mm;padding:9mm 11mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;break-after:page;color:#000;font-family:Arial,sans-serif}#fp section:last-child{break-after:auto}#fp h2{margin:0;font-size:22pt;color:#000}#fp p{margin:0;display:flex;justify-content:space-between;font-size:16pt}
+#fp table{flex:1;width:100%;border-collapse:collapse;table-layout:fixed}#fp th,#fp td{border:1px solid #000;padding:1mm 2mm;text-align:center;font-size:13pt;color:#000;background:none}#fp td:nth-child(3){text-align:left}#fp td:nth-child(4){color:#777}#fp tr{height:8%}#fp tr:first-child{height:10%}#fp .to td{font-weight:700;font-size:15pt;text-align:center}#fp .to td:first-child{text-align:right}#fp .si{display:grid;grid-template-columns:1fr 1fr;gap:8mm}#fp .si div{border:1px solid #000;height:30mm;padding:2mm 3mm;font-size:12pt}}
+@media(max-width:600px){main{padding:12px 14px 44px}h1{font-size:30px}.l,.tt{grid-template-columns:minmax(0,1fr) 88px 40px}.x{width:40px}}
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/defauts.js"></script><script src="lib/prestim-mail.js"></script><script src="lib/feries.js"></script><script src="lib/scans-source.js"></script><script src="lib/creneau.js"></script><script src="lib/heures-porteurs.js"></script></head>
+<body>
+<main>
+<div id="verrou"></div>
+<div id="ouvert" class="no-garde" hidden>
+<nav class="no-pf"><a class="ret" id="ret" href="porteurs.html">‹ Porteurs</a></nav>
+<div class="haut"><div><span class="pfEye">Pompes Funèbres BURKHARD</span><h1>Heures des porteurs</h1></div><div id="ferme"></div></div>
+<div id="bandeau"></div>
+<div class="seg no-pf" id="seg" role="group" aria-label="Vue"><button type="button" class="no-pf" data-v="sem" aria-pressed="true">Semaine</button><button type="button" class="no-pf" data-v="fac" aria-pressed="false">Facture</button></div>
+<div id="zone" aria-live="polite"></div>
+<div id="mail"></div>
+</div>
+</main>
+<script>
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo"), ENTEST=Q.has("test"), H=PFHEURES;
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
+const SITE="pfburkhard.sharepoint.com:/sites/PFBurkhard:", BOX="contact@pf-burkhard.fr";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const AUJ=new Date(), addJ=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n), s1=(n,m,p)=>n+" "+(n>1?p||m+"s":m);
+
+// ===================== État =====================
+/* la première semaine contrôlée : jamais une semaine d'avant l'information des porteurs (C. trav. L. 1222-4). À remettre à la bonne date le jour de la mise en service. */
+const DEPUIS=DEMO?"":"2027.01", avant=s=>!!DEPUIS&&s<DEPUIS;
+let VUE="sem", LUN=avant(H.semaine(addJ(H.lundi(AUJ),-7)))?H.lundiDe(DEPUIS):addJ(H.lundi(AUJ),-7), OUV="", PL="attente", PLMSG="", LINES=[], PORTEURS=[], EQUIPE=[], GENS=[], MOI=null, FAC=null, AJP=false, EFF=false;
+/* S = ce qui a été tapé : {"2026.52":{fini, p:{clé:{mod:{mission:minutes}, plus:[{t,m}], tot:total écrit, ok:total contrôlé}}}}. Aucun nom de défunt dedans. */
+const CLE="pfb_heures"; let S={};
+const garde=()=>!DEMO&&!!MOI&&PFCODE.a(MOI.k);
+function reprendre(){ if(!garde()) return; try{ const o=JSON.parse(localStorage.getItem(CLE)||"null"); if(o&&o.k===MOI.k&&o.s) S=o.s; }catch(e){}
+  let n=0; for(const s in S) if(addJ(H.lundiDe(s),6+120)<AUJ){ delete S[s]; n++; } if(n) garder(); }
+function garder(){ if(!garde()) return; try{ localStorage.setItem(CLE,JSON.stringify({k:MOI.k,s:S})); }catch(e){ console.warn("heures",e); } }
+
+// ===================== Lecture (Planning, porteurs) =====================
+let app=null; const acc=()=>app&&app.getAllAccounts()[0]||null;
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app; if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=ko; document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["Sites.Read.All"];
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw e; } }
+  if(!interactive) throw new Error("pas connecté");
+  const dem={scopes:sc,account:a||undefined,loginHint:BOX};
+  try{ return (await app.acquireTokenPopup(dem)).accessToken; }
+  catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error/.test(String(e&&e.errorCode||""))){
+      await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
+    throw e; } }
+async function lire(interactive){
+  if(DEMO){ demo(); PL="ok"; return; }
+  const t=await token(interactive), G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
+  const tout=async u=>{ const out=[]; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("Microsoft "+r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+  const [ca,pl]=await Promise.allSettled([tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200"),tout(G+"Planning/items?$expand=fields&$top=999")]);
+  if(ca.status!=="fulfilled"||pl.status!=="fulfilled"){ PL="erreur"; PLMSG=pl.status!=="fulfilled"?"Le Planning n'a pas pu être lu.":"La liste des porteurs n'a pas pu être lue."; return; }
+  PFDEF.lire(ca.value); const p=PFPRESTIM.liste(ca.value); if(p.etat!=="ok"){ PL="erreur"; PLMSG="La liste des porteurs de PRESTIM est vide ou illisible."; return; }
+  PORTEURS=p.L; try{ const c=ca.value.find(x=>norm((x.fields||{}).Title)==="contacts"), k=Object.keys(c.fields).find(x=>/^json$/i.test(x)); EQUIPE=JSON.parse(c.fields[k]||"[]").filter(x=>x&&x.g==="Porteurs"&&x.n).map(x=>String(x.n).trim()); }catch(e){ EQUIPE=[]; }
+  LINES=pl.value.map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&(ENTEST?/SUPPRIMER/i.test(l.title):!/SUPPRIMER/i.test(l.title))&&l.start&&l.statut!=="Annulé");
+  gens(); PL="ok"; }
+function ligne(id,f){ const q=f.Quand?new Date(f.Quand):null, t=f.TypeInter||"Autre";
+  return {id,title:String(f.Title||"").trim(),type:t==="Autre"&&/^Transfert/i.test(f.Remarques||"")?"Transfert":t,lieu:f.Lieu||"",start:q&&!isNaN(q)?q:null,statut:f.Statut||"Prévu",sar:PFDEF.estSarre(f),q:PFDEF.qui(f),dossier:+f.DossierID||"",f}; }
+function gens(){ GENS=PORTEURS.map(x=>({k:norm(PFPRESTIM.plein(x)),n:PFPRESTIM.plein(x),noms:[PFPRESTIM.plein(x),x[0]+" "+x[1]]})); }
+/* un prénom porté par deux porteurs ne dit pas lequel : il reste « à préciser », jamais attribué au hasard */
+function trouver(n){ const x=PFPRESTIM.trouver(PORTEURS,n); if(!x||(norm(n)===norm(x[0])&&PORTEURS.filter(y=>norm(y[0])===norm(x[0])).length>1)) return ""; return norm(PFPRESTIM.plein(x)); }
+const agence=n=>EQUIPE.some(x=>norm(x)===norm(n)||norm(x).split(" ")[0]===norm(n))&&!PFPRESTIM.trouver(PORTEURS,n);
+const nomDe=k=>(GENS.find(x=>x.k===k)||{n:k}).n;
+const prevu=lun=>H.prevoir(LINES,lun,{trouver,agence,office:l=>PFDEF.office(l.f,AUJ),now:AUJ});
+
+// ===================== Une semaine =====================
+function semaine(s){ const E=S[s]||{p:{}}, P=prevu(H.lundiDe(s)), K=[...new Set([...Object.keys(P.porteurs),...Object.keys(E.p)])].map(k=>{ const e=E.p[k]||{}, L=P.porteurs[k]||[], m=H.total(L,e); return {k,n:nomDe(k),L,e,m,d:e.tot==null?0:e.tot-m}; }).sort((a,b)=>a.n.localeCompare(b.n,"fr"));
+  /* contrôlée, tant que le Planning donne le même total qu'au moment du contrôle */
+  const change=!!E.fini&&K.some(x=>x.e.ok!==x.m); return {E,P,K,fini:!!E.fini&&!change,change,m:K.reduce((a,x)=>a+x.m,0)}; }
+const sEnt=k=>{ const s=H.semaine(LUN), E=S[s]=S[s]||{p:{}}; return E.p[k]=E.p[k]||{}; };
+const bornes=l=>{ const f=addJ(l,6), M=d=>d.toLocaleDateString("fr-FR",{month:"long"}); return l.getDate()+(l.getDate()===1?"er":"")+(l.getMonth()===f.getMonth()?"":" "+M(l))+" au "+f.getDate()+(f.getDate()===1?"er":"")+" "+M(f)+(f.getFullYear()!==AUJ.getFullYear()?" "+f.getFullYear():""); };
+const num=s=>+s.split(".")[1];
+const jourTxt=(j)=>{ const d=new Date(j+"T12:00"), fe=PFFERIE.nom(d); return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})+(fe?" · férié":""); };
+const hTxt=h=>{ const d=new Date(h); return d.getHours()||d.getMinutes()?d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):""; };
+const quoi=l=>[l.nom,jourTxt(l.j),hTxt(l.h)].filter(Boolean).join(" · ");
+const ditD=x=>x.d?"Sa feuille dit "+H.txt(x.e.tot)+" : "+H.txt(Math.abs(x.d))+(x.d>0?" de plus que ses missions":" de moins que ses missions"):"";
+
+const finir=W=>W.K.some(x=>x.d)?"Contrôle terminé":W.P.attente.length?"Le reste est juste":"Tout est juste";
+function carteP(x){ const o=OUV===x.k, n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).length+(x.e.plus||[]).length;
+  return `<div class="p"><button type="button" class="pT no-pf" data-o="${esc(x.k)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b><small class="${x.d?"al":""}" data-s>${x.d?esc(ditD(x)):n?s1(n,"mission"):"Aucune mission"}</small></span><em data-m>${H.txt(x.m)}</em><i aria-hidden="true">${o?"⌃":"›"}</i></button>${o?`<div class="dd">
+   ${x.L.map(l=>{ const v=(x.e.mod||{})[l.id]; return v===0?`<div class="l non"><span>${esc(l.type)}<small>${esc(quoi(l))}</small></span><button type="button" class="rem no-pf" data-re="${esc(l.id)}">Remettre</button></div>`:`<div class="l"><span>${esc(l.type)}${l.suite?" et la suite":""}<small>${esc(quoi(l))}</small></span><input type="text" autocomplete="off" data-i="${esc(l.id)}" aria-label="Durée : ${esc(l.type)}" value="${H.txt(v==null?l.m:v)}"><button type="button" class="x no-pf" data-ot="${esc(l.id)}" aria-label="Retirer : ${esc(l.type)}">✕</button></div>`; }).join("")}
+   ${(x.e.plus||[]).map((l,i)=>`<div class="l"><span>${esc(l.t)}</span><input type="text" autocomplete="off" data-p="${i}" aria-label="Durée : ${esc(l.t)}" placeholder="2h30" value="${l.m==null?"":H.txt(l.m)}"><button type="button" class="x no-pf" data-op="${i}" aria-label="Retirer : ${esc(l.t)}">✕</button></div>`).join("")}
+   <p class="info" style="margin:4px 0 0">Tapez 2h30, ou 14h-16h30 lu sur la feuille.</p><div class="aj">${["Cimetière","Lavage","Bureau","Autre"].map(t=>`<button type="button" class="no-pf" data-aj="${t}">＋ ${t}</button>`).join("")}</div>
+   <div class="tt"><label for="tot">Total écrit sur sa feuille</label><input type="text" id="tot" autocomplete="off" data-t placeholder="${H.txt(x.m)}" value="${x.e.tot==null?"":H.txt(x.e.tot)}"><span></span></div></div>`:""}</div>`; }
+function dessinerSem(){ const s=H.semaine(LUN), W=semaine(s), cours=addJ(LUN,7)>AUJ, nav=`<div class="nav no-pf"><button type="button" class="no-pf" data-n="-7" aria-label="Semaine d'avant"${avant(H.semaine(addJ(LUN,-7)))?" disabled":""}>‹</button><div><b>Semaine ${num(s)}</b><span>${bornes(LUN)}</span></div><button type="button" class="no-pf" data-n="7" aria-label="Semaine d'après"${cours?" disabled":""}>›</button></div>`;
+  const A=W.P.attente, manque=A.length?`<p class="info">⚠️ ${s1(A.length,"mission")} ${A.length>1?"ne sont pas comptées":"n'est pas comptée"} : ${A.every(x=>x.quoi==="nom")?"personne n'est noté":"« C'est fait » n'est pas touché"}. <button type="button" class="no-pf" data-pl>Ouvrir le Planning</button></p>`:"";
+  const inc=W.P.inconnus.length?`<p class="info">⚠️ Pas trouvé chez PRESTIM, donc pas compté : ${esc(W.P.inconnus.join(", "))}.</p>`:"";
+  if(W.fini){ const E=W.K.filter(x=>x.d);
+    return nav+`<div class="carte">${E.length?`<div class="un"><span>${s1(E.length,"total à corriger","totaux à corriger")}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`+E.map(x=>`<div class="e" style="border-top:1px solid #f0f0f2"><b>${esc(x.n)}</b><em>${x.d>0?"+":"−"}${H.txt(Math.abs(x.d))}</em><small>Écrit ${H.txt(x.e.tot)}, ses missions font ${H.txt(x.m)}. À voir avec cette personne.</small></div>`).join(""):`<div class="un"><span>${A.length?"Contrôlé, sauf "+s1(A.length,"mission"):"✅ Tout est juste"} · ${H.txt(W.m)}</span><button type="button" class="no-pf" data-mo>Modifier</button></div>`}</div>${manque}${inc}${E.length?`<button type="button" class="go no-pf" data-ml>Préparer le mail à PRESTIM</button>`:W.K.length?dessinerSuite(W):""}`; }
+  const imp=aImprimer().length, reste=GENS.filter(g=>!W.K.some(x=>x.k===g.k));
+  return nav+(W.change?`<p class="info">Le Planning a changé depuis votre contrôle : à revoir.</p>`:"")+(W.K.length?`<div class="carte">${W.K.map(carteP).join("")}</div>`:`<div class="carte"><div class="un">Aucune heure notée cette semaine</div></div>`)
+    +(AJP&&reste.length?`<div class="aj" style="border:0">${reste.map(g=>`<button type="button" class="no-pf" data-ag="${esc(g.k)}">${esc(g.n)}</button>`).join("")}</div>`:reste.length?`<button type="button" class="lien no-pf" data-ap style="margin:8px 4px 0">＋ Un autre porteur</button>`:"")
+    +manque+inc+(imp?`<button type="button" class="${cours?"go":"lien"} no-pf" data-im${cours?"":' style="margin:8px 4px 0;display:block"'}>Imprimer ${imp>1?"les "+imp+" feuilles":"la feuille"} à remplir</button>`:"")+(cours?`<p class="info">Semaine en cours : elle se contrôle une fois finie.</p>`:W.K.length?`<button type="button" class="go no-pf" data-ok>✓ ${finir(W)}</button>`:"")
+    +(!garde()||!Object.keys(S).length?"":EFF?`<p class="info">Toutes vos semaines tapées sur cet appareil seront effacées. <button type="button" class="no-pf al" data-tef="oui">Effacer</button> <button type="button" class="no-pf" data-tef="non">Garder</button></p>`:`<p class="info">Gardé 4 mois sur cet appareil. Vous en changez ? <button type="button" class="no-pf" data-tef="?">Tout effacer</button></p>`)
+    +(DEMO||garde()?"":`<p class="info">Rien n'est gardé sur cet appareil. Sur le vôtre, choisissez un code avec 🔒, en haut.</p>`); }
+/* 29/12/2026 (la direction : « il faut qu'on trouve la solution pour simplifier la chose ») : la feuille sort avec les missions déjà écrites.
+   Avis PF - Réglementation du même jour (C. trav. D. 3171-8, L. 3171-4) : les heures RÉELLES restent VIDES, jamais préremplies ; seule l'heure prévue est écrite, en gris.
+   La durée habituelle sert au contrôle ici, elle n'est pas sur la feuille. Le numéro du dossier, jamais le nom du défunt. */
+const aImprimer=()=>{ const P=H.prevoir(LINES,LUN,{trouver,agence,tous:true}).porteurs; return Object.keys(P).map(k=>({n:nomDe(k),L:P[k]})).sort((a,b)=>a.n.localeCompare(b.n,"fr")); };
+function imprimer(){ const s=H.semaine(LUN); let p=$("fp"); if(!p){ p=document.createElement("div"); p.id="fp"; document.body.appendChild(p); }
+  p.innerHTML=aImprimer().map(x=>{ const L=x.L.map(l=>[jourTxt(l.j),l.dossier,l.type+(l.suite?" et la suite":""),hTxt(l.h)]); while(L.length<9) L.push(["","","",""]);
+    return `<section><h2>Heures de la semaine ${num(s)}</h2><p><b>${esc(x.n)}</b><span>${bornes(LUN)} ${H.lundiDe(s).getFullYear()}</span></p><table><tr><th style="width:16%">Jour</th><th style="width:9%">Dossier</th><th>Mission</th><th style="width:9%">Heure prévue</th><th style="width:11%">Début réel</th><th style="width:11%">Fin réelle</th><th style="width:9%">Pause</th><th style="width:12%">Durée réelle</th></tr>${L.map(l=>`<tr>${l.map(v=>`<td>${esc(v)}</td>`).join("")}<td></td><td></td><td></td><td></td></tr>`).join("")}<tr class="to"><td colspan="7">TOTAL</td><td></td></tr></table><div class="si"><div>J'ai vérifié et corrigé les heures. Elles correspondent à mon travail réel.<br>Date et signature du porteur :</div><div>Tampon et signature des Pompes Funèbres BURKHARD :</div></div></section>`; }).join(""); print(); }
+/* une fois contrôlée : l'envoi */
+function dessinerSuite(W){ const E=W.E; if(ENV) return dessinerEnvoi();
+  return E.envoye?`<div class="carte" style="margin-top:12px"><div class="un"><span>📨 Envoyé à PRESTIM le ${E.envoye.slice(8,10)}/${E.envoye.slice(5,7)}</span></div></div><button type="button" class="lien no-pf" data-en style="margin:8px 4px">Envoyer à nouveau</button>`:`<button type="button" class="go no-pf" data-en>Envoyer les feuilles signées</button>`; }
+/* 29/12/2026 (la direction : « un lien direct, on appuie, on scanne, ça va direct ») : une photo de la feuille, ou un PDF. Avis PF - Réglementation : ni contact@ ni ses Scans, l'équipe les ouvre. */
+let ENV=null;   // {L:[{id,titre,b,vue}], sel, msg, occ, vieux:[{t,u}], ferme}
+const DROITS=["Mail.ReadWrite","Mail.Send","Files.ReadWrite"], COFFRE="Heures des porteurs", ALLER="pfb_heures_aller";
+const maBoite=()=>{ const c=MOI&&PFEQUIPE.comptes().find(x=>x.k===MOI.k); return c&&c.mail||"votre boîte"; };
+const moisTxt=(a,m)=>new Date(a,m-1,1).toLocaleDateString("fr-FR",{month:"long"});
+const mailFeuille=()=>{ const s=H.semaine(LUN); return {boite:maBoite(),sujet:(ENTEST?"TEST ":"")+"PRESTIM – Heures des porteurs – Semaine "+num(s)+" – Pompes Funèbres BURKHARD",corps:"Bonjour,\n\nVoici les heures des porteurs pour la semaine "+num(s)+", du "+bornes(LUN)+" : les feuilles signées sont jointes.\n\nMerci beaucoup.\nBien cordialement,"}; };
+function dessinerEnvoi(){ const x=ENV.L.find(y=>y.id===ENV.sel), m=mailFeuille(), a=PFPRESTIM.dest();
+  if(ENV.ferme) return `<div class="env">${ENV.ferme==="att"?`<p class="info">Ouverture de ${esc(maBoite())}…</p>`:`<p class="info al" role="alert">${esc(ENV.msg)}</p><button type="button" class="go no-pf" data-en>Réessayer</button><button type="button" class="lien no-pf" data-fe style="margin:8px 4px">Annuler</button>`}</div>`;
+  return `<div class="env"><h2>La feuille signée</h2>${ENV.vieux.map(v=>`<p class="info">🗑️ Feuilles de ${esc(v.t)} : plus d'un an. <a class="lien" href="${esc(v.u)}" target="_blank" rel="noopener">Ouvrir le dossier</a> pour les supprimer, avec leur mail envoyé.</p>`).join("")}
+   <div class="vues"${ENV.L.length?"":" hidden"}>${ENV.L.map(y=>`<div class="v${y===x?" on":""}"><button type="button" class="no-pf" data-sc="${esc(y.id)}" aria-pressed="${y===x}"><span class="im" data-vue="${esc(y.id)}"></span><b>${esc(y.titre)}</b></button><button type="button" class="lien no-pf" data-zo="${esc(y.id)}">Voir</button></div>`).join("")}</div>
+   <label class="dep pt no-pf">📷 ${ENV.L.length?"D'autres photos":"Prendre ou choisir des photos"}<input type="file" id="pho" accept="image/jpeg,image/png,application/pdf" multiple${ENV.occ?" disabled":""}></label>${DEMO&&!ENV.L.length?`<button type="button" class="lien no-pf" data-ef style="margin:8px 4px">Essayer avec une feuille inventée</button>`:""}
+   ${x?`<div class="carte ml"><b>${esc(m.sujet)}</b><p>${esc(m.corps.replace(/\nBien cordialement,$/,"")).replace(/\n/g,"<br>")}</p></div><p class="info">Part de ${esc(maBoite())}, jamais de la boîte de l'agence. La feuille dit autre chose ? Touchez d'abord « Modifier », en haut.</p>`:`<p class="info">Pas avec le scanner de l'agence : toute l'équipe verrait la feuille.</p>`}
+   ${ENV.msg?`<p class="info al" role="alert">${esc(ENV.msg)}</p>`:""}
+   <button type="button" class="go no-pf" data-pa${!x||ENV.occ||(!a&&!DEMO)?" disabled":""}>${ENV.occ?"Envoi…":"Envoyer à PRESTIM"}</button><button type="button" class="lien no-pf" data-fe style="margin:8px 4px"${ENV.occ?" hidden":""}>Annuler</button></div>`; }
+/* sa boîte d'abord : au téléphone la page part chez Microsoft et revient, une photo déjà prise serait perdue. retour = elle en revient */
+async function ouvrirEnvoi(retour){ const E=ENV={L:[],sel:"",vieux:[],ferme:DEMO?"":"att"}; dessiner(); if(DEMO) return;
+  try{ sessionStorage.setItem(ALLER,JSON.stringify({k:MOI.k,s:S,w:H.semaine(LUN),t:Date.now()})); }catch(e){}
+  try{ await PFVERROU.droit(DROITS,retour); E.ferme=""; }
+  catch(e){ console.warn("boîte",e); E.ferme="non"; E.msg=/autre compte/.test(e&&e.message)?"Ce n'est pas votre compte : choisissez "+maBoite()+".":/popup_window|empty_window/.test(String(e&&e.errorCode||""))?"La fenêtre Microsoft ne s'est pas ouverte : autorisez les fenêtres pour cette page.":"Votre boîte ne s'est pas ouverte."; }
+  try{ sessionStorage.removeItem(ALLER); }catch(e){}
+  if(ENV!==E) return; dessiner(); if(E.ferme) return;
+  /* le mois est fini depuis un an : à supprimer, par une personne */
+  try{ const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+encodeURIComponent(COFFRE)+":/children?$select=name,webUrl,folder&$top=200",{headers:{Authorization:"Bearer "+await PFVERROU.jeton(["Files.ReadWrite"])}}); if(!r.ok) return;
+    E.vieux=((await r.json()).value||[]).map(x=>({m:/^(\d{4})-(\d\d) /.exec(x.name||""),x})).filter(y=>y.m&&y.x.folder&&y.x.folder.childCount!==0&&new Date(+y.m[1]+1,+y.m[2],1)<=AUJ).map(y=>({t:moisTxt(+y.m[1],+y.m[2])+" "+y.m[1],u:y.x.webUrl})); if(ENV===E&&E.vieux.length&&!E.occ) dessiner(); }catch(e){ console.warn("coffre",e); } }
+/* retour de Microsoft au téléphone : ce qui était tapé revient, l'envoi se rouvre */
+function revenir(){ let o=null; try{ o=JSON.parse(sessionStorage.getItem(ALLER)||"null"); sessionStorage.removeItem(ALLER); }catch(e){} if(!o||o.k!==MOI.k||Date.now()-o.t>9e5) return false; S=o.s||{}; LUN=H.lundiDe(o.w); garder(); return true; }
+async function vues(){ const E=ENV; for(const x of E?E.L:[]){ if(!x.vue&&!x.rate) try{ const b=x.b; if(PFSCANS.estPdf(b)){ await lirePdfjs(); const t=pdfjs.getDocument({data:b.slice(0)}), p=await (await t.promise).getPage(1), v=p.getViewport({scale:360/p.getViewport({scale:1}).width}), c=document.createElement("canvas"); c.width=v.width; c.height=v.height; await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise; t.destroy(); x.vue=c; } else x.vue=await PFSCANS.enImage(b,360); }catch(e){ console.warn("vue",e); x.rate=1; }
+    if(ENV!==E) return; const z=[...document.querySelectorAll("[data-vue]")].find(y=>y.dataset.vue===x.id); if(z&&x.vue&&!z.firstChild) z.appendChild(x.vue); else if(z&&x.rate) z.textContent="Aperçu indisponible"; } }
+/* les photos : réduites, une par page, un seul PDF */
+async function photos(F){ const E=ENV; E.msg=""; try{ let b; F=[...F];
+    if(F.length===1&&/pdf$/i.test(F[0].type)) b=new Uint8Array(await F[0].arrayBuffer());
+    else { const P=[]; for(const f of F){ if(/pdf$/i.test(f.type)) throw new Error("un PDF seul, ou des photos"); const c=await PFSCANS.enImage(new Uint8Array(await f.arrayBuffer()),1700); P.push(new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82))).arrayBuffer())); } b=await PFSCANS.enPdf(P); }
+    const x={id:"ph"+Date.now(),titre:F.length>1?F.length+" photos":/pdf$/i.test(F[0].type)?"PDF choisi":"1 photo",b}; E.L.unshift(x); E.sel=x.id; }catch(e){ console.warn("photos",e); E.msg="Ces fichiers ne s'ouvrent pas : des photos, ou un seul PDF."; } if(ENV===E) dessiner(); }
+/* rangée d'abord, envoyée ensuite : jamais une feuille partie sans copie. Le mois est celui du dimanche, pour ne rien supprimer trop tôt */
+async function ranger(x,p,nom){ const d=addJ(LUN,6), m=String(d.getMonth()+1).padStart(2,"0"), dir=COFFRE+"/"+d.getFullYear()+"-"+m+" - "+moisTxt(d.getFullYear(),+m), t=await PFVERROU.jeton(["Files.ReadWrite"]); await PFSCANS.dossier(t,dir);
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+(dir+"/"+nom).split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/pdf"},body:p}); if(!r.ok) throw new Error("rangement "+r.status); x.range=1; }
+async function partir(){ const E=ENV, x=E&&E.L.find(y=>y.id===E.sel), s=H.semaine(LUN); if(!x||E.occ) return; E.occ=1; E.msg=""; dessiner();
+  try{ const m=mailFeuille(), nom="Heures porteurs – Semaine "+s.replace(".","-")+".pdf"; if(DEMO) await new Promise(r=>setTimeout(r,500)); else { const p=PFSCANS.estPdf(x.b)?x.b:await PFSCANS.enPdf([x.b]);
+      if(!x.range&&!ENTEST) try{ await ranger(x,p,nom); }catch(e){ console.warn("rangement",e); throw new Error("La feuille n'a pas pu être rangée dans votre OneDrive : rien n'est parti. Réessayez."); }
+      await PFPRESTIM.envoyer({...m,pieces:[{nom,b:p}]},sc=>PFVERROU.jeton(sc)); }
+    S[s].envoye=H.iso(new Date()); ENV=null; note(); }
+  catch(e){ console.warn("envoi",e); E.occ=0; E.msg=String(e&&e.message||e).replace(/^Microsoft \d+.*/,"Microsoft n'a pas répondu : regardez vos « Éléments envoyés » avant de recommencer."); dessiner(); } }
+/* pendant la frappe : les totaux changent, la case garde le curseur */
+function majP(){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), p=document.querySelector('.pT[aria-expanded="true"]'); if(!x||!p) return; p.querySelector("[data-m]").textContent=H.txt(x.m);
+  const n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).length+(x.e.plus||[]).length, d=p.querySelector("[data-s]"); d.textContent=x.d?ditD(x):n?s1(n,"mission"):"Aucune mission"; d.className=x.d?"al":""; $("tot").placeholder=H.txt(x.m); const b=document.querySelector("[data-ok]"); if(b) b.textContent="✓ "+finir(semaine(H.semaine(LUN))); }
+
+// ===================== La facture =====================
+let pdfjs=null;
+async function lirePdfjs(){ if(!pdfjs){ pdfjs=await import("./lib/pdfjs/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href; } }
+async function lignesPdf(file){ await lirePdfjs();
+  const t=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}), d=await t.promise, T=[];
+  try{ for(let i=1;i<=d.numPages;i++){ const c=await (await d.getPage(i)).getTextContent(), L=[];
+    c.items.filter(x=>x.str&&x.str.trim()).forEach(x=>{ const y=x.transform[5], l=L.find(z=>Math.abs(z.y-y)<3); (l||(L.push({y,m:[]}),L[L.length-1])).m.push([x.transform[4],x.str]); });
+    L.sort((a,b)=>b.y-a.y).forEach(l=>T.push(l.m.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(" "))); } }finally{ t.destroy(); } return T; }
+async function ouvrirFacture(file){ FAC={etat:"lit"}; dessiner(); let T=null;
+  try{ T=await lignesPdf(file); }catch(e){ console.warn("facture",e); }
+  const F=T&&H.facture(T); FAC=!T?{etat:"faux",m:"Ce fichier ne s'ouvre pas. Il faut le PDF reçu de PRESTIM."}:!F.gens.length?{etat:"faux",m:"Aucune heure trouvée : ce n'est pas la facture PRESTIM, ou c'est un scan."}:{etat:"ok",F}; dessiner(); }
+function dessinerFac(){ const dep=`<label class="dep no-pf" id="dep">${FAC&&FAC.etat!=="lit"?"Choisir une autre facture":"Choisir la facture PRESTIM"}<small>Le PDF est lu ici, puis oublié.</small><input type="file" id="pdf" accept="application/pdf,.pdf"></label>`, ex=DEMO?`<button type="button" class="lien no-pf" data-ex style="margin:10px 4px">Essayer avec une facture inventée</button>`:"";
+  if(!FAC) return dep+ex; if(FAC.etat==="lit") return `<p class="info">Lecture de la facture…</p>`; if(FAC.etat==="faux") return `<p class="info al">${esc(FAC.m)}</p>`+dep+ex;
+  const F=FAC.F, C={}; new Set(F.gens.flatMap(g=>Object.keys(g.sem))).forEach(s=>{ const W=semaine(s); if(W.fini) C[s]=Object.fromEntries(W.K.map(x=>[x.k,x.m])); });
+  const R=H.comparer(F,C,GENS), vieux=R.absentes.filter(avant); R.absentes=R.absentes.filter(s=>!avant(s)); const n=Object.keys(C).length, add=F.ecrit!=null&&F.ecrit!==F.total; FAC.R=R;
+  const tete=!n?"":R.ecarts.length?`<div class="un">${s1(R.ecarts.length,"écart")} à vérifier</div>`:`<div class="un"><span>✅ ${R.absentes.length||vieux.length?"Juste pour "+(n>1?"les semaines ":"la semaine ")+Object.keys(C).sort().map(num).join(", "):"La facture est juste · "+H.txt(F.total)}</span></div>`;
+  return (tete?`<div class="carte">${tete}${R.ecarts.map(x=>`<div class="e" style="border-top:1px solid #f0f0f2"><b>${esc(x.n)}</b><em class="${x.cheval?"or":""}">${x.b>x.a?"+":"−"}${H.txt(Math.abs(x.b-x.a))}</em><small>Semaine ${num(x.s)} : ${x.a?H.txt(x.a)+" contrôlées":"rien au contrôle"}, ${x.b?H.txt(x.b)+" facturées":"rien sur la facture"}.${x.cheval?" Semaine sur deux mois : le reste est peut-être sur l'autre facture.":""}</small></div>`).join("")}</div>`:"")
+    +(add?`<p class="info al">La facture annonce ${H.txt(F.ecrit)}, ses lignes font ${H.txt(F.total)}.</p>`:"")
+    +(vieux.length?`<p class="info">Semaine${vieux.length>1?"s":""} ${vieux.map(num).join(", ")} : avant le début du contrôle, pas comparée${vieux.length>1?"s":""}.</p>`:"")
+    +(R.absentes.length?`<p class="info">Pas encore contrôlée${R.absentes.length>1?"s":""} :</p><div class="aj" style="border:0;padding-top:0">${R.absentes.map(s=>`<button type="button" class="no-pf" data-sm="${s}">Semaine ${num(s)}</button>`).join("")}</div>`:"")
+    +(R.ecarts.length?`<button type="button" class="go no-pf" data-ml>Préparer le mail à PRESTIM</button>`:"")+`<div style="height:18px"></div>`+dep; }
+
+// ===================== Le mail : un texte à copier, rien n'est envoyé =====================
+function texteMail(){ let c;
+  if(VUE==="sem"){ const s=H.semaine(LUN), E=semaine(s).K.filter(x=>x.d); c="Sur les feuilles de la semaine "+num(s)+", "+(E.length>1?E.length+" totaux sont":"un total est")+" à corriger :\n\n"+E.map(x=>"- "+x.n+" : "+H.txt(x.m)+", et non "+H.txt(x.e.tot)).join("\n")+"\n\nPourriez-vous nous confirmer la correction ?"; }
+  else c="En comparant votre facture à nos feuilles, nous trouvons une différence :\n\n"+FAC.R.ecarts.map(x=>"- "+x.n+", semaine "+num(x.s)+" : "+H.txt(x.a)+" sur nos feuilles, "+H.txt(x.b)+" facturées").join("\n")+"\n\nPourriez-vous vérifier ?";
+  return "Bonjour,\n\n"+c.replace(/\u00a0/g," ")+"\n\nMerci beaucoup.\n\nPompes Funèbres BURKHARD"; }
+function mail(){ $("mail").innerHTML=`<textarea id="txt" class="no-garde" aria-label="Mail à PRESTIM"></textarea><button type="button" class="go no-pf" id="cop">Copier le mail</button><p class="info">Rien n'est envoyé : vous le collez dans Outlook.</p>`; $("txt").value=texteMail(); const g=$("zone").querySelector("[data-ml]"); if(g) g.hidden=true;
+  $("cop").onclick=async()=>{ let ok=false; try{ await navigator.clipboard.writeText($("txt").value); ok=true; }catch(e){ $("txt").focus(); $("txt").select(); try{ ok=document.execCommand("copy"); }catch(x){} } $("cop").textContent=ok?"✓ Copié":"Sélectionné : copiez-le"; setTimeout(()=>{ if($("cop")) $("cop").textContent="Copier le mail"; },2500); };
+  $("txt").scrollIntoView({block:"center",behavior:"smooth"}); }
+
+// ===================== Écran et gestes =====================
+function dessiner(){ $("mail").innerHTML=""; document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===VUE)); $("seg").hidden=PL!=="ok";
+  $("zone").innerHTML=PL==="attente"?`<p class="info">Lecture du Planning…</p>`:PL==="deconnecte"?`<div class="carte"><div class="un">Cet appareil n'est pas relié au compte de l'agence</div></div><button type="button" class="go no-pf" data-cx>Se connecter</button>`:PL==="erreur"?`<div class="carte"><div class="un">⚠️ ${esc(PLMSG)}</div></div><p class="info">Rien n'est contrôlé pour l'instant.</p><button type="button" class="go no-pf" data-cx>Réessayer</button>`:VUE==="sem"?dessinerSem():dessinerFac(); if(ENV&&$("zone").querySelector("[data-vue]")) vues(); }
+function note(){ garder(); dessiner(); }
+$("seg").onclick=e=>{ const b=e.target.closest("[data-v]"); if(b){ VUE=b.dataset.v; ENV=null; dessiner(); } };
+$("zone").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset, s=H.semaine(LUN);
+  if("cx" in d){ PL="attente"; dessiner(); lancer(true); }
+  else if(d.n){ if(ENV&&ENV.occ) return; ENV=null; LUN=addJ(LUN,+d.n); OUV=""; AJP=false; dessiner(); }
+  else if("o" in d){ OUV=OUV===d.o?"":d.o; dessiner(); }
+  else if(d.ot){ const x=sEnt(OUV); (x.mod=x.mod||{})[d.ot]=0; note(); }
+  else if(d.re){ delete sEnt(OUV).mod[d.re]; note(); }
+  else if(d.op){ sEnt(OUV).plus.splice(+d.op,1); note(); }
+  else if(d.aj){ const x=sEnt(OUV); (x.plus=x.plus||[]).push({t:d.aj,m:null}); note(); const i=$("zone").querySelectorAll("[data-p]"); i[i.length-1].focus(); }
+  else if("ap" in d){ AJP=true; dessiner(); }
+  else if("ag" in d){ sEnt(d.ag); OUV=d.ag; AJP=false; note(); }
+  else if("ok" in d){ const f=$("zone").querySelector("input.faux"); if(f){ f.focus(); return; } const W=semaine(s), E=S[s]=S[s]||{p:{}}; W.K.forEach(x=>{ const y=E.p[x.k]=E.p[x.k]||{}; y.plus=(y.plus||[]).filter(l=>l.m); if(!x.L.length&&!y.plus.length&&y.tot==null) delete E.p[x.k]; else y.ok=x.m; }); E.fini=true; OUV=""; AJP=false; note(); scrollTo({top:0,behavior:"smooth"}); }
+  else if("mo" in d){ if(ENV&&ENV.occ) return; ENV=null; S[s].fini=false; note(); }
+  else if("pl" in d) location.href="planning/"+(DEMO?"?demo=1":"");
+  else if(d.sm){ LUN=H.lundiDe(d.sm); VUE="sem"; OUV=""; dessiner(); }
+  else if("ml" in d) mail();
+  else if("im" in d) imprimer();
+  else if("en" in d) ouvrirEnvoi();
+  else if("fe" in d){ ENV=null; dessiner(); }
+  else if(d.sc){ if(!ENV.occ){ ENV.sel=ENV.sel===d.sc?"":d.sc; dessiner(); } }
+  else if(d.zo){ const x=ENV.L.find(y=>y.id===d.zo); PFSCANS.zoom(()=>Promise.resolve(x.b),x.titre); }
+  else if("ef" in d){ const x=feuilleDemo("ex1","Feuille inventée"); ENV.L.unshift(x); ENV.sel=x.id; dessiner(); }
+  else if(d.tef){ EFF=d.tef==="?"; if(d.tef==="oui"){ S={}; OUV=""; try{ localStorage.removeItem(CLE); }catch(e){} } dessiner(); }
+  else if("pa" in d) partir();
+  else if("ex" in d){ FAC={etat:"ok",F:H.facture(factureDemo())}; dessiner(); } });
+/* une durée : « 3 », « 2h30 », « 2,5 ». Illisible : la case le montre et le dernier total juste reste */
+$("zone").addEventListener("input",e=>{ const i=e.target, d=i.dataset; if(i.type==="file") return; const v=i.value.trim(), m=H.lire(v), vide=!v; i.classList.toggle("faux",!vide&&m==null); if(!vide&&m==null) return; const x=sEnt(OUV);
+  if("t" in d){ if(vide) delete x.tot; else x.tot=m; } else if("p" in d) x.plus[+d.p].m=vide?null:m; else if("i" in d){ x.mod=x.mod||{}; if(vide) delete x.mod[d.i]; else x.mod[d.i]=m; } garder(); majP(); });
+$("zone").addEventListener("change",e=>{ const i=e.target; if(i.id==="pdf"){ if(i.files[0]) ouvrirFacture(i.files[0]); return; } if(i.id==="pho"){ if(i.files.length) photos(i.files); return; } if(i.classList.contains("faux")) return; const m=H.lire(i.value); if(m!=null) i.value=H.txt(m); else if("i" in i.dataset){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), l=x&&x.L.find(y=>y.id===i.dataset.i); if(l) i.value=H.txt(l.m); } });
+$("zone").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches("input[type=text]")){ e.preventDefault(); const L=[...$("zone").querySelectorAll("input[type=text]")], n=L[L.indexOf(e.target)+1]; n?n.focus():e.target.blur(); } });
+["dragover","dragleave","drop"].forEach(t=>addEventListener(t,e=>{ const z=$("dep"); if(!z||VUE!=="fac") return; e.preventDefault(); z.classList.toggle("la",t==="dragover"); if(t==="drop"&&e.dataTransfer.files[0]) ouvrirFacture(e.dataTransfer.files[0]); }));
+
+// ===================== Exemples inventés =====================
+function demo(){ PORTEURS=[["Alix","EXEMPLE"],["Camille","ESSAI"],["Louis","MODÈLE"],["Sacha","DÉMO"]]; EQUIPE=["Rose"]; gens(); LINES=[]; let id=1;
+  const B=H.lundi(AUJ), mk=(s,j,h,Title,TypeInter,Statut,P)=>{ Title=Title.replace(/-\d+$/,""); const d=addJ(B,s*7+j); d.setHours(Math.floor(h),h%1*60); LINES.push(ligne(id++,{Title,TypeInter,Statut,Quand:d.toISOString(),Lieu:"Forbach",PorteursNoms:P,DossierID:100+id})); }, T="Alix, Camille, Louis, Sacha";
+  for(let s=-6;s<0;s++){ mk(s,1,10,"Anne TEST"+s,"Mise en bière","Fait","Alix, Louis"); mk(s,2,14.5,"Anne TEST"+s,"Cérémonie","Fait",T); mk(s,2,15.5,"Anne TEST"+s,"Inhumation","Fait",T); mk(s,3,9,"Paul TEST"+s,"Sortie de corps","Fait","Camille, Sacha, Rose"); mk(s,4,10,"Paul TEST"+s,"Cérémonie","Fait",T); if(s%2) mk(s,4,16,"Lucie TEST"+s,"Inhumation d'urne","Fait","Louis"); }
+  mk(0,2,10,"Luc TEST","Mise en bière","Prévu","Alix, Camille"); mk(0,3,14,"Luc TEST","Cérémonie","Prévu",T);
+  mk(-1,5,11,"Hugo TEST","Mise en bière","Prévu","Alix, Sacha");
+  for(let s=-6;s<-1;s++){ const k=H.semaine(addJ(B,s*7)), W=semaine(k), E=S[k]={fini:true,p:{}}; W.K.forEach(x=>E.p[x.k]={ok:x.m}); } }
+/* une fausse photo : la feuille de la semaine, dessinée */
+function feuilleDemo(id,titre){ const c=document.createElement("canvas"), x=c.getContext("2d"); c.width=720; c.height=510; x.fillStyle="#fff"; x.fillRect(0,0,720,510); x.fillStyle="#1d1d1f"; x.font="700 30px Arial"; x.fillText("Heures de la semaine "+num(H.semaine(LUN)),40,60); x.font="22px Arial"; x.fillText("Alix EXEMPLE",40,100); x.strokeStyle="#6e6e73"; for(let i=0;i<8;i++) x.strokeRect(40,130+i*34,640,34); x.font="italic 40px Georgia"; x.fillText("Alix",70,460);
+  const b=Uint8Array.from(atob(c.toDataURL("image/jpeg",.9).split(",")[1]),y=>y.charCodeAt(0)); return {id,titre,b,vue:c}; }
+function factureDemo(){ const B=H.lundi(AUJ), T=[]; let tot=0; GENS.forEach((g,i)=>{ const p=g.n.split(" "); [-5,-4,-3,-2].forEach(s=>{ const k=H.semaine(addJ(B,s*7)), x=semaine(k).K.find(y=>y.k===g.k); if(!x) return; const m=x.m+(i===2&&s===-3?180:0), v=(m/60).toFixed(2).replace(".",","); tot+=m; T.push(p[1]+" "+p[0]+" : PORTEUR Semaine "+k,"Semaine "+k+" "+v+" 100,00"); }); }); T.push("Nb Heures "+(tot/60).toFixed(2).replace(".",",")); return T; }
+
+// ===================== Démarrage =====================
+if(DEMO) $("ret").href="porteurs.html?demo=1";
+if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : rien n'est lu.</div>`;
+async function lancer(interactive){ try{ await lire(interactive); }catch(e){ console.warn("heures",e); PL="deconnecte"; if(/Microsoft \d|fetch|network/i.test(String(e&&e.message))){ PL="erreur"; PLMSG="Microsoft ne répond pas."; } } dessiner(); }
+</script>
+<script src="lib/qui.js"></script><script src="lib/code.js"></script><script src="lib/verrou.js"></script>
+<script>PFVERROU.ouvrir({box:$("verrou"),titre:"Heures des porteurs",accueil:"./"+(DEMO?"?demo=1":""),ouvert:p=>{ MOI=p; reprendre(); const R=!DEMO&&revenir(); $("ouvert").hidden=false; $("ferme").innerHTML=PFVERROU.bouton(); dessiner(); lancer(false).then(()=>{ if(R&&PL==="ok") ouvrirEnvoi(true); }); PFVERROU.pret().catch(()=>{}); }});</script>
+</body>
+</html>
