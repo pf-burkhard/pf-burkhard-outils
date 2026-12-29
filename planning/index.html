@@ -336,7 +336,7 @@ let JOU=null, W=lundi(new Date()), LINES=[], INFO={}, PORTEURS=SECOURS.map(n=>({
 let EQ={}, TOUS=false, AJ=[], PREST={etat:"attente",L:[]}, DIT=[], JKO=false, JP=null, TOT="", ENVOI=false;
 const OCC=new Set();   // missions en cours d'écriture : un double clic ne compte qu'une fois
 /* le 2e clic d'un double clic ne doit pas tomber sur le bouton qui vient d'apparaître à la même place (« Envoyer à PRESTIM », une nouvelle mission…) */
-let GEL=0; const geler=()=>{ GEL=Date.now(); }, gele=()=>Date.now()-GEL<450;
+let GEL=-1e3; const geler=()=>{ GEL=performance.now(); }, gele=()=>performance.now()-GEL<450;
 
 // ===================== Règles =====================
 const estSarre=l=>l.type==="Crémation"&&/sarre|saar/i.test(l.lieu||"");
