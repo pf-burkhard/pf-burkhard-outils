@@ -324,6 +324,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 <div class="fb" id="fbMot"></div><!-- 22/12/2026 : 💬 un mot de l'autre agence (lib/mots.js) -->
 <div class="fb" id="fb"></div>
 <div class="fb" id="fbDbl"></div><!-- 21/12/2026 : 🔁 alerte doublon du Planning (lib/doublons-planning.js) -->
+<div class="fb" id="fbDem"></div><!-- 29/12/2026 : 🕐 le dossier, le Planning, le bon ou la fiche se contredisent (lib/demain-pret.js) -->
 <div class="fb" id="fbObs"></div><!-- 21/12/2026 (l'agence, « dossier en béton ») : 🛡️ obsèques dans 2 jours ou moins où il manque quelque chose (lib/obseques-controle.js) -->
 <div class="fb" id="fbMai"></div><!-- 22/12/2026 : 🏛️ mail à la mairie prêt, ou réponse encore attendue (lib/mairie-suivi.js) -->
 <div class="fb" id="fbBon"></div><!-- 29/12/2026 : 📰 le bon du journal n'est pas pareil que l'Info de dossier (lib/bon-journal.js) -->
@@ -680,8 +681,10 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
    réponse (remplacent le Point du jour et les alertes par mail). Lu seulement si ce poste est déjà connecté à contact@. */
 (function(){ var box=document.getElementById("fbRap"); if(!box||!window.PFRAPPELS) return;
   var Q=new URLSearchParams(location.search);
-  var bo=document.getElementById("fbObs"), mo=null;
-  if(Q.has("demo")){ PFRAPPELS.monter({box:box,demo:true}); if(bo&&window.PFOBS) window.addEventListener("load",function(){ PFOBS.monter({box:bo,demo:true,plus:window.PFACCUEIL&&PFACCUEIL.exemples}); }); return; }
+  var bo=document.getElementById("fbObs"), mo=null, dem=null, moiD=""; try{ moiD=localStorage.getItem("pfb_par")||""; }catch(e){}
+  /* 29/12/2026 : « Demain est prêt ? » compare ce que cette lecture vient de donner : rien n'est lu deux fois (lib/demain-pret.js) */
+  function demain(D){ if(!window.PFDEMAIN||PFEQUIPE.est(moiD,"forbach","fleurs")) return; if(!dem) dem=PFDEMAIN.monter({box:document.getElementById("fbDem"),demo:Q.has("demo"),test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton,qui:moiD}); if(dem) dem.lu(D); }
+  if(Q.has("demo")){ PFRAPPELS.monter({box:box,demo:true}); if(bo&&window.PFOBS) window.addEventListener("load",function(){ PFOBS.monter({box:bo,demo:true,lu:demain,plus:window.PFACCUEIL&&PFACCUEIL.exemples}); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   var app=null, m=null;
@@ -691,7 +694,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
     catch(e){ if(sc.indexOf("Sites.ReadWrite.All")<0) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }   /* 23/12 : « Qui l'a fait ? » écrit au Planning */
   function go(){ if(m) m.charger(); else m=PFRAPPELS.monter({box:box,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton});
-    if(bo&&window.PFOBS){ if(mo) mo.charger(); else mo=PFOBS.monter({box:bo,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton}); } }
+    if(bo&&window.PFOBS){ if(mo) mo.charger(); else mo=PFOBS.monter({box:bo,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton,lu:demain}); } }
   if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]');
     if(!s){ s=document.createElement("script"); s.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; s.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; s.crossOrigin="anonymous"; document.head.appendChild(s); }
     s.addEventListener("load",go); }
@@ -700,7 +703,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/croise.js"></script><script src="lib/demain-pret.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
@@ -751,14 +754,14 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/sarrebruck.js"></script>
+<script src="lib/sarrebruck.js"></script><script src="lib/mails-suivis.js"></script><!-- 29/12/2026 : ce que les mails disent tout seuls : crémation confirmée, pas de réponse, mail parti d'Outlook (?demo&mails) -->
 <script>
 /* 22/12/2026 (l'agence, maquette validée 8 h 52) : 📨 le bon nom à Sarrebruck, chez ceux qui font les dossiers (comme la mairie).
    Lu seulement si ce poste est déjà connecté ; la fenêtre Microsoft ne s'ouvre qu'au clic. */
 (function(){ var box=document.getElementById("fbSbr"), moi=""; try{ moi=localStorage.getItem("pfb_par")||""; }catch(e){}
   if(!box||!window.PFSBR||PFEQUIPE.est(moi,"forbach","fleurs")) return;
   var Q=new URLSearchParams(location.search), app=null, m=null;
-  if(Q.has("demo")){ window.addEventListener("load",function(){ PFSBR.monter({box:box,demo:true}); }); return; }
+  if(Q.has("demo")){ window.addEventListener("load",function(){ PFSBR.monter({box:box,demo:true,suivis:Q.has("mails")}); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
   async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
