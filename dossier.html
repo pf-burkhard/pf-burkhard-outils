@@ -460,7 +460,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
-<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/derogation.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script><script src="lib/suivis-geste.js"></script><!-- 24/12 : gravure, médaillon, caveau : à nous, on attend, fini (la règle de Suivis) -->
@@ -946,7 +946,8 @@ function scReponses(d){ const R={}; jouDe(d).filter(f=>f.Etape===SC_ETAPE).sort(
 function obsDe(d,S,ty){ if(!window.PFOBS||!(DEMO||(CONN==="ok"&&(PLUS.fini||PLUS.vu)&&PLUS.jou))) return null; S=S||sait(d); ty=ty===undefined?typeDe(d,S):ty;
   if(!S.src&&!d.plan.length) return null;
   const sc=ty&&window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}).utile:false;
-  return PFOBS.controle({type:ty,k:S.k,plan:d.plan,jou:jouDe(d),recap:recapDe(d)||false,scel:sc,avis:!!d.fait.necro}); }
+  return PFOBS.controle({type:ty,k:{...S.k,deces:"-"},plan:d.plan,jou:jouDe(d),recap:recapDe(d)||false,scel:sc,avis:!!d.fait.necro}); }
+/* 29/12/2026 : deces "-" : le chemin demande déjà « Quel jour est le décès ? » (lib/chemin-dossier.js), une seule fois suffit */
 const OBS_LIB={scel:"Obsèques : scellés prévus",mar:"Obsèques : marbrier prévenu",fam:"Obsèques : famille prévenue de la date",
   scelP:"Obsèques : scellés posés",photo:"Obsèques : photo posée sur le cercueil",sansPhoto:"Obsèques : pas de photo sur le cercueil",avis:"Obsèques : avis en vitrine"};   // 21/12 (l'agence, « Oui, les 3 »)
 /* le petit message après un geste, avec « Annuler » */
