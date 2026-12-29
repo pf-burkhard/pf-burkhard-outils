@@ -244,7 +244,7 @@ body{padding:12px 16px 10px}
 body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])) .sem .m .hr .ti{width:30px;height:30px;border-radius:9px}body:has(#panel:not([hidden])) .sem .m .hm small{font-size:12.5px}
 .m .ou{display:flex;flex-wrap:wrap;gap:0 7px}.m .ou em{font-style:normal;font-weight:700;color:var(--ink)}
 /* 29/12/2026 (maquette choisie par l'agence) : tout sur la mission, un seul gros bouton à la fois */
-.m .qv:not(#pf){color:#14612c!important;font-weight:700}.eqN{font:700 15px/1 inherit;font-family:inherit;border:0;background:#fff1e4;color:#8f3a08;border-radius:999px;padding:0 16px;min-height:44px;white-space:nowrap;cursor:pointer}.eqN[hidden]{display:none}@media print{.eqN{display:none!important}}.mqB.ft{background:#fff;border-color:#0071e3;color:#0058b0}
+.m .qv:not(#pf){color:#14612c!important;font-weight:700}.eqN{font:700 15px/1 inherit;font-family:inherit;border:0;background:#fff1e4;color:#8f3a08;border-radius:999px;padding:0 16px;min-height:44px;white-space:nowrap;cursor:pointer}.eqN[hidden]{display:none}.eqN.rnB{background:#e3effd;color:#0058b0}@media print{.eqN{display:none!important}}.mqB.ft{background:#fff;border-color:#0071e3;color:#0058b0}
 /* 29/12/2026 : l'appli prévient */
 .mqB.at{background:#ffe0bd;border-color:#e07b1a;color:#7a2e00}.m:has(.mqB.at):not(.sel){box-shadow:0 0 0 2.5px #e07b1a}.m .qv.nv:not(#pf){color:#3a3a3c!important;font-weight:600}@media screen{.m .qv.imp{display:none}}.eqN.atN{background:#ffe0bd;color:#7a2e00}@media screen and (max-width:700px){.top .eqN{order:4}}
 #panel .att{background:#fff1e0;border-radius:18px;padding:14px 16px 8px;margin:12px 0 4px}#panel .att b{display:block;font-size:19px;line-height:1.25;color:#7a2e00}#panel .att p{margin:4px 0 0;font-size:16px;color:#3a3a3c}#panel .att .vo{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:2px 0;text-align:left;font:inherit;font-size:16px;line-height:1.35;color:#3a3a3c;cursor:pointer}#panel .att .vo i{margin-left:auto;font-style:normal;color:#7a2e00;font-size:20px}
@@ -282,7 +282,7 @@ body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])
 <!-- 24/12/2026 (l'agence : « en haut, ça prend beaucoup d'espace, le planning est sur une petite partie de la page ») : UNE ligne en haut, tout le reste au planning.
      « Accueil » (lib/dossier-barre.js) vient se ranger au début de cette ligne ; les filtres (#tabs) y sont sur ordinateur, sous la liste au téléphone. -->
 <div class="top" id="top"><div class="sm"><button class="nb" id="prev" title="Semaine d'avant" aria-label="Semaine d'avant">‹</button><b id="wk"></b><button class="nb" id="next" title="Semaine d'après" aria-label="Semaine d'après">›</button></div><button class="nb" id="today">Aujourd'hui</button>
-  <div class="vues no-pf" id="vues" role="group" aria-label="Vue"></div><div class="vw" id="tabs" role="group" aria-label="Voir seulement"></div><button type="button" class="eqN atN no-pf" id="atN" hidden></button><button type="button" class="eqN no-pf" id="eqN" hidden></button><span class="sp"></span><button class="nb" id="reload" title="Actualiser" aria-label="Actualiser">⟳</button><button class="nb" id="print" title="Imprimer le planning de la semaine affichée (ou l'enregistrer en PDF)" aria-label="Imprimer la semaine">🖨️</button><button class="nb" id="envoi" title="Envoyer le planning de la semaine affichée" aria-label="Envoyer la semaine par mail">✉️</button><button class="nb rdvB no-pf" id="rdvGo" aria-label="Nouvelle mission"><span aria-hidden="true">＋</span><b>Nouvelle mission</b></button></div>
+  <div class="vues no-pf" id="vues" role="group" aria-label="Vue"></div><div class="vw" id="tabs" role="group" aria-label="Voir seulement"></div><button type="button" class="eqN atN no-pf" id="atN" hidden></button><button type="button" class="eqN no-pf" id="eqN" hidden></button><button type="button" class="eqN rnB no-pf" id="rnB" hidden></button><span class="sp"></span><button class="nb" id="reload" title="Actualiser" aria-label="Actualiser">⟳</button><button class="nb" id="print" title="Imprimer le planning de la semaine affichée (ou l'enregistrer en PDF)" aria-label="Imprimer la semaine">🖨️</button><button class="nb" id="envoi" title="Envoyer le planning de la semaine affichée" aria-label="Envoyer la semaine par mail">✉️</button><button class="nb rdvB no-pf" id="rdvGo" aria-label="Nouvelle mission"><span aria-hidden="true">＋</span><b>Nouvelle mission</b></button></div>
 <div id="testBar"></div>
 <div id="pfAgenda"></div><!-- 📅 calendrier Outlook : la petite ligne « autoriser une fois » (lib/agenda.js) -->
 <div id="dosB"></div>
@@ -800,6 +800,9 @@ function dessiner(){ prevenir();
   /* 29/12 : combien d'équipes manquent sur ce qui est affiché ; un toucher ouvre la première */
   { const L=sem.filter(l=>manque(l)==="por").sort(parH), b=$("eqN"); b.hidden=!L.length; b.textContent=L.length+(L.length>1?" équipes à choisir":" équipe à choisir"); b.onclick=()=>{ const x=document.querySelector('[data-qf="'+L[0].id+'"]'); if(x) x.click(); }; }
   { const b=$("atN"), n=ATT.A.length; b.hidden=!n; b.textContent="⚠️ "+n+" à régler"; b.onclick=()=>{ const x=aRegler(); if(x){ geler(); ouvrir(x); } }; }
+  /* 29/12, 18 h 44 : la pile des fiches rendues, validée d'un coup d'œil (lib/fiches-rendues.js) ; seulement quand il y en a au moins 2, sinon « Fait ? » suffit */
+  { const n=PFRENDUES.liste(LINES.filter(l=>l.start).map(champsDe)).length, b=$("rnB"); b.hidden=n<2; b.textContent=n+" fiches rendues"; b.onclick=()=>PFRENDUES.ouvrir({plan:LINES.filter(l=>l.start).map(champsDe),gens:PORTEURS.map(p=>p.n),demo:DEMO,jeton:sc=>token(sc,true),
+      change:P=>{ P.forEach(p=>{ const l=LINES.find(x=>x.id===p._id); if(!l) return; Object.assign(l,{statut:p.Statut,auto:false,por:noms(p.PorteursNoms),acc:String(p.Accompagnant||"").trim()}); if(l.f) Object.assign(l.f,{Statut:p.Statut,PorteursNoms:p.PorteursNoms,Accompagnant:p.Accompagnant}); if(!DEMO) agenda(l); }); offices(); dessiner(); }}); }
   ranger();
 
   // sans date
@@ -1292,12 +1295,12 @@ window.PFLIEU={etat:()=>({w:+W,f:F,sel:SEL,v:VUE,j:JT,p:CRP?1:0}), suite:suiteFi
 window.PFOCCUPE=()=>!PRET||OCC.size>0||ENVOI||!!CHG||LINES.some(l=>EQ[l.id]&&!memes(EQ[l.id],equipe(l).length?equipe(l):proposee(l)))||$("pose").open||$("rdv").open;
 document.body.classList.add("attente"); $("agL").innerHTML=`<p class="rien" style="padding:20px 4px">Chargement du planning…</p>`;
 recharger(false);
-setInterval(()=>{ if(PRET&&!DEMO&&!OCC.size&&!ENVOI&&!CHG&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
+setInterval(()=>{ if(PRET&&!DEMO&&!OCC.size&&!ENVOI&&!CHG&&!$("pose").open&&!$("pffr")&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
 <script src="../lib/derniere-version.js"></script><!-- 🔄 29/12 : la même version et la bonne semaine pour tout le monde, sans rien toucher -->
 <script src="../lib/dossier-barre.js"></script>
 <script src="../lib/recap-famille.js"></script><!-- 💌 16/12 : récap famille envoyé / à renvoyer / ce qui manque -->
 <script src="../lib/agenda.js"></script>
-<script src="../lib/journal.js"></script><script src="../lib/fait-journal.js"></script><!-- 21/12 : « C'est fait » au Journal --><script src="../lib/heure-partout.js"></script><!-- 🕐 21/12 : une heure partout (Planning → Info de dossier + Journal) --><!-- 📅 chaque ligne du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
+<script src="../lib/journal.js"></script><script src="../lib/fait-journal.js"></script><script src="../lib/qui-a-fait.js"></script><script src="../lib/fiches-rendues.js"></script><!-- 21/12 : « C'est fait » au Journal --><script src="../lib/heure-partout.js"></script><!-- 🕐 21/12 : une heure partout (Planning → Info de dossier + Journal) --><!-- 📅 chaque ligne du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
 </html>
