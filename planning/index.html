@@ -167,7 +167,7 @@ dialog input:focus,dialog select:focus{border-color:var(--blue);outline:3px soli
 
 </style>
 <style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<script src="../lib/defauts.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/prestim-mail.js"></script><script src="../lib/feries.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/imprimer.js"></script><script src="../lib/bon-joint.js"></script><script src="../lib/feuille-semaine.js"></script><script src="../lib/navigation.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
+<script src="../lib/defauts.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/correction.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/prestim-mail.js"></script><script src="../lib/feries.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/imprimer.js"></script><script src="../lib/bon-joint.js"></script><script src="../lib/feuille-semaine.js"></script><script src="../lib/navigation.js"></script><link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><style>/* Version iPhone (16/12/2026) : au téléphone, la semaine devient une liste de jours (cartes empilées) au lieu de la grille qui défile. L'ordinateur et l'impression gardent la grille. */
 .agL{display:none}
 body.attente .top .nb,body.attente .vues,body.attente .vw{display:none!important}
 /* les deux vues, au centre de la barre du haut */
@@ -390,7 +390,7 @@ function duree(l){
 function suiteDe(l){ if(l.type!=="Inhumation"||!l.start) return null;
   return groupe(l).find(c=>c.type==="Cérémonie"&&c.start&&memeJ(c.start,l.start)&&l.start>=c.start&&(l.start-c.start)<=3*3600e3)||null; }
 const besoin=l=>BESOIN[l.type]||0;
-const ACF="⏳ À confirmer (mairie)", aConf=l=>(l.rem||"").includes(ACF);
+const ACF="⏳ À confirmer (mairie)", ACT="⏳ À confirmer par téléphone", aConf=l=>(l.rem||"").includes(ACF)||(l.rem||"").includes(ACT), confQui=l=>(l.rem||"").includes(ACF)?"la mairie":({"Cérémonie":"l'église","Crémation":"le crématorium","Inhumation":"le cimetière"})[l.type]||"téléphone";   // 25/12 (essai) : posé d'un coup depuis la page du défunt (lib/poser-obseques.js)
 function etat(l){
   if(l.statut==="Fait") return {c:"ok",t:"✓ fait",ko:false};
   /* 16/12/2026 (besoins 5-6, choix du directeur à confirmer par l'agence) : jamais de faux vert. Une personne CHOISIE mais pas
@@ -712,10 +712,12 @@ const pastilles=l=>{ const Q=nomsDe(l); return Q.length?`<span class="ps1${l.sta
    le lieu puis la commune, écrits pareil partout (lib/feuille-semaine.js). Affichage seulement : la donnée du dossier ne change pas. */
 const typeMot=l=>l.type==="Inhumation d'urne"?"Inhumation de l'urne":l.type;
 const ou=l=>{ const x=PFSEMAINE.lieu(l.lieu,l.type); return x.lieu||x.ville?`<span class="ou">${x.lieu?`<span>${esc(x.lieu)}</span>`:""}${x.ville?`<em>${esc(x.ville)}</em>`:""}</span>`:""; };
+/* l'inhumation à la suite n'a pas sa carte : si c'est elle qui reste à confirmer, la carte de la cérémonie le dit */
+const aConfC=l=>aConf(l)||l.type==="Cérémonie"&&(x=>!!x&&aConf(x))(suiteDeCer(l));
 /* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt */
 function carte(l,o){ o=o||{nom:1}; const s=suiteDeCer(l), h=sansHeure(l)?"Heure ?":hTxt(hDe(l.start)), sec=!sansHeure(l)&&AVANT(l)?"👷 Porteurs "+porH(l):!sansHeure(l)&&estCrem(l)?(avecRec(l)?"👪 Famille "+sarFam(l):"sans recueil"):"";
-  const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConf(l)?" · à confirmer par la mairie":"");
-  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span class="hm"><span>${h}</span><small>${esc(typeMot(l))}</small></span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b>${ou(l)}`:""}${sec?`<span>${sec}</span>`:""}${estCrem(l)?`<span>${esc(trajTxt(l))}</span>`:""}${s?`<span>puis inhumation${sansHeure(s)?"":" "+hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc((x=>x.ville||x.lieu)(PFSEMAINE.lieu(s.lieu,s.type))):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
+  const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConfC(l)?" · à confirmer par "+confQui(aConf(l)?l:suiteDeCer(l)):"");
+  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConfC(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span class="hm"><span>${h}</span><small>${esc(typeMot(l))}</small></span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b>${ou(l)}`:""}${sec?`<span>${sec}</span>`:""}${estCrem(l)?`<span>${esc(trajTxt(l))}</span>`:""}${s?`<span>puis inhumation${sansHeure(s)?"":" "+hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc((x=>x.ville||x.lieu)(PFSEMAINE.lieu(s.lieu,s.type))):""}</span>`:""}${aConfC(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
 /* vue Semaine : les prénoms, sur une ligne ; une mission faite reste légère */
 function quiVa(l){ const Q=l.statut==="Fait"?[]:nomsDe(l); return Q.length?`<span class="qv">✓ ${Q.map(esc).join(", ")}</span>`:""; }
 const majJ=d=>JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1), parH=(a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start);
@@ -878,7 +880,7 @@ function panneau(){ const p=$("panel"), l=LINES.find(x=>x.id===SEL&&x.statut!=="
    <h2>${esc(l.title)}</h2><div class="s">${quand}<br>${esc(PFNOM.lieu(l.lieu))}${estCrem(l)?(t=>`<br>🚐 ${esc([[t.titre,t.dou].filter(Boolean).join(" "),t.manque?"":t.quand].filter(Boolean).join(" · "))}${t.manque&&l.statut!=="Fait"?` · <a class="lkH" href="${esc(lienInfo(l,"&etape=ensuite"))}">Noter l'heure de départ</a>`:""}`)(traj(l)):""}${suite?`<br>puis 🪦 inhumation ${hTxt(hDe(suite.start))} · ${esc(suite.lieu||"")}`:""}</div>
    ${NOUV===l.id?`<div class="nouv ann no-pf" role="status"><b>✓ Posé au planning</b><button class="annul" data-a="annul">↩︎ Annuler cette mission</button></div>`
      :FICHEV===l.id?`<div class="nouv" role="status"><b>La fiche de mission de ${esc(l.title)}</b><a class="go" href="${esc(fi.url)}">🖨️ Faire la fiche de mission</a></div>`:""}
-   ${aConf(l)?`<div class="acfB"><b>⏳ À confirmer par la mairie</b><button data-a="conf">✓ Confirmé par la mairie</button><button data-a="rdvch">Changer l'heure</button></div>`:""}
+   ${[l,suite].filter(x=>x&&aConf(x)).map(x=>`<div class="acfB"><b>⏳ À confirmer par ${confQui(x)}</b><button data-a="conf" data-c="${x.id}">✓ Confirmé par ${confQui(x)}</button>${x===l?`<button data-a="rdvch">Changer l'heure</button>`:""}</div>`).join("")}
    ${FICHEV===l.id?`<div class="cal">${etapeP(l)}</div>`:etapeP(l)}
    ${estCrem(l)?`<div class="recB no-pf"><b>👪 Recueil de la famille ?</b><span>${["Oui","Non"].map(v=>`<button data-a="rec" data-v="${v}" class="${recL(l)===v?"on":""}">${v}</button>`).join("")}</span>${recL(l)?"":`<small>Pas encore dit : on compte avec recueil</small>`}</div>`:""}
    ${rappelB(l)}
@@ -1128,7 +1130,7 @@ $("panel").addEventListener("click",e=>{ const l=LINES.find(x=>x.id===SEL); if(!
     window.__dernierEnvoi=url; marquerPrev(l,v.dataset.n).then(()=>panneau()); return; }
   if(!a) return; const k=a.dataset.a;
   if(k==="annul"){ retirer(l).then(()=>{ NOUV=null; toast("↩︎ Annulé : "+l.title+" n'est plus au planning"); }); return; }
-  if(k==="conf"){ const r=(l.rem||"").replace(ACF,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
+  if(k==="conf"){ const l=LINES.find(x=>String(x.id)===a.dataset.c); if(!l) return; const r=(l.rem||"").replace(ACF,"").replace(ACT,"").replace(/^\s*·\s*|\s*·\s*$/g,"").replace(/\s*·\s*·\s*/g," · ").trim(); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast("✅ Confirmé : "+l.title); } }); return; }
   if(k==="rdvch"){ ouvrirRdv(l); return; }
   if(k==="rec"){ const r=PFRECAP.recRem(l.rem,a.dataset.v); ecrire(l,{Remarques:r},{rem:r}).then(ok=>{ if(ok){ dessiner(); toast(a.dataset.v==="Oui"?"👪 Recueil à "+sarFam(l):"Sans recueil : "+l.title); } }); return; }
   if(k==="tous"){ TOUS=true; panneau(); return; }
@@ -1171,7 +1173,7 @@ $("pose").addEventListener("input",e=>{ if(e.target.id==="poH") majDispo(); });
 function feuilleSem(){ const J=semaineJours(), V=visibles(), f=J[J.length-1], m=d=>d.getDate()+" "+MOIS[d.getMonth()], a=new Date();
   return {titre:"du "+JOURS[J[0].getDay()]+" "+(J[0].getMonth()===f.getMonth()?J[0].getDate():m(J[0]))+" au "+JOURS[f.getDay()]+" "+m(f)+" "+f.getFullYear(), maj:"À jour le "+JOURS[a.getDay()]+" "+a.getDate()+" à "+hTxt(hDe(a)),
    jours:J.map(d=>({nom:majJ(d)+" "+d.getDate(),note:PFFERIE.nom(d)||"",L:V.filter(l=>l.start&&memeJ(l.start,d)).sort(parH).map(l=>{ const x=PFSEMAINE.lieu(l.lieu,l.type), s=suiteDeCer(l), y=s&&PFSEMAINE.lieu(s.lieu,s.type), sh=sansHeure(l);
-     return {c:CLS(l),type:typeMot(l),h:sh?"":hTxt(hDe(l.start)),matin:sh||hDe(l.start)<12,nom:l.title,lieu:x.lieu,ville:x.ville,fait:l.statut==="Fait",conf:aConf(l),qui:nomsDe(l),
+     return {c:CLS(l),type:typeMot(l),h:sh?"":hTxt(hDe(l.start)),matin:sh||hDe(l.start)<12,nom:l.title,lieu:x.lieu,ville:x.ville,fait:l.statut==="Fait",conf:aConfC(l),qui:nomsDe(l),
       sous:[sh?"":AVANT(l)?"Porteurs "+porH(l):estCrem(l)?(avecRec(l)?"Famille "+sarFam(l):"Sans recueil"):"", estCrem(l)?trajTxt(l).replace("🚐 ",""):"", s?"Puis inhumation"+(sansHeure(s)?"":" "+hTxt(hDe(s.start)))+(y.ville||y.lieu?" · "+(y.ville||y.lieu):""):""].filter(Boolean)}; })}))}; }
 $("print").onclick=()=>{ if(PRET) PFSEMAINE.imprimer(feuilleSem()); };
 $("envoi").onclick=()=>{ if(PRET) PFSEMAINE.envoyer(feuilleSem(),{boite:BOX,test:TEST,demo:DEMO,jeton:sc=>token(sc,true)}); };
