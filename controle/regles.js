@@ -39,5 +39,13 @@ egal("accord annulé : de nouveau à demander", P.suivi([J("2026-12-24", "fait",
 const d = P.prefet({ civ: "Madame", nom: "Alix EXEMPLE", type: "Crémation", deces: "10/12/2026", obs: "28/12/2026", lim: "24/12/2026" });
 egal("demande au préfet : bon article, bonnes dates", [/R\. 2213-35/.test(d), /décédée le jeudi 10 décembre 2026/.test(d), /lundi 28 décembre 2026/.test(d), /undefined|null/.test(d)], [true, true, true, false]);
 egal("chaque règle a sa source et sa date de relecture", Object.values(P.R).every(r => r.t && r.s.includes(P.RELU)), true);
+/* 29/12/2026 : une date tapée sans année, autour du 1er janvier (lib/date-mots.js ; même calcul dans chaque page) */
+require("../lib/date-mots.js");
+const an = (tape, a, m, j) => T(window.PFDATE.jour(tape, new Date(a, m - 1, j)));
+egal("fin décembre : « 4/1 » est l'an prochain", an("4/1", 2026, 12, 30), "04/01/2027");
+egal("début janvier : « 30/12 » est le mois dernier", an("30/12", 2027, 1, 5), "30/12/2026");
+egal("début janvier : « mercredi 30 décembre » aussi", an("mercredi 30 décembre", 2027, 1, 5), "30/12/2026");
+egal("en été, rien ne change", [an("30/6", 2027, 7, 10), an("1/9", 2027, 7, 10), an("1/2", 2027, 7, 10)], ["30/06/2027", "01/09/2027", "01/02/2028"]);
+egal("une date impossible n'est pas comprise", window.PFDATE.jour("31/2", new Date(2027, 0, 5)), false);
 if (fautes.length) { console.error("\n" + fautes.length + " faute(s)"); process.exit(1); }
 console.log("\nRègles funéraires : tout est bon.");
