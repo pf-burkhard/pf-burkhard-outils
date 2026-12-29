@@ -53,6 +53,10 @@ const chg = par => ({ Etape: "N0", Etat: "Info", Libelle: "Heure changée : cré
 const ren = (h, etat) => ({ Etape: "HEURE", Etat: etat || "Info", Libelle: C.ARENVOYER + " : recueillement 13 h 20", Quand: a(h, 0, 7) });
 egal("le dossier a raison : bon à renvoyer, la case n'est plus comparée", voir(o => { caseBon(o, "hr", "14h20", C.MARQUE); o.J.push(ren(16)); }), ["bon:renvoi"]);
 egal("bon renvoyé depuis : plus rien", voir(o => { caseBon(o, "hr", "14h20", C.MARQUE); o.J.push(ren(16)); o.bon.partis.sta = +new Date(2027, 0, 7, 16, 30); }), []);
+/* une seule voix avec « Correction à envoyer » (lib/correction.js) */
+const cor = (o, champs) => o.J.push({ Etape: "COR", Etat: "Fait", Libelle: "Correction envoyée : Crématorium de Saint-Avold", Motif: "dest=crema|Saint-Avold;champs=" + champs, Quand: a(12, 0, 7) });
+egal("correction envoyée au crématorium : l'heure du vieux bon ne compte plus", voir(o => { caseBon(o, "hr", "14h20"); cor(o, "cre"); }), []);
+egal("correction de l'heure : la naissance du bon reste comparée", voir(o => { caseBon(o, "ne", "12/05/1941"); cor(o, "cre"); }), ["bon:naissance 12/05/1940 / 12/05/1941"]);
 egal("dit au téléphone, « C'est fait » : plus rien", voir(o => { o.J.push(ren(16, "Fait")); }), []);
 egal("le bon avait raison : il ne se renvoie pas", voir(o => { o.bon.bons.sta = {}; const c = chg("Sacha DÉMO"); c.Motif += ";page=demain-bon"; o.J.push(c); }), []);
 egal("heure changée par moi après l'envoi : bon à renvoyer", voir(o => { o.bon.bons.sta = {}; o.J.push(chg("Sacha DÉMO")); }), ["bon:renvoi"]);
