@@ -281,7 +281,7 @@ body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])
 <div id="dosB"></div>
 <div id="alert"></div>
 <div class="und" id="und"></div>
-<div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" hidden></aside></div>
+<div class="body" id="bod"><div class="ag" id="ag"></div><aside id="panel" data-consulte hidden></aside></div>
 <div class="agL" id="agL"></div>
 <dialog id="pose"></dialog><dialog id="rdv"></dialog>
 <div id="toast"></div>
@@ -1202,10 +1202,13 @@ async function recharger(interactive){ try{ await charger(interactive); versDoss
 /* 21/12 23 h 06 (règles de retour) : on revient à la même semaine, même filtre, même mission ouverte */
 window.PFLIEU={etat:()=>({w:+W,f:F,sel:SEL,v:VUE,j:JT,p:CRP?1:0}), suite:suiteFiches,
   poser:x=>{ DEFVU=true; W=lundi(new Date(x.w)); F=x.f||""; SEL=x.sel||null; if(!FILTRES.some(y=>y[0]===F)) F=""; VUE=/^(fam|cre)$/.test(x.v)?x.v:"sem"; CRP=!!x.p; JT=x.j||0; dessiner.w=+W; dessiner.s=SEL; $("dosB").innerHTML=""; if(PRET) dessiner(); }};
+/* 29/12/2026 : la page se met à jour toute seule (lib/derniere-version.js), jamais pendant un chargement, un choix de porteurs pas encore validé ou un envoi */
+window.PFOCCUPE=()=>!PRET||OCC.size>0||ENVOI||LINES.some(l=>EQ[l.id]&&!memes(EQ[l.id],equipe(l).length?equipe(l):proposee(l)))||$("pose").open||$("rdv").open;
 document.body.classList.add("attente"); $("agL").innerHTML=`<p class="rien" style="padding:20px 4px">Chargement du planning…</p>`;
 recharger(false);
 setInterval(()=>{ if(PRET&&!DEMO&&!OCC.size&&!ENVOI&&!$("pose").open&&document.visibilityState==="visible") recharger(false); },120000);
 </script>
+<script src="../lib/derniere-version.js"></script><!-- 🔄 29/12 : la même version et la bonne semaine pour tout le monde, sans rien toucher -->
 <script src="../lib/dossier-barre.js"></script>
 <script src="../lib/recap-famille.js"></script><!-- 💌 16/12 : récap famille envoyé / à renvoyer / ce qui manque -->
 <script src="../lib/agenda.js"></script>
