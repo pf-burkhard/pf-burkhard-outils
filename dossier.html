@@ -1003,7 +1003,7 @@ function recapDe(d){ if(!PLUS.jou) return null;                                 
   const L=PLUS.jou.filter(f=>f.Libelle===R_LIB&&f.Quand&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&cle(f.Title)===d.k))).sort((a,b)=>Date.parse(b.Quand)-Date.parse(a.Quand));
   return L[0]||false; }
 function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`${esc(v)}${sous?`<small>${esc(sous)}</small>`:""}`,cls:cls||""}), aFaire=(e,l)=>R.push({e,l,h:`<span class="todo">✎ à compléter</span>`,cls:""});
-  const P=t=>d.plan.filter(p=>p.type===t&&p.quand).sort((a,b)=>a.quand-b.quand)[0]||null, hh=v=>pMin(v)!=null?hTxt(pMin(v)):String(v||"").trim(), lieu=v=>String(v||"").replace(" · ",", ");
+  const P=t=>d.plan.filter(p=>p.type===t&&p.quand).sort((a,b)=>a.quand-b.quand)[0]||null, hh=v=>pMin(v)!=null?hTxt(pMin(v)):String(v||"").trim(), lieu=v=>PFNOM.lieu(v).replace(" · ",", ");
   /* 16/12 (l'agence : « pourquoi on a 2 fois le récapitulatif ? ») : repos, mise en bière, cérémonie, crémation et inhumation
      sont en haut de la page (voirEtat) ; ici seulement ce qui n'y est pas. */
   /* 16/12 18 h 45 (l'agence) : pas d'annotations (« à compléter », « récap pas encore envoyé »…) ; l'urne passe dans l'état en haut ;
@@ -1151,7 +1151,7 @@ function etapes(d,S,ty){ const k=S.k, now=new Date(), auj=new Date(); auj.setHou
     else if(E.d&&k[E.d]){ const j=pJour(k[E.d]), m=pMin(k[E.h]); if(j){ quand=new Date(j); if(m!=null){ quand.setHours(Math.floor(m/60),m%60,0,0); avecH=true; } } }
     const lieu=E.id==="inh"&&pq&&pq.lieu&&window.PFCIM?PFCIM.nom(pq.lieu):pq&&pq.lieu||(E.id==="cer"?String(k.cerL||"").replace(" · ",", "):E.id==="cre"&&k.crema?"crématorium de "+k.crema:E.id==="inh"&&(k.cim||d.cim)?(window.PFCIM?PFCIM.nom(k.cim||d.cim):"cimetière de "+(k.cim||d.cim)):"");
     const fam=E.id==="meb"&&k.pf==="Oui"?(k.famA&&pMin(k.famA)!=null?"👪 "+hTxt(pMin(k.famA)):"👪 famille présente"):"";
-    const r={id:E.id,e:E.e,l:E.l,lieu:[lieu,fam].filter(Boolean).join(" · "),quand,avecH,manque:pq&&pq.manque||""};
+    const r={id:E.id,e:E.e,l:E.l,lieu:[PFNOM.lieu(lieu),fam].filter(Boolean).join(" · "),quand,avecH,manque:pq&&pq.manque||""};
     if(E.id==="sor"){ const av=avantMEB(k); if(av==="Non"&&!P.length) return; if(av&&av!=="Non"){ r.av=1; r.lieu=av; } }   // Info de dossier : « Avant mise en bière : De → À » (1re ligne des Notes)
     r.P=pf||pq||null; r.typ=r.P?r.P.type:E.id==="cre"&&/sarre|saar/i.test(k.crema||"")?"Crémation":E.plan[0]; r.lieuP=r.P&&r.P.lieu||lieu; r.qui=quiDe(r.P);
     if(E.id==="cer"&&k.cer==="Non"&&!P.length){ r.st="non"; r.txt="pas de cérémonie"; }
@@ -1274,7 +1274,7 @@ function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.f
   if(!S.src&&!d.plan.length){ el.hidden=true; el.innerHTML=""; return; }               // rien de connu : le chemin dit par où commencer
   /* 16/12 18 h 45 (l'agence) : toujours dans l'ordre du dossier, avec le code couleur des fiches :
      sortie de corps (seulement s'il y en a une) › repose › mise en bière › réintégration › cérémonie › crémation ou inhumation › l'urne */
-  const L=[], Rid=id=>R.find(r=>r.id===id), tr=String(k.tr||"").trim();
+  const L=[], Rid=id=>R.find(r=>r.id===id), tr=PFNOM.lieu(k.tr).trim();
   if(Rid("sor")&&(Rid("sor").st!=="rien"||Rid("sor").av)) L.push(Rid("sor"));
   if(!fin) L.push({id:"repos",e:"🛏️",l:"Repose",st:k.repos?"":"rien",txt:k.repos?(REPOS_LIEU[k.repos]||k.repos):"—"});
   if(Rid("meb")) L.push(Rid("meb"));
@@ -1494,14 +1494,14 @@ function dossier(){ const d=CUR; FILTOUT=false;
    On choisit de quoi on a parlé ; ce que le dossier sait déjà est rempli. L'appel et l'écrit vont ensemble au Journal. */
 function suiteAppel(d){ const S=sait(d), k=S.k, now=new Date(), J=jouDe(d), M=PFMAILSFAM.motif, sal=PFMAILSFAM.salut(k.fam||"");
   const der=(cl,re)=>(J.filter(f=>M(f.Motif,cl)&&(!re||re.test(f.Libelle||""))).sort((a,b)=>String(b.Quand).localeCompare(String(a.Quand))).map(f=>M(f.Motif,cl))[0])||"";
-  const H=x=>PFCONFIRME.heureTxt(new Date(x)), lieuDe=p=>p.type==="Crémation"?"Crématorium de "+(k.crema||p.lieu||""):p.type==="Inhumation"?(k.cim||p.lieu?(/^cimeti/i.test(k.cim||p.lieu)?k.cim||p.lieu:"Cimetière de "+(k.cim||p.lieu)):""):p.type==="Mise en bière"?(REPOS_LIEU[k.repos]||p.lieu||""):p.lieu||k.cerL||"";
+  const H=x=>PFCONFIRME.heureTxt(new Date(x)), lieuDe=p=>p.type==="Crémation"?"Crématorium de "+(k.crema||p.lieu||""):p.type==="Inhumation"?(k.cim||p.lieu?(/^cimeti/i.test(k.cim||p.lieu)?k.cim||p.lieu:"Cimetière de "+(k.cim||p.lieu)):""):p.type==="Mise en bière"?(REPOS_LIEU[k.repos]||PFNOM.lieu(p.lieu)):PFNOM.lieu(p.lieu||k.cerL);
   const evts=(d.plan||[]).filter(p=>/^(Crémation|Inhumation|Cérémonie|Mise en bière)$/.test(p.type)&&!p.fait&&p.quand&&p.quand>now).sort((a,b)=>a.quand-b.quand).map(p=>{
     const c=window.PFHEURE?J.map(f=>PFHEURE.lire(f)).filter(x=>x&&x.type===p.type&&x.avant).sort((a,b)=>String(b.quand).localeCompare(String(a.quand)))[0]:null, h=p.quand.getHours()+"h"+String(p.quand.getMinutes()).padStart(2,"0");
     return {type:p.type,quand:p.quand,lieu:lieuDe(p),avant:c&&new Date(c.avant).toDateString()===p.quand.toDateString()?H(c.avant):"",_c:c?1:0,arrivee:p.type==="Crémation"&&k.rec!=="Non"&&window.PFRECAP?PFRECAP.arrivee(h):""}; }).sort((a,b)=>b._c-a._c);
   /* rien au Planning pour cette étape : l'heure de l'Info de dossier */
   const dk=(j,h)=>{ const q=window.PFMASK&&PFMASK.lire(String(j||"").slice(0,10)), m=window.PFRECAP?PFRECAP.minutes(h):null; if(!q||m==null) return null; q.setHours(Math.floor(m/60),m%60,0,0); return q>now?q:null; };
   [["Crémation",k.crD,k.crH],["Inhumation",k.inD,k.inH],["Cérémonie",k.cerD,k.cerH],["Mise en bière",k.mebD,k.mebH]].forEach(([t,j,h])=>{ if(evts.some(e=>e.type===t)||t==="Crémation"&&typeDe(d)==="Inhumation"||t==="Inhumation"&&typeDe(d)==="Crémation") return; const q=dk(j,h);
-    if(q) evts.push({type:t,quand:q,info:1,lieu:t==="Cérémonie"?k.cerL||"":lieuDe({type:t}),avant:"",arrivee:t==="Crémation"&&k.rec!=="Non"&&window.PFRECAP?PFRECAP.arrivee(h):""}); });
+    if(q) evts.push({type:t,quand:q,info:1,lieu:t==="Cérémonie"?PFNOM.lieu(k.cerL):lieuDe({type:t}),avant:"",arrivee:t==="Crémation"&&k.rec!=="Non"&&window.PFRECAP?PFRECAP.arrivee(h):""}); });
   const u=(d.plan||[]).filter(p=>/urne|Columbarium|Dispersion|Scellement/i.test(p.type)&&p.quand&&p.quand>now).sort((a,b)=>a.quand-b.quand)[0];
   PFCONFIRME.suite({defunt:nomDe(d),nomDossier:nomDe(d),qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),salut:sal,mail:PFMAILSFAM.adresse(J),cimetiere:k.cim||d.cim||"",texte:der("texte",/gravure/i),type:typeDe(d),evts,
     urne:u?{quand:u.quand,lieu:PFMAILSFAM.lieuUrne(u.type,u.lieu)}:null,sig:window.PFRECAP&&S.src==="info"?PFRECAP.sig(k):""},
