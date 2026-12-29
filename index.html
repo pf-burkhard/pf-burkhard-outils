@@ -331,6 +331,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 <div class="fb" id="fbCor"></div><!-- 26/12/2026 : ✉️ quelqu'un a encore l'ancienne information (lib/correction.js) -->
 <div class="fb" id="fbSbr"></div><!-- 22/12/2026 : 📨 le bon nom à Sarrebruck : demande, bon, nom faux (lib/sarrebruck.js) -->
 <div class="fb" id="fbOub"></div><!-- 22/12/2026 : « Rien ne s'oublie » : porteurs pas déclarés, crémation à refacturer, nouvelles de la famille, gravure à préciser (lib/rien-oublie.js) -->
+<div class="fb" id="fbHom"></div><!-- 24/12/2026 : 🕊️ le site : un mot signalé, un lien à envoyer, un livre à imprimer (lib/hommages.js) -->
 <div class="fb" id="fbFam"></div><!-- 21/12/2026 : ✉️ mails à la famille préparés au bon moment (lib/mails-familles.js) : rien ne part sans clic -->
 <div class="fb" id="fbRap"></div><!-- 21/12/2026 : 📌 rappels de l'équipe, 💶 acomptes J+28, 📰 BAT, 📬 sans réponse (lib/rappels.js) : remplacent tous les mails et rappels automatiques -->
 <!-- 21/12/2026 (l'agence) : les fiches « À reprendre » ne sont plus sur l'accueil : elles vivent seulement dans la page du défunt (dossier.html, #dCom) -->
@@ -561,9 +562,9 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     HC=HC.map(function(h){ var c=PFHEURE.lire(h.f), k=PFHEURE.cle(h.f.Title); return h.refaire&&c&&R.some(function(r){ return r.qui===k; })?Object.assign({},h,{refaire:false}):h; }).filter(function(h){ return h.regle||h.refaire||h.renvoyer||(h.prev||[]).length||!R.some(function(r){ return r.qui===PFHEURE.cle(h.f.Title); }); });
     return R.concat(HC).concat(PO.filter(function(p){ return !R.some(function(r){ return r.id===p.id; }); })); }
   async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
-    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques,PorteursNoms,Accompagnant)&$top=999", P=[];
+    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques,PorteursNoms,Accompagnant,Emplacement,DateAConfirmer)&$top=999", P=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
-    PLANS=P; return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
+    PLANS=P; if(window.PFHOM&&PFHOM.plan) PFHOM.plan(P); return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
         return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&!faitSeul(it); })
       .sort(function(x,y){ return Date.parse(y.createdDateTime)-Date.parse(x.createdDateTime); })
       .map(function(it){ return {k:"plan",id:"p-"+it.id,mod:it.createdDateTime,f:it.fields}; }); }catch(e){ RATE=true; return []; } }
@@ -591,7 +592,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     if(window.PFJOURNAL) PFJOURNAL.vider({app:app}).catch(function(e){ console.warn("journal en attente",e); });   /* 29/12 : fiches imprimées sans le Planning ouvert à côté */
     var depuis=Math.max(Date.now()-3*864e5,Date.parse(window.PFRAPPELS&&PFRAPPELS.ZERO||0)), test=Q.get("test"),   /* 21/12 15 h 32 : à zéro (lib/rappels.js ZERO) */ u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/InfoDossier/items?$expand=fields&$top=999", L=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ L.push(it); }); u=j["@odata.nextLink"]; }
-    if(window.PFACCUEIL) PFACCUEIL.infos(L); var envoi=function(it){ return window.PFTRANSMIS?PFTRANSMIS.envoi(it):it.lastModifiedDateTime; };
+    if(window.PFACCUEIL) PFACCUEIL.infos(L); if(window.PFHOM&&PFHOM.infos) PFHOM.infos(L); var envoi=function(it){ return window.PFTRANSMIS?PFTRANSMIS.envoi(it):it.lastModifiedDateTime; };
     var HC=await changees(t,depuis,test);   // 21/12 : les changements d'heure passent en premier
     var PR=window.PFTRANSMIS?await PFTRANSMIS.prises(t,test).catch(function(){ return []; }):[];   // 21/12 : « ✋ Je m'en occupe » (Journal, Etape PRISE)
     var RET=PR.filter(function(p){ return MOI&&p.pour===MOI&&p.par!==MOI&&Date.now()-Date.parse(p.quand)<864e5; }).map(function(p){ return {k:"ret",id:"r-"+p.id,mod:"1",p:p}; });
@@ -703,7 +704,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 })();
 </script>
 
-<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/croise.js"></script><script src="lib/demain-pret.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script>
+<script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-partis.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/date-mots.js"></script><script src="lib/fiches-sorties.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><script src="lib/croise.js"></script><script src="lib/demain-pret.js"></script><script src="lib/rien-oublie.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/suivis-geste.js"></script><script src="lib/relance.js"></script><script src="lib/petit-plus.js"></script><script src="lib/urne-apres.js"></script><script src="lib/urne-inscrite.js"></script><script src="lib/cimetieres.js"></script><script src="lib/envoi.js"></script><script src="lib/hommages.js"></script>
 <script>
 /* 22/12/2026 (l'agence, maquettes validées) : 💬 un mot de l'autre agence et 🏛️ la mairie, dans « À faire aujourd'hui ».
    Chacun ses choses : la mairie seulement chez ceux qui font les dossiers (ni le responsable de Forbach, ni la fleuriste).
@@ -721,6 +722,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     if(O) O.charger(); else if(window.PFOUBLI) O=PFOUBLI.monter({box:document.getElementById("fbOub"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 22/12 : rien ne s'oublie */
     if(U) U.charger(); else if(window.PFPETIT) U=PFPETIT.monter({box:document.getElementById("petit"),demo:demo,test:test,jeton:jeton,qui:moi});   /* 23/12 : une petite chose par jour */
     if(window.PFURNEAUTO&&window.PFAPPELS&&!demo) PFURNEAUTO.inscrire({test:test,jeton:jeton,qui:moi}).then(function(n){ if(n&&U) U.charger(); });   /* 22/12 : crémation passée = urne au tableau, sans rien saisir */
+    if(window.PFHOM) PFHOM.monter({box:document.getElementById("fbHom"),demo:demo,test:test,jeton:jeton,muet:typeof muet==="function"?muet:null,qui:moi});   /* 24/12 : l'espace hommage */
     if(!mai) return; if(A) A.charger(); else A=PFMAIRIE.monter({box:ba,demo:demo,test:test,jeton:jeton,muet:muet,outlook:Q.has("outlook")}); }
   if(demo){ window.addEventListener("load",go); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
