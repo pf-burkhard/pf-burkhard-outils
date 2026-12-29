@@ -174,7 +174,7 @@ const DOCX_DOVE="UEsDBBQAAAAIACmUd11g5z0uvgEAAJcJAAATAAAAW0NvbnRlbnRfVHlwZXNdLnh
 
 // MODE : "both" = nécro + avis · "necro" = nécro seule · "avis" = avis seul (choisi en haut, retenu sur ce PC)
 /* 23/12/2026 : "mort" = l'avis mortuaire (payant, Libra Memoria), lib/avis-mortuaire.js ; jamais retenu : la page se rouvre comme avant */
-const MODE=(()=>{ const h=(location.hash||"").replace("#",""); if(h==="mort"&&window.PFMORT) return "mort"; let m=["both","necro","avis"].includes(h)?h:""; try{ if(!m) m=localStorage.getItem("burkhard-mode")||""; if(m) localStorage.setItem("burkhard-mode",m); }catch(x){} return ["both","necro","avis"].includes(m)?m:"both"; })();
+const MODE=(()=>{ const h=(location.hash||"").replace("#",""); if((h==="mort"||/(^|&)mode=mort(&|$)/.test(h))&&window.PFMORT) return "mort"; let m=["both","necro","avis"].includes(h)?h:""; try{ if(!m) m=localStorage.getItem("burkhard-mode")||""; if(m) localStorage.setItem("burkhard-mode",m); }catch(x){} return ["both","necro","avis"].includes(m)?m:"both"; })();
 const RL_MAIL="lrlforbach@republicain-lorrain.fr", BOX="contact@pf-burkhard.fr";
 const MKT_MAIL="marketing.pfburkhard@gmail.com"; /* 14/12 l'agence : adresse marketing de l'agence → reçoit chaque avis de décès */
 const LAST_RECTIF="2026-11-19"; // date de la dernière rectification envoyée au RL (mise à jour par Atlas)

@@ -1503,6 +1503,10 @@ async function supprimerFic(id,nom,titre){ if(DEMO) return;
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/items/"+id+"?@microsoft.graph.conflictBehavior=rename",{method:"PATCH",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({name:"⚠️ SUPPRIMÉ - "+(n||"fiche.json")})});
   if(!r.ok) throw new Error("OneDrive "+r.status); }
 /* 22/12/2026 : #defunt=…&urne=Columbarium (« Urne à planifier » d'À faire, lib/urnes-stock.js) : la fenêtre « Planifier l'urne » s'ouvre, le type déjà choisi */
+/* 29/12/2026 : #defunt=…&faire=papiers (la case de l'accueil, lib/que-faire.js) : « Envoyer des papiers » s'ouvre dès que ce défunt est lu, une seule fois */
+function faireArrivee(){ const H=new URLSearchParams(location.hash.slice(1)); if(H.get("faire")!=="papiers") return;
+  H.delete("faire"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20"));
+  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR); },100); }
 function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u=H.get("urne"), b=u&&$("gestes").querySelector('[data-a="plan"]'); if(!b) return;
   H.delete("urne"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20")); $("dTout").open=$("pSuiv").open=true; b.click();
   let n=0; const i=setInterval(()=>{ const t=[...document.querySelectorAll(".pfgAp [data-t]")]; if(!t.length&&++n<40) return; clearInterval(i); const x=t.find(y=>y.dataset.t===u); if(x) x.click(); },100); }
@@ -1664,7 +1668,7 @@ function route(){ const h=lire(); VIENT=h?SUJET||VIENT:""; SUJET=h?"":lireSujet(
     nouveau(h?h.nom:pre); if(!h){ CUR=null; liste(); montrerVue("vA"); note(); return; } }
   if(h){ const k=cle(h.nom), c=couper(h.nom);
     CUR=(h.id&&DOS.find(d=>d.id===h.id&&d.k===k))||DOS.find(d=>d.k===k)||vide(k,c.p,c.n,h.id);
-    if(VU_K!==CUR.k){ VU_K=CUR.k; $("dTout").open=false; } dossier(); montrerVue("vB"); }
+    if(VU_K!==CUR.k){ VU_K=CUR.k; $("dTout").open=false; } dossier(); montrerVue("vB"); faireArrivee(); }
   else if(SUJET){ CUR=null; suivisDemande(); montrerVue("vS"); peindre(); document.title=($("sjT").textContent||"Dossiers")+" – Pompes Funèbres BURKHARD"; }
   else{ CUR=null; document.title="Tous les dossiers – Pompes Funèbres BURKHARD"; liste(); montrerVue("vA"); }
   majRet(); note(); }
