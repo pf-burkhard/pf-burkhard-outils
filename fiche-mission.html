@@ -33,6 +33,9 @@ td{border:1pt solid #000;padding:.75pt 3pt .75pt 4pt;vertical-align:middle;overf
 .T{font-weight:700;color:#fff}td:has(>svg.barre){position:relative}svg.barre{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ck .fit{white-space:pre}
 .nt{vertical-align:middle}
+/* 29/12/2026 : les tirets des téléphones, seulement sur le papier (lib/tel-papier.js) */
+.tp,.tp i{font-style:normal}.tirets .tp::after{content:"-"}.tirets .tp i{display:none}
+@media print{.tp::after{content:"-"}.tp i{display:none}}
 .note{white-space:pre-wrap;overflow:hidden;margin-top:2pt;overflow-wrap:anywhere}
 .P{font-size:12pt;font-weight:700;text-align:center}
 .pn{white-space:nowrap}
@@ -196,7 +199,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
 <script src="lib/nom-cherche.js"></script>
-<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -275,7 +278,7 @@ function i01(d){
     R(907,BIG(20,"LIEU DE REPOS",d.repos,B)),
     R(1020,BIG(7,LB("CERCUEIL",d.cerc),d.cerc,B),BIG(6,LB("CAPITON",d.cap),SANS(d.cap),B),BIG(7,LB("EMBLÈME",d.emb),SANS(EMB(d.emb)),B)),
     ...(()=>{ const c=PRENDRE(d,["Fleurs","Photo","Bijoux","Tenture","Registre"]); return c?[R(453,CASES(20,c,"left"))]:[]; })(),
-    R(850,V(7,"PRÉSENCE FAMILLE",d.pf,{vs:30}),V(6,"SCELLÉS",d.sc),V(7,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
+    R(850,V(7,"PRÉSENCE FAMILLE",d.pf,{vs:30}),V(6,"SCELLÉS",d.sc),V(7,"TÉL POUVOIR",d.tel,{vs:34})),
     // 21/12 12 h 59 (l'agence : « toutes les choses inutiles, les supprimer ») : pas de transport = pas de grande case « Non » ; la place va à « À savoir »
     ...(REMPLI&&estNon(d.tr)?[]:[R(850,BIG(20,"TRANSPORT APRÈS MISE EN BIÈRE",trTxt(d.tr),B))]),
     R(1871+(REMPLI&&estNon(d.tr)?850:0),N(20,[papTxt(d.pap),d.note].filter(Boolean).join("\n"))),
@@ -319,7 +322,7 @@ function i02(d){   // 20/12 (l'agence) : lieu de repos, jour + heure du transfer
     R(737,T(4,"TRANSFERT CRÉMATORIUM",O,26),V(3,"TRANSFERT LE",jr,{fill:OL}),V(2,"SUR PLACE AVANT",hr,{fill:OL})),   // 21/12 16 h 14 : date et heure lisibles
     R(737,V(9,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1})),
     R(1020,BIG(9,"LIEU DE REPOS",String(d.repos??"").trim()||"Chambre funéraire de Behren",O)),
-    R(1020,BIG(7,"CRÉMATORIUM DE",d.cre,O),V(2,"TÉL FAMILLE",d.tel,{vs:22,b:false})),
+    R(1020,BIG(7,"CRÉMATORIUM DE",d.cre,O),BIG(2,"TÉL FAMILLE",d.tel,O,36)),
     R(1020,BIG(3,"CRÉMATION LE",String(d.crJ??"").trim()||jr,O,30),BIG(4,"RECUEIL FAMILLE",recH(d.recF,d.creh,d.famh)||(REMPLI?"":""),O,30),BIG(2,"MISE EN FLAMME",d.creh,O,30)),   // 21/12 13 h 19 : date, recueil, flamme
     ...(()=>{ const c=PRENDRE(d,["Urne","Fleurs","Photo","Dossier"]); return c?[R(453,CASES(9,c,"left"))]:[]; })(),
     R(1248+(PRENDRE(d,["Urne","Fleurs","Photo","Dossier"])?0:453),N(9,d.note)),
@@ -330,7 +333,7 @@ function demi(d,titre,C,CL,L,cases,nbPor=1){
   const [rj,rh]=L.rdvLab?[d.rdv,d.j]:depot(d.rdv,d.j);
   const rows=[R(737,T(4,titre,C,titre.length>18?30:44),V(4,L.rdvLab||"RDV DÉPÔT",rj,{b:false,fill:CL}),V(1,"",rh,{b:false,fill:CL})),
               R(737,V(9,LB(L.nLab||"OBSÈQUES DE",d.n),d.n,{vs:32,nom:1}))];
-  for(const [l1,k1,l2,k2,petit] of L.big) rows.push(!k2?R(1020,BIG(9,l1,d[k1],C)):petit==="moitie"?R(1020,BIG(5,l1,d[k1],C),BIG(4,l2,d[k2],C)):R(1020,BIG(7,l1,d[k1],C),petit?V(2,l2,d[k2]):BIG(2,l2,d[k2],C,36)));
+  for(const [l1,k1,l2,k2,moitie] of L.big) rows.push(!k2?R(1020,BIG(9,l1,d[k1],C)):moitie?R(1020,BIG(5,l1,d[k1],C),BIG(4,l2,d[k2],C)):R(1020,BIG(7,l1,d[k1],C),BIG(2,l2,d[k2],C,36)));
   const vide=!cases||!cases.some(x=>x&&"on" in x);                          // 16/12 : plus de ligne de cases vide
   rows.push(...(vide?[]:[R(453,CASES(9,cases,"left"))]),R(2664-396*nbPor+(vide?453:0),N(9,d.note)),...POR(5,4,CL,C,noms(d),nbPor));
   return {demi:true,tbls:[{cols:GI02,rows}]};
@@ -354,12 +357,12 @@ const nouvCD=d=>low(d.conc)==="nouvelle"||ON(d,"croix")||low(d.croix)==="oui";
 const mbi=d=>demi({...d,cimT:auCim(d)},"MISE EN BIÈRE + INHUMATION",...COUL.inh,{rdvLab:"MISE EN BIÈRE",nLab:"DÉFUNT",big:[["MISE EN BIÈRE À","meb","FAMILLE","h"],["INHUMATION DIRECTE","cimT","","inh"]]},
   REMPLI?KS(d,[ON(d,"famille"),"Famille présente"],[ON(d,"scelles"),"Scellés"],...(nouvCD(d)?[[1,"Croix de remarque"]]:[])):SUITE(K(opt(d,"famille"),"Famille présente"),K(opt(d,"scelles"),"Scellés")),2);
 // I05 : inhumation seule, sans mise en bière ni cérémonie ce jour-là (4 porteurs)
-const inh=d=>demi({...d,cimT:auCim(d)},"INHUMATION",...COUL.inh,{big:[["DÉPART DE","dep","TÉL POUVOIR","tel",1],["INHUMATION","cimT","","inh"]]},
+const inh=d=>demi({...d,cimT:auCim(d)},"INHUMATION",...COUL.inh,{big:[["DÉPART DE","dep","TÉL POUVOIR","tel"],["INHUMATION","cimT","","inh"]]},
   REMPLI?KS(d,[ON(d,"famille"),"Famille présente"],[ON(d,"fleurs"),"Fleurs"],...(nouvCD(d)?[[1,"Croix de remarque"]]:[])):SUITE(K(opt(d,"famille"),"Famille présente"),K(opt(d,"fleurs"),"Fleurs")),2);
 // 16/12 (l'agence : « des fiches de mission pertinentes ») : sur le terrain seulement ; mairie et marbrier = le bureau (suivi des urnes)
-const urne=d=>demi(d,"INHUMATION D'URNE",...COUL.urne,{big:[["CIMETIÈRE DE","cim","","h"],["EMPLACEMENT","empl","TÉL FAMILLE","tel",1]]},
+const urne=d=>demi(d,"INHUMATION D'URNE",...COUL.urne,{big:[["CIMETIÈRE DE","cim","","h"],["EMPLACEMENT","empl","TÉL FAMILLE","tel"]]},
   REMPLI?(PRENDRE(d,["Urne","Fleurs","Plaque","Famille"])||[]).map(x=>x.x==="Famille"||x.x===" Famille"?{...x,x:" Famille présente"}:x):[{x:"À prendre :   ",sz:20},...SUITE(K(opt(d,"urne"),"Urne"),K(opt(d,"fleurs"),"Fleurs"),K(opt(d,"plaque"),"Plaque")),{x:"        ",sz:20},...K(opt(d,"famille"),"Famille présente")]);
-const amb=d=>demi(d,"AVANT MISE EN BIÈRE",...COUL.amb,{nLab:"DÉFUNT",big:[["LEVÉE DU CORPS À","lev"],["VERS","tr"],["HABITS","hab","PAPIERS","pap","moitie"]]},   // 20/12 (l'agence)
+const amb=d=>demi(d,"AVANT MISE EN BIÈRE",...COUL.amb,{nLab:"DÉFUNT",big:[["LEVÉE DU CORPS À","lev"],["VERS","tr"],["HABITS","hab","PAPIERS","pap",1]]},   // 20/12 (l'agence)
   REMPLI?KS(d,[ON(d,"bijoux"),"Bijoux notés"],[ON(d,"soins"),"Soins prévus"]):SUITE(K(opt(d,"bijoux"),"Bijoux notés"),K(opt(d,"soins"),"Soins prévus"),POUVOIR(d)));
 // 16/12 13 h 14 (l'agence) : ACCOMPAGNEMENT CRÉMATION. Au crématorium (Sarrebruck), personne ne s'occupe des familles :
 // on les reçoit au parking, on les mène à la salle de recueillement (petit fond musical). L'heure qui compte = la MISE EN FLAMME ;
@@ -368,7 +371,7 @@ const sarre=d=>{ const HB=d._hb??1020, [C,CL]=COUL.sarre, sans=recNon(d.recF), r
   const c=REMPLI?KS(d,[ON(d,"photo"),"Photo"],[ON(d,"dossier"),"Dossier"],[disc,"Discours"]):SUITE(K(0,"Photo"),K(0,"Dossier"),DUO(d.discours,"Discours","Oui","Non",20,24));
   const rows=[R(737,T(9,"ACCOMPAGNEMENT CRÉMATION",C,26)),   // 21/12 13 h 19 (l'agence) : la date va avec la crémation (date, recueil, flamme)
     R(737,V(9,LB("OBSÈQUES DE",d.n),d.n,{vs:32,nom:1})),
-    R(HB,BIG(7,"CRÉMATORIUM DE","Sarrebruck",C),V(2,"TÉL POUVOIR",d.tel,{vs:22,b:false})),
+    R(HB,BIG(7,"CRÉMATORIUM DE","Sarrebruck",C),BIG(2,"TÉL POUVOIR",d.tel,C,36)),
     R(HB,BIG(3,"CRÉMATION LE",d.rdv,C,30),BIG(4,"RECUEIL FAMILLE",sans?"Non":rec||(REMPLI&&recOui(d.recF)?"Oui":""),C,30),BIG(2,"MISE EN FLAMME",d.creh,C,30))];   // 21/12 (l'agence) : plus de case « Famille (nom, lien) »
   const vide=!c.some(x=>x&&"on" in x);
   if(!vide) rows.push(R(453,CASES(9,c.length?[{x:"À prendre :   ",sz:20},...c]:c,"left")));
@@ -554,12 +557,12 @@ function hCell(c,r){
        le titre s'écrit EN COULEUR sur fond blanc (plus d'aplat). Le Word garde son modèle. */
     case "T": return `<td ${sp} class="T" style="background:#fff;color:#${c.fill}"><div class="fit" data-z="${Z(c)}" data-sz="${c.sz}">${esc(c.txt)}</div></td>`;
     case "V": return `<td ${sp}${c.fill?` style="background:#${c.fill}"`:""}><div class="lab" style="font-size:${hp(c.ls)};color:#${c.lc}">${c.lab?esc(c.lab):"&nbsp;"}</div>`+
-      `<div class="val" data-z="${Z(c)}" data-sz="${c.vs}" ${ed} style="color:#${c.col};font-weight:${c.b?700:400}">${barre(c)?"&#8203;":esc(c.val)||"&#8203;"}</div>${barre(c)?BARRE:""}</td>`;
+      `<div class="val" data-z="${Z(c)}" data-sz="${c.vs}" ${ed} style="color:#${c.col};font-weight:${c.b?700:400}">${barre(c)?"&#8203;":PFTELP.html(c.val)||"&#8203;"}</div>${barre(c)?BARRE:""}</td>`;
     case "C": return `<td ${sp} class="ck"><div class="fit" data-z="${Z(c)}" data-sz="20"${c.jc?"":``}>`+c.parts.map(p=>"x" in p?`<span style="font-size:${p.sz/20}em">${esc(p.x)}</span>`:
       `<span class="cb" data-zc="${Z(p)}" style="font-size:${p.sz/20}em${p.col?`;color:#${p.col}`:""}" title="Cliquer pour cocher">${p.on?"☒":"☐"}</span>`).join("")+`</div></td>`;
-    case "N": return `<td ${sp} class="nt"><div class="note" data-z="${Z(c)}" data-sz="28" ${ed} style="max-height:${tw(r.h-110)}">${esc(c.val)}</div></td>`;
+    case "N": return `<td ${sp} class="nt"><div class="note" data-z="${Z(c)}" data-sz="28" ${ed} style="max-height:${tw(r.h-110)}">${PFTELP.html(c.val)}</div></td>`;
     case "PL": return c.n>1&&c.vm==="suite"?"":`<td ${sp}${c.n>1?` rowspan="${c.n}"`:""} class="P" style="background:#${c.fill};color:#${c.col}">${esc(c.txt)}</td>`;
-    case "PN": { const z=Z(c); return `<td ${sp} class="pn"><span class="ed" data-z="${z}" data-sz="24" ${ed}>${esc(c.val)||"&#8203;"}</span><span class="cb" data-zc="${z}" style="color:#${c.col}" title="Cliquer pour cocher">${c.on?"☒":"☐"}</span></td>`; }
+    case "PN": { const z=Z(c); return `<td ${sp} class="pn"><span class="ed" data-z="${z}" data-sz="24" ${ed}>${PFTELP.html(c.val)||"&#8203;"}</span><span class="cb" data-zc="${z}" style="color:#${c.col}" title="Cliquer pour cocher">${c.on?"☒":"☐"}</span></td>`; }
   }
   return "";
 }
@@ -573,6 +576,7 @@ const PLI=`<div class="plie">${"- ".repeat(18)}PLIER ICI : le retour se replie d
 const hPage=p=>`<div class="page">${p.tbls.map(hTbl).join(p.plie?PLI:CUT(55))}${p.demi&&!p.plie?CUT(56):""}</div>`;
 // ajuste chaque texte à sa case (rétrécit si ça dépasse, revient à la taille du Word sinon)
 function fit(){
+  $("out").classList.add("tirets");   // la taille se règle avec les tirets du papier
   document.querySelectorAll("#out [data-sz]").forEach(el=>{
     let s=+el.dataset.sz/2, n=0; el.style.fontSize=s+"pt";
     const trop=el.classList.contains("note")?()=>el.scrollHeight>el.clientHeight+1:()=>el.scrollWidth>el.clientWidth+1;
@@ -582,6 +586,7 @@ function fit(){
     let s=parseFloat(getComputedStyle(el).fontSize), n=0;
     while(el.scrollWidth>el.clientWidth+1&&n<40){ s*=0.95; el.style.fontSize=s+"px"; n++; }
   });
+  $("out").classList.remove("tirets");
 }
 // reprend ce qui a été modifié à l'écran (textes, cases, tailles) avant de fabriquer le Word
 function lire(){
