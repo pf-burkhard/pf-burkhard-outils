@@ -1357,7 +1357,7 @@ function voirFil(d){ const el=$("dFil"), L=filDe(d);
   const vus=FILTOUT?L:L.slice(0,6);
   el.innerHTML=`<h2>Ce qui a été fait</h2><div class="card fil">`+vus.map(({f,q})=>{ const cs=f.Etape===SC_ETAPE, an=f.Etat==="Annulé", pb=f.Etat==="Pas besoin"||cs&&/rep=non/.test(f.Motif||""), par=String(f.Par||"").trim();
       const qui=quiNom(par)||(/^mail/i.test(f.Origine||"")?"mail de contact@":"");
-      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR|SERVICES|PLQ)$/.test(f.Etape||"")?`<small>${esc(f.Etape==="CHOIX"&&window.PFETAPES?O_CHOIX(f):ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
+      return `<div class="fr${an||pb?" an":""}"><span class="c" aria-hidden="true">${an?"↩":pb?"–":"✓"}</span><b>${esc(String(f.Libelle||"").trim()||ETAPE[f.Etape]||"Action notée")}${f.Motif&&!cs&&!/^(MOT|MAI|EPR|SBR|BON|SERVICES|PLQ)$/.test(f.Etape||"")?`<small>${esc(f.Etape==="CHOIX"&&window.PFETAPES?O_CHOIX(f):ecritDe(f))}</small>`:""}</b><span class="q">${esc([q?leTxt(q):"",qui].filter(Boolean).join(" · "))}</span></div>`; }).join("")
     +(L.length>vus.length?`<button type="button" class="plus" id="filPlus">Tout afficher (${L.length})</button>`:"")+`</div>`;
   el.hidden=false; const b=$("filPlus"); if(b) b.onclick=()=>{ FILTOUT=true; voirFil(d); }; return L; }
 
