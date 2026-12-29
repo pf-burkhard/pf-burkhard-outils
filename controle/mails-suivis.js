@@ -40,6 +40,33 @@ egal("Sarrebruck, même heure", dit([sacha], envoye, { sta: null, sbr: [sb("Demo
 egal("le jour est cité, sans heure : il a répondu", dit([sacha], envoye, { sta: null, sbr: [sb("Bestätigung für den 06.01.")] }), []);
 egal("crémation passée : rien", dit([x("Sacha", "DÉMO", "Sarrebruck", new Date(2026, 11, 28, 11))], envoye, { sta: null, sbr: [] }), []);
 
+/* --- 30/12 : le crématorium confirme un autre jour ou une autre heure que le dossier --- */
+const plein = (D, Jo, M) => V.lignes(D, Jo, M, now).map(l => [l.t, l.x.nom, l.q ? l.q.getDate() + "/" + (l.q.getMonth() + 1) + (l.sansH ? "" : " " + l.q.getHours() + ":" + String(l.q.getMinutes()).padStart(2, "0")) : "", l.ecrit || ""].filter(Boolean).join(" "));
+const sar = (quoi, t, voulu, D, objet) => egal("Sarrebruck, " + quoi, plein(D || [sacha], envoye, { sta: null, sbr: [].concat(t).map((c, i) => ({ id: "s" + i, objet: objet || "Rdv", corps: c })) }), voulu);
+egal("Saint-Avold, autre jour", plein([louis], envoye, { sta: [conf("MODÈLE Louis", "08/01/2027 à 10:30")], sbr: null }), ["conf MODÈLE 8/1 10:30"]);
+egal("Saint-Avold, autre heure", plein([louis], envoye, { sta: [conf("MODÈLE Louis", "06/01/2027 à 10:30")], sbr: null }), ["conf MODÈLE 6/1 10:30"]);
+sar("autre heure", "Demo Sacha 06.01 14:30 Uhr", ["conf DÉMO 6/1 14:30"]);
+for (const t of ["Demo Sacha 08.01 14 Uhr", "Demo Sacha 08.01.2027 um 14:00 Uhr", "Guten Tag,\nDemo Sacha\n08.01 14 Uhr", "Bonjour, rdv pour Demo Sacha le 08/01/2027 à 14h00", "Demo Sacha, vendredi 8 janvier 14 h", "Demo Sacha 8. Januar 2027 14 Uhr"]) sar("autre jour : " + JSON.stringify(t), t, ["conf DÉMO 8/1 14:00"]);
+sar("nom dans l'objet", "Bestätigung 08.01 14 Uhr", ["conf DÉMO 8/1 14:00"], null, "Demo Sacha");
+sar("autre jour sans heure", "Demo Sacha 08.01.", ["conf DÉMO 8/1"]);
+sar("autre jour et nom mal écrit", "Demo Sascha 08.01 14 Uhr", ["conf DÉMO 8/1 14:00 Demo Sascha"]);
+sar("jour déplacé", "Demo Sacha: neuer Termin 08.01 14 Uhr statt 06.01 11 Uhr", ["conf DÉMO 8/1 14:00"]);
+sar("jour déplacé, l'ancien d'abord", "Demo Sacha: verschoben vom 06.01 11 Uhr auf den 08.01 14 Uhr", ["conf DÉMO 8/1 14:00"]);
+sar("jour rappelé dans un déplacement en français", "Demo Sacha, rendez-vous déplacé du 06/01 à 11h au 08/01 à 14h", ["conf DÉMO 8/1 14:00"]);
+egal("6.1. 14 Uhr", h("Modele Jeanne 6.1. 14 Uhr"), 840);
+sar("autre jour, puis le bon jour : le dernier fait foi", ["Demo Sacha 08.01 14 Uhr", "Demo Sacha 06.01 11 Uhr"], []);
+sar("bon jour, puis un autre", ["Demo Sacha 06.01 11 Uhr", "Demo Sacha 08.01 14 Uhr"], ["conf DÉMO 8/1 14:00"]);
+sar("mail d'un autre défunt : toujours sans réponse", "Muster Hans 08.01 14 Uhr", ["att DÉMO"]);
+sar("il répond non : ni confirmé, ni sans réponse", "Demo Sacha 08.01 ist leider nicht möglich", []);
+sar("il propose : ni confirmé, ni sans réponse", "Demo Sacha 08.01 14 Uhr oder 09.01 10 Uhr?", []);
+sar("date de l'urne : pas un rendez-vous", "Demo Sacha, Urne ab 12.01 abholbereit", []);
+sar("date de naissance : pas un rendez-vous", "Demo Sacha geb. 08.01.1940", []);
+const leo = x("Léo", "MODÈLE", "Sarrebruck", new Date(2027, 0, 7, 9));
+sar("deux défunts dans le même mail", "Demo Sacha 08.01 14 Uhr\nModele Leo 07.01 10 Uhr", ["conf MODÈLE 7/1 10:00", "conf DÉMO 8/1 14:00"].sort((a, b) => /DÉMO/.test(a) ? -1 : 1), [sacha, leo]);
+sar("deux défunts, un seul autre jour", "Demo Sacha 08.01 14 Uhr\nModele Leo 07.01 9 Uhr", ["conf DÉMO 8/1 14:00"], [sacha, leo]);
+egal("« Garder l'ancien jour » : la ligne ne revient pas", (() => { const M = { sta: null, sbr: [sb("Demo Sacha 08.01 14 Uhr")] }, l = V.lignes([sacha], envoye, M, now)[0]; return dit([sacha], envoye.concat(jo("Sacha DÉMO", "CRE", "conf=" + l.e, 0)), M); })(), []);
+egal("dossier sans jour : celui de Sarrebruck", plein([x("Sacha", "DÉMO", "Sarrebruck", null, false)], envoye, { sta: null, sbr: [sb("Demo Sacha 08.01 14 Uhr")] }), ["conf DÉMO 8/1 14:00"]);
+
 /* --- les mails partis d'Outlook --- */
 const g = (n, type, crema, nee) => ({ k: w.PFNOM.cle(n), titre: n, d: w.PFPARTIS.gens([{ titre: n, nee: nee || "", civ: "" }])[0], type, crema: crema || "", de: now - 6 * J });
 const T = [g("Louis MODÈLE", "Crémation", "Saint-Avold"), g("Sacha DÉMO", "Crémation", "Sarrebruck"), g("Odile EXEMPLE", "Inhumation"), g("Alix EXEMPLE", "Inhumation")];
