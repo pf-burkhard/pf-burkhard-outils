@@ -9,7 +9,7 @@
 <title>Heures des porteurs – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
 <!-- 29/12/2026 (la direction : « qu'on puisse revérifier si tout est calculé, combien d'heures a fait chacun ») : page RÉSERVÉE (lib/verrou.js, comme les statistiques).
      LECTURE SEULE pour le Planning et la liste des porteurs. Aucun service extérieur, aucune IA.
-     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, choisie et relue par la personne, depuis contact@), puis le scan est rangé dans Scans/année/mois.
+     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, choisie et relue par la personne, depuis contact@), puis le scan est rangé dans Scans/Heures des porteurs/année, à part, pour s'effacer d'un bloc au bout d'un an.
      Semaine : les missions « faites » donnent qui et quoi, avec la durée habituelle du type ; on ne touche que ce qui diffère de la feuille. Facture : le PDF est lu sur l'appareil, jamais gardé.
      Ce qui est tapé reste sur l'appareil, seulement s'il est à soi (lib/code.js), et s'efface 4 mois après la semaine. Ailleurs : rien n'est gardé.
      Jamais de moyenne par personne, de classement ni de compteur d'écarts ; une heure oubliée se signale comme une heure en trop. Le calcul : lib/heures-porteurs.js. -->
@@ -83,7 +83,9 @@ const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLo
 const AUJ=new Date(), addJ=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n), s1=(n,m,p)=>n+" "+(n>1?p||m+"s":m);
 
 // ===================== État =====================
-let VUE="sem", LUN=addJ(H.lundi(AUJ),-7), OUV="", PL="attente", PLMSG="", LINES=[], PORTEURS=[], EQUIPE=[], GENS=[], MOI=null, FAC=null, AJP=false;
+/* la première semaine contrôlée : jamais une semaine d'avant l'information des porteurs (C. trav. L. 1222-4). À remettre à la bonne date le jour de la mise en service. */
+const DEPUIS=DEMO?"":"2027.01", avant=s=>!!DEPUIS&&s<DEPUIS;
+let VUE="sem", LUN=avant(H.semaine(addJ(H.lundi(AUJ),-7)))?H.lundiDe(DEPUIS):addJ(H.lundi(AUJ),-7), OUV="", PL="attente", PLMSG="", LINES=[], PORTEURS=[], EQUIPE=[], GENS=[], MOI=null, FAC=null, AJP=false;
 /* S = ce qui a été tapé : {"2026.52":{fini, p:{clé:{mod:{mission:minutes}, plus:[{t,m}], tot:total écrit, ok:total contrôlé}}}}. Aucun nom de défunt dedans. */
 const CLE="pfb_heures"; let S={};
 const garde=()=>!DEMO&&!!MOI&&PFCODE.a(MOI.k);
@@ -143,7 +145,7 @@ function carteP(x){ const o=OUV===x.k, n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).
    ${(x.e.plus||[]).map((l,i)=>`<div class="l"><span>${esc(l.t)}</span><input type="text" autocomplete="off" data-p="${i}" aria-label="Durée : ${esc(l.t)}" placeholder="2h30" value="${l.m==null?"":H.txt(l.m)}"><button type="button" class="x no-pf" data-op="${i}" aria-label="Retirer : ${esc(l.t)}">✕</button></div>`).join("")}
    <p class="info" style="margin:4px 0 0">Tapez 2h30, ou 14h-16h30 lu sur la feuille.</p><div class="aj">${["Cimetière","Lavage","Bureau","Autre"].map(t=>`<button type="button" class="no-pf" data-aj="${t}">＋ ${t}</button>`).join("")}</div>
    <div class="tt"><label for="tot">Total écrit sur sa feuille</label><input type="text" id="tot" autocomplete="off" data-t placeholder="${H.txt(x.m)}" value="${x.e.tot==null?"":H.txt(x.e.tot)}"><span></span></div></div>`:""}</div>`; }
-function dessinerSem(){ const s=H.semaine(LUN), W=semaine(s), cours=addJ(LUN,7)>AUJ, nav=`<div class="nav no-pf"><button type="button" class="no-pf" data-n="-7" aria-label="Semaine d'avant">‹</button><div><b>Semaine ${num(s)}</b><span>${bornes(LUN)}</span></div><button type="button" class="no-pf" data-n="7" aria-label="Semaine d'après"${cours?" disabled":""}>›</button></div>`;
+function dessinerSem(){ const s=H.semaine(LUN), W=semaine(s), cours=addJ(LUN,7)>AUJ, nav=`<div class="nav no-pf"><button type="button" class="no-pf" data-n="-7" aria-label="Semaine d'avant"${avant(H.semaine(addJ(LUN,-7)))?" disabled":""}>‹</button><div><b>Semaine ${num(s)}</b><span>${bornes(LUN)}</span></div><button type="button" class="no-pf" data-n="7" aria-label="Semaine d'après"${cours?" disabled":""}>›</button></div>`;
   const A=W.P.attente, manque=A.length?`<p class="info">⚠️ ${s1(A.length,"mission")} ${A.length>1?"ne sont pas comptées":"n'est pas comptée"} : ${A.every(x=>x.quoi==="nom")?"personne n'est noté":"« C'est fait » n'est pas touché"}. <button type="button" class="no-pf" data-pl>Ouvrir le Planning</button></p>`:"";
   const inc=W.P.inconnus.length?`<p class="info">⚠️ Pas trouvé chez PRESTIM, donc pas compté : ${esc(W.P.inconnus.join(", "))}.</p>`:"";
   if(W.fini){ const E=W.K.filter(x=>x.d);
@@ -190,7 +192,7 @@ async function partir(){ const E=ENV, x=E&&E.L.find(y=>y.id===E.sel), s=H.semain
   try{ const m=mailFeuille(), nom="Heures porteurs – Semaine "+s.replace(".","-")+".pdf"; if(DEMO) await new Promise(r=>setTimeout(r,500)); else { const b=await octetsDe(x), p=PFSCANS.estPdf(b)?b:await PFSCANS.enPdf([b]);
       await PFPRESTIM.envoyer({...m,pieces:[{nom,b:p}]},sc=>token(true,sc));
       /* parti : le scan quitte « À ranger ». Un rangement raté ne change rien à l'envoi, le scan reste dans la liste. */
-      if(x.s&&!ENTEST) try{ const d=new Date(x.s.recu), M=String(d.getMonth()+1).padStart(2,"0"); await PFSCANS.deplacer(x.s,"11 - APPLI BURKHARD/Scans/"+d.getFullYear()+"/"+M+" - "+d.toLocaleDateString("fr-FR",{month:"long"})+"/"+H.iso(d)+" – "+nom,await token(true,["Files.ReadWrite"])); }catch(e){ console.warn("rangement",e); } }
+      if(x.s&&!ENTEST) try{ const d=new Date(x.s.recu); await PFSCANS.deplacer(x.s,"11 - APPLI BURKHARD/Scans/Heures des porteurs/"+d.getFullYear()+"/"+H.iso(d)+" – "+nom,await token(true,["Files.ReadWrite"])); }catch(e){ console.warn("rangement",e); } }
     S[s].envoye=H.iso(new Date()); ENV=null; note(); }
   catch(e){ console.warn("envoi",e); E.occ=0; E.msg=String(e&&e.message||e).replace(/^Microsoft \d+.*/,"Microsoft n'a pas répondu : regardez « Éléments envoyés » dans contact@ avant de recommencer."); dessiner(); } }
 /* pendant la frappe : les totaux changent, la case garde le curseur */
@@ -211,10 +213,11 @@ async function ouvrirFacture(file){ FAC={etat:"lit"}; dessiner(); let T=null;
 function dessinerFac(){ const dep=`<label class="dep no-pf" id="dep">${FAC&&FAC.etat!=="lit"?"Choisir une autre facture":"Choisir la facture PRESTIM"}<small>Le PDF est lu ici, puis oublié.</small><input type="file" id="pdf" accept="application/pdf,.pdf"></label>`, ex=DEMO?`<button type="button" class="lien no-pf" data-ex style="margin:10px 4px">Essayer avec une facture inventée</button>`:"";
   if(!FAC) return dep+ex; if(FAC.etat==="lit") return `<p class="info">Lecture de la facture…</p>`; if(FAC.etat==="faux") return `<p class="info al">${esc(FAC.m)}</p>`+dep+ex;
   const F=FAC.F, C={}; new Set(F.gens.flatMap(g=>Object.keys(g.sem))).forEach(s=>{ const W=semaine(s); if(W.fini) C[s]=Object.fromEntries(W.K.map(x=>[x.k,x.m])); });
-  const R=H.comparer(F,C,GENS), n=Object.keys(C).length, add=F.ecrit!=null&&F.ecrit!==F.total; FAC.R=R;
-  const tete=!n?"":R.ecarts.length?`<div class="un">${s1(R.ecarts.length,"écart")} à vérifier</div>`:`<div class="un"><span>✅ ${R.absentes.length?"Juste pour "+(n>1?"les semaines ":"la semaine ")+Object.keys(C).sort().map(num).join(", "):"La facture est juste · "+H.txt(F.total)}</span></div>`;
+  const R=H.comparer(F,C,GENS), vieux=R.absentes.filter(avant); R.absentes=R.absentes.filter(s=>!avant(s)); const n=Object.keys(C).length, add=F.ecrit!=null&&F.ecrit!==F.total; FAC.R=R;
+  const tete=!n?"":R.ecarts.length?`<div class="un">${s1(R.ecarts.length,"écart")} à vérifier</div>`:`<div class="un"><span>✅ ${R.absentes.length||vieux.length?"Juste pour "+(n>1?"les semaines ":"la semaine ")+Object.keys(C).sort().map(num).join(", "):"La facture est juste · "+H.txt(F.total)}</span></div>`;
   return (tete?`<div class="carte">${tete}${R.ecarts.map(x=>`<div class="e" style="border-top:1px solid #f0f0f2"><b>${esc(x.n)}</b><em class="${x.cheval?"or":""}">${x.b>x.a?"+":"−"}${H.txt(Math.abs(x.b-x.a))}</em><small>Semaine ${num(x.s)} : ${x.a?H.txt(x.a)+" contrôlées":"rien au contrôle"}, ${x.b?H.txt(x.b)+" facturées":"rien sur la facture"}.${x.cheval?" Semaine sur deux mois : le reste est peut-être sur l'autre facture.":""}</small></div>`).join("")}</div>`:"")
     +(add?`<p class="info al">La facture annonce ${H.txt(F.ecrit)}, ses lignes font ${H.txt(F.total)}.</p>`:"")
+    +(vieux.length?`<p class="info">Semaine${vieux.length>1?"s":""} ${vieux.map(num).join(", ")} : avant le début du contrôle, pas comparée${vieux.length>1?"s":""}.</p>`:"")
     +(R.absentes.length?`<p class="info">Pas encore contrôlée${R.absentes.length>1?"s":""} :</p><div class="aj" style="border:0;padding-top:0">${R.absentes.map(s=>`<button type="button" class="no-pf" data-sm="${s}">Semaine ${num(s)}</button>`).join("")}</div>`:"")
     +(R.ecarts.length?`<button type="button" class="go no-pf" data-ml>Préparer le mail à PRESTIM</button>`:"")+`<div style="height:18px"></div>`+dep; }
 
