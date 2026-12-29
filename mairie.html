@@ -18,7 +18,7 @@
 <script src="lib/dossiers-appli.js"></script>
 <script src="lib/cimetieres.js"></script><script src="lib/gestes.js"></script>
 <script src="lib/scelles.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) -->
-<script src="lib/feries.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/mairie-ouverte.js"></script><!-- 29/12/2026 : le dernier moment pour demander à la mairie -->
+<script src="lib/feries.js"></script><script src="lib/obseques-controle.js"></script><script src="lib/avant-meb.js"></script><script src="lib/mairie-ouverte.js"></script><!-- 29/12/2026 : le dernier moment pour demander à la mairie -->
 <script src="lib/dossier-defunt.js"></script><script src="lib/scans-source.js"></script><script src="lib/scan-lecture.js"></script><!-- 22/12 : le scan est lu dans l'appareil (nom, papiers) -->
 <style>
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #mFiche{background:#f5f5f7;border-radius:14px;padding:12px 14px;margin-top:10px}
 #mFiche b{font-size:18px}#mFiche .ad{display:block;color:#0071e3;font-weight:600;overflow-wrap:anywhere}
 #mFiche small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
-#mOuv{border-left:4px solid #ff9500;background:#fff8ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#1d1d1f}#mOuv b{display:block;font-size:18px}#mOuv span{display:block;font-size:15.5px;margin-top:2px}#mOuv small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
+#mOuv{border-left:4px solid #ff9500;background:#fff8ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#1d1d1f}#mOuv div+div{margin-top:12px}#mOuv b{display:block;font-size:18px}#mOuv span{display:block;font-size:15.5px;margin-top:2px}#mOuv small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
 #mFiche .bas{display:block;background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14.5px}
 .dem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dem button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:16px;padding:14px;min-height:74px;color:#1d1d1f}
@@ -488,10 +488,12 @@ function manques(){ const m=[];
   else{ for(const c of R.champs) if(DUR[c.k]&&c.oblig&&!String(V[c.k]||"").trim()) m.push(c.oblig);
     /* 15/12 (l'agence) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
-/* 29/12/2026 : la mairie choisie n'ouvre plus avant la mise en bière, la crémation ou l'inhumation ? On le dit avant l'envoi (lib/mairie-ouverte.js). Rien de sûr = rien d'affiché. */
-function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let x=null;
-  if(M&&f&&L&&L.length&&window.PFOUVRE) x=PFOUVRE.phrase(PFOUVRE.dossier(f,L,()=>({c:M.commune,h:M.h}),new Date(),M.commune));
-  const h=x?'<b>'+(x.ferme?"📞 ":"⏰ ")+esc(x.titre)+'</b><span>'+esc(x.suite)+'</span><small>D\'après ses horaires habituels.</small>':""; b.hidden=!x; if(b.innerHTML!==h) b.innerHTML=h; }
+/* 29/12/2026 : la bonne mairie, et son dernier moment avant la mise en bière, la crémation ou l'inhumation, dits avant l'envoi (lib/mairie-ouverte.js). Rien ne bloque. */
+function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let V2=[];
+  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; V2=[V2.find(a),V2.find(x=>!a(x))].filter(Boolean); }   /* la bonne mairie, puis son heure */
+  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"?"❓":x.k==="autre"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
+    return '<div><b>'+ic+" "+esc(p.titre)+'</b><span>'+esc(p.suite)+(p.ferme&&M.tel?" "+esc(M.tel):"")+'</span>'+(x.k==="lieu"?'<span><a href="info-dossier/'+q+'#defunt='+encodeURIComponent([cap(D.prenom),D.nom.toUpperCase()].join(" "))+'&etape=repos">Noter le lieu ›</a></span>':"")+(p.note?'<small>'+esc(p.note)+'</small>':"")+'</div>'; }).join("");
+  b.hidden=!h; if(b.innerHTML!==h) b.innerHTML=h; }
 function maj(){ porteMairie(); // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
   // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
@@ -786,9 +788,9 @@ function lireFaits(f){ const m=/(?:^|\n| · )Avant mise en bière : *([^\n]*)/.e
 const cleCiv=(nom,prenom)=>cle(nom+" "+prenom).split(" ").sort().join(" ");
 function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s){ D.sexe=s; setTimeout(()=>document.dispatchEvent(new Event("pfnav-maj")),0); } }   /* la barre du bas ne le redemande plus */
 async function lireCivilites(){
-  if(DEMO){ { const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(); }, f={MEBDate:j(2),MEBHeure:"10:00",CremaLe:j(3),CremaA:"14:30"};
+  if(DEMO){ { const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(); }, f={Repos:"Chambre funéraire d'Exempleville",MEBDate:j(2),MEBHeure:"10:00",CremaLe:j(3),CremaA:"14:30"};
     FAITS={[cleCiv("EXEMPLE","Jeanne")]:{avm:"Oui",pf:"Oui",f},[cleCiv("MODÈLE","Paul")]:{avm:"",pf:"Non",f}}; } CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
-  const t=await token(["Sites.Read.All"],false), C={}, Z={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite,PresenceFamille,Notes,Repos,Cimetiere,MEBDate,MEBHeure,CremaLe,CremaA,InhumLe,InhumA)&$top=999";
+  const t=await token(["Sites.Read.All"],false), C={}, Z={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite,PresenceFamille,Notes,Repos,Cimetiere,MEBDate,MEBHeure,Crema,CremaLe,CremaA,InhumLe,InhumA)&$top=999";
   while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}, s=f.Civilite==="Madame"?"F":f.Civilite==="Monsieur"?"M":""; if(!f.Title||(/SUPPRIMER/i.test(f.Title)&&!TQ)) return;
       const n=PFDOS.split(f.Title.replace(/^SUPPRIMER TEST\s+/i,"")), k=cleCiv(n.n,n.p), x=lireFaits(f), y=Z[k]; Z[k]=y?{avm:x.avm===y.avm?x.avm:"",pf:x.pf===y.pf?x.pf:"",f:null}:x;
       if(s) C[k]=k in C&&C[k]!==s?"":s; });
