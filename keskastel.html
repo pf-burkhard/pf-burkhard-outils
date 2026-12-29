@@ -540,16 +540,18 @@ function bandeau(txt){if(window.PFNAV){PFNAV.garde(txt?txt.replace(/^⏳ Repris 
 d.innerHTML='<span></span><button type="button" style="min-height:36px;padding:4px 12px;border:0;border-radius:10px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer">Repartir de zéro</button>';d.firstChild.textContent=txt||"📝 Brouillon repris (saisie non envoyée)";
 d.querySelector("button").onclick=function(){try{localStorage.removeItem(DK)}catch(e){}var w=0;try{if(window.PFSAISIE){PFSAISIE.envoye();w=900}}catch(e){}setTimeout(function(){location.reload()},w)};document.body.appendChild(d)}
 var local=!!(b&&b.o&&Date.now()-b.t<7*864e5&&(!q||kk(b.o.defunt)===q||kk(b.q)===q));
-if(local){setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
+/* 29/12/2026 : la prestation touchée (des boutons, pas des cases) n'entrait pas dans le brouillon, et ce vieux brouillon repassait par-dessus la saisie enregistrée : le choix se perdait */
+var TL=0;if(local){TL=setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
 /* 16/12/2026 (l'agence) : aussi enregistré dans le OneDrive de l'agence (lib/saisie-partagee.js) : retrouvé sur l'autre agence et sur la page du défunt */
 var TI="Marbrerie de Keskastel",QR=new URLSearchParams(location.search).get("defunt")||HD||"";
 function petit(o){var c={};for(var k in o){var x=o[k];if(typeof x==="string"&&x.length>20000)continue;if(x&&typeof x==="object"&&JSON.stringify(x).length>20000)continue;c[k]=x}return c}
 if(window.PFSAISIE){PFSAISIE.suivre({page:P,titre:TI,lien:P+".html",prendre:function(){var o=window.pfbCollect();var n=String(o.defunt||"").replace(/\s+n[ée]e\s.*$/i,"").trim();return{nom:(o.prenom&&o.nom)?n:"",d:petit(o)}}});
-if(QR)PFSAISIE.lire(P,QR).then(function(sh){if(!sh||!sh.d||(local&&(+b.t||0)>=(+sh.t||0)))return;setTimeout(function(){try{window.pfbFill(sh.d);bandeau("⏳ Repris : commencé"+(sh.par?" par "+sh.par:"")+(sh.poste?" à "+sh.poste:"")+" "+PFSAISIE.quand(sh.t))}catch(e){console.warn("reprise",e)}},local?0:900)})}
+if(QR)PFSAISIE.lire(P,QR).then(function(sh){if(!sh||!sh.d||(local&&(+b.t||0)>=(+sh.t||0)))return;clearTimeout(TL);setTimeout(function(){try{window.pfbFill(sh.d);bandeau("⏳ Repris : commencé"+(sh.par?" par "+sh.par:"")+(sh.poste?" à "+sh.poste:"")+" "+PFSAISIE.quand(sh.t))}catch(e){console.warn("reprise",e)}},local?0:900)})}
 function sv(){if(sent)return;clearTimeout(tm);tm=setTimeout(function(){try{var o=window.pfbCollect();var s=JSON.stringify({t:Date.now(),q:q,o:o});
 if(s.length>1500000){for(var k in o){if(typeof o[k]==="string"&&o[k].length>20000)delete o[k];else if(o[k]&&typeof o[k]==="object"&&JSON.stringify(o[k]).length>20000)delete o[k]}s=JSON.stringify({t:Date.now(),q:q,o:o})}
 localStorage.setItem(DK,s)}catch(e){}},400)}
 var f=document.getElementById("f");f.addEventListener("input",function(){sent=false;sv()});f.addEventListener("change",sv);
+f.addEventListener("click",function(e){if(e.isTrusted&&e.target.closest("[data-pk],[data-grp],[data-pr]")){sent=false;sv()}});
 window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{window.PFSAISIE&&PFSAISIE.envoye()}catch(e){}try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
 }catch(e){console.warn("brouillon",e)}})();
 </script>

@@ -356,7 +356,19 @@ function partir(u){ const a=document.createElement("a"); a.href=u; a.className="
    à l'impression, ce qui est tapé sur la fiche (jour, heure, lieu, cercueil) remonte dans l'Info de dossier envoyée. Rien n'est effacé : seules les cases remplies sur la fiche écrivent. */
 const jj=v=>{ const d=dateLue(v); return d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():""; };
 const hh=v=>{ const x=heureLue(v); return x?x[0]+"h"+(x[1]?pad(x[1]):""):""; };
-function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k]=v; };
+/* 29/12/2026 (l'agence : « quand tu fais la fiche de mission, il reste plein de choses à remplir ») : le reste de la fiche remonte aussi (emblème, présence de la famille,
+   transfert et papiers après la mise en bière, boîte à dons, croix, concession), et les fiches « avant mise en bière ». Un « Oui » sans précision (transfert vers où ?) n'écrit rien.
+   Jamais « À prendre » (les fleurs y sont cochées d'avance) ni « Par » (qui ouvre le caveau n'est pas toujours le marbrier). */
+function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k]=v; }, non=v=>/^\s*non\b/i.test(String(v??"")), on=v=>/^oui$/i.test(String(v??"").trim())?"Oui":non(v)?"Non":"",
+   suite=v=>non(v)?"Non":String(v??"").trim().replace(/^oui\b\s*[,:·→-]?\s*/i,""), type=v=>{ o._type=v; }, conc=v=>/^exist/i.test(v||"")?"Existante":/^nouv/i.test(v||"")?"Nouvelle":"";
+  const pf=v=>{ v=String(v??"").trim(); if(!v) return; if(non(v)) return s("PresenceFamille","Non"); s("PresenceFamille","Oui"); s("FamilleArrive",hh(v.replace(/^oui\b\s*[,:·-]?\s*(à\s*)?/i,""))); };
+  if(m==="meb"||m==="i01"){ s("Embleme",d.emb); pf(d.pf); s("TransportApresMEB",suite(d.tr)); s("Papiers",suite(d.pap)); }
+  if(m==="i01"){ if(d.egl||d.j2) o._cer="Oui"; s("BoiteDons",on(d.dons)); if(/cr[ée]m/i.test(d.obs||"")) type("Crémation"); if(/inhum/i.test(d.obs||"")){ type("Inhumation"); s("Cimetiere",d.cim); s("CroixRemarque",on(d.croix)); } }
+  if(m==="mbt"||m==="mbi"){ s("MEBDate",jj(d.rdv)); s("MEBHeure",hh(d.j)); if(hh(d.h)) pf(hh(d.h)===hh(d.j)?"Oui":d.h); }   /* « h » est d'avance l'heure de la mise en bière : elle ne dit pas quand la famille arrive */
+  if(m==="mbt"){ type("Crémation"); s("CremaA",hh(d.creh)); s("Crema",/sarre|saar/i.test(d.cre||"")?"Sarrebruck":/avold/i.test(d.cre||"")?"Saint-Avold":""); }
+  if(m==="mbi"){ type("Inhumation"); s("InhumA",hh(d.inh)); s("Cimetiere",d.cim); s("Concession",conc(d.conc)); }
+  if(m==="inh"){ type("Inhumation"); s("Concession",conc(d.conc)); }
+  if(m==="i02"||m==="sarre") type("Crémation");
   if(m==="meb"||m==="i01"){ s("MEBDate",jj(d.j)); if(m==="meb") s("MEBHeure",hh(d.rdv)); s("Cercueil",d.cerc); s("Capiton",d.cap); }
   if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl);
     if(/cr[ée]m/i.test(d.obs||"")){ s("CremaLe",jj(d.crD)); s("CremaA",hh(d.crH)); s("Crema",/sarre|saar/i.test(d.crema||"")?"Sarrebruck":/avold/i.test(d.crema||"")?"Saint-Avold":""); } }
@@ -370,9 +382,12 @@ async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos; 
   const vr=DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null); if(vr&&neuf(vr.FamilleTel)){ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); vr.FamilleTel=v; }
   if(!o||!o.id||!neuf(o.FamilleTel)) return; if(!DEMO) await gsend("PATCH",G+"Dossiers/items/"+o.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); o.FamilleTel=v; }
 async function versDossier(m,d){ try{ await telDossier(d); }catch(x){ console.warn("téléphone de la famille",x); }
-  const f=DEF&&DEF.info; if(!f||f._brouillon||!f.id) return 0;
-  const o=versInfo(m,d); { const v=String(d.tel??"").trim(), a=String(f.FamilleTel||"").trim(); if(PFTELFAM.complet(v)&&v!==a&&(!a||v!==String(d._tel||"").trim())) o.FamilleTel=v; }
-  const ch=Object.fromEntries(Object.entries(o).filter(([k,v])=>String(f[k]??"").trim()!==v)); if(!Object.keys(ch).length) return 0;
+  /* une saisie est commencée : la fiche envoyée reçoit quand même (à l'envoi, l'Info de dossier garde ce qui a changé ailleurs). Pas d'Info du tout : rien n'est créé, elle reste à faire. */
+  const i=DEF&&DEF.info, f=i&&(i._brouillon?i._vraie:i.id?i:null); if(!f) return 0;
+  const o=versInfo(m,d), vide=k=>!String(f[k]??"").trim(); if(o._cer&&vide("Ceremonie")) o.Ceremonie=o._cer; if(o._type&&vide("Obseques")) o.Obseques=o._type; delete o._cer; delete o._type;   // jamais un « Non » ou un choix de la famille retourné par une fiche
+  if(o.Embleme&&!vide("Embleme")&&norm(o.Embleme).includes(norm(f.Embleme))) delete o.Embleme;   // le même, écrit avec sa référence
+  if(o.Papiers&&!vide("Papiers")&&norm(o.Papiers)===norm(f.Papiers)) delete o.Papiers; { const v=String(d.tel??"").trim(), a=String(f.FamilleTel||"").trim(); if(PFTELFAM.complet(v)&&v!==a&&(!a||v!==String(d._tel||"").trim())) o.FamilleTel=v; }
+  const ch=Object.fromEntries(Object.entries(o).filter(([k,v])=>String(f[k]??"").trim()!==v&&!(/^(MEBHeure|FamilleArrive|CeremonieA|CremaA|InhumA)$/.test(k)&&String(heureLue(f[k]))===String(heureLue(v))))); if(!Object.keys(ch).length) return 0;
   if(!DEMO){ const t=await token(SC_WRITE,true); await gsend("PATCH",G+"InfoDossier/items/"+f.id+"/fields",t,ch); }
   Object.assign(f,ch); return Object.keys(ch).length; }
 let ENCOURS=false;
@@ -395,7 +410,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.va==="apres"){ const s=ensuite(r.sorties); return partir(s?s.url:lienDos()); }
   const P="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
   /* 20/12 (règle de navigation, point 4) : « ✅ C'est fait » 2 secondes, puis le profil du défunt */
-  if(window.PFNAV) PFNAV.fait(P,"Retour à la page "+PFNAV.de(DEF.nom)); else location.href=P; });
+  if(window.PFNAV) PFNAV.fait(P,"Retour à la page "+PFNAV.de(DEF.nom)); else location.href=PFDOSNUM.adresse(P); });
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
