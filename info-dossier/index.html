@@ -420,19 +420,20 @@ async function lirePlan(t){ PLAN=await gall(G+"Planning/items?$expand=fields($se
 function planDoux(){ if(PLP||!window.PFATTENTION||Date.now()-PLT<12e4||!HTYPES.some(h=>h[3]()&&d[h[1]])) return; PLT=Date.now(); if(Q.has("demo")){ PLAN=planEx(); return majAT(); } PLP=token(SC_READ,false).then(lirePlan).then(majAT).catch(x=>console.warn("planning : alerte",x)).finally(()=>{ PLP=null; }); }
 /* exemples : deux missions inventées, demain et après-demain */
 const planEx=()=>{ const q=(n,h)=>{ const x=new Date(); x.setDate(x.getDate()+n); x.setHours(h,0,0,0); return x.toISOString(); }; return [["Mise en bière",1,9,"Behren"],["Cérémonie",2,14,"église Saint-Rémi, Forbach"]].map(([t,n,h,l],i)=>({id:"ex"+i,fields:{Title:"Louis MODÈLE",TypeInter:t,Quand:q(n,h),Lieu:l,Statut:"Prévu",PorteursNoms:"Alex, Sam"}})); };
+const dite=([t,kD,kH,actif])=>{ const p=actif()&&pDate(d[kD]), h=p&&(t==="Inhumation"?inHeure():pHeure(d[kH])); return p&&h?new Date(iso(p,h)):null; };   // le jour et l'heure de cette étape, tels qu'ils sont sur la fiche
 function atDe(ty){ const X=window.PFATTENTION, cl=PFHEURE.cle(d.nom), moi="0", M={}; if(!X||!PLAN) return null;
-  const L0=X.lignes(PLAN.filter(v=>!!TEST===/SUPPRIMER/i.test(v.fields.Title||"")),{cle:n=>{ const c=PFHEURE.cle(n); return c&&c===cl?moi:c; }}), du=t=>L0.filter(y=>y._d===moi&&y.type===t);
+  const L0=X.lignes(PLAN.filter(v=>!!TEST===/SUPPRIMER/i.test(v.fields.Title||"")),{cle:n=>{ const c=PFHEURE.cle(n); return c&&c===cl?moi:c; },moi,autour:HTYPES.map(h=>dite(h))}), du=t=>L0.filter(y=>y._d===moi&&y.type===t);
   const L=L0.filter(y=>!(y._d===moi&&y.statut!=="Fait"&&HTYPES.some(h=>h[0]===y.type))), ou={"Mise en bière":()=>String(d.mebL||"").trim()||rLieuRepos(),"Cérémonie":()=>d.cerL,"Crémation":()=>d.crema,"Inhumation":()=>d.cim};
   /* ce défunt-là : les jours et les heures de la fiche, les porteurs déjà choisis au Planning */
-  HTYPES.forEach(([t,kD,kH,actif])=>{ const p=actif()&&pDate(d[kD]), h=t==="Inhumation"?inHeure():pHeure(d[kH]), D=du(t), y=D.find(y=>y.statut!=="Fait"); if(!p||!h||!y&&D.length) return;
-    L.push(M[t]={id:y?y.id:"n-"+t,aff:d.nom,nom:moi,_d:moi,type:t,quand:new Date(iso(p,h)),lieu:ou[t](),qui:y?y.qui:[],statut:"Prévu",sans:t==="Crémation"&&d.rec==="Non"}); });
+  HTYPES.forEach(h=>{ const t=h[0], q=dite(h), D=du(t), y=D.find(y=>y.statut!=="Fait"); if(!q||!y&&D.length) return;
+    L.push(M[t]={id:y?y.id:"n-"+t,aff:d.nom,nom:moi,_d:moi,type:t,quand:q,lieu:ou[t](),qui:y?y.qui:[],statut:"Prévu",sans:t==="Crémation"&&d.rec==="Non"}); });
   const x=M[ty], h=HTYPES.find(h=>h[0]===ty), y0=du(ty)[0]; if(!x||x.quand<new Date()||y0&&+y0.quand===+x.quand) return null;   // la même heure qu'au Planning : c'est lui qui en parle, avec « C'est voulu »
   return {e:X.essai(x,{},L,{now:new Date(),sansNom:true,sauf:{delai:1,repos:1,double:1,...(ordreDe(h[1])?{ordre:1}:{})}}),E:X.enMemeTemps(x,L),M}; }
 function atH(ty){ const r=atDe(ty), X=window.PFATTENTION, t=v=>esc(X.insec(v)); delete ATC[ty]; if(!r) return "";
   if(r.e){ ATC[ty]=r.e.choix.map(c=>({c,h:c.quand&&HTYPES.find(h=>r.M[h[0]]&&r.M[h[0]].id===c.id)})).filter(x=>x.h).slice(0,1); return `<div class="hint reg" role="status"><b>⚠️ ${t(r.e.titre)}</b>${t(r.e.dit)}${ATC[ty].map(x=>`<br><button type="button" class="b atq" data-atq="${esc(ty)}">${t(x.c.t)}</button>`).join("")}</div>`; }
   return r.E.length?`<div class="hint">En même temps : ${t(r.E.slice(0,2).map(y=>y.type.toLowerCase()+" à "+X.heure(y.quand)).join(", ")+(r.E.length>2?" et "+(r.E.length-2)+" autre"+(r.E.length>3?"s":""):""))}</div>`:""; }
 const atZ=ty=>`<div data-at="${ty}">${atH(ty)}</div>`, majAT=()=>{ planDoux(); document.querySelectorAll("[data-at]").forEach(e=>{ const h=atH(e.dataset.at); if(e._h!==h){ e.innerHTML=h; e._h=h; } }); };
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-atq]"), x=b&&(ATC[b.dataset.atq]||[])[0]; if(!x) return; const [,kD,kH]=x.h, q=x.c.quand; setK(kD,PFHEURE.jj(q),false); setK(kH,PFHEURE.hh(q),false); render(); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-atq]"), x=b&&(ATC[b.dataset.atq]||[])[0]; if(!x) return; if(PFATTENTION.geler) PFATTENTION.geler(); const [,kD,kH]=x.h, q=x.c.quand; setK(kD,PFHEURE.jj(q),false); setK(kH,PFHEURE.hh(q),false); render(); });
 /* le dernier jour, là où on choisit la date ; le délai part parfois d'un autre jour (procureur, étranger) */
 const DEP_L={procureur:"Accord du procureur, le",etranger:"Arrivée en France, le"};
 function limHTML(){ const c=cadreR(); if(!c) return ""; const ouv=d._dep||!!d.depK;
