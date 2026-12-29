@@ -7,7 +7,7 @@ const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 require("./mails-partis.js");   /* 23/12/2026 : à qui est un mail parti d'Outlook (noms inventés) */
 const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.io/pf-burkhard-outils/";
-const PAGES = ["", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html", "cercueils.html", "mails.html"];
+const PAGES = ["", "dossier.html", "info-dossier/", "planning/", "suivi/", "afaire/", "necro/", "missions/", "scans.html", "commander.html", "porteurs.html", "annuaire/", "encaissements/", "stats/", "stock.html", "cercueils.html", "mails.html", "copier/#Texte%20inventé"];
 const BROUILLONS = {
   "burkhard-info-dossier-v1": { nom: "Jeanne CONTROLE", deces: "2026-12-18" },
   "burkhard-necro-v4": { prenom: "Paul", nom: "Controle", dod: "2026-12-18" },
