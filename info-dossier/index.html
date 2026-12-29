@@ -53,6 +53,9 @@ textarea.t{min-height:60px;resize:vertical}
 .hint.reg{font-size:15px;font-weight:600;color:#8f4a00;background:#fff1dc;border-radius:12px;padding:9px 13px;margin-top:8px}
 .lim{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:10px;font-size:15px;color:var(--mute)}.lim b{color:var(--ink,#1d2b4a)}.lim .lk{min-height:44px}   /* 24/12 : le dernier jour possible (lib/regles.js) */
 .ava{margin:0 0 14px}.ava textarea{width:100%;box-sizing:border-box;min-height:110px;font-size:15px}   /* 21/12 : 📋 Coller depuis AVA */
+.avaG{margin:2px 0 14px}.avaG .go{width:100%;min-height:56px;font-size:18px}.avaG small,.avaR small{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.avaR{background:#f0f7ff;border:1px solid #cfe3fb;border-radius:16px;padding:8px 16px 12px;margin:0 0 14px}.avaR p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.avaD{padding:8px 0;border-top:1px solid #cfe3fb}.avaD>span{display:block;font-size:14px;font-weight:600;color:#6e6e73;margin-bottom:6px}.avaD .b{min-height:44px;text-align:left}   /* 29/12 : ce qui est repris, ce qui diffère */
 .acq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}.acq .b{min-height:44px;padding:8px 14px}.acq .hint{margin:0}   /* 21/12 : ⏳ Pas encore connue */
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .go{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 16px inherit;font-family:inherit;cursor:pointer}
@@ -309,17 +312,48 @@ const STEPS=[
 ];
 /* 21/12/2026 (l'agence : « on a besoin de ça, on prend ça, le reste pas besoin ») : 📋 Coller depuis AVA (lib/ava-coller.js).
    On colle le « Commentaire automatique » de la fiche AVA : seulement les cases VIDES se remplissent, avec l'essentiel. */
-let AVA_OUV=false;
-const avaHTML=()=>!window.PFAVA?"":AVA_OUV?`<div class="ava"><label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
-  :`<button type="button" class="add" data-ava="1">📋 Coller depuis AVA</button>`;
+/* 29/12/2026 (l'agence : « il reste plein de choses à remplir à droite, à gauche ») : fiche encore vide = « Coller depuis AVA » en premier, en un toucher ;
+   les cases à la main restent juste dessous. Ce qui est repris se dit et s'annule ; ce qui diffère du dossier se choisit, le dossier est gardé sans réponse. */
+let AVA_OUV=false, AVA_B=null, AVA_MSG="", AVA_LIT=false;
+const AVA_L={civ:"Civilité",nee:"Nom de naissance",naiss:"Naissance",deces:"Décès",repos:"Où repose le défunt",mebD:"Mise en bière, jour",mebH:"Mise en bière, heure",cer:"Cérémonie",cerL:"Cérémonie, lieu",cerD:"Cérémonie, jour",cerH:"Cérémonie, heure",
+  type:"Crémation ou inhumation",crema:"Crématorium",crD:"Crémation, jour",crH:"Crémation, heure",cim:"Cimetière",inD:"Inhumation, jour",inH:"Inhumation, heure"};
 const cleNom=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+const avaVierge=()=>!PAGE&&!d.dosId&&!String(d.nom||"").trim()&&!d.deces&&!d._sent;
+/* une case n'a de sens qu'avec son oui : pas de lieu de cérémonie s'il n'y en a pas, pas de cimetière pour une crémation */
+const avaVaut=k=>/^cer[LDH]$/.test(k)?d.cer==="Oui":/^cr(ema|D|H)$/.test(k)?d.type==="Crémation":/^(cim|inD|inH)$/.test(k)?d.type==="Inhumation":true;
+const avaDit=(k,v,txt)=>k==="repos"?((v==="Autre"||v==="Hôpital")&&txt||v):/^(mebD|cerD|crD|inD)$/.test(k)?fdc(v):v;
+function avaEgal(k,R){ const a=R[k], b=d[k]; if(k==="repos") return norm(avaDit(k,a,R.reposTxt))===norm(reposTxt());
+  if(/^(naiss|deces|mebD|cerD|crD|inD)$/.test(k)){ const x=pDate(a,true), y=pDate(b,true); return !!x&&!!y&&x.txt===y.txt; }
+  if(/^(mebH|cerH|crH|inH)$/.test(k)){ const x=pHeure(a), y=pHeure(b); return !!x&&!!y&&x.min===y.min; }
+  if(k==="cim"&&window.PFCIM&&PFCIM.commune) return norm(PFCIM.commune(a))===norm(PFCIM.commune(b)); return norm(a)===norm(b); }
+function avaPose(k,B){ B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt}; d[k]=B.R[k]; if(k==="repos") d.reposTxt=B.R.reposTxt||""; if(k==="inD"||k==="inH") d._inAutre=undefined; }
+/* remplit les cases vides, relève les différences */
+function avaPasse(B){ Object.keys(AVA_L).forEach(k=>{ if(!B.R[k]||!avaVaut(k)||B.pris.includes(k)||B.diff.includes(k)) return;
+    if(!String(d[k]||"").trim()){ if(k==="inH"&&d.inD&&d.inD===d.cerD&&B.R.inD&&!B.pris.includes("inD")) return; avaPose(k,B); B.pris.push(k); } else if(!avaEgal(k,B.R)) B.diff.push(k); });
+  if(d.type==="Crémation"&&d.crema==="Saint-Avold"&&B.pris.includes("crD")) veille(); }
+function avaFini(){ d._modif=1; d._t=Date.now(); save(); render(); refreshChips(); try{ window.PFBARRE&&PFBARRE.maj&&PFBARRE.maj(); }catch(x){} }
+const avaIci=()=>AVA_B&&AVA_B.nom===cleNom(d.nom)?AVA_B:null;
+function avaBilan(){ const B=avaIci(); if(!B) return ""; const P=problems().map(p=>p.m.replace(/ : (oui ou non|de où et vers où)$/,"").replace(/ \(ou ⏳.*$/,""));
+  return `<div class="avaR" role="status"><p><b>${B.pris.length?"✓ Repris d'AVA : "+B.pris.length+" case"+(B.pris.length>1?"s":""):B.diff.length?"AVA et le dossier diffèrent":"✓ Rien de nouveau dans AVA"}</b><button type="button" class="lk" data-avan="1">${B.pris.length||Object.values(B.ch).some(Boolean)?"Annuler":"Fermer"}</button></p>`
+   +B.diff.map(k=>`<div class="avaD"><span>${AVA_L[k]}</span><div class="seg">${[[0,"Dossier",avaDit(k,B.av[k]?B.av[k].v:d[k],B.av[k]?B.av[k].t:d.reposTxt)],[1,"AVA",avaDit(k,B.R[k],B.R.reposTxt)]].map(([v,l,t])=>`<button type="button" class="b${!!B.ch[k]===!!v?" on":""}" aria-pressed="${!!B.ch[k]===!!v}" data-avad="${k}" data-v="${v}">${l} : ${esc(t)}</button>`).join("")}</div></div>`).join("")
+   +(PAGE||!P.length?"":`<small>Reste à remplir : ${esc(P.slice(0,3).map(x=>x.replace(/^./,c=>c.toLowerCase())).join(", "))}${P.length>3?" +"+(P.length-3):""}</small>`)+`</div>`; }
+const avaHTML=()=>!window.PFAVA?"":AVA_OUV?`<div class="ava">${AVA_MSG?`<p class="hint reg">${esc(AVA_MSG)}</p>`:""}<label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
+  :avaIci()?avaBilan():avaVierge()?`<div class="avaG"><button type="button" class="go" data-ava="1">📋 Coller depuis AVA</button><small>Le « Commentaire automatique » de sa fiche AVA. Sinon, remplissez à la main :</small></div>`
+  :`<button type="button" class="add" data-ava="1">📋 Coller depuis AVA</button>`;
+/* un toucher : le texte copié est lu tout de suite. Le téléphone refuse, ou ce n'est pas AVA : la case à coller s'ouvre. Rien d'autre n'est gardé ni montré. */
+async function avaTouche(){ if(AVA_LIT) return; AVA_LIT=true; let t="", lu=false; try{ t=await navigator.clipboard.readText(); lu=true; }catch(x){} AVA_LIT=false;
+  if(lu&&PFAVA.estAVA(t)){ AVA_MSG=""; avaColler(t); return; }
+  AVA_MSG=lu&&t.trim()?"Le texte copié ne vient pas d'AVA.":""; AVA_OUV=true; render(); const e=$("avaTx"); if(e) e.focus(); }
 function avaColler(txt){ if(!window.PFAVA||!PFAVA.estAVA(txt)){ toast("Ce texte ne vient pas d'AVA : copiez le « Commentaire automatique » de la fiche.",5000); return; }
-  const R=PFAVA.lire(txt);
-  if(R.nom&&d.nom.trim()&&cleNom(R.nom)!==cleNom(d.nom)){ toast("Ce n'est pas le même défunt ("+R.nom+") : rien n'est repris.",6000); return; }
-  const pris=[]; for(const k in R){ if(k==="reposTxt") continue; if(R[k]&&!String(d[k]||"").trim()){ d[k]=R[k]; if(k==="repos") d.reposTxt=R.reposTxt||""; pris.push(k); } }
-  if(d.type==="Crémation"&&d.crema==="Saint-Avold"&&pris.includes("crD")) veille();
-  AVA_OUV=false; d._modif=1; d._t=Date.now(); save(); render(); refreshChips(); try{ window.PFBARRE&&PFBARRE.maj&&PFBARRE.maj(); }catch(x){}
-  toast(pris.length?"📋 Repris d'AVA : "+pris.length+" case"+(pris.length>1?"s":"")+". Vérifiez, puis complétez ce qui manque.":"📋 Rien de nouveau : tout était déjà rempli.",6000); }
+  const R=PFAVA.lire(txt), sansNom=!d.nom.trim();
+  if(R.nom&&!sansNom&&cleNom(R.nom)!==cleNom(d.nom)){ AVA_OUV=false; render(); toast("Ce n'est pas le même défunt ("+R.nom+") : rien n'est repris.",6000); return; }
+  const B={R,pris:[],diff:[],ch:{},av:{},trD:d.trD,trH:d.trH,modif:d._modif,ia:d._inAutre}; if(R.nom&&sansNom){ B.av.nom={v:d.nom}; d.nom=R.nom; B.pris.push("nom"); }
+  avaPasse(B); AVA_OUV=false; AVA_MSG=""; d.nom=PFNOM.beau(d.nom); B.nom=cleNom(d.nom); AVA_B=B;
+  if(B.pris.length) avaFini(); else render(); }   /* le bilan est à l'écran : pas de message par-dessus */
+function avaChoix(k,ava){ const B=avaIci(); if(!B||!!B.ch[k]===ava) return; if(ava) avaPose(k,B); else { d[k]=B.av[k].v; if(k==="repos") d.reposTxt=B.av[k].t; }
+  B.ch[k]=ava; if(ava) avaPasse(B); avaFini(); }
+function avaAnnule(){ const B=avaIci(); if(!B) return; AVA_B=null; const L=Object.keys(B.av).filter(k=>k==="nom"||d[k]===B.R[k]); if(!L.length){ render(); return; }   /* corrigé à la main depuis : gardé */
+  L.forEach(k=>{ d[k]=B.av[k].v; if(k==="repos") d.reposTxt=B.av[k].t; }); d.trD=B.trD; d.trH=B.trH; d._inAutre=B.ia; avaFini(); d._modif=B.modif; save(); toast("Annulé : la fiche est comme avant.",3000); }
 function dIn(k,ph){ return `<div class="dwrap"><input class="t" data-k="${k}" data-date="1" value="${esc(d[k])}" placeholder="${ph}" inputmode="numeric" autocomplete="off"><button type="button" class="cal" data-cal="${k}" title="Choisir dans le calendrier">📅</button><input type="date" class="hd" data-hd="${k}" tabindex="-1"></div>${k==="naiss"?"":dQ(k)}<div data-dh="${k}">${dH(k)}</div>`; }
 /* 24/12/2026 (l'agence : « qu'elle connaisse les réglementations », « pas trop chargée ») : les règles funéraires (lib/regles.js) travaillent en silence.
    Les jours proposés sont ceux où c'est possible ; une date hors délai, un dimanche ou un férié le dit sous la case. Enregistrer n'est jamais bloqué. */
@@ -397,7 +431,7 @@ function rendPage(){
   document.body.classList.add("pgM"); $("chips").innerHTML=""; $("fiche").innerHTML=""; document.querySelector(".top h1").textContent="Modifier";
   const P=problems(), GA=gardeDe(); let h="";
   if(GA) h+=`<div class="garde"><span>📝 <b>Une saisie commencée ${gQuand(GA.t)}</b> est gardée de côté pour ce défunt.</span><span class="gb"><button type="button" class="gr" data-garde="1">Reprendre cette saisie</button><button type="button" class="gx" data-garde="0">Ne pas la garder</button></span></div>`;
-  h+=`<div class="pgT"><span id="pgE">${pageEtat(P)}</span></div><div class="pgG">`;
+  h+=`<div class="pgT"><span id="pgE">${pageEtat(P)}</span></div>${avaHTML()}<div class="pgG">`;
   h+=BLOCS.map(b=>{ const ico=b.id==="ensuite"&&d.type==="Inhumation"?"🪦":b.ico;
     return BLOU===b.id?`<section class="card now pgO" data-bloc="${b.id}"><h2><button type="button" class="pgH" data-ouv="${b.id}" aria-expanded="true">${ico} ${b.t()}<span>✓ Fermer</span></button></h2>${b.html()}</section>`
      :`<button type="button" class="card pgB" data-bloc="${b.id}" data-ouv="${b.id}" aria-expanded="false"><span class="pgH">${ico} ${b.t()}<span>✏️</span></span><span class="pgK">${b.kv().filter(x=>x[1]||x[2]).map(([k,v,o])=>`<span>${esc(k)}</span><b class="${v?"":"or"}">${esc(v||"à compléter")}</b>`).join("")||`<span>Rien de rempli</span><b></b>`}</span></button>`; }).join("")+`</div>`;
@@ -430,7 +464,7 @@ function render(focus){ telConnu(); trAuto(); if(PAGE){ rendPage(); return; }
     /* 21/12 23 h 06 : 🏠 et le « ‹ » du lieu d'où l'on vient sont tout en haut (lib/partout.js) ; ici, seulement un brouillon repris sans adresse */
     :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc(window.PFNAV?"Page "+PFNAV.de(nomR):"Page de "+nomR)}</a>`:"";
   h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
-  if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="go" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
+  if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="${cur===0&&avaVierge()?"back":"go"}" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
   $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire */
   document.dispatchEvent(new Event("pfnav-maj"));   // 25/12/2026 : la fiche relue remplit la page sans toucher ; la barre du bas suit (elle disait encore « Il manque » quand tout était là)
   if(focus){ const e=document.querySelector(`[data-k="${focus}"]`); if(e&&e.tagName!=="BUTTON"){ e.focus(); const v=e.value; e.value=""; e.value=v; } }
@@ -536,7 +570,9 @@ function bind(){
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-hq]").forEach(b=>b.onclick=()=>setK(b.dataset.hq,b.dataset.v,true));
-  document.querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ AVA_OUV=b.dataset.ava==="1"; render(); const t=$("avaTx"); if(t) t.focus(); });
+  document.querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ if(b.dataset.ava==="1") return avaTouche(); AVA_OUV=false; AVA_MSG=""; render(); });
+  document.querySelectorAll("[data-avan]").forEach(b=>b.onclick=avaAnnule);
+  document.querySelectorAll("[data-avad]").forEach(b=>b.onclick=()=>avaChoix(b.dataset.avad,b.dataset.v==="1"));
   const avaT=$("avaTx"); if(avaT){ avaT.addEventListener("paste",e=>{ const v=(e.clipboardData||window.clipboardData).getData("text"); if(v){ e.preventDefault(); avaColler(v); } }); avaT.addEventListener("change",()=>avaColler(avaT.value)); }
   document.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>setK(b.dataset.dq,b.dataset.v,true));
   if($("tbB")){ $("tbB").onclick=()=>$("tbIn").click(); $("tbIn").onchange=()=>{ const f=$("tbIn").files[0]; if(!f) return; TOMBE_B=f; if(TOMBE_U) URL.revokeObjectURL(TOMBE_U); TOMBE_U=URL.createObjectURL(f); render();
