@@ -494,19 +494,19 @@ function recapLignes(){
   return `<div class="rl">${L.map(l=>`<div class="rlL"><span class="rlI">${l.ico}</span><b class="rlT">${esc(l.t)}</b><span class="rlV${l.ok?"":" ko"}">${l.ok?'<span class="rlOk">✓</span> '+esc(l.v):"✎ à compléter"+(l.v?" · "+esc(l.v):"")}</span>${l.ok?`<a class="rlM" data-go="${l.i}">✏️ Modifier</a>`:`<a class="rlC" data-go="${l.i}">Compléter ›</a>`}</div>`).join("")}</div>`;
 }
 /* 29/12/2026 (la direction) : « Comment nous avez-vous connus ? », facultatif, une touche, à la fin d'un NOUVEAU dossier seulement
-   (enregistré : la question ne revient pas, et « déjà noté » est effacé). La réponse va dans un compteur sans nom (lib/connus.js), jamais dans le dossier
-   ni dans le brouillon partagé : « d » retient seulement « déjà noté » (_connu). Toucher une autre réponse corrige, la même l'enlève. */
+   (enregistré : la question ne revient pas, et « question posée » est effacé). La réponse va dans un compteur sans nom (lib/connus.js), jamais dans le dossier
+   ni dans le brouillon partagé : « d » retient seulement « question posée » (_connu), répondu ou non. Toucher une autre réponse corrige, la même l'enlève. */
 let CONNU_M=0;   // une fois par visite : le mois fini est effacé avec son historique (lib/connus.js)
 let CONNU={};   // la réponse touchée pendant cette visite, pour pouvoir la corriger : {d, rep, ou, occ, ko}
 const connuMoi=()=>CONNU.d===d?CONNU:{};
-function connuH(){ if(!window.PFCONNUS||PAGE||d._sent||d._infoId||!String(d.nom||"").trim()) return ""; const c=connuMoi();
+function connuH(){ if(!window.PFCONNUS||!PFCONNUS.ouvert()||PAGE||d._sent||d._infoId||!String(d.nom||"").trim()) return ""; const c=connuMoi();
   if(!CONNU_M){ CONNU_M=1; PFCONNUS.menage().catch(x=>console.warn("connus : ménage",x)); }
-  return `<div id="connu" role="group" aria-label="Comment nous avez-vous connus ?">${d._connu&&!c.rep&&!c.occ?`<span class="ok2">✓ « Comment nous avez-vous connus ? » : déjà noté</span>`
-    :`<label class="l">Comment nous avez-vous connus ? · facultatif, sans nom</label><div class="seg">${PFCONNUS.CHOIX.map(([k,t])=>`<button type="button" class="b${c.rep===k?" on":""}" data-connu="${k}" aria-pressed="${c.rep===k}">${esc(t)}</button>`).join("")}</div>${c.ko?`<div class="hint reg" role="status">Pas noté : touchez à nouveau la réponse, ou continuez sans.</div>`:""}`}</div>`; }
+  return `<div id="connu" role="group" aria-label="Comment nous avez-vous connus ?">${d._connu&&!c.rep&&!c.occ?`<span class="ok2">✓ « Comment nous avez-vous connus ? » : question posée</span>`
+    :`<label class="l">Comment nous avez-vous connus ? · facultatif, sans nom</label><div class="seg">${PFCONNUS.CHOIX.map(([k,t])=>`<button type="button" class="b${c.rep===k?" on":""}" data-connu="${k}" aria-pressed="${c.rep===k}">${esc(t)}</button>`).join("")}</div><button type="button" class="lk" data-connu="non" aria-pressed="${c.rep==="non"}">${c.rep==="non"?"✓ Pas de réponse":"Pas de réponse"}</button>${c.ko?`<div class="hint reg" role="status">Pas noté : touchez à nouveau la réponse, ou continuez sans.</div>`:""}`}</div>`; }
 async function connuTouche(k){ if(connuMoi().occ) return;   // double toucher : la 1re écriture finit d'abord
   const c=CONNU={...connuMoi(),d,occ:1,ko:0}, avant=c.rep||"", montre=()=>{ const e=$("connu"); if(e&&d===c.d) e.outerHTML=connuH(); };
   c.rep=avant===k?"":k; montre();
-  try{ c.ou=await PFCONNUS.noter(c.rep,avant,c.ou); c.d._connu=c.rep?1:0; if(d===c.d) try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} }
+  try{ const cle=x=>x==="non"?"":x; if(cle(c.rep)||cle(avant)) c.ou=await PFCONNUS.noter(cle(c.rep),cle(avant),c.ou);   /* « Pas de réponse » ne compte rien */ c.d._connu=c.rep?1:0; if(d===c.d) try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} }
   catch(x){ console.warn("connus",x); c.rep=avant; c.ko=1; }
   c.occ=0; montre(); }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-connu]"); if(b) connuTouche(b.dataset.connu); });

@@ -144,7 +144,7 @@ async function charger(interactive){
   if(R.every(r=>r.status==="rejected")) throw R[0].reason;   // rien de lisible : on repropose la connexion
   const o={};
   SOURCES.forEach((s,i)=>{ o[s[0]]=R[i].status==="fulfilled"?R[i].value.map(it=>({...(it.fields||{}),_cree:it.createdDateTime})):null; });
-  try{ o.connus=await PFCONNUS.lire(); }catch(x){ console.warn("connus",x); o.connus=null; }   // 29/12/2026 : un compteur sans nom, dans le OneDrive de contact@ ; illisible = dit, le reste s'affiche
+  if(PFCONNUS.ouvert()) try{ o.connus=await PFCONNUS.lire(); }catch(x){ console.warn("connus",x); o.connus=null; }   // 29/12/2026 : un compteur sans nom, dans le OneDrive de contact@ ; illisible = dit, le reste s'affiche
   o.err={}; SOURCES.forEach((s,i)=>{ if(R[i].status==="rejected") o.err[s[0]]=String(R[i].reason&&R[i].reason.message||R[i].reason); });
   D=o; }
 
@@ -244,7 +244,7 @@ function dessiner(){
     h+=`<h2>Obsèques ${PER==="mois"?"par semaine (du lundi)":"par mois"}</h2><div class="card histo">`+X.histo.map(x=>`<div class="hl"><span>${esc(x.lib)}</span><div class="tr"><i style="width:${Math.round(100*x.n/mx)}%"></i></div><b>${x.futur&&!x.n?"–":x.n}</b></div>`).join("")+`</div>`; }
   // 29/12/2026 (la direction) : comment les familles nous ont connus. Des totaux seulement (lib/connus.js) ; jamais « 0 » quand rien n'est noté ou illisible
   const C=D.connus?PFCONNUS.total(D.connus,P.deb,P.fin):null;
-  h+=`<h2>Comment les familles nous ont connus</h2><div class="card list">`+(!C?ligne("👪","Chiffres illisibles pour l'instant","rien n'est perdu, rouvrez la page un peu plus tard","")
+  if(PFCONNUS.ouvert()) h+=`<h2>Comment les familles nous ont connus</h2><div class="card list">`+(!C?ligne("👪","Chiffres illisibles pour l'instant","rien n'est perdu, rouvrez la page un peu plus tard","")
     :!C.n?ligne("👪","Aucune réponse notée","la question est à la fin d'un nouveau dossier","")
     :PFCONNUS.CHOIX.map(([k,t,i])=>ligne(i,esc(t),`Behren ${C.ag.Behren[k]} · Forbach ${C.ag.Forbach[k]}`,nb(C[k]))).join("")
      +ligne("👪","Réponses notées",plOk?`pour ${X.obs.length} obsèques sur la période`:"",nb(C.n)))+`</div>`;
@@ -274,9 +274,14 @@ function dessiner(){
     +`<li>Familles appelées : « Journal dossiers », lignes « Appel » (${st("journal")}). À appeler : « Familles à prévenir » (${st("familles")}).</li>`
     +`<li>En cours : « Dossiers », colonnes Urne, Gravure, Médaillon, Keskastel (${st("dossiers")}).</li>`
     +`<li>Encaissements : le nombre de lignes seulement (${st("enc")}).</li>`
-    +`<li>Comment les familles nous ont connus : un compteur sans nom, rempli à la fin d'un nouveau dossier.</li>`
+    +(!PFCONNUS.ouvert()?"":`<li>Comment les familles nous ont connus : un compteur sans nom, rempli à la fin d'un nouveau dossier.</li>`)
     +`<li>${DEMO?"Exemples inventés : rien n'est lu.":"Rien d'avant le 15/12/2026, rien d'AVA. La page ne fait que lire : elle n'écrit rien."}</li></ul></details>`;
-  $("zone").innerHTML=h; }
+  $("zone").innerHTML=h; if(Q.has("effacement")) verifEff(); }
+/* 29/12/2026 : ?effacement = vérifier sur le vrai OneDrive, avec des chiffres fictifs, que l'ancien fichier du compteur s'efface avec son historique (avant d'ouvrir la question) */
+function verifEff(){ $("zone").insertAdjacentHTML("afterbegin",`<div class="login" id="eff" style="margin-bottom:18px"><h2>Vérifier l'effacement</h2><p>Des chiffres fictifs, dans un dossier de test qui s'efface à la fin.</p><button type="button" class="go">Vérifier</button><div class="card list" style="text-align:left;margin-top:14px" hidden></div></div>`);
+  const b=$("eff").querySelector("button"), l=$("eff").querySelector(".list"); b.onclick=async()=>{ b.disabled=true; b.textContent="Vérification…"; l.hidden=false;
+    try{ l.innerHTML=(await PFCONNUS.verifier()).map(([t,v])=>ligne(v?"✅":v===null?"🔎":"⚠️",esc(t),v===null?"à regarder à la main":"",nd(v?"oui":v===null?"":"non"))).join(""); }
+    catch(x){ l.innerHTML=ligne("⚠️","Vérification impossible",esc(x.message||x),""); } b.disabled=false; b.textContent="Vérifier à nouveau"; }; }
 
 // ===================== Démarrage =====================
 if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : rien n'est lu.</div>`;
