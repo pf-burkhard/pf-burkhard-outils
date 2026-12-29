@@ -432,7 +432,7 @@ function fiche(l){   // {nom, url} : 16/12/2026 16 h (l'agence : « une seule po
 const sarDuJour=d=>visibles().filter(l=>estSarre(l)&&l.start&&memeJ(l.start,d)).sort((a,b)=>a.start-b.start);
 function feuilleSar(d,imp=1){ const L=sarDuJour(d), tel=l=>{ const f=infoDe(l.title); return l.contact||(f&&f.FamilleTel)||""; };
   return "../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"sarreJour",print:imp?1:0,
-    L:L.map(l=>({n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:remSans(l.rem),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||""}:undefined)(infoDe(l.title))}))})); }
+    L:L.map(l=>avecTrace(l,{m:"sarre",n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:remSans(l.rem),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||""}:undefined)(infoDe(l.title))}))})); }
 const lienSar=(d,cls,txt,imp=1)=>{ const n=sarDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-sarj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleSar(d,imp))}" target="_blank" rel="noopener" title="${imp?`Les ${n} fiches Accompagnement crémation de ce jour sur ${n>3?Math.ceil(n/3)+" feuilles":"une feuille"} A4`:"Ouvre la feuille sans l'imprimer : cliquez dans une case pour changer un mot ou écrire un commentaire, puis Imprimer"}">${txt(n)}</a>`:""; };
 /* 21/12 11 h 24 (l'agence) : à côté du bouton rapide, « ✏️ Modifier avant d'imprimer » ouvre la même feuille sans lancer l'impression */
 const modSar=(d,cls)=>lienSar(d,cls,()=>"✏️ Modifier avant d'imprimer",0);
@@ -442,7 +442,12 @@ const modSar=(d,cls)=>lienSar(d,cls,()=>"✏️ Modifier avant d'imprimer",0);
    Fiches mission (mêmes règles : situation de l'Info de dossier) ; plus de retour à plier. */
 const MOTIF_J={meb:"Mise en bière",i01:"Mise en bière + cérémonie",i02:"Transfert crématorium",sarre:"Accompagnement crémation",inh:"Inhumation",urne:"Inhumation d'urne",amb:"Avant mise en bière"};
 const CER_S=["cr-sb","cr-cc","cr-sa","in-cer"];
-function itemsDuJour(d){ return visibles().filter(l=>l.start&&memeJ(l.start,d)&&l.statut!=="Annulé").sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start)).map(itemDe).filter(Boolean); }
+function itemsDuJour(d){ return visibles().filter(l=>l.start&&memeJ(l.start,d)&&l.statut!=="Annulé").sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start)).map(l=>avecTrace(l,itemDe(l))).filter(Boolean); }
+/* 29/12/2026 (l'agence : « une fois qu'elles sont sorties… ») : ce que la fiche dira au Journal une fois imprimée (fiche-mission.html › noterSorties) */
+function avecTrace(l,x){ if(!x) return null; const su=suiteDeCer(l), q=y=>y.start.toISOString(); return {...x,mo:x.m==="i01"?l.type:MOTIF_J[x.m],pv:PFMISSION.trace([{type:l.type,quand:q(l),lieu:l.lieu,por:equipe(l),suite:su&&su.start?{type:su.type,quand:q(su),lieu:su.lieu}:null}])}; }
+try{ new BroadcastChannel("pfb_fiche").addEventListener("message",e=>{ if(!e.data||e.data.t!=="sorties"||DEMO) return; const q=new Date().toISOString();
+  if(JOU){ (e.data.L||[]).forEach(x=>JOU.unshift({Title:x.n,Etape:"FM",Etat:"Fait",Libelle:"Fiche de mission sortie",Motif:x.mo,Preuve:x.pv,Par:QUI,Quand:q})); dessiner(); if(SEL) panneau(); }
+  PFJOURNAL.vider({jeton:sc=>token(sc,false)}).catch(x=>console.warn("fiches sorties",x)); }); }catch(e){}
 function itemDe(l){
   const f=infoDe(l.title), s=f?situation(f):"?", n=l.title.replace(/^SUPPRIMER TEST\s+/i,""), t=l.type, h=sansHeure(l)?"":hTxt(hDe(l.start));
   const o={n,por:l.por.join(", "),x:plusX(l),j:jourFiche(l.start),h,lieu:l.lieu||""}, su=suiteDeCer(l);
@@ -466,14 +471,8 @@ function suiteFiches(){ const s=LINES.find(x=>x.id===SEL), auj=jour0(new Date())
     .filter(l=>{ const i=itemDe(l); return i&&!ficheSortie(l,i.m); }).map(l=>({nom:l.title.replace(/^SUPPRIMER TEST\s+/i,""),url:fiche(l).url})); }
 const feuilleJour=(d,imp=1)=>"../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"jour",print:imp?1:0,L:itemsDuJour(d)}));
 const lienJour=(d,cls,txt,imp=1)=>{ const n=itemsDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-jourj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleJour(d,imp))}" target="_blank" rel="noopener" aria-label="${imp?`Imprimer les ${n} fiches de ce jour`:"Modifier les fiches de ce jour"}" title="${imp?`Les ${n} fiches de mission de ce jour, 2 par feuille A4 (à couper en deux)`:"Ouvre les fiches sans les imprimer : cliquez dans une case pour changer un mot, puis Imprimer"}">${txt(n)}</a>`:""; };
-document.addEventListener("click",e=>{ const a=e.target.closest("[data-jourj]"); if(!a||DEMO) return; const [y,m,j]=a.dataset.jourj.split("-").map(Number);
-  const L=itemsDuJour(new Date(y,m-1,j)); if(!L.length) return;
-  token(SC_WRITE,true).then(t=>Promise.all(L.map(x=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:x.n,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:MOTIF_J[x.m],Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Planning"}})))).catch(()=>{}); });
-/* la feuille sortie compte comme la fiche de chaque défunt (Journal « Fiche de mission sortie », comme la page Fiches mission) */
-document.addEventListener("click",e=>{ const a=e.target.closest("[data-sarj]"); if(!a||DEMO) return; const [y,m,j]=a.dataset.sarj.split("-").map(Number);
-  const L=sarDuJour(new Date(y,m-1,j)); if(!L.length) return;
-  token(SC_WRITE,true).then(t=>Promise.all(L.map(l=>gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:l.title,DossierID:0,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:"Accompagnement crémation",Etat:"Fait",Par:QUI,Quand:new Date().toISOString(),Origine:"Planning"}}))))
-    .then(()=>{ if(JOU) L.forEach(l=>JOU.unshift({Title:l.title,Libelle:"Fiche de mission sortie",Motif:"Accompagnement crémation",Par:QUI,Quand:new Date().toISOString()})); dessiner(); }).catch(x=>console.warn(x)); });
+/* 29/12/2026 : ces feuilles sont notées au Journal quand on les imprime (fiche-mission.html › noterSorties), fiche par fiche et avec ce qu'elles disaient.
+   Avant, le clic suffisait : « ouvrir sans imprimer » les notait aussi, et l'inhumation ou la crémation écrite sur la feuille de la cérémonie restait réclamée. */
 
 /* 16/12/2026 : « Imprimer la fiche » laisse une ligne « Fiche de mission sortie » au Journal (Etape FM), comme la page du défunt :
    « À faire » ne réclame plus la fiche de cette mise en bière. Une ligne au plus toutes les 6 heures par défunt et par poste. */
@@ -536,6 +535,7 @@ async function charger(interactive){
     tout(G+"InfoDossier/items?$expand=fields&$top=999",t).catch(()=>[]),
     tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).catch(()=>[]),
     tout(G+"Dossiers/items?$expand=fields($select=Defunt)&$top=999",t).catch(()=>[])]);
+  if(window.PFJOURNAL) PFJOURNAL.vider({jeton:sc=>token(sc,false)}).catch(x=>console.warn("journal en attente",x));   // 29/12 : fiches imprimées sans le Planning ouvert à côté
   /* 16/12 : le Journal (lignes « Récap envoyé à la famille ») pour dire sur chaque mission si la famille a son récap ; sans lui on ne dit rien */
   JP=tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,Etape,Libelle,Etat,Par,Quand,Motif,Preuve)&$top=999",t).then(j=>{ JOU=j.map(it=>it.fields||{}); JKO=false; if(SEL) panneau(); }).catch(()=>{ JOU=null; JKO=true; if(SEL) panneau(); });
   const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
@@ -582,7 +582,7 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
 
 // ===================== Écriture (liste Planning) =====================
 function toast(t,err){ /* 21/12/2026 13 h 05 (l'agence) : une réussite = le grand écran de validation, le même partout */
-  if(!err&&/^✅/.test(t)&&window.PFNAV){ const i=t.indexOf(" · "); PFNAV.fait(null,i>0?t.slice(i+3):"",null,i>0?t.slice(0,i):t); return; }
+  if(!err&&/^✅/.test(t)&&window.PFNAV){ const i=t.indexOf(" · "); PFNAV.fait(null,i>0?t.slice(i+3):"",null,i>0?t.slice(0,i):t,null,/^✅ Posé/.test(t)); return; }   // 29/12 : posée, il reste à choisir les personnes : on ne bouge pas
   const x=$("toast"); x.textContent=t; x.className=err?"err":""; x.style.display="block"; clearTimeout(toast.k); toast.k=setTimeout(()=>x.style.display="none",err?6000:2200); }
 async function ecrire(l,champs,local){ const avant={...l}; Object.assign(l,local); dessiner();
   if(DEMO) return true;
@@ -811,6 +811,9 @@ function etapePrestim(l,apres){ if(!l.start) return ""; const j=isoJ(l.start), n
   const reste=apres?[]:visibles().filter(x=>x!==l&&x.start&&memeJ(x.start,l.start)&&x.statut==="Prévu"&&besoin(x)&&!nomsDe(x).length&&(sansHeure(x)||x.start>now)).sort((a,b)=>a.start-b.start);
   if(R.etat==="ok") return `<div class="okP">✓ PRESTIM prévenu</div>${reste.length?`<button type="button" class="gros no-pf" data-aut="${reste[0].id}">Suivante : ${esc(reste[0].title)} ›</button>`:fic}`;
   if(reste.length&&TOT!==j) return `<button type="button" class="gros no-pf" data-aut="${reste[0].id}">Suivante : ${esc(reste[0].title)} ›</button>${R.noms.length?`<button type="button" class="pt2 no-pf" data-a="tot">Envoyer déjà à PRESTIM</button>`:""}`;
+  /* 29/12/2026, 17 h 24 (l'agence : « ne mets pas porteurs pour demain à déclarer… jour par jour ») : avant le jour même, la suite est la fiche ; le mail reste possible, en petit.
+     Déjà déclaré puis changé : la bonne liste se renvoie tout de suite. */
+  if(R.etat==="afaire"&&jour0(l.start)>jour0(now)&&TOT!==j) return fic+(R.noms.length?`<button type="button" class="pt2 no-pf" data-a="tot">Envoyer déjà à PRESTIM</button>`:"");
   const chg=R.etat==="change", dit=chg?`<div class="chgP"><b>Changé depuis le mail à PRESTIM</b>${esc([PFMISSION.gens(R),R.heure?R.heure.avant.replace(":","h")+" → "+R.heure.apres.replace(":","h"):""].filter(Boolean).join(" · "))}</div>`:"";
   if(!R.noms.length) return dit?dit+`<p class="ptt">Plus personne à déclarer ce jour-là : appelez PRESTIM.</p>`:fic;   // que des personnes de l'agence : rien à déclarer
   if(JKO) return `<p class="ptt">⚠️ Journal illisible : impossible de savoir si PRESTIM est prévenu.</p><button type="button" class="gros no-pf" data-a="relire">Réessayer</button>`;

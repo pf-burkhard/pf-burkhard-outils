@@ -169,7 +169,8 @@ function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h)
 
 // ===================== Jours et missions =====================
 const ICO={"Mise en bière":"⚰️","Sortie de corps":"⚰️","Cérémonie":"⛪","Inhumation":"🪦","Convoi":"🚗","Transfert":"🚐","Crémation":"🔥","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"};
-const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&l.statut!=="Fait").sort((a,b)=>a.start-b.start);
+/* 29/12/2026 (l'agence : les porteurs se déclarent « jour par jour ») : le jour même et avant, une mission déjà faite compte encore, ses porteurs se déclarent aussi */
+const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&(l.statut!=="Fait"||jour0(d)<=jour0(AUJ))).sort((a,b)=>a.start-b.start);
 const hTxt=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
 const NJ=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 const LIBRE={};   // jour sans mission au Planning, ou Planning pas lu : on choisit quand même les noms pour PRESTIM
@@ -298,7 +299,7 @@ $("eqB").onclick=()=>PFEQ.ouvrir({lignes:()=>LINES,gens:PORTEURS.map(x=>({k:cleP
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
 else if(ENTEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : ${DEST?"le mail ira à "+esc(DEST)+", pas à PRESTIM.":"aucun destinataire, rien ne peut partir chez PRESTIM."}</div>`;
 const H=new URLSearchParams(location.hash.slice(1)).get("jour");
-const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(addJ(AUJ,1));
+const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(AUJ);   // 29/12/2026 : le jour même, avant demain
 choisirJour(DEPART);
 demarrer(false);
 </script>
