@@ -678,10 +678,16 @@ async function poser(o){ const nom=(TEST&&!/SUPPRIMER/i.test(o.nom)?"SUPPRIMER T
   const l=ligne(id,{...champs,...(rep&&rep.fields||{})}); LINES.push(l); agenda(l); SEL=l.id; NOUV=l.id; W=lundi(l.start); dessiner(); toast("✅ Posé au planning : "+nom); heurePartout(l,"",o.quand); }
 /* 21/12/2026 (l'agence, « une heure partout ») : une heure posée ou changée ici va aussi dans l'Info de dossier (récap et rappel de la famille,
    fiches) ; un changement laisse « Heure changée » au Journal : le profil du défunt dit « fiche à refaire » et l'autre agence le voit
-   dans « À faire aujourd'hui » (lib/heure-partout.js). Le Planning est déjà enregistré : rien ici ne peut l'annuler. */
-function heurePartout(l,avant,quand){ if(DEMO||!window.PFHEURE||!PFHEURE.CH[l.type]) return;
-  PFHEURE.apresPlanning({nom:l.title,type:l.type,avant,apres:quand.toISOString(),seulementSiVide:!avant,G,page:"Planning",jeton:sc=>token(sc,false)})
-    .then(r=>{ if(r.info) toast(avant?"✅ Déplacé : "+l.title+" · aussi changé dans l'Info de dossier":"✅ Posé au planning : "+l.title+" · repris dans l'Info de dossier"); })
+   dans « À faire aujourd'hui » (lib/heure-partout.js). Le Planning est déjà enregistré : rien ici ne peut l'annuler.
+   29/12/2026 : ce qui en dépend suit (l'inhumation après la cérémonie, la famille après la mise en bière, le transfert avant la crémation), ou la question se pose ; la réussite
+   se dit une seule fois, à la fin (l'écran « Déplacé » peut ramener à la page d'avant). */
+const EMMENE=l=>!!window.PFHEURE&&["Cérémonie","Mise en bière","Crémation"].includes(l.type);
+function heurePartout(l,avant,quand){ const cer=EMMENE(l)&&!!avant; if(!window.PFHEURE||!PFHEURE.CH[l.type]||DEMO&&!cer) return;
+  PFHEURE.apresPlanning({nom:l.title,type:l.type,avant,apres:quand.toISOString(),seulementSiVide:!avant,G,page:"Planning",jeton:sc=>token(sc,false),
+    poser:async(id,f)=>{ const x=LINES.find(y=>String(y.id)===String(id)); if(!x) return false; if(!await ecrire(x,f,{start:new Date(f.Quand),rem:f.Remarques==null?x.rem:f.Remarques})) throw new Error("Planning"); },
+    exemples:DEMO?{info:null,lignes:LINES.filter(x=>norm(x.title)===norm(l.title)).map(x=>({id:x.id,fields:{Title:x.title,TypeInter:x.type,Quand:x.start?x.start.toISOString():"",Lieu:x.lieu||"",Remarques:x.rem||"",Statut:x.statut}}))}:null})
+    .then(r=>{ if(cer){ if(r.inh&&(r.inh.ko||r.inh.attente)) toast("⚠️ "+l.type+" déplacée, mais "+r.inh.dit.replace(/^⚠️ /,""),true); else toast("✅ Déplacé : "+l.title+(r.dit?" · "+r.dit:r.info?" · aussi changé dans l'Info de dossier":"")); }
+      else if(r.info) toast(avant?"✅ Déplacé : "+l.title+" · aussi changé dans l'Info de dossier":"✅ Posé au planning : "+l.title+" · repris dans l'Info de dossier"); })
     .catch(x=>console.warn("heure partout",x)); }
 
 // ===================== Calendrier Outlook de contact@ (lib/agenda.js, 16/12/2026) =====================
@@ -1098,7 +1104,7 @@ $("rdv").addEventListener("click",async e=>{ const R=RDV; if(!R||!$("rN")) retur
   const rc=e.target.closest("#rR [data-rec]"); if(rc){ R.rec=rc.dataset.rec; majRdv(); return; }
   if(!a) return; if(a.dataset.a==="non"){ $("rdv").close(); return; }
   if(a.disabled) return; const quand=new Date(R.j); quand.setHours(Math.floor(R.h),Math.round((R.h%1)*60),0,0); a.disabled=true;
-  try{ if(R.old){ const l=R.old, avant=l.start?l.start.toISOString():""; if(await ecrire(l,{Quand:quand.toISOString()},{start:quand})){ W=lundi(quand); dessiner(); toast("✅ Déplacé : "+l.title); $("rdv").close(); heurePartout(l,avant,quand); } else a.disabled=false; return; }
+  try{ if(R.old){ const l=R.old, avant=l.start?l.start.toISOString():""; if(await ecrire(l,{Quand:quand.toISOString()},{start:quand})){ W=lundi(quand); dessiner(); if(!EMMENE(l)||!avant) toast("✅ Déplacé : "+l.title); $("rdv").close(); heurePartout(l,avant,quand); } else a.disabled=false; return; }
     const sar=R.ty==="Sarrebruck", cim=sar?R.cr:$("rC").value.trim(), lieu=sar?R.cr:window.PFCIM?PFCIM.commune(cim)||cim:cim;
     if(sar&&!R.rec){ a.disabled=false; toast("Recueil de la famille : oui ou non ?",true); return; }
     let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(x){}

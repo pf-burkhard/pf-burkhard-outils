@@ -535,7 +535,10 @@ function avantCrema(fl,rec){ const m=String(fl??"").match(/(\d{1,2})\s*[h:.]\s*(
   return t<0?"":Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); }
 /* 29/12/2026 (l'agence) : les 2 h avant le recueil sont la règle de Saint-Avold. Vers Sarrebruck, la fiche dit l'heure de DÉPART notée dans l'Info de dossier
    (ou tapée ici) ; pas encore connue, la case reste vide et l'impression n'est pas bloquée. Une heure tapée à la main gagne toujours. */
-const versSarre=d=>/sarre|saar/i.test(d.cre||""), hdAuto=d=>versSarre(d)?d._dep||"":avantCrema(d.creh,d.recF);
+/* 29/12/2026 : Saint-Avold aussi : une heure de transfert choisie dans l'Info de dossier (_hdI) reste, et « 2 h avant le recueil » ne vaut que le jour de la crémation.
+   Avant, un transfert la veille à 16 h sortait « sur place avant 7 h 20 ». */
+const versSarre=d=>/sarre|saar/i.test(d.cre||""), veille=d=>!!String(d.jour??"").trim()&&!PASDATE(d.jour)&&!!String(d.crJ??"").trim()&&!PASDATE(d.crJ)&&jour(d.jour)!==jour(d.crJ),
+  hdAuto=d=>versSarre(d)?d._dep||"":d._hdI||(veille(d)?"":avantCrema(d.creh,d.recF));
 function jour(s){                    // "15/12" ou "15/12/2026" → "mar. 15/12/2026"
   s=String(s??"").trim(); if(!s) return "";
   /* 21/12 (l'agence : « mardi 21 » imprimé pour une famille, alors que le 21/12/2026 est un lundi) : un jour de la semaine déjà écrit
@@ -607,7 +610,7 @@ function depuisInfo(m,i,premiere){
         :cr&&retourI?"":L((t("crLe")||t("crA"))&&cremLigne(jour(t("crLe")),recI,t("crA")),transfert,urne)};
     case "meb": return {...base,rdv:hMeb,j:jour(t("mebLe")),repos:prendre,mebi,cerc:t("cerc"),cap:t("cap"),emb:EMBL(t("emb")),porMeb:String(D.porMeb??D.por??""),pap:pap||"",opt:cases(low(i.opt).replace(/^;|;$/g,""),"fleurs"),
       pf:oui("pf")?(t("famA")?heure(t("famA")):"Oui"):low(i.pf)==="non"?"Non":"",sc:/cr[ée]m/i.test(t("obs"))?"À poser":"",tr:t("tr"),note:L(habits1,notes)};   // 21/12 (l'agence) : plus de ligne « Famille : … »
-    case "i02": { const sb=versSarre(base), dp=PFCREMA.lire(X[PFCREMA.LIB]?PFCREMA.LIB+" : "+X[PFCREMA.LIB]:""), dh=heure(t("dep")||dp.h); return {...base,_dep:sb?dh:"",jour:jour(sb&&(t("depJ")||dp.j)||(DATEV(trLe)?trLe:t("crLe"))),hd:sb?dh:HEUREV(trA)?heure(trA):avantCrema(t("crA"),recI),repos:cr&&t("cerLe")?"Chambre funéraire de Behren":depart,recF:recI,famh:"",opt:cases(t("urne")&&"urne"),note:L(sb&&dp.fam==="Oui"&&"Famille présente au départ",urne,notes)}; }   // 20/12 : après une cérémonie, le corps est revenu à Behren
+    case "i02": { const sb=versSarre(base), dp=PFCREMA.lire(X[PFCREMA.LIB]?PFCREMA.LIB+" : "+X[PFCREMA.LIB]:""), dh=heure(t("dep")||dp.h), hT=!sb&&HEUREV(trA)?heure(trA):"", hA=avantCrema(t("crA"),recI), autre=DATEV(trLe)&&t("crLe")&&jour(trLe)!==jour(t("crLe")); return {...base,_dep:sb?dh:"",_hdI:hT&&(autre||hNum(hT)!==hNum(hA))?hT:"",jour:jour(sb&&(t("depJ")||dp.j)||(DATEV(trLe)?trLe:t("crLe"))),hd:sb?dh:hT||(autre?"":hA),repos:cr&&t("cerLe")?"Chambre funéraire de Behren":depart,recF:recI,famh:"",opt:cases(t("urne")&&"urne"),note:L(sb&&dp.fam==="Oui"&&"Famille présente au départ",urne,notes)}; }   // 20/12 : après une cérémonie, le corps est revenu à Behren
     case "mbt": return {...base,recF:recI,rdv:jour(t("mebLe")),j:hMeb,meb:mebL||prendre,h:oui("pf")?heure(t("famA"))||hMeb:"",opt:cases(...tr2,oui("pf")&&"famille",t("urne")&&"urne"),pouvoir:"",
       note:L(mebi&&"Départ de : "+prendre,famille,cercueil,habits,prevoir&&"À prévoir : "+prevoir,urne,transfert,t("tr")&&"Réintégration après mise en bière : "+trTxt(t("tr")),notes)};
     case "mbi": return {...base,par:mar||"",rdv:jour(t("mebLe")),j:hMeb,meb:mebL||prendre,h:oui("pf")?heure(t("famA"))||hMeb:"",opt:cases(...tr2,oui("pf")&&"famille",low(i.conc)==="nouvelle"&&"croix"),
@@ -1040,7 +1043,12 @@ function tenReg(m,d){ if(!d||!FTEN.includes(m)) return d; const s=v=>String(v??"
    Elle reste modifiable (_recMain = tapée à la main) ; « Sans » → pas d'heure de recueil. */
 function recAuto(){ if(recNon(FD.recF)){ FD.rec=""; FD._recMain=0; FD.discours=""; return; }   // pas de recueil = pas de discours
   if(recOui(FD.recF)&&!FD._recMain) FD.rec=moins40(FD.creh); }
-function deduire(){ if(FM==="sarre") recAuto(); if(FM==="i02"&&!FD._hdMain){ const a=hdAuto(FD); if(a||versSarre(FD)) FD.hd=a; } if(!ETAPES) return;
+/* 29/12/2026 (l'agence : « quand on modifie l'un, que ça modifie l'autre ») : la famille vient 30 min après la mise en bière. La mise en bière change d'heure : la famille la suit,
+   sauf une heure choisie autrement. La même règle que le dossier et le Planning (lib/heure-partout.js) ; _meb = l'heure de mise en bière d'avant */
+const FAMH={meb:["rdv","pf"],i01:["rdv","pf"],mbt:["j","h"],mbi:["j","h"]};
+function famSuit(m,d,av){ const K=FAMH[m], n=K?hNum(d[K[0]]):null, a=av===undefined?d._meb:av, f=K&&/\d/.test(String(d[K[1]]??""))?hNum(d[K[1]]):null; if(n==null) return;
+  if(a!=null&&a!==n&&f!=null&&(f===a+30||f===a)) d[K[1]]=hFmt(n+f-a); d._meb=n; }
+function deduire(){ famSuit(FM,FD); if(FM==="sarre") recAuto(); if(FM==="i02"&&!FD._hdMain){ const a=hdAuto(FD); if(a||versSarre(FD)||veille(FD)) FD.hd=a; } if(!ETAPES) return;
   tenReg(FM,FD);
   if(FM==="i01"){ const c=hNum(FD.cer); if(c!=null&&!FD._rdv2Main) FD.rdv2=hFmt(c-60);   // RDV au dépôt = 1 h avant la cérémonie
     if(!FD._depMain){ const t=val("tr"); FD.dep=(!estNon(t)&&sansOui(t))||val("repos"); }
@@ -1124,7 +1132,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
       return (window.PFART&&PFART.trouve(R,x))||R.find(y=>s2(y)===Q)||R.find(y=>s2(y.replace(/^.*·\s*/,""))===Q)||(R.filter(y=>s2(y).includes(Q)).length===1?R.find(y=>s2(y).includes(Q)):x); });
     if(q.ty==="liste") LISTE_REF(I,q.L(),x=>q.k==="cim"&&window.PFCIM?PFCIM.commune(x)||x:x);
     if(q.ty==="por"){ const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(String))]; LISTE_REF(I,PN,x=>x,true); }
-    const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
+    const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="hd") FD._hdMain=!!I.value.trim(); if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
       const R=q.k!=="rec"&&z.querySelector('[data-i="rec"]'); if(R&&document.activeElement!==R){ R.value=FD.rec??""; maj("rec"); } };
     I.addEventListener("input",pose); I.addEventListener("change",pose); });
   z.querySelectorAll("[data-i2]").forEach(I2=>{ const q=L.find(x=>x.k===I2.dataset.i2); if(!q) return;
@@ -1247,10 +1255,19 @@ const DATE_J={meb:["j","rdv"],i02:["jour","creh"],inh:["j","inh"],urne:["j","h"]
 const LIEU_PL=["repos","egl","cim","lev"], repPl=v=>({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick"})[low(v)]||v;
 /* 29/12/2026 : un brouillon gardé ne cache plus une correction faite dans l'Info de dossier. b = la fiche refaite depuis l'Info, g = le brouillon.
    Lieu de mise en bière changé depuis : il gagne, sauf si la case a été tapée à la main autrement. « jour » n'est pas une date. */
+/* 29/12/2026 (l'agence : « quand on modifie l'un, que ça modifie l'autre ») : _b = ce que disait l'Info de dossier quand la fiche a été remplie. Changé depuis dans le dossier :
+   le dossier gagne, comme le Planning (planGagne). Pas changé : ce qui a été tapé sur la fiche reste. Avant, une fiche commencée la veille ressortait avec l'ancien jour de la
+   crémation, et l'impression remettait cet ancien jour dans le dossier. Fiche gardée d'avant ce jour (sans _b) : seulement les jours et heures des AUTRES étapes. */
+const PASDOS=/^(_|(n|por|porMeb|acc|opt|tel)$)/, AUTRES={i01:["crema","crD","crH","crJ","creh"],mbt:["cre","crJ","creh"],mbi:["inh"]};
+function duDossier(m,d,b,g){ if(!b) return; const s=v=>String(v??"").trim(), B=Object.fromEntries(Object.entries(b).filter(([k,v])=>!PASDOS.test(k)&&(v==null||typeof v!=="object")).map(([k,v])=>[k,s(v)])), A=g&&g._b;
+  if(A) for(const k in B){ const v=B[k], a=s(A[k]), t=s(d[k]); if(!(k in A)||v===a||v===t||k==="hd"&&d._hdMain&&t!==a) continue; if(v&&!/^note/.test(k)||t===a) d[k]=b[k]; }
+  else if(g) for(const k of AUTRES[m]||[]) if(B[k]) d[k]=b[k];
+  d._b=B; }
 function brouillonPropre(m,d,b,g){ const s=v=>String(v??"").trim();
   if(b&&g&&s(b._ml)!==s(g._ml)&&s(b._ml)){ const vu=[g._ml,g._r0,b._r0].map(v=>low(v)).filter(Boolean); for(const k of ["repos","meb","dep"]) if(k in d&&(!s(g[k])||vu.includes(low(g[k])))) d[k]=b[k]??d[k]; }
   if(b&&g&&s(b.mebi)&&!("mebi" in g)&&"repos" in d&&memeLieu(d.repos,b.mebi)) d.repos=b.repos;   // fiche gardée le 29/12 : le lieu où le chercher avait disparu
-  if(b) for(const k of ["_ml","_r0","mebi","_dep","_sarR"]) if(k in b) d[k]=b[k];
+  if(b) for(const k of ["_ml","_r0","mebi","_dep","_sarR","_hdI"]) if(k in b) d[k]=b[k];
+  duDossier(m,d,b,g);
   for(const k of ["j","j2","jour","crJ","crD"].concat(m==="sarre"?["rdv"]:[])) if(PASDATE(d[k])) d[k]=b&&!PASDATE(b[k])?b[k]??"":"";
   if(m==="i02"&&!s(d.jour)&&s(d.crJ)) d.jour=d.crJ;
   if(m==="i01"&&/cr[ée]m/i.test(d.obs||"")&&!s(d.cre)) d.cre=s(d.crema)||s(b&&b.cre);   /* brouillon d'avant le 29/12 : le retour à Behren vidait le crématorium */
@@ -1258,11 +1275,12 @@ function brouillonPropre(m,d,b,g){ const s=v=>String(v??"").trim();
 function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").trim(), DJ=["j","j2","jour"].concat(m==="sarre"?["rdv"]:[]);
   for(const k of Object.keys(pl)){ const v=String(pl[k]??"").trim(), a=av?String(av[k]??"").trim():null; if(a===v&&!vide(d[k])||!v&&!a) continue;
     if(LIEU_PL.includes(k)){ if(vide(d[k])||(a!=null&&a!==v&&v)) d[k]=k==="repos"?repPl(v):v; continue; }
-    if(k==="jour"&&m==="i02"&&!versSarre(d)&&!vide(d.crJ)&&!vide(d.jour)&&jour(d.crJ)!==jour(d.jour)){ if(v) d.crJ=jour(v); continue; }   // transfert la veille : c'est la crémation qui est au Planning
+    if(k==="jour"&&m==="i02"&&!versSarre(d)&&!vide(d.crJ)&&!vide(d.jour)){ if(v){ if(!veille(d)) d.jour=jour(v); d.crJ=jour(v); } continue; }   // Saint-Avold : c'est la crémation qui est au Planning ; un transfert la veille garde son jour, celui du même jour suit
     if(/^(por|porMeb|acc)$/.test(k)){ d[k]=v; continue; } if(!v) continue;
     const w=DJ.includes(k)?jour(v):heure(v), h0=hNum(d[k]), h1=hNum(w); if(d[k]===w) continue; d[k]=w;
+    if(FAMH[m]&&k===FAMH[m][0]) famSuit(m,d,h0);
     if(k==="cer"){ d._rdv2Main=0; if(h1!=null) d.rdv2=hFmt(h1-60); }
-    if(k==="creh"&&m==="i02"&&!versSarre(d)){ d._hdMain=false; d.hd=avantCrema(d.creh,d.recF); }
+    if(k==="creh"&&m==="i02"&&!versSarre(d)&&!veille(d)){ d._hdMain=false; d._hdI=""; d.hd=avantCrema(d.creh,d.recF); }
     if(!DJ.includes(k)&&(k==="inh"&&m==="inh"||k==="h"&&m==="urne")&&h0!=null&&h1!=null&&hNum(d.rdv)!=null) d.rdv=hFmt(hNum(d.rdv)+h1-h0); }
   if("h" in d&&m==="amb"&&pl.rdv) d.h=d.rdv;
   d._pl=pl; return d; }
