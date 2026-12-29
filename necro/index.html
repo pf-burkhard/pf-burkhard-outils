@@ -1207,6 +1207,7 @@ const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").
      if(MODE==="mort"){ const rn=retNec(), rm=retMort(), fait=d._doneMort?!rm:NECFINI()&&!mortCommence();
       return {nom:cap(d.prenom)+" "+up(d.nom),d:c,envoye:fait&&!rn,note:rm?"correction de l'avis mortuaire pas encore envoyée":rn?"correction pas encore envoyée":NECFINI()?"avis mortuaire pas encore envoyé":""}; }
      return {nom:cap(d.prenom)+" "+up(d.nom),d:c,envoye:FERME()&&!retouche(),note:FERME()?"correction pas encore envoyée":d._doneNec?"nécro envoyée, l'avis pas encore":""}; },
+   reprendre:function(x){ Object.assign(d,x); d._tS=Date.now(); save(); goStep(cur); },   /* 29/12 : l'autre agence avait déjà commencé, et la lecture avait raté à l'ouverture */
    inscrire:function(){ return d&&d.dod?{dd:d.dod,dn:d.dob,nee:d.nomNaiss,sexe:d.sexe}:null; } });
  /* reprise de ce qu'un autre poste a tapé : appelée par l'ouverture « ?defunt= » ci-dessous */
  window.necPartage=async function(q,K,want){ var sh=await PFSAISIE.lire("necro",q); if(!sh||!sh.d) return false;
