@@ -223,7 +223,7 @@ function papier(v,maj){ let s=String(v??""); if(!s.trim()) return s;
     return a+JSEM[x.getDay()]+" "+x.getDate()+(Math.abs(x-now)>25*864e5?"/"+String(M).padStart(2,"0"):""); });
   s=s.replace(/\b(\d{1,2}) h 00\b/g,"$1 h");
   return maj?s.replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/,m=>m.charAt(0).toUpperCase()+m.slice(1)):s; }
-const V=(span,lab,val,o={})=>({t:"V",span,lab,val:papier(val,1),ls:15,vs:28,col:"000000",lc:"555555",b:true,...o});   // étiquette + valeur modifiable
+const V=(span,lab,val,o={})=>({t:"V",span,lab,val:papier(o.nom?PFNOM.beau(val):PFNOM.lieu(val),1),ls:15,vs:28,col:"000000",lc:"555555",b:true,...o});   // étiquette + valeur modifiable
 const BIG=(span,lab,val,C,vs=44)=>V(span,lab,val,{ls:20,vs,col:C,lc:C});                                 // la même en grand, couleur de la fiche
 const N=(span,val)=>({t:"N",span,val:papier(val)});
 /* 21/12/2026 13 h 19 (l'agence : « Obsèques de, cercueil, capiton, emblème : pas besoin, ils le savent, on a juste à l'écrire ») :
@@ -490,7 +490,7 @@ const EMBL=s=>(window.PFART&&PFART.trouve(PFART.EMB,s))||String(s??"").trim();  
 const DEPOT="Behren · ";             // on complète l'heure du rendez-vous dans Word
 function depuisInfo(m,i,premiere){
   const t=k=>String(i[k]??"").trim(), oui=k=>low(i[k])==="oui", L=(...a)=>a.filter(Boolean).join("\n"), J=(...a)=>a.filter(Boolean).join(" · ");
-  const n=[t("civ"),t("nom"),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
+  const n=[t("civ"),PFNOM.beau(t("nom")),t("nee")&&"née "+t("nee")].filter(Boolean).join(" ");
   const repos=({behren:"Chambre funéraire de Behren",forbach:"Chambre funéraire de Forbach",habsterdick:"Chambre funéraire d'Habsterdick",autre:""})[low(i.repos)]??t("repos");
   const cr=/cr[ée]m/i.test(t("obs")), inhu=/inhum/i.test(t("obs"));
   const contact=J(t("fam"),t("tel"));
