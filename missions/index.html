@@ -289,7 +289,7 @@ const touche=(d,...K)=>!!d._b&&K.some(k=>k in d._b&&String(d[k]??"").trim()!==St
 function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut:String(j??"").trim(),q:quand(j,h),aH:!!heureLue(h),lieu:String(lieu??"").trim(),por:PN(por),...(x||{})});
   const REPOS=d.repos||"Chambre funéraire de Behren";
   if(m==="meb") add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb,{fa:hh(d.pf)});
-  if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb,{fa:hh(d.pf)}); add("Cérémonie",d.j2||d.j,d.cer||d.rdv2,d.egl,d.por);
+  if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb,{fa:hh(d.pf)}); add("Cérémonie",d.j2||d.j,d.cer,d.egl,d.por);
     const crx=touche(d,"crD","crH","crema");
     if(!String(d.apres??"").trim()&&String(d.cre??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.cre)?"Sarrebruck":/avold/i.test(d.cre)?"Saint-Avold":d.cre,"",d._b&&!crx?{siAbsente:1}:{});
     /* 22/12/2026 (l'agence, une crémation absente du Planning) : le corps revient à Behren après la cérémonie (« apres ») ;
@@ -297,14 +297,15 @@ function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut
     else if(/cr[ée]m/i.test(d.obs||"")&&String(d.crema??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.crema)?"Sarrebruck":/avold/i.test(d.crema)?"Saint-Avold":d.crema,"",crx?{}:{siAbsente:1}); }   // 20/12 (l'agence, cas M. X.) : 3 éléments, la crémation aussi
   if(m==="mbt"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); if(String(d.cre??"").trim()) add("Crémation",d.rdv,d.creh,d.cre,""); }
   if(m==="mbi"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); add("Inhumation",d.rdv,d.inh,d.cim,d.por); }
-  if(m==="inh") add("Inhumation",d.j,d.inh||d.rdv,d.cim,d.por);
+  /* 29/12/2026 : le rendez-vous au dépôt n'est jamais l'heure du cimetière ni de l'église : pas d'heure connue, le Planning garde « heure à fixer » */
+  if(m==="inh") add("Inhumation",d.j,d.inh,d.cim,d.por);
   if(m==="i02"){ const sb=/sarre|saar/i.test(d.cre||""), a=dateLue(String(d.jour||"")), b=dateLue(String(d.crJ||"")); const tl=sb&&PFCREMA.ligneT(PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)));
     if(sb&&a&&(tl||b&&!memeJ(a,b))){ add("Transfert",d.jour,d.hd,"Crématorium de Sarrebruck",d.por);   /* la crémation est ce jour-là ou un autre : changée sur cette fiche, sa ligne suit aussi */
       if(touche(d,"crJ","creh")) add("Crémation",jourCrema(d),d.creh,"Sarrebruck","",{autre:1}); }
     else add("Crémation",jourCrema(d),d.creh,d.cre||"Saint-Avold",sb?"":d.por,sb?{acc:PN(d.por),dep:PFCREMA.heure(d.hd)}:{av:hh(d.hd)}); }
   if(m==="sarre") add("Crémation",d.rdv,d.creh,"Sarrebruck",""
     ,{acc:String(d.acc??"").trim()});
-  if(m==="urne") add("Inhumation d'urne",d.j,d.h||d.rdv,d.cim,d.por);
+  if(m==="urne") add("Inhumation d'urne",d.j,d.h,d.cim,d.por);
   if(m==="amb") add("Sortie de corps",d.j,d.h||d.rdv,d.lev,d.por);
   return L; }
 const memeJ=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
@@ -418,6 +419,8 @@ async function versDossier(m,d){ if(d.ten&&!d._tenA) try{ await PFTENT.retenir(P
   if(d._b){ const B=versInfo(m,{...d._b}); for(const k in B) if(k[0]!=="_"&&o[k]===B[k]&&!vide(k)) delete o[k]; }
   /* le jour ou l'heure du transfert changés sur la fiche : le dossier les garde aussi (l'Info de dossier, le bon et la fiche suivante les lisent là) */
   if(m==="i02"&&touche(d,"jour","crJ","creh","hd")&&dateLue(d.jour||"")){ const a=dateLue(d.jour), b=dateLue(String(d.crJ||"")); if(!/sarre|saar/i.test(d.cre||"")) o.Notes=PFCREMA.notesTrf(f.Notes,a,hh(d.hd)); else if(touche(d,"jour","crJ","hd")) o.Notes=PFCREMA.notesDep(f.Notes,b&&!memeJ(a,b)?jj(d.jour):"",hh(d.hd)); }
+  /* « à la suite » (pas d'heure écrite, la cérémonie le même jour) reste « à la suite » : une heure après, ce n'est pas une heure choisie */
+  if(o.InhumA&&vide("InhumA")&&norm(f.Ceremonie)==="oui"&&memeJ(dateLue(String(f.CeremonieLe||"")),dateLue(String(d.j||"")))){ const a=heureLue(f.CeremonieA), b=heureLue(o.InhumA); if(a&&b&&b[0]*60+b[1]===a[0]*60+a[1]+60) delete o.InhumA; }
   if(o._cer&&vide("Ceremonie")) o.Ceremonie=o._cer; if(o._type&&vide("Obseques")) o.Obseques=o._type; delete o._cer; delete o._type;   // jamais un « Non » ou un choix de la famille retourné par une fiche
   /* 29/12/2026 : le registre et la tenture répondus sur la fiche vont au dossier, la fiche suivante ne les redemande pas. Une tenture écrite d'après le lieu n'est pas une réponse. */
   if(["meb","i01","mbt","mbi"].includes(m)){ const L=String(f.Options||"").split(";").map(x=>x.trim()).filter(Boolean), N=L.slice(); for(const [k,t] of [["reg","Registre"],...(d._tenA?[]:[["ten","Tenture"]])]){ const v=String(d[k]??""); if(!/^(oui|non)$/i.test(v)) continue;
@@ -468,7 +471,9 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
 if(DEMO) $("testBar").innerHTML=`<div class="att">👀 Exemples inventés : rien n'est lu ni enregistré.</div>`;
 if(TEST) $("testBar").innerHTML=`<div class="att">🧪 Mode test : ce qui est posé ici est marqué « SUPPRIMER TEST ».</div>`;
 menu();
-(async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
+/* 29/12/2026 : en exemples rien n'est lu, la fiche s'ouvrait donc AVANT que les outils du bas de la page soient là (tenture, réglages) : elle ne s'ouvrait pas. On les attend. */
+(async()=>{ if(document.readyState==="loading") await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
+  try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); TYPE=H.get("type")||""; HCONF=H.get("heure")==="attente"; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ const b=await brouillon(n); if(b){ vraie(b,INFO[cle(n)]); INFO[cle(n)]=b; }
