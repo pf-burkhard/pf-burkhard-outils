@@ -192,7 +192,7 @@ $("L").addEventListener("click",e=>{ const b=e.target.closest(".li"); if(b) ouvr
 PC.addEventListener("change",()=>{ if(TOUS.length){ $("D").classList.remove("on"); premier(liste()); } });
 async function go(interactive){ const r=await charger(interactive);
   if(r===null){ $("L").innerHTML='<div class="login"><h2>Se connecter à contact@</h2><p style="color:#6e6e73">Une seule fois sur ce poste.</p><button type="button" class="go" id="co">Se connecter</button></div>'; $("co").onclick=()=>go(true); return; }
-  if(!r){ $("L").innerHTML='<div class="vide">L\'Annuaire n\'est pas là.<br><button type="button" class="lien" onclick="location.reload()">Réessayer</button></div>'; return; } const v=new URLSearchParams(location.hash.slice(1)).get("q"); if(v&&!$("q").value){ $("q").value=v; } puces(); premier(liste()); if(PC.matches) $("q").focus(); }
+  if(!r){ $("L").innerHTML='<div class="vide">L\'Annuaire n\'est pas là.<br><button type="button" class="lien" onclick="location.reload()">Réessayer</button></div>'; return; } let v=""; if(location.hash==="#rech") try{ v=sessionStorage.getItem("pfb_rech")||""; }catch(e){} if(v&&!$("q").value){ $("q").value=v; } puces(); premier(liste()); if(PC.matches) $("q").focus(); }
 go(false);
 </script>
 <script src="../lib/dossier-barre.js"></script>

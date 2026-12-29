@@ -478,7 +478,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 /* Le nom ne voyage jamais après le « ? » (il partirait chez l'hébergeur) : toujours après le dièse.
    Ancien lien « ?defunt= » : on le range tout de suite derrière le dièse. */
-(function(){ const d=(Q.get("defunt")||"").trim(); if(!d) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
+(function(){ const d=(Q.get("defunt")||"").trim(); if(!d||/[#&]dos=/.test(location.hash)) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
   history.replaceState(null,"",location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):"")); })();
 /* Qui remplit : même règle que les autres pages (lib/qui.js) */
 try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_par",q); }catch(e){}
