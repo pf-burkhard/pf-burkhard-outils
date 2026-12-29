@@ -292,6 +292,11 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 /* ===== 21/12/2026 16 h 48 : fiche du défunt « A · Frise » (carte de l'agence) ===== */
 /* 22/12 : ✏️ Modifier en haut, bloc « ce qui reste », étape modifiable */
 #dT .dInf{margin-left:auto;background:#fff;color:#0071e3;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 1px #ececf0;min-height:48px;display:inline-flex;align-items:center;box-sizing:border-box}#dT .dInf:hover{box-shadow:0 0 0 2px #0071e3}
+/* 29/12 : dans le mur du haut, le téléphone de la famille et les prochaines heures */
+.dQ{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dQ>*{display:inline-flex;align-items:center;gap:7px;min-height:48px;box-sizing:border-box;max-width:100%;padding:0 16px;border:0;border-radius:14px;background:rgba(255,255,255,.8);font:inherit;font-size:17px;font-weight:500;color:#1d2b4a;text-decoration:none;cursor:pointer;white-space:nowrap}
+.etD{scroll-margin-top:14px}.dQ i{font-style:normal}.dQ b{font-weight:680}.dQt b{color:#0058b8;font-size:19px}.dQt span{overflow:hidden;text-overflow:ellipsis;min-width:0}.dQ>:hover{background:#fff}.dQ>:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+@media(max-width:820px){.dQ{margin:10px 0 0 -60px;gap:7px}.dQ>*{min-height:44px;padding:0 13px;font-size:16px}.dQt{flex:1 0 100%}.dQt b{margin-left:auto}
+ .dQt{padding:0 11px;font-size:15px}.dQt b{font-size:16.5px} .dQe{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:1px 6px;padding:5px 4px;font-size:15px}.dQe b{grid-column:1/-1;text-align:center;font-size:18px}}
 /* 24/12 : le bouton bleu de l'écran est celui du chemin ; ici, seulement quand le chemin n'a pas pu être lu */
 .sansChemin #dT .dInf.vide{background:#0071e3;color:#fff;box-shadow:none}#dT .dInf+.dMn{margin-left:0}
 .qpan .qr.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.qpan .q3 input{width:100%;box-sizing:border-box}.qpan .q3 .qLx{display:flex;align-items:center;min-height:52px;box-sizing:border-box;padding:8px 14px;border:1.5px solid #e5e5ea;border-radius:12px;background:#f5f5f7;color:#1f2f4d;text-decoration:none;font-size:17px;font-weight:500}
@@ -450,7 +455,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 </main>
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
-<script src="lib/nom-cherche.js"></script><script src="lib/liste-gardee.js"></script>
+<script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
 <script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
@@ -1303,7 +1308,19 @@ function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.f
       +(ro.typ&&ro.st!=="non"?panQui(ro):(ro.qui||[]).length?`<p class="etDs">${esc(ro.qui.join(", "))}</p>`:"")+`</div>`:"";
   el.innerHTML=`<section class="card etat frise" aria-label="Où en est le défunt"><div class="fr6" style="--n:${L.length}">${html}</div>${det}</section>`;
   ETAT_R={}; L.forEach(r=>ETAT_R[r.id]=r); ETAT_A=[d,S,ty];
-  el.hidden=false; ouvMask(); }
+  el.hidden=false; ouvMask(); enTete(d,S,L); }
+/* 29/12/2026 (l'agence : « quelle amélioration, même d'utilisation ? ») : une famille appelle, on répond tout de suite. Le mur du haut, presque vide,
+   porte le téléphone de la famille (un toucher = appeler) et les prochaines heures (un toucher = l'étape s'ouvre dans la frise).
+   Seulement ce qui est connu et à venir ; le détail reste à sa place, plus bas. */
+function enTete(d,S,L){ const p=$("dS"), k=S.k; p.querySelectorAll(".dQ").forEach(x=>x.remove());
+  const tel=String(k.famTel||(window.PFTELFAM?PFTELFAM.lire(nomDe(d)):"")||"").trim(), N=tel.split(/\s*(?:[\/;,]|\bou\b|\bet\b)\s*/).filter(x=>x.replace(/\D/g,"").length>7);   // deux numéros notés : deux touches
+  const H=L.filter(r=>["meb","cer","cre","inh"].includes(r.id)&&r.st==="prev"&&r.quand).sort((a,b)=>a.quand-b.quand);
+  if(!N.length&&!H.length) return;
+  const o=document.createElement("span"); o.className="dQ";
+  o.innerHTML=N.map((x,i)=>`<a class="no-pf dQt" href="tel:${esc(x.replace(/[^\d+]/g,""))}" aria-label="Appeler la famille : ${esc([k.fam,x].filter(Boolean).join(", "))}"><i aria-hidden="true">📞</i>${k.fam&&!i?`<span>${esc(k.fam)}</span>`:""}<b>${esc(x)}</b></a>`).join("")
+    +H.map(r=>`<button type="button" class="no-pf dQe" data-q="${r.id}" title="${esc(r.l)}" aria-label="${esc(r.l+" "+jourF(r.quand)+(r.avecH?" "+hfr(r.quand):""))}"><i aria-hidden="true">${r.e}</i><span>${esc(jourF(r.quand))}</span>${r.avecH?`<b>${esc(hfr(r.quand))}</b>`:""}</button>`).join("");
+  p.appendChild(o); }
+$("dS").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; if(OUV!==b.dataset.q) ouvrir(b.dataset.q); ($("dEtat").querySelector(".etD")||$("dEtat")).scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); });
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
 const ETAPE={FM:"Fiche de mise en bière",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
