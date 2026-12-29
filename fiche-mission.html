@@ -422,19 +422,20 @@ const sarre=d=>{ const HB=1020, [C,CL]=COUL.sarre, sans=recNon(d.recF), rec=sans
   rows.push(R(Math.max(900,7900-hT({rows})-396-11),N(9,[disc?DISC_TXT:"",String(d.note??"").trim()].filter(Boolean).join("\n"))));   // 21/12 (l'agence) : un discours = l'accompagnant appelle la famille   // 7900 = demi-feuille
   rows.push(...POR(5,4,CL,C,noms({por:d.acc}),1));   // 20/12 : l'accompagnant en bas ; 21/12 11 h 24 (l'agence) : en petit, comme les porteurs (moins d'encre)
   return {demi:true,tbls:[{cols:GI02,rows}]}; };
-/* 29/12/2026 (l'agence : « 2 dossiers le même jour… sur la même feuille, pour les accompagnements crémation ») : UNE feuille pour l'accompagnant,
-   le jour et le crématorium une seule fois, puis les défunts l'un sous l'autre dans l'ordre des heures. 2 défunts = une demi-feuille, comme les autres
-   fiches du tableau ; 3 à 5 = une A4. Elle reste avec l'accompagnant : jamais remise à une famille ni au crématorium. */
-const SAR_MAX=5;
-function sarreEns(L){ const [C,CL]=COUL.sarre, gd=L.length>2, H=gd?15700:7900, rows=[R(850,T(3,"ACCOMPAGNEMENT CRÉMATION",C,28),V(6,LB("CRÉMATION LE",L[0].rdv),L[0].rdv,HAUT(CL,52))),R(760,BIG(9,"CRÉMATORIUM DE","Sarrebruck",C,36))];
-  const h=Math.floor((H-396-11-hT({rows}))/L.length), hN=gd?800:700, hH=gd?1000:900;
-  for(const d of L){ const sans=recNon(d.recF), rec=sans?"":String(d.rec??"").trim()||moins40(d.creh), disc=!sans&&low(d.discours)==="oui", c=KS(d,[ON(d,"photo"),"Photo"],[ON(d,"dossier"),"Dossier"],[disc,"Discours"]);
-    rows.push({...R(hN,V(9,LB("OBSÈQUES DE",d.n),String(d.n??"").replace(/^\s*(monsieur|madame|mademoiselle)\s+/i,""),{vs:gd?44:38,nom:1})),sep:1},
-      R(hH,BIG(3,"RECUEIL FAMILLE",sans?"Non":rec||(recOui(d.recF)?"Oui":""),C,gd?44:40),BIG(4,"MISE EN FLAMME",d.creh,C,gd?44:40),BIG(2,"TÉL POUVOIR",d.tel,C,36)));
-    if(c.length) rows.push(R(453,CASES(9,[{x:"À prendre :   ",sz:20},...c],"left")));
-    rows.push(R(h-hN-hH-(c.length?453:0),N(9,[disc?DISC_TXT:"",String(d.note??"").trim()].filter(Boolean).join("\n")))); }
-  rows.push(...POR(5,4,CL,C,noms({por:L[0].acc}),1));
-  return {plein:gd,tbls:[{cols:GI02,rows}]}; }
+/* 29/12/2026 (l'agence : « 2 dossiers le même jour… sur la même feuille, pour les accompagnements crémation ») : UNE A4 pour l'accompagnant, à plier
+   en deux. En haut, ce qui se lit au tableau : le jour, le crématorium, les défunts dans l'ordre des heures. En bas, replié derrière : téléphones,
+   à prendre, remarques (avis réglementation : un téléphone ne se lit pas au tableau). Jamais remise à une famille ni au crématorium. */
+const SAR_MAX=5, SAR_USAGE="Interne : ne pas laisser visible. Au retour : rendre, puis broyer. Perdue : appeler l'agence.";
+function sarreEns(L){ const [C,CL]=COUL.sarre, k=L.length, gd=k<4, tete=[R(850,T(3,"ACCOMPAGNEMENT CRÉMATION",C,28),V(6,LB("CRÉMATION LE",L[0].rdv),L[0].rdv,HAUT(CL,52))),R(760,BIG(9,"CRÉMATORIUM DE","Sarrebruck",C,36))], pied=POR(5,4,CL,C,noms({por:L[0].acc}),1);
+  const h=Math.floor((7900-11-hT({rows:tete})-hT({rows:pied}))/k), hN=Math.round(h*.46), hb=Math.floor((7889-400)/k), haut=[...tete], bas=[], hT2=gd?960:880;
+  for(const d of L){ const sans=recNon(d.recF), rec=sans?"":String(d.rec??"").trim()||moins40(d.creh), disc=!sans&&low(d.discours)==="oui", c=KS(d,[ON(d,"photo"),"Photo"],[ON(d,"dossier"),"Dossier"],[disc,"Discours"]), cases=gd&&c.length>0;   // à 4 ou 5, « À prendre » s'écrit avec la remarque : la place va aux téléphones
+    const nom=String(d.n??"").replace(/^\s*(monsieur|madame|mademoiselle)\s+/i,""), hs=k===2?56:gd?48:36, NOM=(n,vs)=>V(n,LB("OBSÈQUES DE",d.n),nom,{vs,nom:1}), H=(n,m)=>[BIG(n,"RECUEIL FAMILLE",sans?"Non":rec||(recOui(d.recF)?"Oui":""),C,hs),BIG(m,"MISE EN FLAMME",d.creh,C,hs)];
+    if(gd) haut.push({...R(hN,NOM(9,k===2?56:46)),sep:1},R(h-hN,...H(4,5))); else haut.push({...R(h,NOM(4,36),...H(3,2)),sep:1});
+    bas.push({...R(hT2,NOM(6,32),BIG(3,"TÉL POUVOIR",d.tel,C,36)),sep:1});
+    if(cases) bas.push(R(400,CASES(9,[{x:"À prendre :   ",sz:20},...c],"left")));
+    bas.push(R(hb-hT2-(cases?400:0),N(9,[c.length&&!cases?"À prendre : "+[ON(d,"photo")&&"photo",ON(d,"dossier")&&"dossier",disc&&"discours"].filter(Boolean).join(", "):"",disc?DISC_TXT:"",String(d.note??"").trim()].filter(Boolean).join("\n")))); }
+  haut.push(...pied); bas.push(R(400,CASES(9,[{x:SAR_USAGE,sz:20}],"left")));
+  return {plein:true,plie:"PLIER ICI : le bas derrière",tbls:[{cols:GI02,rows:haut},{cols:GI02,rows:bas}]}; }
 /* une feuille par accompagnant (deux personnes différentes = deux feuilles) ; seul ce jour-là = sa fiche habituelle */
 const minH=h=>{ const m=String(h??"").match(/(\d{1,2})\s*[h:.]\s*(\d{0,2})/i); return m?+m[1]*60+ +(m[2]||0):null; };
 const memeAcc=(a,b)=>{ const k=x=>noms({por:x.acc}).map(low).sort().join(","); return !k(a)||!k(b)||k(a)===k(b); };
@@ -649,8 +650,8 @@ function hTbl(t){
     t.rows.map(r=>`<tr${r.sep?' class="sep"':""} style="height:${tw(r.h)}">${r.cells.map(c=>hCell(c,r)).join("")}</tr>`).join("")+`</table>`;
 }
 const CUT=n=>`<div class="cut">✂${" -".repeat(n)}</div>`;
-const PLI=`<div class="plie">${"- ".repeat(18)}PLIER ICI : le retour se replie derrière la mission${" -".repeat(18)}</div>`;
-const hPage=p=>`<div class="page">${p.tbls.map(hTbl).join(p.plie?PLI:CUT(55))}${p.demi&&!p.plie?CUT(56):""}</div>`;
+const PLI=t=>`<div class="plie">${"- ".repeat(18)}${typeof t==="string"?t:"PLIER ICI : le retour se replie derrière la mission"}${" -".repeat(18)}</div>`;
+const hPage=p=>`<div class="page">${p.tbls.map(hTbl).join(p.plie?PLI(p.plie):CUT(55))}${p.demi&&!p.plie?CUT(56):""}</div>`;
 // ajuste chaque texte à sa case (rétrécit si ça dépasse, revient à la taille du Word sinon)
 function fit(){
   $("out").classList.add("tirets");   // la taille se règle avec les tirets du papier
@@ -1302,7 +1303,7 @@ async function jourMode(){ REMPLI=true; document.body.classList.add("sarJ"); sel
   const S=L.filter(o=>o.x.m==="sarre").map(o=>o.d), j=(L.find(o=>o.x.j)||{x:{}}).x.j||"";
   const refaire=()=>{ ZONES=[]; let dit=false; const P=L.flatMap(({x,d})=>{ FM=x.m; if(x.m==="sarre"&&!SEPARE){ if(dit) return []; dit=true; return ensemble(S); }
       const p=MODELES[x.m].f(x.m==="meb"?{...d,por:d.porMeb||d.por}:d); return x.m==="i01"&&x.part!=null?[{tbls:[p.tbls[x.part]].filter(Boolean)}]:[p]; });
-    PAGES=parA4(P); const n=P.reduce((k,p)=>k+p.tbls.length,0), c=croisent(S);
+    PAGES=parA4(P); const n=P.reduce((k,p)=>k+(p.plie?1:p.tbls.length),0), c=croisent(S);
     $("out").innerHTML=PAGES.map(hPage).join("")||`<p style="text-align:center;margin:40px">Aucune fiche de mission ce jour-là.</p>`; fit();
     $("info").textContent=L.length?(c?"⚠️ "+c+" · ":"")+(D.print?j+" · ":"✏️ Cliquez dans une case pour changer un mot, puis 🖨️ Imprimer · ")+`${n} fiche${n>1?"s":""} · ${nF(PAGES.length)}${n>1?", à couper en deux":""}`:""; };
   if(S.length>1) choixEns(S,refaire); refaire();
