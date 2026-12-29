@@ -267,9 +267,9 @@ dialog#pBons .bon .st{margin-left:auto}dialog#pBons .bon .st+::after{margin-left
 .scToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:#fff;color:#1d1d1f;border:1px solid #e5e5ea;border-radius:16px;padding:10px 10px 10px 20px;font-size:16px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.16)}
 .scToast button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#eef5ff;color:#0071e3;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:560px){#dT{flex-wrap:wrap;gap:6px 14px;margin-bottom:12px}}
-#dTout{margin-top:22px}#dTout>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 22px;box-sizing:border-box;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:#1f2f4d;font-size:18px;font-weight:600}
-#dTout>summary::-webkit-details-marker{display:none}#dTout>summary:hover{background:#f5f9ff}#dTout>summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
-#dTout>summary span{margin-left:auto;color:#0071e3;font-size:16px;font-weight:600;text-align:right}#dTout>summary em{font-style:normal;color:#86868b;font-size:22px;line-height:1;transition:transform .15s}#dTout[open]>summary em{transform:rotate(90deg)}
+#dTout,#dAut{margin-top:22px}#dTout>summary,#dAut>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 22px;box-sizing:border-box;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:#1f2f4d;font-size:18px;font-weight:600}
+#dTout>summary::-webkit-details-marker,#dAut>summary::-webkit-details-marker{display:none}#dTout>summary:hover,#dAut>summary:hover{background:#f5f9ff}#dTout>summary:focus-visible,#dAut>summary:focus-visible{outline:3px solid rgba(0,113,227,.4);outline-offset:2px}
+#dTout>summary span,#dAut>summary span{margin-left:auto;color:#0071e3;font-size:16px;font-weight:600;text-align:right}#dTout>summary em,#dAut>summary em{font-style:normal;color:#86868b;font-size:22px;line-height:1;transition:transform .15s}#dTout[open]>summary em,#dAut[open]>summary em{transform:rotate(90deg)}
 #dTout>summary span:empty{display:none}#dTout>summary span:empty+em{margin-left:auto}#dTout>.card,#dTout>div{margin-top:14px}#dTout .sait{margin-top:0}
 #dEtat{margin-top:16px}#dEtat .etat{margin-top:0}
 .qpan button.ok2.ferme{background:#fff6e8!important;color:#8f4a00!important;border-color:#f3d9a6!important;text-align:left}
@@ -381,6 +381,8 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <div id="dChemin" hidden></div>
  <div id="dEtat" hidden></div><!-- 21/12 : la frise, où en est le défunt -->
  <div id="dAp"></div><!-- 📞 la famille à appeler : une ligne, seulement si le chemin ne le demande pas déjà (lib/appels.js) -->
+ <!-- 29/12/2026 (l'agence, images validées : « on a l'impression qu'il y a beaucoup, beaucoup de choses ») : les raccourcis derrière une ligne ; ouverte ou fermée, le poste s'en souvient -->
+ <details id="dAut"><summary>Autres actions<em aria-hidden="true">›</em></summary>
  <div id="dCtr" hidden></div><!-- 📄 24/12 : « Y a-t-il un contrat obsèques ? » (lib/contrat.js) -->
  <div class="g6 g4" id="dG6">
   <a class="card tile" id="tInf" hidden><i class="cs"></i><span class="e">📋</span><b>Info de dossier</b><small id="sInf"></small></a>
@@ -391,6 +393,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b></a>
   <a class="card tile" id="tPlq" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">🏷️</span><b>Plaquette</b><small id="sPlq"></small></a><!-- 28/12 : déjà remplie par le dossier (lib/plaquette.js) -->
  </div>
+ </details>
  <div id="dMot" hidden></div><!-- 💬 22/12 : un mot pour l'autre agence (lib/mots.js) -->
  <p class="libre" id="dLibre" hidden></p>
  <!-- 24/12 : le reste du dossier derrière une ligne : rien n'est retiré. 21/12 (chasse aux mots) : plus le titre « Pour en savoir plus » -->
@@ -767,7 +770,7 @@ let DOS=[], CUR=null;
 const OUTIL={"Nécro":"necro","Gravure":"gravure","Médaillon":"medaillon","Urne":"urne","Bon Keskastel":"keskastel"};
 const URNES=["Inhumation d'urne","Columbarium","Dispersion","Scellement sur monument"];
 /* Il manque quelqu'un sur cette ligne du Planning ? Même règle que le contour rouge de la page Planning. */
-const BESOIN={"Cérémonie":4,"Inhumation":4,"Convoi":4,"Mise en bière":2,"Sortie de corps":2,"Transfert":2,"Inhumation d'urne":1,"Columbarium":1,"Dispersion":1};
+const BESOIN={"Cérémonie":4,"Inhumation":4,"Convoi":4,"Mise en bière":2,"Sortie de corps":2,"Transfert":2,"Crémation":1,"Inhumation d'urne":1,"Columbarium":1,"Dispersion":1};
 function manque(f){ if(f.Statut==="Fait"||(window.PFDEF&&PFDEF.qui(f).length)) return "";   // 23/12 : la ⭐ personne par défaut compte (lib/defauts.js)
   if(f.TypeInter==="Crémation"&&/sarre|saar/i.test(f.Lieu||"")) return String(f.Accompagnant||"").trim()?"":"accompagnant";
   return BESOIN[f.TypeInter]&&!String(f.PorteursNoms||"").split(/[;,]/).some(x=>x.trim())?"porteurs":""; }
@@ -1333,6 +1336,7 @@ async function relireJou(){ try{ if(DEMO){ const L=window.PFJOURNAL&&PFJOURNAL.d
     else{ const t=await token(SC_SITES,false); PLUS.jou=(await tout(G+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Etat,Motif,Preuve,Par,Quand,Origine)&$top=999",t)).map(it=>({...it.fields,_id:it.id})); } }
   catch(e){ console.warn("journal",e); } peindre(); }
 /* 22/12/2026 (maquettes validées) : 🏛️ la mairie (demandé, reçu, relancer) et 💬 un mot pour l'autre agence */
+{ const A=$("dAut"); try{ A.open=localStorage.getItem("pfb_autres")==="1"; }catch(e){} A.addEventListener("toggle",()=>{ try{ localStorage.setItem("pfb_autres",A.open?"1":""); }catch(e){} }); }
 let MAI_OUV=/(^|[#&])mairie=1(&|$)/.test(location.hash);
 /* les obsèques sont passées : plus rien à demander à la mairie */
 function passeObs(S){ const D=["mebD","cerD","inD","crD"].map(k=>window.PFOBS&&PFOBS.pJ(S.k[k])).filter(Boolean); return D.length>0&&Math.max(...D)<new Date().setHours(0,0,0,0); }
@@ -1340,6 +1344,8 @@ function voirAgences(d,S,ty,sc){ const o={nom:nomDe(d),dossierId:d.id||0,jou:PLU
   if(window.PFMAIRIE){ PFMAIRIE.carte($("dMai"),{...o,lien:vers("mairie.html",[["cim",S.k.cim||d.cim],["type",ty],["scel",sc?"1":"0"],["demande","tt"]])});
     if(MAI_OUV&&!$("dMai").hidden){ MAI_OUV=false; $("dTout").open=true; setTimeout(()=>$("dMai").scrollIntoView({behavior:"smooth",block:"center"}),300); } }
   if(window.PFCONTRAT) PFCONTRAT.carte($("dCtr"),{...o,sous:$("dS"),jou:PLUS.jou?o.jou:null,deces:d.dd?pJour(d.dd)||new Date(d.dd):null,obs:d.obs?new Date(d.obs):null,def:{nom:d.nom||"",prenom:d.prenom||"",dd:d.dd?jfr(d.dd):"",nee:d.nee||"",dn:(x=>jfr(x)||x)(String(d.reg&&d.reg.dn||d.inf&&d.inf.Naissance||d.sais&&d.sais.d&&d.sais.d.naiss||d.loc&&d.loc.naiss||"").trim())}});
+  /* 29/12 : une réponse à finir (« Oui », « Ne sait pas ») reste sous les yeux ; la simple question attend dans « Autres actions » */
+  { const c=$("dCtr"), A=$("dAut"), dehors=!c.hidden&&c.classList.contains("card"); if(dehors===A.contains(c)&&!c.contains(document.activeElement)) dehors?A.before(c):A.querySelector("summary").after(c); }
   if(window.PFEPREUVE) PFEPREUVE.carte($("dEpr"),{...o,suivi:vers("suivi/?t=m"),envoyer:()=>PFMAILSFAM.ebauche({nom:nomDe(d),civ:civDe(d),famille:S.k.fam||"",cimetiere:S.k.cim||d.cim||"",demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",
       mail:PFMAILSFAM.adresse(o.jou),jeton:s=>token(s,true),apres:relireJou})});
   if(window.PFMOTS&&PLUS.jou) PFMOTS.carte($("dMot"),o); else $("dMot").hidden=true;
