@@ -61,7 +61,7 @@ iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:
 </div>
 <div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
-<script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/recap-famille.js"></script>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -258,10 +258,21 @@ function duPlan(m){ const L=PLAN.filter(p=>cle(p.Title)===cle(DEF.nom)&&p.Statut
   if(m==="urne") met(t(...URNES),"j","h","cim","por");
   if(m==="amb") met(t("Sortie de corps"),"j","rdv","lev","por");
   return o; }
+/* 29/12/2026 (l'agence : « 2 dossiers le même jour… sur la même feuille, pour les accompagnements crémation ») : les autres accompagnements à venir à Sarrebruck,
+   comme le Planning les donne (planning/index.html › feuilleSar) ; la fiche garde ceux du même jour et du même accompagnant, et propose. */
+function autresSarre(){ const auj=new Date(); auj.setHours(0,0,0,0); const S=v=>String(v??"").trim();
+  return PLAN.filter(p=>p.TypeInter==="Crémation"&&PFCREMA.estSarre(p.Lieu)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand&&new Date(p.Quand)>=auj&&cle(p.Title)!==cle(DEF.nom)).map(p=>{ const f=INFO[cle(p.Title)]||null, L=PLAN.filter(x=>cle(x.Title)===cle(p.Title)&&x.Statut!=="Annulé");
+    if(PFCREMA.trajet({ligne:p,info:f,plan:L}).fiche!=="sarre") return null; const d=new Date(p.Quand), dos=DOS.find(x=>cle(x.Defunt||x.Title)===cle(p.Title));
+    return {n:S(p.Title).replace(/^SUPPRIMER TEST\s+/i,""),rdv:pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(),creh:d.getHours()||d.getMinutes()?d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):""):"",acc:PFDEF.qui(p).join(", "),tel:S(f&&f.FamilleTel)||S(dos&&dos.FamilleTel),
+      note:PFCREMA.rem(PFRECAP.recSans(p.Remarques||""),""),recF:PFRECAP.recDe(p.Remarques||"")||((S(f&&f.Notes).match(/Recueil de la famille : (Oui|Non)/i)||[])[1]||""),...(f?{i:{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||"",opt:f.Options||""}}:{})}; }).filter(Boolean); }
+/* la feuille commune est sortie : notée aussi au dossier de chacun des autres, comme depuis le Planning */
+async function noterAutres(L,fiche){ for(const n of L||[]){ const p=PLAN.find(x=>cle(x.Title)===cle(n)&&x.TypeInter==="Crémation"&&PFCREMA.estSarre(x.Lieu)&&x.Statut!=="Annulé"&&x.Statut!=="Fait"); if(!p) continue;
+  const dos=DOS.find(x=>cle(x.Defunt||x.Title)===cle(n)), preuve=PFMISSION.trace([{type:p.TypeInter,quand:p.Quand,lieu:p.Lieu,por:PFDEF.qui(p)}]);
+  await PFJOURNAL.noter({nom:p.Title,dossierId:dos?dos.id:0,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:fiche,preuve,origine:"Fiches mission"},DEMO?{unique:30}:{unique:30,jeton:sc=>token(sc,false)}); JOU.unshift({Title:p.Title,Etape:"FM",Motif:fiche,Quand:new Date().toISOString()}); } }
 function ouvrir(m){ CUR=m; menu(); const i=DEF.info?Object.fromEntries(CLES.map(([k,c])=>[k,DEF.info[c]??""])):null, TEL=String(DEF.dos&&DEF.dos.FamilleTel||"").trim();   /* 28/12 : le téléphone de la famille noté au dossier sert aussi quand l'Info de dossier ne l'a pas */
   if(i&&!String(i.tel||"").trim()) i.tel=TEL; if(i){ const t=trajet(); i.dep=t.h; if(t.sar&&t.cer) i.sarR=t.mode==="P"?"Non":t.autre||/Behren/.test(t.depuis)?"Oui":"";   /* 29/12 : déposé à Sarrebruck après la cérémonie, ou ramené à Behren : la même règle que partout (lib/crema-trajet.js) */
   if(t.autre) i.depJ=pad(t.jour.getDate())+"/"+pad(t.jour.getMonth()+1)+"/"+t.jour.getFullYear(); }
-  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m==="i02"&&crSar()?"sarre":m):[],...(i?{i}:{n:DEF.nom,...(TEL?{tel:TEL}:{}),...(PLUSX?{x:PLUSX}:{})}),...(POR&&!(m==="i01"&&TYPE==="Mise en bière")?{por:POR}:{}),...dejaChoisis(m),pl:duPlan(m)}; if(m==="meb"||m==="i01"){ const sc=scelFiche(); if(sc) d.scel=sc; } const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT){ d.at=AT; if(TYPE) d.ty=TYPE; } if(HCONF) d.hc=1; { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
+  const d={m,form:1,pn:DEMO?["Alex","Sam","Camille","Luc","Alix","Sacha"]:PRENOMS,def:window.PFDEF?PFDEF.de(m==="i02"&&crSar()?"sarre":m):[],...(i?{i}:{n:DEF.nom,...(TEL?{tel:TEL}:{}),...(PLUSX?{x:PLUSX}:{})}),...(POR&&!(m==="i01"&&TYPE==="Mise en bière")?{por:POR}:{}),...dejaChoisis(m),pl:duPlan(m)}; if(m==="meb"||m==="i01"){ const sc=scelFiche(); if(sc) d.scel=sc; } const px=prochaine(m); if(px) d.nx=FI[px][1]; if(!i&&DEF.dos&&DEF.dos.TypeObseques) d.obs=DEF.dos.TypeObseques; if(AT){ d.at=AT; if(TYPE) d.ty=TYPE; } if(HCONF) d.hc=1; if(m==="sarre"){ const g=autresSarre(); if(g.length) d.grp=g; } { const R=LIEU(); d.ret=R&&!/^profil:/.test(R.k)&&(R.k!=="accueil"||PFNAV.lieu.connu())?R.nom:"Sa page"; }  // 20/12 : le jour et l'heure cliqués dans le Planning
   const url="../fiche-mission.html"+(DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({...d,tl:PFTENT.memo()}));
   $("zone").innerHTML=`<iframe id="fr" title="Fiche ${esc(FI[m][1])}" src="${esc(url)}"></iframe>`;
   $("tN").textContent=DEF.nom; /* 16/12 18 h 40 (l'agence) : la bonne fiche par défaut, mais on peut la changer ici */
@@ -430,7 +441,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
-  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
+  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); try{ await noterAutres(e.data.avec,e.data.fiche); }catch(x){ console.warn("feuille commune",x); } menu();
     let sc=null; try{ sc=await versScelles(e.data.m,e.data.d||{}); }catch(x){ console.warn("scellés",x); }   // raté : la page du défunt le demande encore
     APRES=ensuite(r.sorties)||{url:lienDos(),txt:"La suite"}; let gros=false; try{ const f=$("fr"); gros=!!f.contentDocument.getElementById("qVal"); if(gros) f.contentWindow.postMessage({t:"pfb_fiche_suite",txt:APRES.txt,sc:sc?1:0},location.origin); }catch(x){}
     E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${APRES&&!gros?`<a href="${esc(APRES.url)}">${APRES.txt} ›</a>`:`<a href="${esc(lienPlan())}">Voir ›</a>`}</div>`

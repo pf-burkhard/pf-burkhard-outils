@@ -285,6 +285,7 @@ body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])
 <div class="agL" id="agL"></div>
 <dialog id="pose"></dialog><dialog id="rdv"></dialog>
 <div id="toast"></div>
+<script src="../lib/qui-a-fait.js"></script><script src="../lib/fiches-rendues.js"></script><!-- avant le script de la page : les exemples (?demo) se dessinent tout de suite, sans attendre Microsoft -->
 <script>
 // ===================== Réglages =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -444,13 +445,13 @@ function fiche(l){   // {nom, url} : 16/12/2026 16 h (l'agence : « une seule po
   return {nom,aide:"",url:"../missions/"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+q}; }
 
 /* 21/12/2026 (l'agence : « 3 dossiers à Sarrebruck demain : les 3 sur une même feuille A4, ça fait des économies d'encre ») :
-   dès 2 accompagnements Sarrebruck le même jour, « 🖨️ Sur une feuille » sort leurs fiches (les mêmes) en moitiés ou en tiers d'A4
-   (fiche-mission.html m:"sarreJour"). Le jour, la flamme et l'accompagnant viennent d'ici ; recueil, discours, note… de chaque fiche. */
+   dès 2 accompagnements Sarrebruck le même jour, une seule feuille pour l'accompagnant, les défunts l'un sous l'autre
+   (fiche-mission.html m:"sarreJour", refaite le 29/12). Le jour, la flamme et l'accompagnant viennent d'ici ; recueil, discours, note… de chaque fiche. */
 const sarDuJour=d=>visibles().filter(l=>estSarre(l)&&l.start&&memeJ(l.start,d)&&traj(l).fiche==="sarre").sort((a,b)=>a.start-b.start);
 function feuilleSar(d,imp=1){ const L=sarDuJour(d), tel=l=>{ const f=infoDe(l.title); return l.contact||(f&&f.FamilleTel)||""; };
   return "../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"sarreJour",print:imp?1:0,
-    L:L.map(l=>avecTrace(l,{m:"sarre",n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:PFCREMA.rem(remSans(l.rem),""),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||""}:undefined)(infoDe(l.title))}))})); }
-const lienSar=(d,cls,txt,imp=1)=>{ const n=sarDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-sarj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleSar(d,imp))}" target="_blank" rel="noopener" title="${imp?`Les ${n} fiches Accompagnement crémation de ce jour sur ${n>3?Math.ceil(n/3)+" feuilles":"une feuille"} A4`:"Ouvre la feuille sans l'imprimer : cliquez dans une case pour changer un mot ou écrire un commentaire, puis Imprimer"}">${txt(n)}</a>`:""; };
+    L:L.map(l=>avecTrace(l,{m:"sarre",n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:PFCREMA.rem(remSans(l.rem),""),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||"",opt:f.Options||""}:undefined)(infoDe(l.title))}))})); }
+const lienSar=(d,cls,txt,imp=1)=>{ const n=sarDuJour(d).length; return n>1?`<a class="${cls} no-pf" data-sarj="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}" href="${esc(feuilleSar(d,imp))}" target="_blank" rel="noopener" title="${imp?`Les ${n} accompagnements crémation de ce jour, une feuille par accompagnant`:"Ouvre la feuille sans l'imprimer : cliquez dans une case pour changer un mot ou écrire un commentaire, puis Imprimer"}">${txt(n)}</a>`:""; };
 /* 21/12 11 h 24 (l'agence) : à côté du bouton rapide, « ✏️ Modifier avant d'imprimer » ouvre la même feuille sans lancer l'impression */
 const modSar=(d,cls)=>lienSar(d,cls,()=>"✏️ Modifier avant d'imprimer",0);
 /* 21/12/2026 13 h 26 (l'agence : « on essaye de mettre le max sur une feuille A4, quitte à ce qu'on la découpe… quand il y a 2 mises en bière
@@ -599,7 +600,7 @@ function demo(){ const L=lundi(new Date()), at=(j,h)=>{ const d=addJ(L,j); d.set
     .forEach(([t,j,h,lieu,por])=>LINES.push(mk("Odette EXEMPLE",t,j,h,lieu,por,{statut:at(j,h)<new Date()?"Fait":"Prévu"})));
   /* 29/12 : les crémations à venir : transfert depuis Forbach deux jours avant (famille au départ), déjà sur place après la cérémonie, sans recueil, pas encore réservée */
   const jm=(j)=>{ const x=addJ(L,j); return pad(x.getDate())+"/"+pad(x.getMonth()+1)+"/"+x.getFullYear(); };
-  LINES.push(mk("Alix EXEMPLE","Mise en bière",7,11,"Forbach"),mk("Alix EXEMPLE","Transfert",7,13.5,"Crématorium de Sarrebruck",["Alex","Sam"]),mk("Alix EXEMPLE","Crémation",9,10,"Sarrebruck"),mk("Sacha DÉMO","Cérémonie",8,14.5,"Église Saint-Blaise, Behren"),mk("Sacha DÉMO","Crémation",10,11.5,"Sarrebruck"),mk("Lou ESSAI","Crémation",11,14,"Saint-Avold"));
+  LINES.push(mk("Alix EXEMPLE","Mise en bière",7,11,"Forbach"),mk("Alix EXEMPLE","Transfert",7,13.5,"Crématorium de Sarrebruck",["Alex","Sam"]),mk("Alix EXEMPLE","Crémation",9,10,"Sarrebruck"),mk("Sacha DÉMO","Cérémonie",8,14.5,"Église Saint-Blaise, Behren"),mk("Sacha DÉMO","Crémation",10,11.5,"Sarrebruck"),mk("Rose SPÉCIMEN","Cérémonie",8,10,"Église Saint-Rémi, Forbach"),mk("Rose SPÉCIMEN","Crémation",10,14,"Sarrebruck"),mk("Lou ESSAI","Crémation",11,14,"Saint-Avold"));
   inf("Alix EXEMPLE",{Repos:"Forbach",Ceremonie:"Non",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:jm(9),CremaA:"10h",MEBDate:jm(7),MEBHeure:"11h",Notes:"Recueil de la famille : Oui\n"+PFCREMA.ecrire({mode:"T",j:jm(7),h:"13h30",fam:"Oui"})});
   inf("Lou ESSAI",{Ceremonie:"Non",Obseques:"Crémation",Crema:"Saint-Avold",CremaLe:jm(11),CremaA:"14h",Notes:"Recueil de la famille : Non"});
   inf("Jeanne SPÉCIMEN",{Ceremonie:"Non",Obseques:"Crémation",Crema:"Saint-Avold",Deces:jm(0),MEBDate:"",MEBHeure:"",Notes:"À confirmer : crémation"});
@@ -756,7 +757,7 @@ function vueCrema(){ const auj=jour0(new Date()), d0=addJ(auj,-30), court3=d=>JO
     L.map(l=>{ const t=traj(l), h=sansHeure(l), fait=l.statut==="Fait", note=t.manque&&!fait&&l.start>=auj;
       return `<div class="cr${l.id===SEL?" sel":""}${fait?" fait":""}" data-id="${l.id}"><div class="q"><small>${court3(l.start)}</small><b>${h?"Heure ?":hTxt(hDe(l.start))}</b>${fait?`<i class="okI" role="img" aria-label="Fait">✓</i>`:""}</div><div class="n">${nom(l)}${pas(l.lieu)}</div>
       <div class="d"><u>Départ</u><div><b>${t.titre}</b>${t.dou?` <span>${esc(t.dou)}</span>`:""}${t.fam==="Oui"&&!CRP?`<strong>Famille présente au départ</strong>`:""}${t.quand&&(!t.manque||note)?`<span class="${t.manque?"mqT":"li"}">${esc(t.quand).replace(/(\d) h(?: (\d))?/g,(m,a,b)=>a+"\u00a0h"+(b?"\u00a0"+b:""))}</span>`:""}</div></div>
-      <div class="a"><u>Crématorium</u><div>${h?"":avecRec(l)?"Famille à "+sarFam(l)+(t.fiche==="sarre"&&!fait&&!CRP?", on l'accompagne":""):"Sans recueil"}</div></div><div class="b">${note?bt(l,"Noter l'heure"):""}</div></div>`; }).join("")+
+      <div class="a"><u>Crématorium</u><div>${h?"":avecRec(l)?"Famille à "+sarFam(l)+(t.fiche==="sarre"&&!fait&&!CRP?", on l'accompagne":""):"Sans recueil"}</div></div><div class="b">${note?bt(l,"Noter l'heure"):!CRP&&t.fiche==="sarre"&&sarDuJour(l.start)[0]===l?lienSar(l.start,"crB",n=>`Imprimer les ${n}`):""}</div></div>`; }).join("")+
     P.map(x=>`<div class="cr pr"${x.l?` data-id="${x.l.id}"`:""}><div class="q"><b class="nr">${x.date?court3(x.date)+", pas au Planning":"Pas encore réservée"}</b></div><div class="n">${nom(x.l||x)}${pas(x.lieu)}</div><div class="d"></div><div class="a"></div><div class="b">${bt(x,x.date?"Vérifier":"Mettre la date")}</div></div>`).join("")+`</div>`; }
 /* au téléphone, un filtre choisi se voit au-dessus de la liste et s'enlève d'un appui */
 const seul=()=>{ const x=FILTRES.find(y=>y[0]===F); return x?`<button type="button" class="seul no-pf ${x[1]}" data-seul aria-label="Revoir tout">Seulement : ${x[3]} <b>✕</b></button>`:""; };
