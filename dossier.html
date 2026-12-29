@@ -325,7 +325,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 .etDh .act{display:flex;gap:6px;margin-left:auto}.etDx{border:0;background:none;font-size:18px;color:#8e8e93;cursor:pointer;padding:6px 8px;border-radius:8px}.etDx:hover{background:#ececf0}
 .etDs{margin:6px 0 0 34px;color:#6e6e73;font-size:15px}.etD .qpan{margin:12px 0 0;padding-left:20px;background:#fff!important}
 /* tuiles : Envoyer, Planning, Fiche de mission, Nécro & avis, Info de dossier */
-#dG6,#dG6.g3{grid-template-columns:repeat(5,1fr)}#tBon{order:1}#tCom{order:2}#tPla{order:3}#tFM{order:4}#tNec{order:5}#tPlq{order:6}
+#dG6,#dG6.g3{grid-template-columns:repeat(5,1fr)}#tBon{order:1}#tCom{order:2}#tPla{order:3}#tFM{order:4}#tNec{order:5}#tPlq{order:6}#tBq{order:7}
 #dG6 .tile{align-items:center;text-align:center;padding:18px 12px 16px}#dG6 .tile .e{font-size:34px}#dG6 .tile small{text-align:center}
 /* la famille, les habits, les papiers : une ligne, les pictos à la place des mots */
 .sait{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:12px 20px;margin-top:14px}.sait .sh{display:none}
@@ -363,7 +363,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 /* 25/12/2026 (l'agence : « simplifiée le plus possible ») : le chemin dit quoi faire ; les autres gestes tiennent en une rangée de boutons bas */
 #vB #dG6#dG6#dG6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px;margin-top:14px}
 #vB #dG6#dG6#dG6>.tile:not([hidden]),#vB #pfsdBar>:is(button,a):not([hidden]){display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-start;gap:4px 12px!important;min-height:68px!important;padding:10px 14px!important;border-radius:18px!important;box-sizing:border-box;margin:0;font-size:16.5px!important;font-weight:700;color:#1f2f4d!important;text-align:left}
-#vB #dG6#dG6#dG6>.tile::after{display:none}#vB #dG6#dG6#dG6>.tile>.e{--t:38px!important;margin:0!important;font-size:22px}#vB #dG6>.tile>b{font-size:16.5px!important;flex:1;min-width:0}#vB #dG6>.tile>small{flex-basis:100%}#vB #dG6>.tile>small:empty{display:none!important}
+#vB #dG6#dG6#dG6>.tile::after{display:none}#vB #dG6#dG6#dG6>.tile>.e{--t:38px!important;margin:0!important;font-size:22px}#vB #dG6>.tile>b{font-size:16.5px!important;flex:1;min-width:0}#vB #dG6>.tile>small{flex-basis:100%}@media(min-width:821px){#vB #dG6#dG6#dG6>.tile:not([hidden]){gap:4px 8px!important;padding:10px!important}#vB #dG6>.tile>b{font-size:15px!important}}#vB #dG6>.tile>small:empty{display:none!important}
 #vB #pfsdBar{display:contents}#pfsdBar>*{order:8}#pfsdScan>.pfIn,#pfsdScan>[data-ic],#pfsdDos>.pfIn{flex:none}
 #vB:has(#sNec .avP) #tNec>b::after{content:" ✓";color:#187a33}
 .dNec{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px}.dNec>span{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.dNec:not(:has(.avP)){display:none}
@@ -392,6 +392,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
   <a class="card tile" id="tFM"><i class="cs"></i><span class="e">🖨️</span><b>Fiche de mission</b><small id="sFM"></small></a>
   <a class="card tile" id="tNec"><i class="cs"></i><span class="e">📰</span><b>Nécro &amp; avis</b></a>
   <a class="card tile" id="tPlq" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">🏷️</span><b>Plaquette</b><small id="sPlq"></small></a><!-- 28/12 : déjà remplie par le dossier (lib/plaquette.js) -->
+  <a class="card tile" id="tBq" href="#" role="button" aria-haspopup="dialog"><i class="cs"></i><span class="e">🏦</span><b>Lettre banque</b><small id="sBq"></small></a><!-- 29/12 : déjà écrite par le dossier (lib/lettre-banque.js) -->
  </div>
  </details>
  <div id="dMot" hidden></div><!-- 💬 22/12 : un mot pour l'autre agence (lib/mots.js) -->
@@ -478,8 +479,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 /* Le nom ne voyage jamais après le « ? » (il partirait chez l'hébergeur) : toujours après le dièse.
    Ancien lien « ?defunt= » : on le range tout de suite derrière le dièse. */
-(function(){ const d=(Q.get("defunt")||"").trim(); if(!d) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
-  history.replaceState(null,"",location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):"")); })();
+(function(){ const d=(Q.get("defunt")||"").trim(); if(!d||/[#&]dos=/.test(location.hash)) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
+  history.replaceState(null,"",PFDOSNUM.adresse(location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):""))); })();
 /* Qui remplit : même règle que les autres pages (lib/qui.js) */
 try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_par",q); }catch(e){}
 
@@ -602,7 +603,7 @@ async function charger(interactive){
     let reg=[];
     try{ const tf=await token(SC_FILES,false), r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+tf},cache:"no-store"});
       if(r.ok){ const j=await r.json(); if(Array.isArray(j)) reg=j; lu.reg=true; } else if(r.status===404) lu.reg=true; }catch(e){}   // 404 : le registre n'existe pas encore = rien de noté
-    COMMUN={dos,info,plan,reg,lu}; CONN="ok"; if(window.PFLISTE) PFLISTE.garder(dos);
+    COMMUN={dos,info,plan,reg,lu}; CONN="ok"; PFDOSNUM.apprendre(dos); if(window.PFLISTE) PFLISTE.garder(dos);
   }catch(e){ CONN="non"; if(!COMMUN.lu.plan&&!COMMUN.lu.info) COMMUN.dos=[]; if(interactive) dire("Connexion pas terminée : recliquez et choisissez "+BOX+", sans fermer la fenêtre Microsoft."); }
   fusion(); route();
   if(CONN==="ok"){ await inscrireAttente(); plus(); }
@@ -868,7 +869,7 @@ function liste(){
   $("liste").innerHTML=h; $("liste").hidden=!h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
   let n="";
   if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom)+"&nouveau=1")}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
-  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre="+encodeURIComponent($("nq").value.trim()):""))}"><b>＋ Nouveau défunt</b></a>`;   // 16/12 : toujours visible
+  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre=1":""))}"><b>＋ Nouveau défunt</b></a>`;   // 16/12 : toujours visible
   $("neuf").innerHTML=n; const b=$("inv"); if(b) b.onclick=()=>{ INV=!INV; liste(); $("nq").focus(); };
   voirDoublons();
 }
@@ -879,7 +880,7 @@ function dire(t){ $("bandeau").innerHTML=t?`<div class="demo">${esc(t)}</div>`:"
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-cx]"); if(!b) return; b.disabled=true; b.textContent="Connexion…"; dire(""); charger(true); });
 $("nq").addEventListener("input",()=>{ INV=false; liste(); });
 /* Entrée : ouvre le défunt s'il n'y en a qu'un ; sinon rien de surprenant (comme sur l'accueil) */
-$("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); if(r.mots.length&&r.L.length===1) location.hash=adresse(r.L[0]).slice(1); });
+$("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); if(r.mots.length&&r.L.length===1) location.href=PFDOSNUM.adresse(adresse(r.L[0])); });
 
 /* ===================== Vue 2 : la page du défunt ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema","","crema"],["🏛️","Chambre funéraire","formulaires.html?g=cf","","cf"],["🪨","Marbrerie de Keskastel","keskastel.html","keskastel","kes"],["🪨","LANTZ","formulaires.html?f=lan","","lan"],
@@ -1459,7 +1460,7 @@ function voir(){ const d=CUR; if(!d) return;
   /* 16/12 18 h 58 (l'agence : « les petites annotations, pourquoi tu les laisses ? ») : sous les boutons, seulement un statut court */
   $("sPla").textContent=""; $("sBon").textContent=FAM_CHAUD; $("tBon").classList.toggle("chaud",!!FAM_CHAUD); if(!$("sInf").querySelector(".mq")) $("sInf").textContent=d.fait.info||d.fait.infoPoste?"✓ Envoyée":"";   /* 21/12 17 h 15 : « Il manque : … » reste sous « Compléter » */
   $("sFM").textContent=/imprim/i.test($("sFM").textContent)&&/✓/.test($("sFM").textContent)?"✓ Imprimée":"";
-  if(window.PFPLAQUE) PFPLAQUE.tuile(d); voirAgences(d,S,ty,sc.utile); voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
+  if(window.PFPLAQUE) PFPLAQUE.tuile(d); if(window.PFBANQUE) PFBANQUE.tuile(d); voirAgences(d,S,ty,sc.utile); voirFiches(d,S); voirAppel(d); voirSait(d); voirSuivis(d); const F=voirFil(d);
   if(window.PFENC) PFENC.bloc($("dEnc"),nomDe(d),{demo:DEMO,token});   // en service : liste « Encaissements » lue avec la connexion de la page
   voirMails(d);
   if(!gestesUtiles(d)) $("gestes").hidden=true; else if($("gestes").innerHTML) $("gestes").hidden=false;
@@ -1506,11 +1507,15 @@ async function supprimerFic(id,nom,titre){ if(DEMO) return;
   const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/items/"+id+"?@microsoft.graph.conflictBehavior=rename",{method:"PATCH",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({name:"⚠️ SUPPRIMÉ - "+(n||"fiche.json")})});
   if(!r.ok) throw new Error("OneDrive "+r.status); }
 /* 22/12/2026 : #defunt=…&urne=Columbarium (« Urne à planifier » d'À faire, lib/urnes-stock.js) : la fenêtre « Planifier l'urne » s'ouvre, le type déjà choisi */
+/* 29/12/2026 : #defunt=…&faire=papiers (la case de l'accueil, lib/que-faire.js) : « Envoyer des papiers » s'ouvre dès que ce défunt est lu, une seule fois */
+function faireArrivee(){ const H=new URLSearchParams(location.hash.slice(1)); if(H.get("faire")!=="papiers") return;
+  H.delete("faire"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20"));
+  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR); },100); }
 function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u=H.get("urne"), b=u&&$("gestes").querySelector('[data-a="plan"]'); if(!b) return;
   H.delete("urne"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20")); $("dTout").open=$("pSuiv").open=true; b.click();
   let n=0; const i=setInterval(()=>{ const t=[...document.querySelectorAll(".pfgAp [data-t]")]; if(!t.length&&++n<40) return; clearInterval(i); const x=t.find(y=>y.dataset.t===u); if(x) x.click(); },100); }
 function dossier(){ const d=CUR; FILTOUT=false;
-  $("dN").textContent=titreDe(d); document.title=nomDe(d)+" – Dossier – Pompes Funèbres BURKHARD";
+  $("dN").textContent=titreDe(d); document.title="Dossier"+(d.id?" "+d.id:"")+" – Pompes Funèbres BURKHARD";   /* 29/12 : jamais le nom, le titre reste dans l'historique du poste */
   suivisDemande(); voir();
   if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning"); },   /* 23/12 : venu de « À faire » : on y revient */
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"adresse d'essai à préciser"):null}).then(()=>{ if(CUR&&!gestesUtiles(CUR)) $("gestes").hidden=true; else planifierUrne(); }).catch(e=>console.warn("gestes",e)); }
@@ -1593,7 +1598,7 @@ function nouveau(nom){ const c=couper(nom||""), f=$("nvF"), V={type:"",agence:""
     if(!DEMO&&window.PFINSCRIT&&!(dej&&dej.id)){ PFINSCRIT.noter(plein,{test:TEST,champs:{dd,dn,type:V.type,agence:V.agence}}); if(CONN==="ok") setTimeout(inscrireAttente,0); }
     if(V.agence) try{ localStorage.setItem("pfb_agence",V.agence); }catch(x){}
     NEUF[cle(plein)]={dd,dn,type:V.type,agence:V.agence};
-    fermer(); location.hash="defunt="+encodeURIComponent(plein); };
+    fermer(); location.href=PFDOSNUM.adresse("#defunt="+encodeURIComponent(plein)); };
 }
 /* 20/12 (l'agence) : « Madame Jeanne MODÈLE née EXEMPLE » ; ce qu'on ne sait pas ne s'écrit pas (jamais « néant ») */
 function civDe(d){ const c=String(d.inf&&d.inf.Civilite||"").trim()||(d.reg&&/^(f|femme|madame)$/i.test(d.reg.sexe||"")?"Madame":d.reg&&/^(h|homme|monsieur)$/i.test(d.reg.sexe||"")?"Monsieur":""); return /^(Monsieur|Madame)$/.test(c)?c:""; }
@@ -1662,12 +1667,12 @@ function montrerVue(v){ ["vA","vB","vS"].forEach(x=>{ $(x).hidden=x!==v; }); }
 let VU_K="", VIENT="";   // VIENT : le sujet d'où l'on a ouvert ce défunt (« ‹ Scellés »)
 function route(){ const h=lire(); VIENT=h?SUJET||VIENT:""; SUJET=h?"":lireSujet();
   if(/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : la fiche s'ouvre ; le dossier est créé à « Créer le dossier » (jamais en ?demo)
-    const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
+    const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")==="1"?$("nq").value.trim():H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
     history.replaceState(history.state,"",location.pathname+location.search+(String(H)?"#"+String(H):""));
     nouveau(h?h.nom:pre); if(!h){ CUR=null; liste(); montrerVue("vA"); note(); return; } }
   if(h){ const k=cle(h.nom), c=couper(h.nom);
     CUR=(h.id&&DOS.find(d=>d.id===h.id&&d.k===k))||DOS.find(d=>d.k===k)||vide(k,c.p,c.n,h.id);
-    if(VU_K!==CUR.k){ VU_K=CUR.k; $("dTout").open=false; } dossier(); montrerVue("vB"); }
+    if(VU_K!==CUR.k){ VU_K=CUR.k; $("dTout").open=false; } dossier(); montrerVue("vB"); faireArrivee(); }
   else if(SUJET){ CUR=null; suivisDemande(); montrerVue("vS"); peindre(); document.title=($("sjT").textContent||"Dossiers")+" – Pompes Funèbres BURKHARD"; }
   else{ CUR=null; document.title="Tous les dossiers – Pompes Funèbres BURKHARD"; liste(); montrerVue("vA"); }
   majRet(); note(); }
@@ -1687,7 +1692,7 @@ if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
 <script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-prives.js"></script><script src="lib/information-mails.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
-<script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
+<script src="lib/regles.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><script src="lib/tel-papier.js"></script><script src="lib/lettre-banque.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
 <!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>

@@ -168,7 +168,7 @@ body.remise #pfRetour{display:none!important}
   <label for="eM">Montant (€)</label><input id="eM" type="text" inputmode="decimal" autocomplete="off">
   <div id="zOu"><label>Où va le chèque ?</label><div class="seg" id="sO"><button type="button" data-v="coffre">🔒 Au coffre</button><button type="button" data-v="banque">🏦 À la banque</button></div></div>
   <div class="s" id="eI" style="margin:12px 2px 0;font-size:15px" hidden></div>
-  <div id="zCh"><label for="eN">N° du chèque</label><input id="eN" inputmode="numeric" autocomplete="off"><label for="eB">Banque</label><input class="lib" id="eB" autocomplete="off" list="lB"><datalist id="lB"></datalist><label for="eS">Signé par</label><input class="lib" id="eS" autocomplete="off" placeholder="Prénom NOM"></div>
+  <div id="zCh"><label for="eN">N° du chèque</label><input id="eN" inputmode="numeric" autocomplete="off"><label for="eB">Banque</label><input class="lib" id="eB" autocomplete="off" list="lB"><datalist id="lB"></datalist><label for="eS">Signé par</label><input class="lib" id="eS" autocomplete="off" placeholder="Prénom NOM"><div class="sug" id="eF" hidden></div></div>
   <details id="eP"><summary>Autre date, autre agence</summary>
    <label for="eD">Reçu le</label><input id="eD" type="date"><div id="zAg2"><label>Reçu à</label><div class="seg" id="sA2"><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div></details>
   <div class="alerte" id="eA" hidden></div>
@@ -245,7 +245,7 @@ function gestes(el,suite){ const q=(s,f)=>el.querySelectorAll(s).forEach(b=>b.on
 
 /* ---------- vue 1 : la banque, ce qui attend un geste, puis le coffre ---------- */
 let PLATEAU=0;
-const vers=h=>{ history.pushState(null,"",location.pathname+location.search+(h||"")); route(); window.scrollTo(0,0); };
+const vers=h=>{ history.pushState(null,"",PFDOSNUM.adresse(location.pathname+location.search+(h||""))); route(); window.scrollTo(0,0); };
 const ilya=iso=>{ const n=Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(iso+"T12:00:00"))/864e5); return n<1?"aujourd'hui":n===1?"hier":"il y a "+n+" jours"; };
 /* la fiche de remise en cours : chaque paiement noté y est déjà, famille par famille */
 const fiche=l=>{ const li=k=>`<li><span>${esc(k.x.nom)} <i>${esc(moyen(k.e.mode).toLowerCase())}</i></span><b>${eur(k.e.montant)}</b></li>`, n=6; return `<ul class="fic">${l.slice(0,n).map(li).join("")}</ul>${l.length>n?`<details class="ficP"><summary>${l.length-n} de plus</summary><ul class="fic">${l.slice(n).map(li).join("")}</ul></details>`:""}`; };
@@ -350,7 +350,7 @@ $("sImp").onclick=()=>{ $("recu").innerHTML=C.feuille(C.mois(L,SU.ym,SU.ag)); wi
 
 /* ---------- vue 2 : un défunt ---------- */
 function dossier(){ const x=CUR, s=E.etat(x);
-  $("bN").textContent=x.nom; document.title=x.nom+" – Encaissements – Pompes Funèbres BURKHARD";
+  $("bN").textContent=x.nom; document.title="Encaissements"+(PFDOSNUM.numero()?" – Dossier "+PFDOSNUM.numero():"")+" – Pompes Funèbres BURKHARD";
   $("bS").innerHTML=E.pastille(s)+" <span style='margin-left:6px'>"+esc((x.agence||"Agence à choisir")+(x.domicile?` · contrat signé à domicile le ${E.dTxt(x.domicile)}`:""))+"</span>";
   const ac=x.enc.filter(e=>e.type==="Acompte"||e.suivi).sort((a,b)=>!!a.annule-!!b.annule), pa=x.enc.filter(e=>e.type==="Paiement"&&!e.suivi);
   $("bAc").innerHTML=ac.length?ac.map(e=>acompte(x,e)).join(""):`<div class="vide">Rien de reçu pour l'instant.</div>`;
@@ -375,9 +375,13 @@ function verifier(){ const m=montant(), ch=F.mode==="Chèque", rg=F.quoi==="Règ
   const b=CUR?E.blocage(CUR,F.mode,m):"", i=F.mode==="Espèces"?"Seulement si le total à payer ne dépasse pas 1 000 €. Au-dessus, pas d'espèces, même pour une partie.":ch&&F.ou==="coffre"?"À trancher dans 28 jours.":"";
   $("zCh").hidden=!ch; $("zOu").hidden=!ch||rg; $("eI").textContent=i; $("eI").hidden=!i||!!b;
   $("eA").textContent=b; $("eA").hidden=!b; $("eOk").disabled=!!b||!F.quoi||!F.mode||!(m>0)||(ch&&!F.ou)||(!$("zAg").hidden&&!F.agence); $("eOk").dataset.pf="p"; }
+/* le nom de la famille, en un toucher : proposé, jamais écrit d'office (29/12) */
+async function proposer(){ const x=CUR, b=$("eF"); b.hidden=true; b.innerHTML=""; const n=x?await E.famille(x.nom):""; if(!n||CUR!==x) return;
+  b.innerHTML=`<button type="button">${esc(n)}</button>`; b.firstChild.onclick=()=>{ $("eS").value=n; b.hidden=true; }; b.hidden=!!$("eS").value.trim(); }
+$("eS").oninput=()=>{ $("eF").hidden=!$("eF").innerHTML||!!$("eS").value.trim(); };
 function ouvrirForm(q){ dire(""); F={quoi:q||"",mode:"Chèque",ou:"",agence:(CUR&&CUR.agence)||""}; seg("sQ",F.quoi); seg("sM","Chèque"); seg("sO",""); seg("sAg",""); seg("sA2",F.agence); ["eM","eN","eB","eS"].forEach(i=>$(i).value=""); $("eD").value=E.jIso(0); $("eP").open=false;
   $("lB").innerHTML=[...new Set(L.flatMap(x=>x.enc.map(e=>e.banque)).filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join("");
-  $("zAg").hidden=!!(CUR&&CUR.agence); $("zAg2").hidden=!$("zAg").hidden; $("fE").hidden=false; verifier(); $("fE").scrollIntoView({block:"nearest"}); }
+  $("zAg").hidden=!!(CUR&&CUR.agence); $("zAg2").hidden=!$("zAg").hidden; $("fE").hidden=false; verifier(); proposer(); $("fE").scrollIntoView({block:"nearest"}); }
 $("plusE").onclick=()=>ouvrirForm("");
 [["sQ","quoi"],["sM","mode"],["sO","ou"],["sAg","agence"],["sA2","agence"]].forEach(([id,k])=>$(id).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; F[k]=b.dataset.v; seg(id,F[k]); if(k==="quoi"){ if(F.quoi==="Acompte"){ F.ou=""; seg("sO",""); } else if(!/^(Chèque|Espèces)$/.test(F.mode)){ F.mode="Chèque"; seg("sM",F.mode); } } verifier(); });
 $("eM").oninput=verifier;
