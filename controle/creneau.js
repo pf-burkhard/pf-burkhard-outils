@@ -24,16 +24,22 @@ egal("la page donne sa façon de comparer les noms", C.pris(dans, "Sam DÉMO", [
 /* repos et durée du jour : un avertissement */
 const P = (h, m, j, qui, type, o) => M("Louis MODÈLE", type || "Mise en bière", q(h, m, j), qui || ["Sam"], o), k = L => L.map(x => x.k), R = (L, plus, o) => C.repos("Sam", L, { plus, ...o });
 egal("11 h pile entre deux journées : rien", k(R([P(17, 0, 7)], [P(6, 0, 8)])), []);
-egal("10 h 30 entre deux journées : on le dit, en mots simples", R([P(17, 30, 7)], [P(6, 0, 8)]).map(x => x.t), ["finit jeudi à 19 h 30 et reprend vendredi à 6 h : il faut 11 h entre les deux"]);
+egal("10 h 30 entre deux journées : la règle et les heures", R([P(17, 30, 7)], [P(6, 0, 8)]).map(x => [x.t, x.d]), [["moins de 11 h de repos entre deux de nos missions", "fin jeudi à 19 h 30, reprise vendredi à 6 h"]]);
 egal("la mission ajoutée est la veille : on le dit aussi", k(R([P(6, 0, 8)], [P(17, 30, 7)])), ["repos"]);
 egal("une mission déjà faite compte, une annulée non", ["Fait", "Annulé"].map(statut => k(R([P(17, 30, 7, null, null, { statut })], [P(6, 0, 8)])).length), [1, 0]);
 egal("quelqu'un d'autre : rien", k(R([P(17, 30, 7, ["Alex"])], [P(6, 0, 8)])), []);
 const jour = [P(7), P(9), P(11), P(13)];
 egal("10 h pile dans la journée : rien", k(R(jour, [P(15)])), []);
-egal("11 h dans la journée : on le dit", R(jour, [P(15), P(17, 0, 7, null, "Convoi")]).map(x => x.t), ["travaille plus de 10 h jeudi"]);
+egal("11 h dans la journée : on le dit", R(jour, [P(15), P(17, 0, 7, null, "Convoi")]).map(x => [x.t, x.d]), [["plus de 10 h de travail prévues ce jour-là", "jeudi"]]);
 egal("deux missions en même temps ne comptent qu'une fois", k(R(jour, [P(13), P(15)])), []);
-egal("de 6 h à 20 h : on le dit", R([P(6)], [P(18)]).map(x => x.t), ["commence à 6 h et finit à 20 h jeudi : une journée tient en 13 h"]);
+egal("de 6 h à 19 h : rien ; de 6 h à 20 h : on le dit", [k(R([P(6)], [P(17)])), R([P(6)], [P(18)]).map(x => [x.t, x.d])], [[], [["plus de 13 h entre le début et la fin de la journée", "début jeudi à 6 h, fin à 20 h"]]]);
+egal("une longue pause en plein jour n'est pas une nuit", k(R([P(8)], [P(17)])), []);
 egal("ce qui dépassait déjà n'est pas mis sur le dos de la nouvelle mission", k(R([P(17, 30, 7), P(6, 0, 8)], [P(10, 0, 8)])), []);
 egal("les missions en cause sont données", R([P(17, 30, 7)], [P(6, 0, 8)])[0].sur.length, 2);
-egal("la cérémonie compte dès l'arrivée des porteurs, l'inhumation une seule fois", R([P(20, 0, 6)], [M("Alix EXEMPLE", "Cérémonie", q(9)), M("Alix EXEMPLE", "Inhumation", q(10))]).map(x => x.t), ["finit mercredi à 22 h et reprend jeudi à 8 h : il faut 11 h entre les deux"]);
+egal("la cérémonie compte dès l'arrivée des porteurs, l'inhumation une seule fois", R([P(20, 0, 6)], [M("Alix EXEMPLE", "Cérémonie", q(9)), M("Alix EXEMPLE", "Inhumation", q(10))]).map(x => x.d), ["fin mercredi à 22 h, reprise jeudi à 8 h"]);
+/* minuit : les heures qui se suivent, pas la date */
+egal("22 h à minuit puis 0 h 30 : la même journée, pas un repos trop court", k(R([P(22, 0, 7)], [P(0, 30, 8)])), []);
+egal("une mission passe minuit, reprise le matin : on le dit que le départ soit avant ou après minuit", [R([P(23, 30, 7)], [P(11, 30, 8)]), R([P(0, 15, 8)], [P(11, 30, 8)])].map(L => L.length), [1, 1]);
+egal("après minuit, la journée de la veille continue", k(R([P(9), P(17)], [P(0, 30, 8)])), ["amplitude"]);
+egal("10 h à cheval sur minuit", k(R([P(16), P(18), P(20), P(22)], [P(0, 5, 8), P(2, 5, 8)])), ["jour"]);
 console.log(faux ? "\n" + faux + " faute(s)" : "\nQui est pris : tout est bon."); process.exit(faux ? 1 : 0);
