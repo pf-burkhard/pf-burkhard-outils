@@ -1243,7 +1243,7 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P;
     /* 21/12 (l'agence, idée 5) : chaque « C'est fait » laisse sa trace au Journal (prévue, faite, par qui, validée par qui), lib/fait-journal.js */
     if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":noms.join(", "),defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
-    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase()); }
+    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase(),null,true); }   // 29/12 : on vient de choisir les personnes, on reste sur la page
   catch(x){ QERR="Pas enregistré : "+(x.message||x); revoirEtat(); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
@@ -1519,7 +1519,7 @@ function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=titreDe(d); document.title="Dossier"+(d.id?" "+d.id:"")+" – Pompes Funèbres BURKHARD";   /* 29/12 : jamais le nom, le titre reste dans l'historique du poste */
   suivisDemande(); voir();
-  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning"); },   /* 23/12 : venu de « À faire » : on y revient */
+  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning",null,true); },   /* 23/12 : venu de « À faire » : on y revient */
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"adresse d'essai à préciser"):null}).then(()=>{ if(CUR&&!gestesUtiles(CUR)) $("gestes").hidden=true; else planifierUrne(); }).catch(e=>console.warn("gestes",e)); }
   else{ $("gestes").hidden=true; $("gestes").innerHTML=""; }
 }
