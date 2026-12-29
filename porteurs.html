@@ -117,17 +117,17 @@ async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["
   catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error/.test(String(e&&e.errorCode||""))){
       await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
     throw e; } }
+const tout=async(u,t)=>{ const out=[]; u="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/"+u; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
+const lirePlanning=async t=>(await tout("Planning/items?$expand=fields&$top=999",t)).map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
 async function lire(interactive){
   if(DEMO){ demo(); return true; }
-  const t=await token(interactive), G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
-  const tout=async u=>{ const out=[]; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+  const t=await token(interactive);
   // les deux lectures partent ensemble ; les porteurs sont gardés même si le Planning ne répond pas
-  const [ca,pl]=await Promise.allSettled([tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200"),tout(G+"Planning/items?$expand=fields&$top=999")]);
+  const [ca,pl]=await Promise.allSettled([tout(encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t),lirePlanning(t)]);
   lirePorteurs(ca);
   if(pl.status!=="fulfilled"){ PL="erreur"; PLMSG=String(pl.reason&&pl.reason.message||pl.reason||""); return false; }
-  const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
-  LINES=pl.value.map(it=>{ const f=it.fields||{}; return ligne(+it.id,f); }).filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
-  unir(); reprendreBrouillon();
+  LINES=pl.value; unir(); reprendreBrouillon();
   PL="ok"; return true; }
 /* une ligne du Planning : personne de noté → la ⭐ personne par défaut du type (lib/defauts.js) */
 function ligne(id,f){ const q=f.Quand?new Date(f.Quand):null, sar=PFDEF.estSarre(f), q0=PFDEF.noms(sar?f.Accompagnant:f.PorteursNoms).join(", ");
@@ -140,10 +140,10 @@ function unir(){ LINES.filter(l=>l.type==="Cérémonie").forEach(l=>{ const s=LI
 /* à écrire : ce qu'on a touché, et le jour affiché s'il n'est pas passé (personne par défaut). Jamais une mission d'un autre jour ou passée sans geste. */
 const change=l=>!l.libre&&cleL(l.q)!==cleL(PFDEF.noms(l.q0))&&!!(l.touche||(iso(l.start)===SELJ&&l.start>=jour0(AUJ)));
 /* ce qui a été choisi et pas enregistré (page quittée) : repris seulement si le Planning n'a pas bougé depuis */
-function reprendreBrouillon(){ if(!BROU) return; const B=BROU; BROU=null; let n=0;
+function reprendreBrouillon(relu){ if(!BROU) return; const B=BROU; BROU=null; let n=0;
   Object.assign(HM,B.h||{}); (B.aj||[]).forEach(x=>{ if(!AJ.includes(x)) AJ.push(x); });
   (B.l||[]).forEach(b=>{ const l=LINES.find(x=>x.id===b.id&&x.q0===b.q0); if(l&&cleL(l.q)!==cleL(b.q)){ l.q=b.q.slice(); l.touche=true; if(b.s!==undefined) l.split=b.s; n++; } });
-  if(n&&window.PFNAV) PFNAV.garde(); }
+  if(n&&!relu&&window.PFNAV) PFNAV.garde(); }
 // la ligne « prestim » de « Cache appli » → PORTEURS ; rien n'est gardé sur le poste
 function lirePorteurs(ca){ PORTEURS=[];
   if(ca.status!=="fulfilled"){ LISTE="illisible"; return; }
@@ -181,7 +181,7 @@ function jours(){ const L=[]; for(let i=0;i<8;i++){ const d=addJ(AUJ,i); if(i<2|
 function dessinerJours(){
   $("days").innerHTML=jours().map(d=>{ const i=Math.round((jour0(d)-jour0(AUJ))/864e5); return `<button type="button" class="no-pf${SELJ===iso(d)?" on":""}" data-j="${iso(d)}">${i===0?"Aujourd'hui":i===1?"Demain":NJ[d.getDay()]+" "+d.getDate()}</button>`; }).join("")
     +(AUTREJ?`<input type="text" id="date" class="no-garde" inputmode="numeric" placeholder="JJ/MM" aria-label="Autre jour" autocomplete="off">`:`<button type="button" class="no-pf" data-autre>Autre jour</button>`); }
-function choisirJour(j){ if(j!==SELJ) SEL=null; SELJ=j; dessiner(); }
+function choisirJour(j){ if(j!==SELJ){ SEL=null; AILLEURS=""; } SELJ=j; dessiner(); }
 const quoi=l=>(l.sar?"Crémation Sarrebruck":l.type)+" · "+hTxt(l.start)+(l.suite&&!l.split?" puis "+l.suite.type.toLowerCase()+" "+hTxt(l.suite.start):"");
 /* ✓ vert = la personne par défaut, déjà mise : rien à faire */
 const doffice=l=>!l.libre&&l.q.length>0&&cleL(l.q)===cleL(PFDEF.qui({TypeInter:l.type,Lieu:l.lieu}));
@@ -206,7 +206,7 @@ const mq=matchMedia("(max-width:760px)");
 function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; $("heB").hidden=!CHIFFRES(); $("heB").style.display=CHIFFRES()?"":"none"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
   const l=C.find(x=>x.id===SEL), un=l.libre; dessinerJours();
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
-    :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
+    :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:AILLEURS?`<p class="info">⚠️ Au Planning maintenant : ${esc(AILLEURS)}</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
   if(PL==="ok"&&LISTE!=="ok"&&LISTE!=="attente") $("etatP").innerHTML+=`<p class="info">⚠️ Liste des porteurs de PRESTIM illisible : écrivez leurs noms dans « Autre porteur ».</p>`;
   const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div><div data-signe></div></details>`;
   $("corps").className="cols no-garde"+(un?" un":"");
@@ -247,11 +247,24 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target
 mq.addEventListener("change",()=>dessiner());
 
 // ===================== Enregistrer au Planning =====================
-async function ecrirePlanning(){ const L=LINES.filter(change); if(!L.length) return true; const t=DEMO?null:await token(true,SC_W);
-  for(const l of L){ const v=l.q.join(", "); if(!DEMO) await gx("PATCH",GR+"sites/"+SITE+"/lists/Planning/items/"+l.id+"/fields",t,{[l.sar?"Accompagnant":"PorteursNoms"]:v}); l.q0=v; }
+/* 29/12/2026 : LE PLANNING EST RELU JUSTE AVANT D'ÉCRIRE OU D'ENVOYER. La page reste ouverte, et pendant ce temps une équipe, une heure ou une mission change ailleurs.
+   Rien n'a bougé → c'est écrit. Bougé ailleurs → rien n'est écrit ni envoyé : la page montre ce que dit le Planning, une personne vérifie et recommence. Pas lu → rien n'est écrit, et c'est dit.
+   Une personne mise d'office ici ne remplace jamais quelqu'un noté ailleurs entre-temps. */
+let AILLEURS="";
+const brouillon=()=>{ const l=LINES.filter(change).map(x=>({id:x.id,q0:x.q0,q:x.q,s:x.split})); return l.length||Object.keys(HM).length?{l,h:HM,aj:AJ}:null; };
+async function relire(t,mail){ const av=LINES, mien=av.filter(l=>l.touche&&change(l)), jour=L=>L.filter(l=>iso(l.start)===SELJ), decl=()=>JSON.stringify([heure(),tous(),duJour(jourSel()).map(l=>l.id).sort()]), d0=decl();
+  const nv=await lirePlanning(t); BROU=brouillon(); LINES=nv; unir(); reprendreBrouillon(true); LINES.forEach(l=>{ if(l.suite&&cleL(l.q)!==cleL(l.suite.q)) l.split=true; });
+  const de=l=>l.title+", "+l.type.toLowerCase(), a=d=>" à "+hTxt(d), D=[], apres=l=>nv.find(x=>x.id===l.id), equipe=(l,n)=>n.q0!==l.q0&&cleL(PFDEF.noms(n.q0))!==cleL(l.q);
+  if(!mien.some(l=>!apres(l)||equipe(l,apres(l)))&&!(mail&&decl()!==d0)) return;
+  [...new Set([...mien,...(mail?jour(av):[])])].forEach(l=>{ const n=apres(l), h=n&&+n.start!==+l.start, q=n&&equipe(l,n); if(!n) D.push(de(l)+" annulé"+(/^(Convoi|Transfert|Columbarium|Scellement)/.test(l.type)?"":"e")); else if(h||q) D.push(de(l)+(h?(iso(n.start)===iso(l.start)?"":" le "+n.start.getDate()+"/"+pad(n.start.getMonth()+1))+a(n.start):"")+(q?" : "+(n.q0||"plus personne"):"")); });
+  if(mail) jour(nv).forEach(n=>{ if(n.statut!=="Fait"&&!av.some(l=>l.id===n.id&&iso(l.start)===SELJ)) D.push(de(n)+a(n.start)+" (nouveau)"); });
+  AILLEURS=D.join(" · ")||"les missions de ce jour"; dessiner(); throw Object.assign(new Error("Le Planning a changé entre-temps. Vérifiez, puis recommencez."),{change:true}); }
+async function ecrirePlanning(mail){ AILLEURS=""; if(!mail&&!LINES.some(change)) return true; const t=DEMO?null:await token(true,SC_W);
+  if(!DEMO) try{ await relire(t,mail); }catch(x){ if(x.change) throw x; console.warn("planning",x); throw new Error("Pas enregistré : le Planning n'a pas pu être lu. Vérifiez la connexion, puis réessayez."); }
+  for(const l of LINES.filter(change)){ const v=l.q.join(", "); if(!DEMO) await gx("PATCH",GR+"sites/"+SITE+"/lists/Planning/items/"+l.id+"/fields",t,{[l.sar?"Accompagnant":"PorteursNoms"]:v}); l.q0=v; }
   return true; }
 async function enregistrer(){ if(PL!=="ok") throw new Error("Planning pas lu : rien n'est enregistré"); if(ligneSel().libre&&!LINES.some(change)) throw new Error("Pas de mission ce jour-là : rien à enregistrer au Planning");
-  return ecrirePlanning(); }
+  try{ return await ecrirePlanning(); }catch(x){ if(!/^Microsoft \d/.test(x.message)) throw x; console.warn("planning",x); throw new Error("Pas enregistré au Planning. Vos choix restent ici, réessayez."); } }
 /* 21/12/2026 : ENVOI DEPUIS L'APPLI (comme mairie, bons, crémas) : brouillon dans contact@ (signature + logo), puis envoi.
    Même destinataire, même objet, même texte (le « Bien cordialement, » du texte est celui de la signature habituelle).
    Pas de pièce jointe (il n'y en avait pas). Parti = les porteurs sont au Planning, mission par mission, et une ligne « Fait » va au Journal de chaque défunt du jour.
@@ -266,7 +279,7 @@ function noterJournal(){ const L=duJour(jourSel());
   PFPRESTIM.noter({jour:jourSel(),noms:tous(),heure:heure(),titres:(avec.length?avec:sansCre.length?sansCre:L).map(l=>l.title)},{app:()=>app,unique:30}); }
 /* le Planning d'abord ; s'il refuse, la déclaration part quand même (elle est obligatoire) et on le dit. Le même mail ne part jamais deux fois. */
 let PARTI="";
-async function envoyerTout(){ let pb=null; if(PL==="ok") try{ await ecrirePlanning(); }catch(x){ pb=x; console.warn("planning",x); }
+async function envoyerTout(){ let pb=null; const aNoter=LINES.some(change); if(PL==="ok") try{ await ecrirePlanning(true); }catch(x){ if(x.change) throw x; if(aNoter) pb=x; console.warn("planning",x); }
   const sig=JSON.stringify([SELJ,heure(),tous()]);
   if(PARTI!==sig){ if(!await envoyer()) return false; PARTI=sig; }
   if(pb) throw new Error("Envoyé à PRESTIM, mais pas noté au Planning : touchez Enregistrer");
@@ -312,7 +325,7 @@ demarrer(false);
 <script>/* 20/12 22 h 51 (règle de navigation unique) : rien n'est perdu si on quitte ; Annuler · Enregistrer · Envoyer en bas ; sans défunt : retour à l'accueil.
    21/12 : « Envoyer à PRESTIM » = le mail part depuis l'appli (contact@), puis « ✅ C'est fait » et l'accueil, comme partout. */
 PFNAV.page({page:"porteurs",titre:"Prévenir les porteurs",lien:"porteurs.html",sansPartage:true,nom:()=>"",retour:()=>PFNAV.accueil(),zone:"main",
-  etat:{prendre:()=>{ const l=LINES.filter(change).map(x=>({id:x.id,q0:x.q0,q:x.q,s:x.split})); return l.length||Object.keys(HM).length?{l,h:HM,aj:AJ}:null; },poser:b=>{ BROU=b; if(PL==="ok"){ reprendreBrouillon(); dessiner(); } return 0; }},
+  etat:{prendre:brouillon,poser:b=>{ BROU=b; if(PL==="ok"){ reprendreBrouillon(); dessiner(); } return 0; }},
   enregistrer,annuler:()=>{},
   envoyer:{texte:"Envoyer à PRESTIM",court:"Envoyer",faire:envoyerTout,manque:()=>pret()?(DEST?[]:["une adresse d'essai @pf-burkhard.fr"]):[tous().length?"l'heure":"les porteurs"]}});
 </script>
