@@ -3,7 +3,7 @@
 const fs = require("fs"), vm = require("vm"), path = require("path"), LIB = path.resolve(__dirname, "..", "lib");
 const w = { location: { href: "https://exemple.example/lib/", search: "" }, document: { currentScript: null }, console, localStorage: { getItem: () => null, setItem() {} }, sessionStorage: { getItem: () => null, setItem() {} }, setTimeout, URL, Date };
 w.window = w; vm.createContext(w);
-for (const f of ["nom-cherche", "feries", "obseques-controle", "heure-partout", "mails-prives", "mails-partis", "sarrebruck", "mails-suivis", "scan-lecture"]) vm.runInContext(fs.readFileSync(path.join(LIB, f + ".js"), "utf8"), w, { filename: f });
+for (const f of ["nom-cherche", "feries", "obseques-controle", "heure-partout", "mails-prives", "mails-partis", "sarrebruck", "mails-suivis", "scan-lecture", "mairie-suivi"]) vm.runInContext(fs.readFileSync(path.join(LIB, f + ".js"), "utf8"), w, { filename: f });
 const V = w.PFSUIVIS, L = w.PFLECTURE, fautes = [], J = 864e5, now = +new Date(2026, 11, 29, 15);
 const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
 
@@ -100,4 +100,16 @@ egal("la mairie du cimetière n'en a pas besoin", [a(["inhumation"], { avm: "Oui
 egal("urne : la demande signée", a(["urne"], {}), ["Demande pour l'urne"]);
 egal("titres reconnus", ["DECLARATION DE TRANSPORT DE CORPS AVANT MISE EN BIERE", "DÉCLARATION PRÉALABLE AU TRANSPORT DE CORPS", "DEMANDE D'AUTORISATION D'INHUMATION D'URNE", "DEMANDE D'AUTORISATION D'INHUMATION", "DEMANDE D'AUTORISATION DE CREMATION", "DECLARATION DE DECES", "DECLARATION DE TRANSPORT APRES MISE EN BIERE"].map(L.papier), ["Déclaration de transport", "Déclaration de transport", "Demande pour l'urne", "Demande d'inhumation", "Demande de crémation", "Déclaration de décès", ""]);
 egal("la mairie réclame", L.demandes("Bonjour, il manque la déclaration de transport avant mise en bière et l'attestation de présence."), ["Déclaration de transport", "Attestation de présence"]);
+
+/* --- « la mairie n'a pas tout envoyé » : les obsèques passées, un accord ne se réclame plus, seuls les actes s'attendent encore --- */
+{ const jj = n => { const d = new Date(Date.now() + n * J); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); };
+  const ma = (motif, il) => ({ Title: "Louis MODÈLE", Etape: "MAI", Motif: motif, Etat: "Fait", Quand: new Date(Date.now() - il * J).toISOString() });
+  const du = (i, Jo) => w.PFMAIRIE.aFaire({ info: [Object.assign({ Title: "Louis MODÈLE" }, i)], jou: Jo }).map(x => x.k + ":" + x.R.reste.join("+"));
+  const T4 = "ou=Exempleville;dem=acte de décès,acte international,fermeture du cercueil,crémation", cr = (m, c) => ({ Obseques: "Crémation", MEBDate: jj(m), CremaLe: c == null ? "" : jj(c) });
+  egal("crémation dans 3 jours, 3 jours sans papier : tout est attendu", du(cr(2, 3), [ma(T4, 3)]), ["rel:acte de décès+acte international+fermeture du cercueil+crémation"]);
+  egal("crémation faite hier : les actes seulement", du(cr(-2, -1), [ma(T4, 4)]), ["rel:acte de décès+acte international"]);
+  egal("crémation faite, actes reçus : plus rien à réclamer", du(cr(-2, -1), [ma(T4, 4), ma("recu=acte de décès,acte international", 2)]), []);
+  egal("mise en bière passée, crémation pas encore réservée : l'accord est encore attendu", du(cr(-1, null), [ma(T4, 4)]), ["rel:acte de décès+acte international+fermeture du cercueil+crémation"]);
+  egal("inhumation faite : plus rien à réclamer", du({ Obseques: "Inhumation", MEBDate: jj(-3), InhumLe: jj(-2) }, [ma("ou=Exempleville;dem=fermeture du cercueil,inhumation", 5)]), []);
+  egal("l'urne se place après la crémation : sa demande reste", du(cr(-2, -1), [ma("ou=Exempleville;dem=emplacement de l'urne,crémation", 4)]), ["rel:emplacement de l'urne"]); }
 if (fautes.length) { console.log("\n" + fautes.length + " défaut(s)."); process.exit(1); } console.log("\nTout est vert.");
