@@ -759,16 +759,18 @@ function rRecueil(){ if(d.type!=="Crémation"||!window.PFRECAP) return "";
   if(PFRECAP.recueil) return PFRECAP.recueil({...d})||"";              // recueil Oui / Non (Sarrebruck ET Saint-Avold), PR 187
   return d.crema==="Sarrebruck"?PFRECAP.arrivee(d.crH):""; }
 function rQuand(j){ const p=pDate(j); if(!p) return ""; const a=new Date(); a.setHours(0,0,0,0); const x=new Date(p.d); x.setHours(0,0,0,0);
-  const n=Math.round((x-a)/864e5), t=rJour(j); return n===0?"aujourd'hui, "+t:n===1?"demain, "+t:"le "+t; }
+  const n=Math.round((x-a)/864e5), t=rJour(j); return n===0?"aujourd'hui, "+t:n===1?"demain, "+t:t; }
 const ETP={
   rappel:{lib:R2_LIB,tab:"🔥 Récap crématorium",quoi:"la crémation",ok:rappelOK,jour:()=>d.crD,h:()=>d.crH,
     lignes:()=>[rRecueil()&&["👪",rRecueil(),"arrivée de la famille, pour le recueillement"],["🔥",rH(d.crH),"mise à la flamme"],d.crema&&["📍",CREMA_ADR[d.crema]||"Crématorium de "+d.crema,""]]}};
 const eObjet=m=>"Crémation de "+rQui()+" – "+rJour(ETP[m].jour());
 function eHTML(m){ const E=ETP[m], fam=rFam(), L=E.lignes().filter(Boolean);
   return `<p>${fam?"Bonjour "+esc(fam)+",":"Bonjour,"}</p>
-   <p>Nous souhaitons vous rappeler les horaires de ${E.quoi} de <b>${esc(rQui()||"votre proche")}</b>, ${esc(rQuand(E.jour()))} :</p>
+   <p>Nous souhaitons vous rappeler les horaires de ${E.quoi} de <b>${esc(rQui()||"votre proche")}</b> :</p>
+   <p style="font-size:22px;line-height:1.3;margin:18px 0 8px"><b>${esc(rQuand(E.jour()).replace(/^./,c=>c.toUpperCase()))}</b></p>
    <p>${L.map(x=>x[0]+" "+(x[0]==="📍"?esc(x[1]):"<b>"+esc(x[1])+"</b>")+(x[2]?" · "+esc(x[2]):"")).join("<br>")}</p>
    <p>Nous pensons bien à vous.</p>`; }
+/* 29/12/2026 (l'agence : « que la date sorte en gros aussi ») : le jour seul sur sa ligne, au-dessus des heures ; pareil dans lib/confirmation.js */
 const r2HTML=()=>eHTML("rappel"), r2Objet=()=>eObjet("rappel");
 /* 21/12 (l'agence : « un beau récap, comme ceux d'AVA, pour qu'ils ne soient pas perdus ») : même contenu que les modèles AVA
    D17 / D18 « Récapitulatif obsèques » (OneDrive contact@ › 2 - AVA › 1 - MODÈLES AVA) : en-tête du défunt, tableau des étapes,
