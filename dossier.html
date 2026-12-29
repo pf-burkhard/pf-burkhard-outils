@@ -1256,7 +1256,7 @@ async function planSauver(id,f){ if(DEMO){ if(!id){ id=Date.now(); while(COMMUN.
   const t=await token(["Sites.ReadWrite.All"],true), r=await fetch(G+"Planning/items"+(id?"/"+id+"/fields":""),{method:id?"PATCH":"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(id?f:{fields:f})});
   if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return id||+(await r.json()).id; }
 /* le Planning relu juste avant d'écrire plusieurs missions, ou après un geste fait ailleurs */
-async function relirePlanning(){ COMMUN.plan=await tout(G+"Planning/items?$expand=fields&$top=999",await token(["Sites.ReadWrite.All"],true)); (COMMUN.lu=COMMUN.lu||{}).plan=true; fusion(); recaler(); }
+async function relirePlanning(){ const L=await tout(G+"Planning/items?$expand=fields&$top=999",await token(["Sites.ReadWrite.All"],true)); COMMUN.plan.splice(0,COMMUN.plan.length,...L); (COMMUN.lu=COMMUN.lu||{}).plan=true; fusion(); recaler(); }
 function planPoser(id,f){ const it=COMMUN.plan.find(x=>+x.id===+id); if(it) it.fields={...it.fields,...f}; else COMMUN.plan.push({id:String(id),fields:f}); fusion(); recaler(); }
 /* 29/12/2026 : le Planning est relu juste avant d'écrire. Une page ouverte depuis le matin n'y remet jamais une ancienne heure, et une lecture ratée n'est pas un Planning vide.
    Changé ailleurs, pas ici = on le garde (et on le dit). Changé des deux côtés = rien n'est écrit : la page montre ce que dit le Planning, une personne vérifie et recommence. */
@@ -1592,7 +1592,7 @@ function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=titreDe(d); document.title="Dossier"+(d.id?" "+d.id:"")+" – Pompes Funèbres BURKHARD";   /* 29/12 : jamais le nom, le titre reste dans l'historique du poste */
   suivisDemande(); voir();
-  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning",null,true); },   /* 23/12 : venu de « À faire » : on y revient */
+  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:ailleurs=>{ fusion(); recaler(); voir(); if(!ailleurs&&window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning",null,true); },   /* 23/12 : venu de « À faire » : on y revient */
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"adresse d'essai à préciser"):null}).then(()=>{ if(CUR&&!gestesUtiles(CUR)) $("gestes").hidden=true; else planifierUrne(); }).catch(e=>console.warn("gestes",e)); }
   else{ $("gestes").hidden=true; $("gestes").innerHTML=""; }
 }
