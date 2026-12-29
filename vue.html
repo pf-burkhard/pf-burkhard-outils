@@ -242,10 +242,10 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    .concat((window.PFFAITS||[]).map(function(x){ var i=I.filter(function(y){ return y[0].test(x.quoi); })[0]; return {i:i?i[1]:"✓",nom:x.nom,t:x.quoi+" : "+x.nom}; })); }
 
  /* ---------- ce qui coince ---------- */
- var QUOI={mail:"Le mail à la famille n'est jamais arrivé",nom:"Nom faux au crématorium",heure:"L'heure a changé, la famille n'est pas reprévenue",mairie:"Papier de la mairie manquant",port:"Pas déclarés",enc:"Crémation pas refacturée"};
- var ICO={mail:"📭",nom:"✏️",heure:"⏰",mairie:"🏛️",port:"👷",enc:"🧾",appel:"📞"};
+ var QUOI={mail:"Le mail à la famille n'est jamais arrivé",retenu:"Retenu par l'anti-spam, pas encore arrivé",nom:"Nom faux au crématorium",heure:"L'heure a changé, la famille n'est pas reprévenue",mairie:"Papier de la mairie manquant",port:"Pas déclarés",enc:"Crémation pas refacturée"};
+ var ICO={mail:"📭",retenu:"📭",nom:"✏️",heure:"⏰",mairie:"🏛️",port:"👷",enc:"🧾",appel:"📞"};
  /* le mot reçu par l'agence : ce qu'il y a à faire, sans reproche */
- var MOT={mail:"mail à la famille jamais arrivé, l'adresse est à vérifier",nom:"nom faux au crématorium, la correction est à envoyer",heure:"l'heure a changé, la famille est à prévenir",mairie:"papier de la mairie manquant, il est à demander",enc:"crémation à vérifier sur la facture",appel:"famille injoignable par téléphone, essayer autrement"};
+ var MOT={mail:"mail à la famille jamais arrivé, l'adresse est à vérifier",retenu:"mail retenu par l'anti-spam, un clic est à faire ou la mairie est à appeler",nom:"nom faux au crématorium, la correction est à envoyer",heure:"l'heure a changé, la famille est à prévenir",mairie:"papier de la mairie manquant, il est à demander",enc:"crémation à vérifier sur la facture",appel:"famille injoignable par téléphone, essayer autrement"};
  function coince(){ var T=PFRAPPELS.tard()||{}, L=[]; [].forEach.call($("boites").children,function(b){ [].forEach.call(b.children,function(x){
    if(x.tagName!=="DIV"||x.classList.contains("rapZero")||x.dataset.info!=null||PFNAV.lieu.faite(x)) return; var r=PFCOINCE.raison(x,b), k; if(!r) return;
    k=PFPLUS.cle(x,b); L.push({k:k,x:x,b:b,r:r,e:T[k]||{},d:r.type==="port"?null:defunt(x),pris:PFCOINCE.pris(x,b)}); }); });
