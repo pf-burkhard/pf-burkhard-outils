@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="lib/reprise.js"></script>
+<script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rien de perdu ? – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<!-- 30/12/2026 (contrôle de toute l'appli) : une page de contrôle, hors des menus, à retirer quand le tour est fait.
+     Elle relit l'historique que Microsoft garde (anciennes versions des fiches, du Planning, de la liste commune des défunts) et dit ce qui a disparu,
+     avec la réponse d'avant sous les yeux. LECTURE SEULE : des lectures seulement, aucune écriture, aucun envoi, rien de gardé sur le poste.
+     Le calcul est dans lib/historique.js, son contrôle dans controle/historique.js. ?demo = exemples inventés. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1d2b4a;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 24px 90px}
+small.m{display:block}h1{margin:2px 0 4px}.sous{margin:0 0 20px;color:#5b6b85}
+.dm{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#fff8df;color:#6b4e00;font-weight:600;font-size:15px}
+.card{background:#fff;border-radius:20px;padding:22px 24px;margin:0 0 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+.card h3{margin:0;font-size:21px;line-height:1.25}.card p{margin:4px 0 0;color:#5b6b85}
+h2{margin:26px 2px 12px}
+.ok h3{color:#1b7a34}
+.bar{height:10px;border-radius:99px;background:#e6ecf5;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:#0071e3;border-radius:99px;transition:width .2s}
+dl{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:0 16px;margin:14px 0 0}
+dt,dd{margin:0;padding:9px 0;border-top:1px solid #f0f0f2;overflow-wrap:anywhere}dt{color:#5b6b85}dd{font-weight:600}
+.pl{margin-top:12px!important;padding:12px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00!important}
+.bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bt,.go{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:650;min-height:50px;padding:0 20px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#0071e3;text-decoration:none;cursor:pointer}
+.go{background:#0071e3;border-color:#0071e3;color:#fff}
+details>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;color:#0071e3;font-weight:600}details>summary::-webkit-details-marker{display:none}
+@media(max-width:600px){main{padding:16px 16px 100px}.card{padding:18px 16px}dl{grid-template-columns:minmax(0,1fr)}dt{padding-bottom:0}dd{border-top:0;padding-top:1px}.bs>*{flex:1 1 100%}}
+</style><link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
+<body><main>
+<small class="m">Pompes Funèbres BURKHARD</small>
+<h1>Rien de perdu ?</h1>
+<p class="sous">Cette page relit l'historique. Elle ne change rien.</p>
+<div id="z" aria-live="polite"></div>
+</main>
+<script src="lib/historique.js"></script>
+<script>
+"use strict";
+const Q=new URLSearchParams(location.search), DEMO=Q.has("demo")||(()=>{try{return sessionStorage.getItem("pfb_demo")==="1"}catch(e){return false}})(), TEST=Q.has("test");
+const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4", BOX="contact@pf-burkhard.fr";
+const GR="https://graph.microsoft.com/v1.0/", G=GR+"sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/", REG=["1 - OBSÈQUES","Dossiers des outils – ne pas modifier.json"].map(encodeURIComponent).join("/");
+const $=id=>document.getElementById(id), esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cle=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").sort().join(" ");
+const bon=t=>TEST?/SUPPRIMER/i.test(String(t||"")):!/SUPPRIMER/i.test(String(t||"")), s=n=>n>1?"s":"";
+const quand=v=>{ const d=new Date(v); return isNaN(d)?String(v||""):d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+(d.getHours()||d.getMinutes()?" à "+d.getHours()+" h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):""):""); };
+/* ---- Microsoft, en lecture seule ---- */
+let app=null;
+const REDIR=/\.github\.io$/.test(location.hostname)?location.origin+"/pf-burkhard-outils/necro/":location.origin+location.pathname;
+async function msalInit(){ if(app) return app;
+  if(!window.msal) await new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"; sc.integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"; sc.crossOrigin="anonymous"; sc.onload=ok; sc.onerror=()=>ko(new Error("Microsoft ne répond pas")); document.head.appendChild(sc); });
+  app=new msal.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:"https://login.microsoftonline.com/"+TENANT,redirectUri:REDIR},cache:{cacheLocation:"localStorage"}});
+  try{ await app.handleRedirectPromise(); }catch(x){} return app; }
+async function token(sc,interactive){ await msalInit(); const a=app.getAllAccounts()[0]||null;
+  if(a){ try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }catch(e){ if(!interactive) throw Object.assign(new Error("pas connecté"),{co:1}); } }
+  if(!interactive) throw Object.assign(new Error("pas connecté"),{co:1});
+  return (await app.acquireTokenPopup({scopes:sc,account:a||undefined,loginHint:BOX})).accessToken; }
+const pause=t=>new Promise(k=>setTimeout(k,t));
+async function get(u,sc){ for(let n=0;;n++){ const r=await fetch(u,{headers:{Authorization:"Bearer "+await token(sc||["Sites.Read.All"])},cache:"no-store"}); if(r.ok) return r.json();
+  if((r.status===429||r.status>=500)&&n<3){ await pause(Math.min(20,+r.headers.get("Retry-After")||2**n)*1000); continue; } throw new Error("lecture "+r.status); } }
+async function tout(u,sc){ const L=[]; while(u){ const j=await get(u,sc); L.push(...(j.value||[])); u=j["@odata.nextLink"]||null; } return L; }
+/* les versions d'une ligne, de la plus ancienne à la plus récente ; la dernière est celle d'aujourd'hui */
+async function versions(liste,it){ const L=await tout(G+liste+"/items/"+it.id+"/versions?$expand=fields"); if(L.length>1&&!L.some(v=>v.fields)) throw new Error("historique illisible");
+  return L.map(v=>({le:v.lastModifiedDateTime,f:v.fields||{}})).sort((a,b)=>Date.parse(a.le)-Date.parse(b.le)); }
+async function chacun(L,fn,tic){ let i=0; const R=new Array(L.length), un=async()=>{ while(i<L.length){ const k=i++; try{ R[k]=await fn(L[k]); }catch(e){ if(e.co) throw e; console.warn("historique",e); R[k]=null; } tic(); } }; await Promise.all([1,2,3,4,5].map(un)); return R; }
+const touche=(it,ms)=>Date.parse(it.lastModifiedDateTime)-Date.parse(it.createdDateTime)>ms;
+async function relire(dire){
+  if(DEMO) return exemples();
+  const [info,plan]=await Promise.all([tout(G+"InfoDossier/items?$expand=fields&$top=999"),tout(G+"Planning/items?$expand=fields&$top=999")]), hier=Date.now()-432e5;
+  const I=info.filter(x=>bon((x.fields||{}).Title)&&touche(x,5e3)), P=plan.filter(x=>{ const f=x.fields||{}; return bon(f.Title)&&Date.parse(f.Quand)>hier&&!/^(Annulé|Fait)$/.test(f.Statut||"")&&touche(x,12e4); });
+  let n=0; const N=I.length+P.length, tic=()=>dire(++n,N); dire(0,N); let courtes=0;
+  const LC=commune().catch(e=>{ console.warn("liste commune",e); return null; });
+  const T=await chacun([...I.map(x=>["InfoDossier",x]),...P.map(x=>["Planning",x])],x=>versions(...x),tic), V=T.slice(0,I.length), W=T.slice(I.length); T.forEach(v=>{ if(v&&v.length<2) courtes++; });
+  const R={fiches:info.filter(x=>bon((x.fields||{}).Title)).length,missions:P.length,rates:V.concat(W).filter(v=>!v).length,sans:N>0&&courtes===N,gros:[],petits:[],retours:[],liste:null};
+  V.forEach((v,k)=>{ const p=v?PFHISTO.pertes(v):[], f=I[k].fields; if(!p.length) return; const o={nom:f.Title,id:+f.DossierID||0,pertes:p.filter(y=>y.d>2),peu:p.filter(y=>y.d<3)}; if(o.pertes.length) R.gros.push(o); else R.petits.push(o); });
+  W.forEach((v,k)=>{ (v?PFHISTO.retours(v):[]).forEach(r=>R.retours.push({...r,nom:P[k].fields.Title,type:P[k].fields.TypeInter,quand:P[k].fields.Quand})); });
+  for(const o of R.gros){ const A=plan.filter(x=>x.fields&&cle(x.fields.Title)===cle(o.nom)&&x.fields.Statut==="Annulé"), E=await chacun(A,x=>versions("Planning",x),()=>{}); o.annulees=[];
+    E.forEach((v,k)=>{ const a=v&&PFHISTO.annulee(v); if(a&&o.pertes.some(p=>Math.abs(Date.parse(p.le)-Date.parse(a))<3e5)) o.annulees.push({type:A[k].fields.TypeInter,quand:A[k].fields.Quand}); }); }
+  R.liste=await LC;
+  return R; }
+/* la liste commune : une version nettement plus courte que la précédente = des défunts partis d'un coup */
+async function commune(){ const sc=["Files.ReadWrite"], D=GR+"me/drive/root:/"+REG+":", V=(await tout(D+"/versions?$top=200",sc)).sort((a,b)=>Date.parse(a.lastModifiedDateTime)-Date.parse(b.lastModifiedDateTime)), auj=await get(D+"/content",sc), T=new Set(), C=[]; let le="";
+  for(let i=V.length-1;i>0;i--) if(V[i-1].size-V[i].size>300&&V[i].size<V[i-1].size*.9) C.push(i);
+  for(const i of C.slice(0,6)){ const A=await get(D+"/versions/"+V[i-1].id+"/content",sc), B=i===V.length-1?auj:await get(D+"/versions/"+V[i].id+"/content",sc), p=PFHISTO.partis(A,B,auj); if(p.length>2){ p.forEach(x=>T.add(x)); le=le||V[i].lastModifiedDateTime; } }
+  return {n:auj.length,partis:[...T],le}; }
+/* ---- à l'écran ---- */
+const lignes=(L,n)=>L.map(x=>"<dt>"+esc(x.l)+"</dt><dd>"+esc(x.v)+"</dd>").slice(0,n||99).join("");
+function fiche(o,petit){ const P=petit?o.peu:o.pertes, q=P.flatMap(p=>p.q), n=q.length, u=o.id?"dossier.html"+(DEMO?"?demo=1":"")+"#defunt="+encodeURIComponent(o.nom)+"&id="+o.id:"";
+  return '<div class="card"><h3>'+esc(o.nom)+'</h3><p>'+n+" réponse"+s(n)+(petit?" retirée"+s(n):" manque"+(n>1?"nt":""))+", "+esc(quand(P[0].le))+'</p><dl>'+lignes(q,n>7?6:7)+"</dl>"+(n>7?"<details><summary>Voir les "+(n-6)+" autres</summary><dl>"+lignes(q.slice(6))+"</dl></details>":"")
+   +((o.annulees||[]).length?'<p class="pl">Annulé au Planning au même moment : '+o.annulees.map(a=>esc(a.type)+(a.quand?", "+esc(quand(a.quand)):"")).join(" · ")+"</p>":"")+(u?'<div class="bs"><a class="bt" href="'+esc(u)+'">Ouvrir sa page</a></div>':"")+"</div>"; }
+const valeur=(k,v)=>k==="Quand"?quand(v):String(v||"");
+function montrer(R){ const nb=R.gros.length+R.retours.length+(R.liste&&R.liste.partis.length?1:0), z=[]; if(DEMO) z.push('<div class="dm">👀 Exemples inventés : rien n\'est lu.</div>');
+  const lu=R.fiches+" fiche"+s(R.fiches)+", "+R.missions+" mission"+s(R.missions)+" à venir"+(R.liste?" et la liste commune ("+R.liste.n+" défunt"+s(R.liste.n)+")":"")+".";
+  if(R.sans) z.push('<div class="card"><h3>L\'historique n\'est pas gardé</h3><p>Microsoft ne donne qu\'une seule version de chaque fiche : impossible de comparer.</p></div>');
+  else z.push('<div class="card'+(nb||R.rates||!R.liste?"":" ok")+'"><h3>'+(nb?nb+" chose"+s(nb)+" à vérifier":R.rates||!R.liste?"Rien de perdu dans ce qui a été relu":"✓ Rien de perdu")+"</h3><p>Relu : "+lu+"</p></div>");
+  if(R.rates||!R.liste) z.push('<div class="card"><h3>'+(R.rates?R.rates+" fiche"+s(R.rates)+" pas relue"+s(R.rates):"La liste commune n'a pas pu être relue")+'</h3><p>Microsoft n\'a pas répondu.</p><div class="bs"><button type="button" class="go" data-re>Réessayer</button></div></div>');
+  if(R.gros.length) z.push("<h2>Des réponses ont disparu d'un coup</h2>"+R.gros.map(o=>fiche(o)).join(""));
+  if(R.retours.length) z.push("<h2>Une ancienne réponse est revenue au Planning</h2>"+R.retours.map(r=>'<div class="card"><h3>'+esc(r.nom)+"</h3><p>"+esc(r.type)+", "+esc(r.l)+'</p><dl><dt>Au Planning</dt><dd>'+esc(valeur(r.k,r.la))+"</dd><dt>Avait été changé en</dt><dd>"+esc(valeur(r.k,r.avant))+"</dd></dl></div>").join(""));
+  if(R.liste&&R.liste.partis.length) z.push('<h2>La liste commune des défunts</h2><div class="card"><h3>'+R.liste.partis.length+" noms sont partis</h3><p>"+esc(quand(R.liste.le))+"</p><p>"+R.liste.partis.map(esc).join(" · ")+"</p></div>");
+  if(R.petits.length) z.push('<details><summary>Une ou deux réponses retirées, le plus souvent exprès ('+R.petits.length+")</summary>"+R.petits.map(o=>fiche(o,1)).join("")+"</details>");
+  $("z").innerHTML=z.join(""); }
+function exemples(){ const v=(l,x)=>({l,v:x}), j=(d,h,m)=>new Date(new Date().setHours(h,m||0,0,0)+d*864e5).toISOString();
+  return {fiches:143,missions:12,rates:0,gros:[{nom:"Rose DÉMO",id:0,pertes:[{le:j(-1,15,12),d:13,q:[v("Cercueil","Tallys"),v("Capiton","Blanc"),v("Cérémonie","Oui"),v("Cérémonie, lieu","Saint-Exemple"),v("Cérémonie, jour","02/01/2027"),v("Cérémonie, heure","10 h"),v("Cimetière","Exempleville"),v("Inhumation, heure","11 h"),v("Marbrier","Marbrerie Modèle")]}],annulees:[{type:"Cérémonie",quand:j(3,10)}]}],
+   petits:[{nom:"Louis MODÈLE",id:0,pertes:[],peu:[{le:j(-3,9),d:1,q:[v("Emblème","Rose")]}]}],retours:[{k:"Quand",l:"heure",la:j(2,10),avant:j(2,11),nom:"Alix EXEMPLE",type:"Cérémonie"}],liste:{n:118,partis:[],le:""}}; }
+async function lancer(interactive){ const z=$("z"); z.innerHTML='<div class="card"><h3>Je relis l\'historique…</h3><p id="av">Une à deux minutes.</p><div class="bar"><i id="ba" style="width:2%"></i></div></div>';
+  try{ if(interactive) await token(["Sites.Read.All"],true); montrer(await relire((n,N)=>{ const a=$("av"), b=$("ba"); if(a) a.textContent=n+" sur "+N; if(b) b.style.width=Math.max(2,Math.round(100*n/(N||1)))+"%"; })); }
+  catch(e){ console.warn("historique",e); z.innerHTML=e&&e.co?'<div class="card"><h3>Se connecter à contact@</h3><p>Une seule fois sur ce poste.</p><div class="bs"><button type="button" class="go" data-co>Se connecter</button></div></div>'
+    :'<div class="card"><h3>Pas pu relire</h3><p>Vérifiez la connexion, puis réessayez. Rien n\'a changé.</p><div class="bs"><button type="button" class="go" data-re>Réessayer</button></div></div>'; } }
+$("z").addEventListener("click",e=>{ const b=e.target.closest("[data-co],[data-re]"); if(b) lancer("co" in b.dataset); });
+lancer(false);
+</script>
+<script src="lib/dossier-barre.js"></script>
+</body></html>
