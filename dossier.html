@@ -421,7 +421,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <dialog id="pBons" aria-labelledby="pBonsT"><form method="dialog"><button class="fx" aria-label="Fermer">Fermer</button></form>
   <h2 id="pBonsT">Envoyer</h2><p class="pbs" id="pBonsS"></p>
   <h3 class="pbH">👪 Famille</h3><div class="bons" id="famE"></div>
-  <h3 class="pbH">📎 Envoyer des papiers</h3><div class="bons"><a class="card bon" href="#" data-papiers="1"><span class="e">📎</span><b>Famille, assurance, marbrier…</b></a></div><!-- 24/12 : famille, assurance, autres pompes funèbres, marbrier (lib/papiers-envoi.js) -->
+  <h3 class="pbH">📎 Envoyer des papiers</h3><div class="bons"><a class="card bon" href="#" data-papiers="1"><span class="e">📎</span><b>Famille, assurance, notaire…</b></a></div><!-- 24/12 : famille, assurance, autres pompes funèbres, marbrier (lib/papiers-envoi.js) -->
   <h3 class="pbH">📄 Bons</h3><div class="bons" id="bons"></div><div id="bonsAutre"></div></dialog>
  <p class="note" id="noteB"></p>
 </section>
@@ -462,7 +462,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
-<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script><script src="lib/suivis-geste.js"></script><!-- 24/12 : gravure, médaillon, caveau : à nous, on attend, fini (la règle de Suivis) -->
@@ -1196,8 +1196,11 @@ const jjmm=q=>q?pad(q.getDate())+"/"+pad(q.getMonth()+1):"";
 /* 22/12/2026 (l'agence, maquette validée) : l'étape se change ici : 📅 Jour · 🕐 Heure · 📍 Lieu · 👷 Porteurs, puis Enregistrer (prévu) ou ✓ C'est fait.
    Le lieu s'écrit ici pour la cérémonie et l'inhumation ; ailleurs il dépend d'autres choix (repos, crématorium et transfert) : il ouvre Modifier sur l'étape. */
 const LIEU_ICI={cer:"CeremonieLieu",inh:"Cimetiere"};
+/* 29/12/2026, 17 h 27 (l'agence : « faciliter… attribuer les porteurs, enregistrer ») : personne de noté, la dernière équipe du même genre de mission est déjà cochée ; rien n'est écrit sans un toucher */
+function proposes(d,r){ const q=r.P&&r.P.quand||r.quand; if(!q||!window.PFAFAIT||!PRENOMS) return [];
+  return PFAFAIT.proposer({_id:r.P?r.P.id:null,Title:nomDe(d),TypeInter:r.typ,Lieu:r.P&&r.P.lieu||r.lieuP||"",Quand:q.toISOString()},COMMUN.plan.map(x=>({_id:+x.id,...x.fields})),PRENOMS); }
 function panQui(r){ const d=ETAT_A&&ETAT_A[0]||CUR, p=r.P, fait=r.st==="ok", passe=fait||r.st==="conf", q=p&&p.quand||r.quand||null, avecH=p&&p.quand?!!(p.quand.getHours()||p.quand.getMinutes()):r.avecH;
-  if(!QSEL) QSEL=(r.qui||[]).slice(); const L=[...new Set((PRENOMS||[]).concat(QSEL))], sar=estSar(p)||r.id==="cre"&&/sarre|saar/i.test(r.lieuP||"");
+  if(!QSEL){ QSEL=(r.qui||[]).slice(); if(!QSEL.length&&r.st!=="ok") QSEL=proposes(d,r); } const L=[...new Set((PRENOMS||[]).concat(QSEL))], sar=estSar(p)||r.id==="cre"&&/sarre|saar/i.test(r.lieuP||"");
   const lieu=r.id==="inh"?String(p&&p.lieu||sait(d).k.cim||d.cim||""):r.lieuP||"";
   /* 24/12 (les 5 blocages) : il manque quelque chose pour fermer le cercueil, partir ou inhumer : le bouton y mène au lieu de noter « C'est fait ».
      « Enregistrer » n'est jamais bloqué ; rien n'est fermé quand le suivi n'a pas pu être lu */
@@ -1211,7 +1214,7 @@ function panQui(r){ const d=ETAT_A&&ETAT_A[0]||CUR, p=r.P, fait=r.st==="ok", pas
     +(QERR?`<p class="err">${esc(QERR)}</p>`:"")+`</div>`; }
 function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.focus(); }
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
-  if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id) revoirEtat(); });
+  if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
   ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
 /* 24/12 : écrire une mission au Planning, d'où que vienne le geste (la frise, le chemin) : la ligne de la mission si elle existe, sinon une nouvelle
    ligne « Page du défunt » ; l'Info de dossier suit (jour, heure, lieu). o = {q, noms (null = on n'y touche pas), lieu, prevu}.
@@ -1512,7 +1515,9 @@ async function supprimerFic(id,nom,titre){ if(DEMO) return;
 /* 29/12/2026 : #defunt=…&faire=papiers (la case de l'accueil, lib/que-faire.js) : « Envoyer des papiers » s'ouvre dès que ce défunt est lu, une seule fois */
 function faireArrivee(){ const H=new URLSearchParams(location.hash.slice(1)); if(H.get("faire")!=="papiers") return;
   H.delete("faire"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20"));
-  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR); },100); }
+  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR,false,null,scanChoisi()); },100); }
+/* 29/12 : venu de « Scans à ranger » : ce scan est déjà coché (son numéro et sa sorte seulement, deux minutes au plus, dans cet onglet) */
+function scanChoisi(){ let c=null; try{ c=JSON.parse(sessionStorage.getItem("pfb_scan_envoi")||"null"); sessionStorage.removeItem("pfb_scan_envoi"); }catch(e){} return c&&Date.now()-c.t<12e4&&Array.isArray(c.l)&&c.l.length?c.l:null; }
 function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u=H.get("urne"), b=u&&$("gestes").querySelector('[data-a="plan"]'); if(!b) return;
   H.delete("urne"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20")); $("dTout").open=$("pSuiv").open=true; b.click();
   let n=0; const i=setInterval(()=>{ const t=[...document.querySelectorAll(".pfgAp [data-t]")]; if(!t.length&&++n<40) return; clearInterval(i); const x=t.find(y=>y.dataset.t===u); if(x) x.click(); },100); }
@@ -1542,10 +1547,13 @@ function suiteAppel(d){ const S=sait(d), k=S.k, now=new Date(), J=jouDe(d), M=PF
    {demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",jeton:s=>token(s,true),papiers:()=>envoyerPapiers(d,true),
     noter:async c=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:PFCONFIRME.libelle(c.l.type,c.voie),etat:"Fait",motif:c.motif},{jeton:s=>token(s,true)}); await relireJou(); }}); }
 /* 24/12/2026 (l'agence : « des mails prédéfinis et adaptés ») : 📎 Envoyer des papiers (lib/papiers-envoi.js). Le dossier donne le nom, la date, l'adresse, les papiers. */
-function envoyerPapiers(d,tel,pref){ const S=sait(d), J=jouDe(d);
+function envoyerPapiers(d,tel,pref,coche){ const S=sait(d), J=jouDe(d), tq=DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
   PFPAPIERS.ouvrir({defunt:nomDe(d),nom:{prenom:d.prenom||"",nom:d.nom||""},qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),civ:civDe(d),deces:d.dd||pref&&pref.deces||"",salut:PFMAILSFAM.salut(S.k.fam||""),mail:PFMAILSFAM.adresse(J),
-    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),tel:!!tel,...(pref?{pour:"prefecture",prefecture:pref,exemples:["Certificat de décès","Acte de décès","Autorisation de la mairie",pref.cas==="delai"?"Autorisation de la mairie":"Déclaration de transport"]}:{})},
-   {demo:DEMO,test:TEST,jeton:s=>token(s,true),noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:n.etape||"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); if(pref) pref.apres(); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); }}); }
+    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),vus:PFPAPIERS.lireDeja(PLUS.jou||[]),oublis:PFPAPIERS.lireOublis(PLUS.jou||[]),repos:[S.k.repos,S.k.notes].filter(Boolean).join(" "),mairie:pref?"":"mairie.html"+tq+"#defunt="+encodeURIComponent(nomDe(d)),...(coche?{coche}:{}),tel:!!tel,...(pref&&pref.cas==="crema"?{pour:"crema",crema:pref,exemples:["Acte de décès","Autorisation de la mairie","Autorisation de la mairie","Avis de décès"]}:pref?{pour:"prefecture",prefecture:pref,exemples:["Certificat de décès","Acte de décès","Autorisation de la mairie",pref.cas==="delai"?"Autorisation de la mairie":"Déclaration de transport"]}:{})},
+   {demo:DEMO,test:TEST,jeton:s=>token(s,true),retirer:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:n.libelle,etat:"Info",motif:n.motif},{jeton:s=>token(s,true),direct:true}); await relireJou(); },
+    noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:n.etape||"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); if(pref) pref.apres(); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); },
+    /* le scan est parti : on revient seul à la liste des scans ; sauf si quelque chose a manqué, à lire d'abord */
+    ...(coche?{apres:(P,ko)=>{ if(DEMO) try{ sessionStorage.setItem("pfb_scans_partis",JSON.stringify(P.filter(p=>p.scan).map(p=>p.k))); }catch(e){} const R=!ko.length&&window.PFNAV&&PFNAV.lieu.retour(); if(R&&R.k==="scans") setTimeout(()=>PFNAV.lieu.aller(R),1400); }}:{})}); }
 /* 24/12/2026 (l'agence, « Mails rangés par dossier ») : ✉️ les mails de ce défunt. Sa ligne n'apparaît que si la boîte contact@ a pu être lue ou si la lecture a échoué
    (un autre compte : rien). Les mails qui sont peut-être pour lui se montrent à part, et une personne tranche. */
 let MLS=null, MDOUX=true;
@@ -1680,7 +1688,7 @@ function route(){ const h=lire(); VIENT=h?SUJET||VIENT:""; SUJET=h?"":lireSujet(
   majRet(); note(); }
 /* 21/12 23 h 06 (règles de retour) : le « ‹ » de la page du défunt porte le nom du lieu d'où l'on vient ; sans lieu : « ‹ Tous les dossiers » */
 function majRet(){ const a=document.querySelector(SUJET?"#vS a.top":"#vB a.top"), R=(CUR&&!VIENT||SUJET)&&window.PFNAV&&PFNAV.lieu.retour(); if(!a) return;
-  a.style.display=SUJET==="plaquette"&&!R?"none":""; a.textContent="‹ "+(R?R.nom:SUJET?"Suivis":VIENT?{scelles:"Scellés",plaquette:"Plaquette"}[VIENT]:"Tous les dossiers"); a.href=R?R.url:SUJET?"suivi/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):""):VIENT?"#sujet="+VIENT:"#"; if(R) a.dataset.pfret="1"; else delete a.dataset.pfret; }
+  if(SUJET==="plaquette"&&!R) a.style.setProperty("display","none","important"); else a.style.removeProperty("display"); a.textContent="‹ "+(R?R.nom:SUJET?"Suivis":VIENT?{scelles:"Scellés",plaquette:"Plaquette"}[VIENT]:"Tous les dossiers"); a.href=R?R.url:SUJET?"suivi/"+(DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):""):VIENT?"#sujet="+VIENT:"#"; if(R) a.dataset.pfret="1"; else delete a.dataset.pfret; }
 document.addEventListener("pfnav-pret",majRet);
 window.PFLIEU={etat:()=>({q:$("nq").value}), poser:x=>{ if(!CUR&&x&&x.q){ $("nq").value=x.q; liste(); } }};
 window.addEventListener("hashchange",()=>{ try{ $("pBons").close(); }catch(e){} route(); window.scrollTo(0,0); if(!CUR){ $("nq").value=""; INV=false; liste(); } });
