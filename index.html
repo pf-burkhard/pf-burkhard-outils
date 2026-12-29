@@ -562,7 +562,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     HC=HC.map(function(h){ var c=PFHEURE.lire(h.f), k=PFHEURE.cle(h.f.Title); return h.refaire&&c&&R.some(function(r){ return r.qui===k; })?Object.assign({},h,{refaire:false}):h; }).filter(function(h){ return h.regle||h.refaire||h.renvoyer||(h.prev||[]).length||!R.some(function(r){ return r.qui===PFHEURE.cle(h.f.Title); }); });
     return R.concat(HC).concat(PO.filter(function(p){ return !R.some(function(r){ return r.id===p.id; }); })); }
   async function posees(t,depuis,test){ try{ var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
-    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques,PorteursNoms,Accompagnant)&$top=999", P=[];
+    var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,Source,SaisiPar,Remarques,PorteursNoms,Accompagnant,Emplacement,DateAConfirmer)&$top=999", P=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ P.push(it); }); u=j["@odata.nextLink"]; }
     PLANS=P; if(window.PFHOM&&PFHOM.plan) PFHOM.plan(P); return P.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.SaisiPar||"").toLowerCase();
         return f.Source==="Planning"&&f.Statut==="Prévu"&&Date.parse(it.createdDateTime)>depuis&&par&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&!faitSeul(it); })
