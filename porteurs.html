@@ -59,10 +59,10 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 .a4{background:#fff;border:1px solid #c9cdd6;aspect-ratio:297/210;padding:3.6%;container-type:inline-size;color:#000}
 .a4 .f{display:flex;flex-direction:column;height:100%;gap:1.3cqw;font-family:Arial,sans-serif}.a4 h3{margin:0;font-size:2.8cqw;font-weight:700}.a4 .nm{display:flex;gap:4cqw;font-size:1.8cqw}.a4 .nm span{flex:1.7;border-bottom:1px dotted #000;padding-bottom:.6cqw}.a4 .nm span+span{flex:1}
 .a4 table{border-collapse:collapse;width:100%;flex:1;table-layout:fixed}.a4 th,.a4 td{border:1px solid #000;padding:.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}.a4 th small{display:block;font-weight:400;font-size:1.25cqw}
-.a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd,.a4 td.nd{font-weight:400;font-size:1.25cqw;color:#5f6677}.a4 td.nd{font-size:1.5cqw;white-space:nowrap}.a4 td.nd i{display:inline-block;width:1.7cqw;height:1.7cqw;border:1px solid #000;margin:0 .5cqw 0 .9cqw;vertical-align:-.25cqw}.a4 .to{text-align:right;padding-right:1cqw}
+.a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd{font-weight:400;font-size:1.4cqw}.a4 .to{text-align:right;padding-right:1cqw}
 #ptgP{display:none}@media print{@page{size:A4 landscape;margin:0}body{background:#fff;margin:0!important;padding:0!important}body>*{display:none!important}body>#ptgP{display:block!important}#ptgP .a4{border:0;padding:8mm;box-sizing:border-box;width:297mm;height:209mm;aspect-ratio:auto;overflow:hidden;break-after:page;break-inside:avoid}#ptgP .a4:last-child{break-after:auto}}
 </style>
-<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script><script src="lib/prestim-mail.js"></script></head>
+<link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script><script src="lib/prestim-mail.js"></script></head>
 <body>
 <main>
 <small class="m">Pompes Funèbres BURKHARD</small>
@@ -117,21 +117,21 @@ async function token(interactive,sc){ await msalInit(); const a=acc(); sc=sc||["
   catch(e){ if(/popup_window_error|empty_window_error|monitor_window_timeout|hash_empty_error/.test(String(e&&e.errorCode||""))){
       await app.acquireTokenRedirect({...dem,redirectStartPage:location.href}); return new Promise(()=>{}); }
     throw e; } }
+const tout=async(u,t)=>{ const out=[]; u="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/"+u; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
+const lirePlanning=async t=>(await tout("Planning/items?$expand=fields&$top=999",t)).map(it=>ligne(+it.id,it.fields||{})).filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
 async function lire(interactive){
   if(DEMO){ demo(); return true; }
-  const t=await token(interactive), G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
-  const tout=async u=>{ const out=[]; while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status); const j=await r.json(); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; };
+  const t=await token(interactive);
   // les deux lectures partent ensemble ; les porteurs sont gardés même si le Planning ne répond pas
-  const [ca,pl]=await Promise.allSettled([tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200"),tout(G+"Planning/items?$expand=fields&$top=999")]);
+  const [ca,pl]=await Promise.allSettled([tout(encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t),lirePlanning(t)]);
   lirePorteurs(ca);
   if(pl.status!=="fulfilled"){ PL="erreur"; PLMSG=String(pl.reason&&pl.reason.message||pl.reason||""); return false; }
-  const garde=n=>ENTEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n);
-  LINES=pl.value.map(it=>{ const f=it.fields||{}; return ligne(+it.id,f); }).filter(l=>l.title&&garde(l.title)&&l.start&&l.statut!=="Annulé");
-  unir(); reprendreBrouillon();
+  LINES=pl.value; unir(); reprendreBrouillon();
   PL="ok"; return true; }
 /* une ligne du Planning : personne de noté → la ⭐ personne par défaut du type (lib/defauts.js) */
 function ligne(id,f){ const q=f.Quand?new Date(f.Quand):null, sar=PFDEF.estSarre(f), q0=PFDEF.noms(sar?f.Accompagnant:f.PorteursNoms).join(", ");
-  return {id,title:String(f.Title||"").trim(),type:f.TypeInter||"",start:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",statut:f.Statut||"Prévu",sar,q0,q:PFDEF.qui(f)}; }
+  return {id,title:String(f.Title||"").trim(),type:f.TypeInter||"",start:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",statut:f.Statut||"Prévu",sar,dep:PFCREMA.rdv(f),q0,q:PFDEF.qui(f)}; }
 const cleL=L=>L.map(norm).sort().join("|");
 /* cérémonie + inhumation (ou convoi) du même défunt le même jour = même équipe ; deux équipes déjà différentes au Planning restent séparées */
 function unir(){ LINES.filter(l=>l.type==="Cérémonie").forEach(l=>{ const s=LINES.find(x=>(x.type==="Inhumation"||x.type==="Convoi")&&x.statut!=="Fait"&&norm(x.title)===norm(l.title)&&x.start.toDateString()===l.start.toDateString());
@@ -140,10 +140,10 @@ function unir(){ LINES.filter(l=>l.type==="Cérémonie").forEach(l=>{ const s=LI
 /* à écrire : ce qu'on a touché, et le jour affiché s'il n'est pas passé (personne par défaut). Jamais une mission d'un autre jour ou passée sans geste. */
 const change=l=>!l.libre&&cleL(l.q)!==cleL(PFDEF.noms(l.q0))&&!!(l.touche||(iso(l.start)===SELJ&&l.start>=jour0(AUJ)));
 /* ce qui a été choisi et pas enregistré (page quittée) : repris seulement si le Planning n'a pas bougé depuis */
-function reprendreBrouillon(){ if(!BROU) return; const B=BROU; BROU=null; let n=0;
+function reprendreBrouillon(relu){ if(!BROU) return; const B=BROU; BROU=null; let n=0;
   Object.assign(HM,B.h||{}); (B.aj||[]).forEach(x=>{ if(!AJ.includes(x)) AJ.push(x); });
   (B.l||[]).forEach(b=>{ const l=LINES.find(x=>x.id===b.id&&x.q0===b.q0); if(l&&cleL(l.q)!==cleL(b.q)){ l.q=b.q.slice(); l.touche=true; if(b.s!==undefined) l.split=b.s; n++; } });
-  if(n&&window.PFNAV) PFNAV.garde(); }
+  if(n&&!relu&&window.PFNAV) PFNAV.garde(); }
 // la ligne « prestim » de « Cache appli » → PORTEURS ; rien n'est gardé sur le poste
 function lirePorteurs(ca){ PORTEURS=[];
   if(ca.status!=="fulfilled"){ LISTE="illisible"; return; }
@@ -181,8 +181,8 @@ function jours(){ const L=[]; for(let i=0;i<8;i++){ const d=addJ(AUJ,i); if(i<2|
 function dessinerJours(){
   $("days").innerHTML=jours().map(d=>{ const i=Math.round((jour0(d)-jour0(AUJ))/864e5); return `<button type="button" class="no-pf${SELJ===iso(d)?" on":""}" data-j="${iso(d)}">${i===0?"Aujourd'hui":i===1?"Demain":NJ[d.getDay()]+" "+d.getDate()}</button>`; }).join("")
     +(AUTREJ?`<input type="text" id="date" class="no-garde" inputmode="numeric" placeholder="JJ/MM" aria-label="Autre jour" autocomplete="off">`:`<button type="button" class="no-pf" data-autre>Autre jour</button>`); }
-function choisirJour(j){ if(j!==SELJ) SEL=null; SELJ=j; dessiner(); }
-const quoi=l=>(l.sar?"Accompagnement Sarrebruck":l.type)+" · "+hTxt(l.start)+(l.suite&&!l.split?" puis "+l.suite.type.toLowerCase()+" "+hTxt(l.suite.start):"");
+function choisirJour(j){ if(j!==SELJ){ SEL=null; AILLEURS=""; } SELJ=j; dessiner(); }
+const quoi=l=>(l.sar?"Crémation Sarrebruck":l.type)+" · "+hTxt(l.start)+(l.suite&&!l.split?" puis "+l.suite.type.toLowerCase()+" "+hTxt(l.suite.start):"");
 /* ✓ vert = la personne par défaut, déjà mise : rien à faire */
 const doffice=l=>!l.libre&&l.q.length>0&&cleL(l.q)===cleL(PFDEF.qui({TypeInter:l.type,Lieu:l.lieu}));
 
@@ -206,7 +206,7 @@ const mq=matchMedia("(max-width:760px)");
 function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRES()?"":"none"; $("eqB").disabled=PL!=="ok"; const C=cartes(), ouvert=$("ml")&&$("ml").open; if(!C.some(l=>l.id===SEL)) SEL=(C.find(l=>!l.q.length)||C[0]).id;
   const l=C.find(x=>x.id===SEL), un=l.libre; dessinerJours();
   $("etatP").innerHTML=PL==="deconnecte"?`<p class="info">Pas encore connecté sur ce poste. <button type="button" class="sec no-pf" id="cx">Se connecter</button></p>`:PL==="erreur"?`<p class="info">⚠️ Planning illisible (${esc(PLMSG)}). <button type="button" class="sec no-pf" id="cx">Réessayer</button></p>`
-    :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
+    :PL==="attente"?`<p class="info">Lecture du Planning…</p>`:AILLEURS?`<p class="info">⚠️ Au Planning maintenant : ${esc(AILLEURS)}</p>`:un?`<p class="info">Rien au Planning ce jour-là.</p>`:"";
   if(PL==="ok"&&LISTE!=="ok"&&LISTE!=="attente") $("etatP").innerHTML+=`<p class="info">⚠️ Liste des porteurs de PRESTIM illisible : écrivez leurs noms dans « Autre porteur ».</p>`;
   const bas=`<div class="rec" id="rec"></div><details id="ml"${ouvert?" open":""}><summary>Voir le mail</summary><div class="ap" id="ap"></div><div data-signe></div></details>`;
   $("corps").className="cols no-garde"+(un?" un":"");
@@ -218,7 +218,7 @@ function dessiner(){ $("eqB").hidden=!CHIFFRES(); $("eqB").style.display=CHIFFRE
 const versPrestim=n=>{ const x=prestim(n); return x?nomPlein(x):AJ.some(a=>norm(a)===norm(n))||LISTE!=="ok"?n:""; };
 function tous(){ const s=[]; lignes().forEach(l=>l.q.forEach(n=>{ const v=versPrestim(n); if(v&&!s.some(x=>norm(x)===norm(v))) s.push(v); })); return s; }
 /* « à partir de » = le premier rendez-vous des porteurs déclarés : cérémonie 1 h avant, Sarrebruck 40 min avant la flamme (accueil de la famille) */
-const rdvP=l=>new Date(l.start.getTime()-(l.type==="Cérémonie"?3600e3:l.sar?2400e3:0));
+const rdvP=l=>l.dep||new Date(l.start.getTime()-(l.type==="Cérémonie"?3600e3:l.sar?2400e3:0));
 function heure(){ if(HM[SELJ]) return HM[SELJ]; const L=lignes().filter(l=>!l.libre&&(l.start.getHours()||l.start.getMinutes())&&l.q.some(versPrestim)); if(!L.length) return ""; const r=new Date(Math.min(...L.map(l=>+rdvP(l)))); return pad(r.getHours())+":"+pad(r.getMinutes()); }
 const hLue=v=>{ const m=String(v||"").trim().match(/^(\d{1,2})\s*(?:[h:.]\s*(\d{1,2})?|(\d{2}))?$/i), mn=m?+(m[2]||m[3]||0):0; return m&&+m[1]<24&&mn<60?pad(+m[1])+":"+pad(mn):""; };
 const hAff=v=>v?+v.slice(0,2)+" h"+(v.slice(3)==="00"?"":" "+v.slice(3)):"";
@@ -247,11 +247,24 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target
 mq.addEventListener("change",()=>dessiner());
 
 // ===================== Enregistrer au Planning =====================
-async function ecrirePlanning(){ const L=LINES.filter(change); if(!L.length) return true; const t=DEMO?null:await token(true,SC_W);
-  for(const l of L){ const v=l.q.join(", "); if(!DEMO) await gx("PATCH",GR+"sites/"+SITE+"/lists/Planning/items/"+l.id+"/fields",t,{[l.sar?"Accompagnant":"PorteursNoms"]:v}); l.q0=v; }
+/* 29/12/2026 : LE PLANNING EST RELU JUSTE AVANT D'ÉCRIRE OU D'ENVOYER. La page reste ouverte, et pendant ce temps une équipe, une heure ou une mission change ailleurs.
+   Rien n'a bougé → c'est écrit. Bougé ailleurs → rien n'est écrit ni envoyé : la page montre ce que dit le Planning, une personne vérifie et recommence. Pas lu → rien n'est écrit, et c'est dit.
+   Une personne mise d'office ici ne remplace jamais quelqu'un noté ailleurs entre-temps. */
+let AILLEURS="";
+const brouillon=()=>{ const l=LINES.filter(change).map(x=>({id:x.id,q0:x.q0,q:x.q,s:x.split})); return l.length||Object.keys(HM).length?{l,h:HM,aj:AJ}:null; };
+async function relire(t,mail){ const av=LINES, mien=av.filter(l=>l.touche&&change(l)), jour=L=>L.filter(l=>iso(l.start)===SELJ), decl=()=>JSON.stringify([heure(),tous(),duJour(jourSel()).map(l=>l.id).sort()]), d0=decl();
+  const nv=await lirePlanning(t); BROU=brouillon(); LINES=nv; unir(); reprendreBrouillon(true); LINES.forEach(l=>{ if(l.suite&&cleL(l.q)!==cleL(l.suite.q)) l.split=true; });
+  const de=l=>l.title+", "+l.type.toLowerCase(), a=d=>" à "+hTxt(d), D=[], apres=l=>nv.find(x=>x.id===l.id), equipe=(l,n)=>n.q0!==l.q0&&cleL(PFDEF.noms(n.q0))!==cleL(l.q);
+  if(!mien.some(l=>!apres(l)||equipe(l,apres(l)))&&!(mail&&decl()!==d0)) return;
+  [...new Set([...mien,...(mail?jour(av):[])])].forEach(l=>{ const n=apres(l), h=n&&+n.start!==+l.start, q=n&&equipe(l,n); if(!n) D.push(de(l)+" annulé"+(/^(Convoi|Transfert|Columbarium|Scellement)/.test(l.type)?"":"e")); else if(h||q) D.push(de(l)+(h?(iso(n.start)===iso(l.start)?"":" le "+n.start.getDate()+"/"+pad(n.start.getMonth()+1))+a(n.start):"")+(q?" : "+(n.q0||"plus personne"):"")); });
+  if(mail) jour(nv).forEach(n=>{ if(n.statut!=="Fait"&&!av.some(l=>l.id===n.id&&iso(l.start)===SELJ)) D.push(de(n)+a(n.start)+" (nouveau)"); });
+  AILLEURS=D.join(" · ")||"les missions de ce jour"; dessiner(); throw Object.assign(new Error("Le Planning a changé entre-temps. Vérifiez, puis recommencez."),{change:true}); }
+async function ecrirePlanning(mail){ AILLEURS=""; if(!mail&&!LINES.some(change)) return true; const t=DEMO?null:await token(true,SC_W);
+  if(!DEMO) try{ await relire(t,mail); }catch(x){ if(x.change) throw x; console.warn("planning",x); throw new Error("Pas enregistré : le Planning n'a pas pu être lu. Vérifiez la connexion, puis réessayez."); }
+  for(const l of LINES.filter(change)){ const v=l.q.join(", "); if(!DEMO) await gx("PATCH",GR+"sites/"+SITE+"/lists/Planning/items/"+l.id+"/fields",t,{[l.sar?"Accompagnant":"PorteursNoms"]:v}); l.q0=v; }
   return true; }
 async function enregistrer(){ if(PL!=="ok") throw new Error("Planning pas lu : rien n'est enregistré"); if(ligneSel().libre&&!LINES.some(change)) throw new Error("Pas de mission ce jour-là : rien à enregistrer au Planning");
-  return ecrirePlanning(); }
+  try{ return await ecrirePlanning(); }catch(x){ if(!/^Microsoft \d/.test(x.message)) throw x; console.warn("planning",x); throw new Error("Pas enregistré au Planning. Vos choix restent ici, réessayez."); } }
 /* 21/12/2026 : ENVOI DEPUIS L'APPLI (comme mairie, bons, crémas) : brouillon dans contact@ (signature + logo), puis envoi.
    Même destinataire, même objet, même texte (le « Bien cordialement, » du texte est celui de la signature habituelle).
    Pas de pièce jointe (il n'y en avait pas). Parti = les porteurs sont au Planning, mission par mission, et une ligne « Fait » va au Journal de chaque défunt du jour.
@@ -266,7 +279,7 @@ function noterJournal(){ const L=duJour(jourSel());
   PFPRESTIM.noter({jour:jourSel(),noms:tous(),heure:heure(),titres:(avec.length?avec:sansCre.length?sansCre:L).map(l=>l.title)},{app:()=>app,unique:30}); }
 /* le Planning d'abord ; s'il refuse, la déclaration part quand même (elle est obligatoire) et on le dit. Le même mail ne part jamais deux fois. */
 let PARTI="";
-async function envoyerTout(){ let pb=null; if(PL==="ok") try{ await ecrirePlanning(); }catch(x){ pb=x; console.warn("planning",x); }
+async function envoyerTout(){ let pb=null; const aNoter=LINES.some(change); if(PL==="ok") try{ await ecrirePlanning(true); }catch(x){ if(x.change) throw x; if(aNoter) pb=x; console.warn("planning",x); }
   const sig=JSON.stringify([SELJ,heure(),tous()]);
   if(PARTI!==sig){ if(!await envoyer()) return false; PARTI=sig; }
   if(pb) throw new Error("Envoyé à PRESTIM, mais pas noté au Planning : touchez Enregistrer");
@@ -282,10 +295,10 @@ async function envoyer(){
   finally{ envoiEnCours=false; } }
 
 // ===================== 🖨️ Feuilles de pointage =====================
-// 22/12/2026 (maquette validée, version B) : la feuille de l'agence, avec des cases N et D à cocher et une légende discrète.
+// 29/12/2026 (l'agence) : plus de cases N et D à cocher, « ça charge pour rien ». Le titre de la colonne dit nuit, dimanche, jour férié ; on l'écrit à la main.
 // Toujours vierge : rien n'est jamais prérempli. L'ancienne feuille en PDF reste dans modeles/pointage-porteur.pdf.
-{ const feuille='<div class="a4 no-ip15"><div class="f"><h3>POINTAGE</h3><div class="nm"><span>Nom Prénom :</span><span>Semaine :</span></div><table><colgroup><col style="width:14%"><col style="width:12.5%"><col style="width:12.5%"><col><col style="width:12.5%"><col style="width:10%"></colgroup><tr><th>Date</th><th>Début</th><th>Fin</th><th>Mission<small>Avant mise en bière · Mise en bière · Cérémonie · Autre (à détailler)</small></th><th class="nd">N nuit<br>D dim. / férié</th><th>Total</th></tr>'
-    +'<tr><td></td><td></td><td></td><td></td><td class="nd"><i></i>N <i></i>D</td><td></td></tr>'.repeat(10)+'<tr><td colspan="5" class="to">TOTAL</td><td></td></tr></table></div></div>';
+{ const feuille='<div class="a4 no-ip15"><div class="f"><h3>POINTAGE</h3><div class="nm"><span>Nom Prénom :</span><span>Semaine :</span></div><table><colgroup><col style="width:14%"><col style="width:12.5%"><col style="width:12.5%"><col><col style="width:12.5%"><col style="width:10%"></colgroup><tr><th>Date</th><th>Début</th><th>Fin</th><th>Mission<small>Avant mise en bière · Mise en bière · Cérémonie · Autre (à détailler)</small></th><th class="nd">Nuit, dimanche,<br>jour férié</th><th>Total</th></tr>'
+    +'<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(10)+'<tr><td colspan="5" class="to">TOTAL</td><td></td></tr></table></div></div>';
   $("ptg").onclick=()=>{ let p=$("ptgP"); if(!p){ p=document.createElement("div"); p.id="ptgP"; document.body.appendChild(p); } p.innerHTML=feuille; window.print(); }; }
 
 // ===================== ⚖️ Équilibre =====================
@@ -309,7 +322,7 @@ demarrer(false);
 <script>/* 20/12 22 h 51 (règle de navigation unique) : rien n'est perdu si on quitte ; Annuler · Enregistrer · Envoyer en bas ; sans défunt : retour à l'accueil.
    21/12 : « Envoyer à PRESTIM » = le mail part depuis l'appli (contact@), puis « ✅ C'est fait » et l'accueil, comme partout. */
 PFNAV.page({page:"porteurs",titre:"Prévenir les porteurs",lien:"porteurs.html",sansPartage:true,nom:()=>"",retour:()=>PFNAV.accueil(),zone:"main",
-  etat:{prendre:()=>{ const l=LINES.filter(change).map(x=>({id:x.id,q0:x.q0,q:x.q,s:x.split})); return l.length||Object.keys(HM).length?{l,h:HM,aj:AJ}:null; },poser:b=>{ BROU=b; if(PL==="ok"){ reprendreBrouillon(); dessiner(); } return 0; }},
+  etat:{prendre:brouillon,poser:b=>{ BROU=b; if(PL==="ok"){ reprendreBrouillon(); dessiner(); } return 0; }},
   enregistrer,annuler:()=>{},
   envoyer:{texte:"Envoyer à PRESTIM",court:"Envoyer",faire:envoyerTout,manque:()=>pret()?(DEST?[]:["une adresse d'essai @pf-burkhard.fr"]):[tous().length?"l'heure":"les porteurs"]}});
 </script>
