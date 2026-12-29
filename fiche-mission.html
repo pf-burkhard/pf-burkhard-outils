@@ -3,7 +3,7 @@
 <script src="lib/reprise.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiche de mission · PF BURKHARD</title><script src="lib/equipe.js"></script>
+<title>Fiche de mission · PF BURKHARD</title><script src="lib/equipe.js"></script><script src="lib/etat-lecture.js"></script>
 <!-- Fiches de mission PF BURKHARD (copie des Word I01 / I02, unités Word : twips et demi-points).
      Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
        m = un modèle : i01 | i02 | mbt (I03) | mbi (I04) | inh (I05) | urne | amb | sarre | semaine
@@ -723,7 +723,7 @@ async function word(){
     const z=ZONES.find(o=>o.t==="V"&&estNom(o)), qui=String(z&&z.val||"").replace(/[\\/:*?"<>|]/g," ").replace(/\s+/g," ").trim();
     FicheWord.telecharger(FicheWord.docx(PAGES,BASE),`Fiche de mission - ${qui||"vierge"} - ${LISTE.map(m=>MODELES[m].code).join(" + ")}.docx`);
     $("info").textContent="✓ Word téléchargé : ouvrez-le, ajoutez les porteurs, imprimez.";
-  }catch(e){ $("info").textContent="⚠️ Le Word n'a pas pu être préparé ("+e.message+"). Réessayez, ou utilisez Imprimer."; }
+  }catch(e){ $("info").textContent="⚠️ Le Word n'a pas pu être préparé ("+PFLU.dire(e,1)+"). Réessayez, ou utilisez Imprimer."; }
   b.disabled=false;
 }
 sel.innerHTML=(D.i?`<optgroup label="D'après l'Info de dossier">${Object.entries(SITU).filter(([k])=>k!=="?").map(([k,s])=>`<option value="s:${k}">${s.t} → ${s.f.map(m=>MODELES[m].nom).join(" + ")}</option>`).join("")}</optgroup>`:"")+

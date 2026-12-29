@@ -3,7 +3,7 @@
 <script src="../lib/reprise.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Annuaire – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Annuaire – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <!-- 16/12/2026 : l'Annuaire dans le site (plus besoin d'ouvrir l'ancienne Appli Suivi). La liste
      SharePoint « Annuaire » (719 lieux : mairies, cimetières, églises, hôpitaux, EHPAD, chambres funéraires, crématoriums…).
      23/12/2026 (l'agence : « l'annuaire, on peut faire beaucoup mieux ») : la liste à gauche, rangée par commune ; la fiche à droite
@@ -106,7 +106,7 @@ async function charger(interactive){
   try{ while(u){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("Annuaire "+r.status); const j=await r.json();
       (j.value||[]).forEach(it=>{ const f=it.fields||{}; if(!f.Title) return; out.push({id:it.id,f:f.Fiabilite||"",t:f.Title,ty:f.TypeLieu||"",c:f.Commune||"",a:f.Adresse||"",tel:f.Telephone||"",m:f.Mail||"",h:f.Horaires||"",b:f.BonASavoir||""}); });
       u=j["@odata.nextLink"]; } }
-  catch(e){ dire("⚠️ L'Annuaire n'a pas pu être lu ("+esc(String(e.message||e).slice(0,60))+"). Rechargez la page."); return false; }
+  catch(e){ dire("⚠️ L'Annuaire n'a pas pu être lu ("+esc(PFLU.dire(e,1))+"). Rechargez la page."); return false; }
   TOUS=out; ranger(); return true; }
 function dire(t){ const m=$("msg"); m.innerHTML=t; m.hidden=!t; }
 const rang=x=>{ const i=FAM.indexOf(fam(x.ty)); return i<0?9:i; };
@@ -186,8 +186,8 @@ $("D").addEventListener("submit",async e=>{ e.preventDefault(); const x=SEL, ch=
   if(estMai(x)){ const s=$("m_ec").value.trim(), t=$("m_le").value.trim(), dt=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.test(t); if(s&&!(PFOUVRE.semaine(s)||{}).J){ er.textContent="Horaires de l'état civil : écrivez-les comme « Lun-Jeu 8h-12h, 14h-17h · Ven 8h-12h »."; return; } if(t&&!dt){ er.textContent="Contrôlé le : écrivez la date comme « "+auj()+" »."; return; } }
   CH.forEach(c=>{ let v=$("c_"+c[0]).value.replace(/\s*\n\s*/g,c[0]==="h"?" · ":"\n").trim(); if(c[0]==="b"&&estMai(x)) v=PFOUVRE.ranger({ec:$("m_ec").value,perm:$("m_perm").value,le:$("m_le").value,reste:v}); if(v!==x[c[0]]){ ch[c[0]]=v; av[c[0]]=x[c[0]]; } }); if(!Object.keys(ch).length){ MOD=false; fiche(); return; }
   if(!DEMO){ ch.f="✅ Confirmé (chez nous)"; av.f=x.f; } go.disabled=true; er.textContent="";
-  try{ await poser(x,ch); bravo("✅ Enregistré",async()=>{ try{ await poser(x,av); bravo("Remis comme avant"); }catch(y){ bravo("⚠️ "+(y.message||y)); } }); }
-  catch(y){ console.warn(y); er.textContent="⚠️ "+(y.message||y); go.disabled=false; } });
+  try{ await poser(x,ch); bravo("✅ Enregistré",async()=>{ try{ await poser(x,av); bravo("Remis comme avant"); }catch(y){ bravo("⚠️ Pas remis : "+PFLU.dire(y)); } }); }
+  catch(y){ console.warn(y); er.textContent="⚠️ Pas enregistré : "+PFLU.dire(y); go.disabled=false; } });
 $("D").addEventListener("click",e=>{ if(e.target===$("D")&&!PC.matches){ if(!MOD) fermer(); return; } const b=e.target.closest("button"), s=b&&b.dataset; if(!b) return;
   if(s.x) fermer(); else if(s.id) ouvrir(s.id,true); else if(s.copie) navigator.clipboard&&navigator.clipboard.writeText(s.copie).then(()=>bravo("✓ Copié : "+s.copie));
   else if(s.m!==undefined){ MOD=s.m!=="0"; fiche(); if(s.m==="tel") $("c_tel").focus(); } });

@@ -5,7 +5,7 @@
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suivis – PF BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Suivis – PF BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <!-- 15/12/2026 : suivis Urnes / Gravures / Médaillons / Keskastel en page à part. Les Excel de suivi restent la source : la page les lit et
      n'écrit que le geste touché (mêmes règles que le script « Appli - Étape suivante », validées le 13/12).
      23/12/2026 (l'agence : « le pilotage des urnes, des médaillons, etc., il est trop complexe » ; son choix : « Les 4 boîtes ») :
@@ -633,7 +633,7 @@ async function urne(r,vue){ const k=r.k; if(OPT.has(k)||!vue) return; sansBulle(
 /* les cases de l'urne qui ne passent pas par un appel : où elle est, déjà partie, destination choisie (lib/urnes-stock.js : tableau et Journal) */
 async function caseU(r,dit,fn){ if(!await droit(r)) return; const k=r.k; OPT.set(k,1); passer(k); dessiner();
   FILE=FILE.then(async()=>{ let x=null, mal=null; try{ x=await fn(PFURNES.outils({demo:DEMO,api:DEMO?API:undefined,test:TEST||"",jeton:clique}),{i:r.i,brut:r.nom,nom:nomL(r),etape:r.etape}); }catch(e){ console.warn("urne",e); mal=e; }
-    try{ await lire("u"); }catch(e){} OPT.delete(k); if(mal) return rate(k,nomL(r)+" : pas noté. "+(mal.message||mal));
+    try{ await lire("u"); }catch(e){} OPT.delete(k); if(mal) return rate(k,nomL(r)+" : pas noté ("+PFLU.dire(mal,1)+"). Réessayez.");
     if(x){ const H=r.h.map(y=>y.trim().toLowerCase()), avant={}, apres={}; Object.keys(x.vals).forEach(p=>{ const j=H.findIndex(y=>y.indexOf(p)===0); apres[H[j]]=x.vals[p]; avant[H[j]]=p==="étape"?r.v[j]:x.avant?x.avant[p]:r.v[j]; }); poserUn(k,{t:"u",tb:r.src.tb,i:x.i,nom:r.nom,dit,avant,apres,trace:1,le:Date.now()}); }
     marquer(k,1); FRAIS=k; dessiner(); const m="✓ "+nomL(r)+" : "+dit; if(x) PFPLUS.annulable(m,()=>{ annuler(k); return false; }); else toast(m); }); }
 const demande=(r,titre,L)=>sansBulle()||PFPLUS.question({sur:nomL(r),titre,choix:L.map(([t,ouvre])=>({t,ouvre}))});
@@ -647,7 +647,7 @@ const clore=r=>{ const d=PFURNES.DEST.find(x=>x[2]===r.e.plan.fields.TypeInter)|
 const supprimer=r=>sansBulle()||PFPLUS.question({sur:nomL(r),titre:"Supprimer cette ligne ?",html:`<div class="o">Seulement si elle a été rentrée par erreur. Elle se remet depuis « En attente › ${FINI[r.t]} », sur ce poste.</div>`,
   choix:[{t:"🗑️ Oui, supprimer",go:1,ouvre:()=>demander(r,"sup")},{t:"Non, garder",ouvre:()=>{}}]});
 /* depuis la carte ou « ⋯ » ; un mail déjà parti ne se rattrape pas : on le dit avant */
-function annuler(k,b){ const u=lireUn()[k]; if(!u) return; sansBulle(); const va=()=>{ if(b) b.disabled=true; defaire(k).then(()=>toast("✓ Annulé")).catch(e=>{ dessiner(); if(b) b.disabled=false; toast("⚠️ Pas annulé : "+(e&&e.message||e),true); }); };
+function annuler(k,b){ const u=lireUn()[k]; if(!u) return; sansBulle(); const va=()=>{ if(b) b.disabled=true; defaire(k).then(()=>toast("✓ Annulé")).catch(e=>{ dessiner(); if(b) b.disabled=false; toast("⚠️ Pas annulé : "+PFLU.dire(e),true); }); };
   if(!u.mail) return va(); PFPLUS.question({sur:nomL(u),titre:"Le mail est déjà parti",html:`<div class="o">Il ne se rattrape pas : prévenez la famille. La ligne, elle, peut redevenir comme avant.</div>`,choix:[{t:"↩ Oui, revenir en arrière",go:1,ouvre:va},{t:"Non, laisser comme ça",ouvre:()=>{}}]}); }
 
 // ===================== Ouvrir et fermer une boîte =====================

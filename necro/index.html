@@ -5,7 +5,7 @@
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nécro et avis – PF BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Nécro et avis – PF BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <style>
 :root{--ink:#1f2937;--soft:#6b7280;--line:#e5e7eb;--bg:#f4f2ec;--gold:#a8874a;--gold2:#f6efe1;--navy:#1e2a3a;--ok:#15803d;--okbg:#ecfdf3;--warn:#b45309;--warnbg:#fff7e6;--err:#b91c1c;--errbg:#fef2f2;--hl:#fff1b8}
 *{box-sizing:border-box}
@@ -990,7 +990,7 @@ function sendBox(p,g){ return new Promise(res=>{
       const r=await fetch("https://graph.microsoft.com/v1.0/me/messages/"+encodeURIComponent(g.id)+"/send",{method:"POST",headers:{"Authorization":"Bearer "+t.accessToken}});
       if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120));
       ov.remove(); toast("✅ Envoyé depuis "+g.box+" à "+String(p.to||"").replace(/;/g,", ")+".",10000); try{ if(p.apres) p.apres(); }catch(x){ console.warn("journal",x); } res(true);
-    }catch(e){ b.disabled=false; b.textContent="✉ Envoyer maintenant"; toast("⚠️ Envoi impossible ("+String(e.message).slice(0,70)+") : le brouillon reste dans Outlook.",12000); }
+    }catch(e){ b.disabled=false; b.textContent="✉ Envoyer maintenant"; toast("⚠️ Envoi impossible ("+PFLU.dire(e,1)+") : le brouillon reste dans Outlook.",12000); }
   });
 });}
 /* 22/12 : le texte tel qu'il est parti, pour surligner ce qui change à la correction (lib/necro-corriger.js) */
@@ -1006,7 +1006,7 @@ async function sendDraft(p,w,fallback,fbUrl){
       if(SEND_ON) return await sendBox(p,g);
       if(w&&g.link){ try{ w.location.href=g.link; }catch(x){} } else if(g.link&&!window._quiet){ window.open(g.link,"_blank"); }
       if(!window._quiet) toast("✅ Brouillon prêt dans Outlook ("+g.box+" › Brouillons), avec les pièces jointes. Relisez, puis Envoyer.",12000);
-      return true; }catch(e){ console.warn("Graph",e); if(w){ try{ w.close(); }catch(x){} } toast("⚠️ Rien n'est parti ("+e.message.slice(0,60)+") : recliquez dans un instant.",9000); return false; } }
+      return true; }catch(e){ console.warn("Graph",e); if(w){ try{ w.close(); }catch(x){} } toast("⚠️ Rien n'est parti ("+PFLU.dire(e,1)+") : recliquez dans un instant.",9000); return false; } }
   if(GRAPH_ON) return false;
   if(!FLOW_ON){ try{ await emlDraft(p); return false; }catch(x){ console.warn("eml",x); } }
   try{
@@ -1136,7 +1136,7 @@ window.necEnvoi={rl:outlookRL,avis:outlookAvis,avisFamille:outlookAvisFam,noter:
 document.addEventListener("click",ev=>{
   const a=ev.target.closest&&ev.target.closest("#aRL,#aFam,#avMail,#avMail2,#aAll"); if(!a) return;
   if(GRAPH_ON&&msalApp&&!gAccount()&&!a.classList.contains("locked")){ ev.preventDefault(); ev.stopImmediatePropagation();
-    gLogin().then(r=>toast("✅ Connecté à Outlook ("+(r&&r.account?r.account.username:"")+"). Recliquez sur le bouton : le brouillon se crée directement.",10000)).catch(e=>{ const c=String(e&&e.errorCode||e); if(/popup/i.test(c)){ toast("Connexion Microsoft…"); msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); } else toast("Connexion annulée : "+c.slice(0,60)); }); return; }
+    gLogin().then(r=>toast("✅ Connecté à Outlook ("+(r&&r.account?r.account.username:"")+"). Recliquez sur le bouton : le brouillon se crée directement.",10000)).catch(e=>{ const c=String(e&&e.errorCode||e); if(/popup/i.test(c)){ toast("Connexion Microsoft…"); msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); } else toast("🔑 Connexion à contact@ pas terminée : "+PFLU.dire(e)+"."); }); return; }
   if(a.id==="aAll"){ ev.preventDefault(); ev.stopImmediatePropagation(); const r=ready(); if(!r.ok){ if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } return; }
     if(!publicOk()){ publicBloque(); return; } if(!reseauxOk()){ reseauxBloque(); return; }
     const g=GRAPH_ON&&gAccount(); if(g&&!SEND_ON) window.open("https://outlook.office.com/mail/drafts","_blank");

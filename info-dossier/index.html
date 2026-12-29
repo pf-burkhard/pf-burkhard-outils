@@ -5,7 +5,7 @@
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Info de dossier – PF BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Info de dossier – PF BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <!-- 15/12/2026 : Info de dossier en page à part (maquette validée par l'agence). Même allure que la page Nécro & avis.
      Une étape à la fois, ce que le dossier connaît déjà se remplit seul, un seul bouton d'envoi à la fin.
      Enregistre dans l'Appli Suivi BURKHARD (listes SharePoint Dossiers, InfoDossier, Planning, Journal dossiers) + mail récap à contact@. -->
@@ -754,7 +754,9 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
 const G="https://graph.microsoft.com/v1.0/sites/"+SITE+"/lists/";
 async function gget(u,t){ const r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,160)); return r.json(); }
 async function gall(u,t){ const out=[]; while(u){ const j=await gget(u,t); out.push(...(j.value||[])); u=j["@odata.nextLink"]; } return out; } // toute la liste, même au-delà de 999 lignes
-async function gsend(m,u,t,body){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200));
+async function gsend(m,u,t,body){ const relie=navigator.onLine!==false; let r; try{ r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)}); }
+  catch(x){ if(relie&&/\/sendMail$/.test(u)) x.doute=true; throw x; }   // 29/12/2026 : coupé pendant l'envoi, le mail est peut-être parti (PFLU.mail)
+  if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200));
   const tx=await r.text(); if(!tx) return {}; try{ return JSON.parse(tx); }catch(e){ return {}; } } // l'envoi du mail répond « 202 » sans contenu : ce n'est pas une erreur
 
 // ---------- reprise de ce qui est déjà tapé ailleurs (Nécro, Gravure, Keskastel…) ----------
@@ -974,7 +976,7 @@ function recapOuvrir(mode){ tombeLire().catch(()=>{}); let w=$("recapDlg"); if(!
       toast("✅ Mail envoyé à "+dest,6000); const ret=RC_RET; RC_RET=false; w.close(); if(!TEST) FAM_MAIL=to; const nt=rap?eNoter(M,to||dest):recapNoter(to||dest);
       /* venu exprès pour ce mail : noté au Journal, puis « ✅ » et retour là où l'on était */
       if(ret&&window.PFNAV){ try{ await nt; }catch(x){ console.warn(x); } PFNAV.fait(PFNAV.profil(d.nom,d.dosId||0),"Envoyé à "+dest+".",null,rap?"✅ Rappel envoyé":"✅ Récap envoyé"); } }
-    catch(e){ toast("⚠️ Le mail n'est pas parti : "+String(e.message||e).slice(0,100),9000); } finally{ $("rcSend").dataset.env=""; $("rcSend").disabled=!!mqL().length; } };
+    catch(e){ toast("⚠️ "+PFLU.mail(e),9000); } finally{ $("rcSend").dataset.env=""; $("rcSend").disabled=!!mqL().length; } };
   if(!w._ret){ w._ret=1; w.addEventListener("close",()=>{ if(!RC_RET) return; RC_RET=false; const L=window.PFNAV&&PFNAV.lieu.depart(); if(L) PFNAV.lieu.aller(L); }); }
   if(!w.open) w.showModal(); maj(); rEtatMaj();   /* mesuré une fois ouverte */
   if(!w._rs){ w._rs=1; addEventListener("resize",()=>{ if(w.open&&w._maj) w._maj(); }); } w._maj=maj; }
@@ -1106,7 +1108,7 @@ const ymdFr=v=>{ if(!v) return ""; const x=new Date(v); return isNaN(x)?"":`${pa
 async function loadDos(interactive){ try{ const t=await token(SC_READ,interactive); let u=G+"Dossiers/items?$expand=fields($select=Defunt,DateDeces,NomNaissance,Famille,FamilleTel,Cimetiere,TypeObseques,Crematorium)&$top=999", out=[];
     while(u){ const j=await gget(u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}; if(f.Defunt&&(TEST||!/SUPPRIMER/i.test(f.Defunt))) out.push({id:+it.id,f}); }); u=j["@odata.nextLink"]; }
     DOS=out.sort((a,b)=>b.id-a.id); DOSKO=null; DOSN.textContent=DOS.length+" dossiers de l'appli"; dejaLa(); return true; }
-  catch(e){ DOSKO=e; DOSN.innerHTML=`<button type="button" class="cx" id="dosLog">🔑 Se connecter à contact@ pour retrouver les dossiers</button>`; DOSN.querySelector("#dosLog").onclick=()=>loadDos(true).catch(x=>toast("Connexion refusée : "+String(x.errorCode||x.message||x).slice(0,80),6000)); return false; } }
+  catch(e){ DOSKO=e; DOSN.innerHTML=`<button type="button" class="cx" id="dosLog">🔑 Se connecter à contact@ pour retrouver les dossiers</button>`; DOSN.querySelector("#dosLog").onclick=()=>loadDos(true).catch(x=>toast("Connexion refusée : "+PFLU.dire(x),6000)); return false; } }
 /* 16/12/2026 17 h 03 (l'agence : « Déjà rentré ? » + « Prénom NOM » = doublon) : UN seul champ. On tape le nom dans « Prénom NOM » :
    s'il est déjà rentré, on le touche et tout se remplit ; sinon on continue à la main. La barre « Déjà rentré ? » est cachée ici. */
 /* 16/12 soir : la pastille « Enregistré » n'apparaît qu'une fois le défunt validé (« Continuer » à l'étape Défunt) */
@@ -1378,14 +1380,14 @@ async function send(o){ o=o||{}; trAuto();
     // 4) Journal du dossier
     try{ await gsend("POST",G+"Journal dossiers/items".replace(" ","%20"),t,{fields:{Title:nom,DossierID:dos.id,Etape:"N0",Libelle:deja?"Info de dossier corrigée":"Info de dossier complétée",Etat:"Info",Par:QUI||"Page Info de dossier",Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(x){ console.warn("journal",x); }
     // 5) Récap à l'agence (contact@ → contact@)
-    let mailKo=""; if(o.mail&&BON_PAR_MAIL){ try{ await mailRecap(nom,agence,!!d._mail); d._mail=Date.now(); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); } }
+    let mailKo=""; if(o.mail&&BON_PAR_MAIL){ try{ await mailRecap(nom,agence,!!d._mail); d._mail=Date.now(); }catch(x){ console.warn("mail",x); mailKo=PFLU.dire(x,1); } }
     if(d._garde&&window.PFHEURE) PFHEURE.garderInh({nom,dosId:dos.id,cer:d._garde.cer,inh:d._garde.inh,jeton:sc=>token(sc,false),G}).catch(x=>console.warn("inhumation gardée",x)); delete d._garde;   // « Garder » ne se redemande pas
     if(!plErr.length) d._th={};   // 21/12 : tout est au Planning ; une heure changée ailleurs ensuite reviendra ici
     d._sent=Date.now(); d._modif=0; delete d._connu; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
     if(mailKo||plErr.length||flous.length) toast("⚠️ Enregistré, mais "+[flous.length&&"PAS au Planning : "+flous.map(k=>k.toLowerCase()+", date pas comprise « "+FLOU[k]+" »").join(" ; ")+" (écrivez par ex. 23/12)",mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
     else toast("✅ "+nom+" : enregistré dans l'appli"+(connu?" · il y était déjà, son dossier est complété":"")+(hPris.length?" · heure du Planning gardée : "+hPris.join(", "):"")+(SORT?" · "+SORT:"")+(o.mail&&!BON_PAR_MAIL?" : l'autre agence le voit sur son accueil (🧰 Bon de travail)":o.mail?", bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"):""),6000);
     return !mailKo&&!plErr.length&&!flous.length;   // la barre du bas dit « C'est fait » et ramène à la page du défunt (lib/navigation.js)
-  }catch(e){ console.error(e); const m=e&&(e.errorCode||e.message); toast("⚠️ Rien n'est parti : "+(/^\d{3}\b/.test(m||"")?"Microsoft ne répond pas ("+m.slice(0,3)+"). La fiche est gardée, réessayez dans 1 minute.":m&&typeof m==="string"?m.slice(0,120):"pas de connexion à Microsoft. La fiche est gardée, réessayez dans un instant."),10000); return false; }
+  }catch(e){ console.error(e); toast("⚠️ Rien n'est parti : "+PFLU.dire(e,1)+". La fiche est gardée, réessayez dans 1 minute.",10000); return false; }
   finally{ sending=false; }
 }
 // ---------- bon de travail : les vraies fiches de mission (I01, I02…) ----------

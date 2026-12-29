@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Écrire à la mairie – PF BURKHARD</title><script src="lib/equipe.js"></script>
+<title>Écrire à la mairie – PF BURKHARD</title><script src="lib/equipe.js"></script><script src="lib/etat-lecture.js"></script>
 <!-- 15/12/2026 : « 🏛️ Écrire à la mairie » en un clic.
      Le défunt vient du dossier (après le dièse : #defunt=Prénom NOM), la mairie et son adresse viennent de l'Annuaire
      (liste SharePoint « Annuaire », type « Mairie (état civil) »), la demande se choisit parmi celles que l'agence envoie
@@ -649,8 +649,8 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
       if(suiv>=0) dire((g.demo?"🧪 Exemple, rien n'est parti":TQ?"🧪 1er mail parti chez "+esc(TQ):"✅ Premier mail parti à la mairie de "+esc(titreM))+(n&&!g.demo?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+"."+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" <b>Reste celui pour "+esc(G2[suiv].ou)+", prêt juste dessous.</b>");
       else dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt.");
       ouvrirSuite(suiv,garde); if(!$("scR").hidden) dessinerScR(); }
-    else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
-  catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).replace(/\s*\{[\s\S]*$/,"").slice(0,80))+")")+" : rien n'est parti.",true); }
+    else dire("📝 L'envoi direct n'a pas abouti"+(g.err?" ("+esc(PFLU.dire(g.err,1))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
+  catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(PFLU.dire(x,1))+")")+" : rien n'est parti.",true); }
   finally{ occupe=false; maj(); if(p.parti) try{ PFSAISIE.envoye(); }catch(e){} } });
 
 // ===================== 📎 Scans reçus (dossier SCAN de contact@) : joindre = ranger, en un geste =====================
@@ -707,7 +707,7 @@ async function joindreScan(x){
   try{ const by=DEMO?new Uint8Array([37,80,68,70]):await octetsScan(x); const d=new Date(x.recu);
     const f=new File([by],propreF((nomDef()||"Scan")+" – scan du "+p2(d.getDate())+"-"+p2(d.getMonth()+1))+(PJ.filter(z=>z._scan).length?" ("+(PJ.filter(z=>z._scan).length+1)+")":"")+".pdf",{type:"application/pdf"});
     await ajouter([f]); const g=PJ.find(z=>z.name===f.name&&!z._scan); if(g) g._scan=x; dessinerPj(); dessinerScR(); maj(); lireScan(x); }
-  catch(x2){ dire("⚠️ Ce scan n'a pas pu être joint ("+esc(String(x2&&x2.message||x2).slice(0,60))+").",true); } }
+  catch(x2){ dire("⚠️ Ce scan n'a pas pu être joint ("+esc(PFLU.dire(x2,1))+").",true); } }
 $("scR").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(b) joindreScan(SCR[+b.dataset.sc]); });
 /* 22/12/2026 (maquette validée) : 📁 ce qui est déjà rangé dans le dossier du défunt (OneDrive de l'agence) se joint en un geste.
    29/12/2026 (l'agence : « que ce soit plus simple » ; la moitié des mails qui reviennent des mairies réclament un papier oublié) :
@@ -753,7 +753,7 @@ function dessinerSond(){ const b=$("doR"); b.hidden=!SOND.length; b.innerHTML=SO
 $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]"); if(!b||b.disabled) return; const x=SOND[+b.dataset.od], i=PJ.findIndex(f=>f._od===x.id);
   if(i>=0){ AUTO_NON[x.id]=1; PJ.splice(i,1); dessinerPj(); dessinerSond(); maj(); return; } b.disabled=true;
   try{ await joindreDossier(x,DEMO?new Blob([new Uint8Array([37,80,68,70])]):await octetsDossier(x),false); }
-  catch(y){ dire("⚠️ Ce document n'a pas pu être joint ("+esc(String(y&&y.message||y).slice(0,60))+").",true); }
+  catch(y){ dire("⚠️ Ce document n'a pas pu être joint ("+esc(PFLU.dire(y,1))+").",true); }
   dessinerPj(); dessinerSond(); maj(); });
 /* ---------- 29/12/2026 (avis réglementaire) : 👀 relire les papiers du dossier avant l'envoi ----------
    Une seule page à faire défiler : tous les papiers du mail, l'un sous l'autre. « Envoyer » s'allume quand le bas de chacun a été vu ;
@@ -915,7 +915,7 @@ async function charger(interactive){
   quiSuisJe();
   if(!DEMO&&!acc()&&!interactive){ dire("🔑 Connectez-vous une fois à contact@ (bouton en haut à droite) : les mairies et les défunts se chargent ensuite tout seuls.",true); return; }
   try{ await lireAnnuaire(interactive); quiSuisJe(); if($("msg").className==="err") dire(""); }
-  catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(String(e&&e.message||e).slice(0,70))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
+  catch(e){ console.warn("annuaire",e); quiSuisJe(); dire("⚠️ L'Annuaire des mairies n'a pas pu être lu ("+esc(PFLU.dire(e,1))+"). Vous pouvez quand même taper la commune et l'adresse à la main.",true); }
   try{ await lireDefunts(); }catch(e){ console.warn("défunts",e); }
   try{ await lireCivilites(); }catch(e){ console.warn("civilité",e); }
   try{ await lireScansRecus(); }catch(e){ console.warn("scans reçus",e); }

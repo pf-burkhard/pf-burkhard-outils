@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tous les dossiers – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<title>Tous les dossiers – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script><script src="lib/etat-lecture.js"></script>
 <style>
 /* La porte d'entrée de chaque dossier (15/12/2026). Style clair des pages (comme la Nécro) : aucun fond noir.
    16/12/2026 : la page du défunt = « Que voulez-vous faire pour Prénom NOM ? » : les gros boutons (Nécro en premier, la suite
@@ -1321,7 +1321,7 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P, T0=tape(); 
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
     if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+(x?"cérémonie et inhumation":String(r.l||r.typ||"").toLowerCase()),null,true);   // 29/12 : on vient de choisir les personnes, on reste sur la page
     if(a&&a.dit) scToast(maj1(a.dit)+".",a.inh&&a.inh.defaire?async()=>{ try{ await remettrePlan(CUR&&CUR.k===d.k?CUR:d,a); }catch(e){ console.warn("annuler",e); scToast("Annulation pas enregistrée : vérifiez la connexion et réessayez."); } peindre(); }:null); }   // 29/12 : l'inhumation a suivi
-  catch(x){ console.warn("étape",x); QERR=x.dit||"Pas enregistré : vérifiez la connexion, puis réessayez."; revoirTape(T0); } }
+  catch(x){ console.warn("étape",x); QERR=x.dit||"Pas enregistré : "+PFLU.dire(x)+"."; revoirTape(T0); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
   if(prevu&&CI&&(h||avant)&&chg){ if(d.inf){ d.inf[CI[0]]=PFHEURE.jj(q); d.inf[CI[1]]=h?PFHEURE.hh(q):""; if(DEMO) demoTenir("info",d.infId,{[CI[0]]:d.inf[CI[0]],[CI[1]]:d.inf[CI[1]]}); }
@@ -1576,7 +1576,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest(".crx"); i
   try{ await supprimerFic(b.dataset.sup,b.dataset.nom,b.dataset.titre);
     PLUS.fic=(PLUS.fic||[]).filter(x=>!(x.titre===b.dataset.titre&&cle(x.nom)===cle(b.dataset.nom)));
     if(CUR) voirCom(CUR); }
-  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée ("+(x.message||x)+") : réessayez."); } },true);
+  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée ("+PFLU.dire(x,1)+") : réessayez."); } },true);
 /* 16/12 18 h 57 (l'agence : toujours « n'a pas pu être supprimée » sur le PC de l'agence) : la page le fait elle-même, avec SA connexion
    (celle qui a lu la liste), et retrouve le fichier par son nom si le numéro manque. Renommé « ⚠️ SUPPRIMÉ - … », jamais effacé. */
 async function supprimerFic(id,nom,titre){ if(DEMO) return;
@@ -1723,7 +1723,7 @@ async function fusionnerUI(a,b){   // a = le dossier gardé, b = le doublon
     COMMUN.reg=COMMUN.reg.filter(x=>x===r||cle((x.prenom||"")+" "+x.nom)!==kb);
     $("pr").hidden=true; fusion(); route(); toast2(DEMO?"👀 Exemple : rien n'est enregistré.":"✅ Un seul dossier : "+nomDe(a)+".");
     if(!DEMO) setTimeout(()=>charger(false),1500);
-  }catch(x){ console.error(x); alert("⚠️ La fusion n'est pas terminée : "+String(x.message||x).slice(0,120)); } }
+  }catch(x){ console.error(x); alert("⚠️ La fusion n'est pas terminée : "+PFLU.dire(x)); } }
 /* liste « Tous les dossiers » : les doublons possibles, en haut, une ligne par paire */
 function voirDoublons(){ const el=$("dblA"); if(!el) return; const D=window.PFRENOM&&CONN==="ok"?PFRENOM.doublons(DOS):[];
   if(!D.length||$("nq").value.trim()){ el.innerHTML=""; return; }
@@ -1751,7 +1751,7 @@ async function supprimerUI(d){ if(!d||!window.PFSUPPR) return; const n=nomDe(d);
     if(PLUS.sais) PLUS.sais=PLUS.sais.filter(p=>cle(p.nom||"")!==k); if(PLUS.fic) PLUS.fic=PLUS.fic.filter(p=>cle(p.nom||"")!==k);
     fusion(); CUR=null; if(window.PFNAV&&location.hash) PFNAV.lieu.oublier(); if(location.hash) location.hash=""; else route(); toast2(DEMO?"👀 Exemple : rien n'est supprimé.":"🗑️ « "+n+" » supprimé sur les 2 agences.");
     if(!DEMO) setTimeout(()=>charger(false),1500);
-  }catch(x){ console.error(x); alert("⚠️ Pas supprimé : "+String(x.message||x).slice(0,120)); } }
+  }catch(x){ console.error(x); alert("⚠️ Pas supprimé : "+PFLU.dire(x)); } }
 $("liste").addEventListener("click",e=>{ const b=e.target.closest("[data-sup]"); if(!b) return; e.preventDefault(); e.stopPropagation(); supprimerUI(DOS.find(d=>d.k===b.dataset.sup)); });
 const NEUF={};   // ce qu'on vient de dire dans la fiche « Nouveau défunt » : montré tout de suite, avant même l'inscription
 
