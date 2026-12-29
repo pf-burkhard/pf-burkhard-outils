@@ -419,7 +419,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
  <dialog id="pBons" aria-labelledby="pBonsT"><form method="dialog"><button class="fx" aria-label="Fermer">Fermer</button></form>
   <h2 id="pBonsT">Envoyer</h2><p class="pbs" id="pBonsS"></p>
   <h3 class="pbH">👪 Famille</h3><div class="bons" id="famE"></div>
-  <h3 class="pbH">📎 Envoyer des papiers</h3><div class="bons"><a class="card bon" href="#" data-papiers="1"><span class="e">📎</span><b>Famille, assurance, marbrier…</b></a></div><!-- 24/12 : famille, assurance, autres pompes funèbres, marbrier (lib/papiers-envoi.js) -->
+  <h3 class="pbH">📎 Envoyer des papiers</h3><div class="bons"><a class="card bon" href="#" data-papiers="1"><span class="e">📎</span><b>Famille, assurance, notaire…</b></a></div><!-- 24/12 : famille, assurance, autres pompes funèbres, marbrier (lib/papiers-envoi.js) -->
   <h3 class="pbH">📄 Bons</h3><div class="bons" id="bons"></div><div id="bonsAutre"></div></dialog>
  <p class="note" id="noteB"></p>
 </section>
@@ -460,7 +460,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
-<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script><script src="lib/suivis-geste.js"></script><!-- 24/12 : gravure, médaillon, caveau : à nous, on attend, fini (la règle de Suivis) -->
@@ -1243,7 +1243,7 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P;
     /* 21/12 (l'agence, idée 5) : chaque « C'est fait » laisse sa trace au Journal (prévue, faite, par qui, validée par qui), lib/fait-journal.js */
     if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":noms.join(", "),defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
-    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase()); }
+    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase(),null,true); }   // 29/12 : on vient de choisir les personnes, on reste sur la page
   catch(x){ QERR="Pas enregistré : "+(x.message||x); revoirEtat(); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
@@ -1510,14 +1510,16 @@ async function supprimerFic(id,nom,titre){ if(DEMO) return;
 /* 29/12/2026 : #defunt=…&faire=papiers (la case de l'accueil, lib/que-faire.js) : « Envoyer des papiers » s'ouvre dès que ce défunt est lu, une seule fois */
 function faireArrivee(){ const H=new URLSearchParams(location.hash.slice(1)); if(H.get("faire")!=="papiers") return;
   H.delete("faire"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20"));
-  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR); },100); }
+  const k=CUR&&CUR.k; let n=0; const i=setInterval(()=>{ if(!CUR||CUR.k!==k){ clearInterval(i); return; } if(!(CONN==="ok"&&PLUS.fini&&window.PFPAPIERS)&&++n<80) return; clearInterval(i); if(CONN==="ok"&&window.PFPAPIERS) envoyerPapiers(CUR,false,null,scanChoisi()); },100); }
+/* 29/12 : venu de « Scans à ranger » : ce scan est déjà coché (son numéro et sa sorte seulement, deux minutes au plus, dans cet onglet) */
+function scanChoisi(){ let c=null; try{ c=JSON.parse(sessionStorage.getItem("pfb_scan_envoi")||"null"); sessionStorage.removeItem("pfb_scan_envoi"); }catch(e){} return c&&Date.now()-c.t<12e4&&Array.isArray(c.l)&&c.l.length?c.l:null; }
 function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u=H.get("urne"), b=u&&$("gestes").querySelector('[data-a="plan"]'); if(!b) return;
   H.delete("urne"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20")); $("dTout").open=$("pSuiv").open=true; b.click();
   let n=0; const i=setInterval(()=>{ const t=[...document.querySelectorAll(".pfgAp [data-t]")]; if(!t.length&&++n<40) return; clearInterval(i); const x=t.find(y=>y.dataset.t===u); if(x) x.click(); },100); }
 function dossier(){ const d=CUR; FILTOUT=false;
   $("dN").textContent=titreDe(d); document.title="Dossier"+(d.id?" "+d.id:"")+" – Pompes Funèbres BURKHARD";   /* 29/12 : jamais le nom, le titre reste dans l'historique du poste */
   suivisDemande(); voir();
-  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning"); },   /* 23/12 : venu de « À faire » : on y revient */
+  if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning",null,true); },   /* 23/12 : venu de « À faire » : on y revient */
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"adresse d'essai à préciser"):null}).then(()=>{ if(CUR&&!gestesUtiles(CUR)) $("gestes").hidden=true; else planifierUrne(); }).catch(e=>console.warn("gestes",e)); }
   else{ $("gestes").hidden=true; $("gestes").innerHTML=""; }
 }
@@ -1540,10 +1542,13 @@ function suiteAppel(d){ const S=sait(d), k=S.k, now=new Date(), J=jouDe(d), M=PF
    {demo:DEMO,test:TEST,qui:(window.PFQUI&&PFQUI.get())||"",jeton:s=>token(s,true),papiers:()=>envoyerPapiers(d,true),
     noter:async c=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:PFCONFIRME.libelle(c.l.type,c.voie),etat:"Fait",motif:c.motif},{jeton:s=>token(s,true)}); await relireJou(); }}); }
 /* 24/12/2026 (l'agence : « des mails prédéfinis et adaptés ») : 📎 Envoyer des papiers (lib/papiers-envoi.js). Le dossier donne le nom, la date, l'adresse, les papiers. */
-function envoyerPapiers(d,tel,pref){ const S=sait(d), J=jouDe(d);
+function envoyerPapiers(d,tel,pref,coche){ const S=sait(d), J=jouDe(d), tq=DEMO?"?demo":TEST?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
   PFPAPIERS.ouvrir({defunt:nomDe(d),nom:{prenom:d.prenom||"",nom:d.nom||""},qui:[civDe(d),nomDe(d)].filter(Boolean).join(" "),civ:civDe(d),deces:d.dd||pref&&pref.deces||"",salut:PFMAILSFAM.salut(S.k.fam||""),mail:PFMAILSFAM.adresse(J),
-    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),tel:!!tel,...(pref?{pour:"prefecture",prefecture:pref,exemples:["Certificat de décès","Acte de décès","Autorisation de la mairie",pref.cas==="delai"?"Autorisation de la mairie":"Déclaration de transport"]}:{})},
-   {demo:DEMO,test:TEST,jeton:s=>token(s,true),noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:n.etape||"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); if(pref) pref.apres(); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); }}); }
+    cimetiere:S.k.cim||d.cim||"",defunts:DOS.map(x=>({prenom:x.prenom,nom:x.nom})),deja:PFPAPIERS.lireDeja(J),vus:PFPAPIERS.lireDeja(PLUS.jou||[]),oublis:PFPAPIERS.lireOublis(PLUS.jou||[]),repos:[S.k.repos,S.k.notes].filter(Boolean).join(" "),mairie:pref?"":"mairie.html"+tq+"#defunt="+encodeURIComponent(nomDe(d)),...(coche?{coche}:{}),tel:!!tel,...(pref&&pref.cas==="crema"?{pour:"crema",crema:pref,exemples:["Acte de décès","Autorisation de la mairie","Autorisation de la mairie","Avis de décès"]}:pref?{pour:"prefecture",prefecture:pref,exemples:["Certificat de décès","Acte de décès","Autorisation de la mairie",pref.cas==="delai"?"Autorisation de la mairie":"Déclaration de transport"]}:{})},
+   {demo:DEMO,test:TEST,jeton:s=>token(s,true),retirer:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:"MAIL",libelle:n.libelle,etat:"Info",motif:n.motif},{jeton:s=>token(s,true),direct:true}); await relireJou(); },
+    noter:async n=>{ await PFJOURNAL.noter({nom:nomDe(d),dossierId:d.id||0,etape:n.etape||"MAIL",libelle:n.libelle,etat:"Fait",motif:n.motif},{jeton:s=>token(s,true)}); if(pref) pref.apres(); await relireJou(); if(CUR===d&&window.PFSCANSDEF) PFSCANSDEF.voir({prenom:d.prenom||"",nom:d.nom||""},token).catch(()=>{}); },
+    /* le scan est parti : on revient seul à la liste des scans ; sauf si quelque chose a manqué, à lire d'abord */
+    ...(coche?{apres:(P,ko)=>{ if(DEMO) try{ sessionStorage.setItem("pfb_scans_partis",JSON.stringify(P.filter(p=>p.scan).map(p=>p.k))); }catch(e){} const R=!ko.length&&window.PFNAV&&PFNAV.lieu.retour(); if(R&&R.k==="scans") setTimeout(()=>PFNAV.lieu.aller(R),1400); }}:{})}); }
 /* 24/12/2026 (l'agence, « Mails rangés par dossier ») : ✉️ les mails de ce défunt. Sa ligne n'apparaît que si la boîte contact@ a pu être lue ou si la lecture a échoué
    (un autre compte : rien). Les mails qui sont peut-être pour lui se montrent à part, et une personne tranche. */
 let MLS=null, MDOUX=true;
