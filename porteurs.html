@@ -59,7 +59,7 @@ details{background:#fff;border-radius:20px;padding:0 18px;margin-top:10px}summar
 .a4{background:#fff;border:1px solid #c9cdd6;aspect-ratio:297/210;padding:3.6%;container-type:inline-size;color:#000}
 .a4 .f{display:flex;flex-direction:column;height:100%;gap:1.3cqw;font-family:Arial,sans-serif}.a4 h3{margin:0;font-size:2.8cqw;font-weight:700}.a4 .nm{display:flex;gap:4cqw;font-size:1.8cqw}.a4 .nm span{flex:1.7;border-bottom:1px dotted #000;padding-bottom:.6cqw}.a4 .nm span+span{flex:1}
 .a4 table{border-collapse:collapse;width:100%;flex:1;table-layout:fixed}.a4 th,.a4 td{border:1px solid #000;padding:.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}.a4 th small{display:block;font-weight:400;font-size:1.25cqw}
-.a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd,.a4 td.nd{font-weight:400;font-size:1.25cqw;color:#5f6677}.a4 td.nd{font-size:1.5cqw;white-space:nowrap}.a4 td.nd i{display:inline-block;width:1.7cqw;height:1.7cqw;border:1px solid #000;margin:0 .5cqw 0 .9cqw;vertical-align:-.25cqw}.a4 .to{text-align:right;padding-right:1cqw}
+.a4 tr{height:8%}.a4 tr:first-child{height:12%}.a4 th.nd{font-weight:400;font-size:1.4cqw}.a4 .to{text-align:right;padding-right:1cqw}
 #ptgP{display:none}@media print{@page{size:A4 landscape;margin:0}body{background:#fff;margin:0!important;padding:0!important}body>*{display:none!important}body>#ptgP{display:block!important}#ptgP .a4{border:0;padding:8mm;box-sizing:border-box;width:297mm;height:209mm;aspect-ratio:auto;overflow:hidden;break-after:page;break-inside:avoid}#ptgP .a4:last-child{break-after:auto}}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script><script src="lib/journal.js"></script><script src="lib/defauts.js"></script><script src="lib/fait-journal.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/equilibre.js"></script><script src="lib/prestim-mail.js"></script></head>
@@ -169,7 +169,8 @@ function demo(){ const at=(j,h)=>{ const d=addJ(AUJ,j); d.setHours(Math.floor(h)
 
 // ===================== Jours et missions =====================
 const ICO={"Mise en bière":"⚰️","Sortie de corps":"⚰️","Cérémonie":"⛪","Inhumation":"🪦","Convoi":"🚗","Transfert":"🚐","Crémation":"🔥","Inhumation d'urne":"⚱️","Columbarium":"⚱️","Dispersion":"⚱️","Scellement sur monument":"⚱️"};
-const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&l.statut!=="Fait").sort((a,b)=>a.start-b.start);
+/* 29/12/2026 (l'agence : les porteurs se déclarent « jour par jour ») : le jour même et avant, une mission déjà faite compte encore, ses porteurs se déclarent aussi */
+const duJour=d=>LINES.filter(l=>jour0(l.start).getTime()===jour0(d).getTime()&&(l.statut!=="Fait"||jour0(d)<=jour0(AUJ))).sort((a,b)=>a.start-b.start);
 const hTxt=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
 const NJ=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 const LIBRE={};   // jour sans mission au Planning, ou Planning pas lu : on choisit quand même les noms pour PRESTIM
@@ -224,7 +225,7 @@ const hAff=v=>v?+v.slice(0,2)+" h"+(v.slice(3)==="00"?"":" "+v.slice(3)):"";
 const contenu=()=>PFPRESTIM.contenu({jour:jourSel(),heure:heure(),noms:tous()});
 const pret=()=>!!(tous().length&&SELJ&&heure());
 function maj(){ const ok=pret(), c=contenu(), n=tous().length, r=$("rec");
-  if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
+  if(r&&!r.contains(document.activeElement)) r.innerHTML=n?`${n} porteur${n>1?"s":""} à partir de <input type="text" id="heure" class="no-garde" data-h="1" inputmode="numeric" autocomplete="off" aria-label="À partir de" value="${esc(hAff(heure()))}">`:`<span>Choisissez les porteurs</span>`;
   $("ap").innerHTML=`<dl><dt>De</dt><dd>${esc(BOX)}</dd><dt>À</dt><dd>${esc(DEST||"(aucun destinataire : essai)")}</dd><dt>Objet</dt><dd>${esc(c.sujet)}</dd></dl><pre>${esc(ok?c.corps.replace(/\n*Bien cordialement,\s*$/,""):n?"Il manque l'heure.":"Choisissez les porteurs.")}</pre>`;
   try{ document.dispatchEvent(new Event("pfnav-maj")); }catch(e){} }
 
@@ -242,7 +243,7 @@ document.querySelector("main").addEventListener("click",e=>{ const b=e.target.cl
 document.querySelector("main").addEventListener("change",e=>{
   if(e.target.id==="heure"){ const v=hLue(e.target.value); if(v) HM[SELJ]=v; else delete HM[SELJ]; e.target.value=hAff(heure()); maj(); }
   else if(e.target.id==="date"){ const m=e.target.value.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const an=m[3]?(m[3].length<3?2000+ +m[3]:+m[3]):AUJ.getFullYear()-1; let x=new Date(an,m[2]-1,+m[1]); for(let n=1;!m[3]&&n<3&&x<addJ(AUJ,-60);n++) x=new Date(an+n,m[2]-1,+m[1]); if(isNaN(x)||x.getDate()!==+m[1]) return; AUTREJ=false; choisirJour(iso(x)); } });
-document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target.id==="autre"){ e.preventDefault(); ajouterAutre(); } else if(e.target.id==="heure"||e.target.id==="date") e.target.blur(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target.id==="autre"){ e.preventDefault(); ajouterAutre(); } });   // l'heure et la date : Entrée = case suivante, comme partout (lib/saisie-rapide.js)
 mq.addEventListener("change",()=>dessiner());
 
 // ===================== Enregistrer au Planning =====================
@@ -281,10 +282,10 @@ async function envoyer(){
   finally{ envoiEnCours=false; } }
 
 // ===================== 🖨️ Feuilles de pointage =====================
-// 22/12/2026 (maquette validée, version B) : la feuille de l'agence, avec des cases N et D à cocher et une légende discrète.
+// 29/12/2026 (l'agence) : plus de cases N et D à cocher, « ça charge pour rien ». Le titre de la colonne dit nuit, dimanche, jour férié ; on l'écrit à la main.
 // Toujours vierge : rien n'est jamais prérempli. L'ancienne feuille en PDF reste dans modeles/pointage-porteur.pdf.
-{ const feuille='<div class="a4 no-ip15"><div class="f"><h3>POINTAGE</h3><div class="nm"><span>Nom Prénom :</span><span>Semaine :</span></div><table><colgroup><col style="width:14%"><col style="width:12.5%"><col style="width:12.5%"><col><col style="width:12.5%"><col style="width:10%"></colgroup><tr><th>Date</th><th>Début</th><th>Fin</th><th>Mission<small>Avant mise en bière · Mise en bière · Cérémonie · Autre (à détailler)</small></th><th class="nd">N nuit<br>D dim. / férié</th><th>Total</th></tr>'
-    +'<tr><td></td><td></td><td></td><td></td><td class="nd"><i></i>N <i></i>D</td><td></td></tr>'.repeat(10)+'<tr><td colspan="5" class="to">TOTAL</td><td></td></tr></table></div></div>';
+{ const feuille='<div class="a4 no-ip15"><div class="f"><h3>POINTAGE</h3><div class="nm"><span>Nom Prénom :</span><span>Semaine :</span></div><table><colgroup><col style="width:14%"><col style="width:12.5%"><col style="width:12.5%"><col><col style="width:12.5%"><col style="width:10%"></colgroup><tr><th>Date</th><th>Début</th><th>Fin</th><th>Mission<small>Avant mise en bière · Mise en bière · Cérémonie · Autre (à détailler)</small></th><th class="nd">Nuit, dimanche,<br>jour férié</th><th>Total</th></tr>'
+    +'<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(10)+'<tr><td colspan="5" class="to">TOTAL</td><td></td></tr></table></div></div>';
   $("ptg").onclick=()=>{ let p=$("ptgP"); if(!p){ p=document.createElement("div"); p.id="ptgP"; document.body.appendChild(p); } p.innerHTML=feuille; window.print(); }; }
 
 // ===================== ⚖️ Équilibre =====================
@@ -298,7 +299,7 @@ $("eqB").onclick=()=>PFEQ.ouvrir({lignes:()=>LINES,gens:PORTEURS.map(x=>({k:cleP
 if(DEMO) $("testBar").innerHTML=`<div class="test">👀 Exemples inventés : rien n'est lu dans le Planning.</div>`;
 else if(ENTEST) $("testBar").innerHTML=`<div class="test">🧪 Mode test : ${DEST?"le mail ira à "+esc(DEST)+", pas à PRESTIM.":"aucun destinataire, rien ne peut partir chez PRESTIM."}</div>`;
 const H=new URLSearchParams(location.hash.slice(1)).get("jour");
-const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(addJ(AUJ,1));
+const DEPART=/^\d{4}-\d{2}-\d{2}$/.test(H||"")?H:iso(AUJ);   // 29/12/2026 : le jour même, avant demain
 choisirJour(DEPART);
 demarrer(false);
 </script>
