@@ -351,8 +351,8 @@ async function versPlanning(nom,m,fiche,d,imprimee){
       let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}).catch(e=>{ if(x.type!=="Transfert") throw e; return gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Sarrebruck"}}); }); id=+r.id; } lig={id,...F}; PLAN.push(lig); faits.push("＋ "+x.type); }
     /* 29/12/2026 : la cérémonie change sur la fiche, l'inhumation suit ou se demande ; la crémation change, le transfert suit (lib/heure-partout.js), sauf sur la fiche de transfert
        qui porte elle-même son jour et son heure. La feuille est déjà sortie : pas de question ici, l'accueil la pose, ou c'est dit sous la fiche */
-    if(hAv&&(x.type==="Cérémonie"||x.type==="Crémation"&&m!=="i02")){ const vr=DEF&&DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null);
-      const R=await PFHEURE.suivre({nom,type:x.type,avant:hAv,apres:x.q.toISOString(),G,page:"Fiche de mission",sansQuestion:!!imprimee,jeton:sc=>token(sc,false),
+    if(hAv&&(x.type==="Cérémonie"||x.type==="Mise en bière"||x.type==="Crémation"&&m!=="i02")){ const vr=DEF&&DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null);
+      const R=await PFHEURE[x.type==="Mise en bière"?"suivreSor":"suivre"]({nom,type:x.type,avant:hAv,apres:x.q.toISOString(),G,page:"Fiche de mission",sansQuestion:!!imprimee,jeton:sc=>token(sc,false),
         poser:async(id,ch)=>{ const p=PLAN.find(y=>String(y.id)===String(id)); if(!p) return false; if(!DEMO) await gsend("PATCH",G+"Planning/items/"+id+"/fields",t,ch); Object.assign(p,ch); },
         poserInfo:async ch=>{ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",t,ch); Object.assign(vr,ch); }},
        {dosId:DEF&&DEF.dos?DEF.dos.id:0,info:vr?{id:vr.id,fields:{...vr,Ceremonie:vr.Ceremonie||"Oui"}}:null,lignes:PLAN.filter(p=>cle(p.Title)===cle(nom)).map(({id,...fields})=>({id,fields}))}); if(R&&R.dit) suivi.push({...R,type:x.type}); }
