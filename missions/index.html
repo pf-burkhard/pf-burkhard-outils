@@ -281,19 +281,25 @@ function heureLue(s){ const m=String(s??"").match(/(\d{1,2})\s*(?:h|:|\.)\s*(\d{
 const quand=(j,h)=>{ const d=dateLue(j); if(!d) return null; const x=heureLue(h); if(x) d.setHours(x[0],x[1],0,0); return d; };
 const PN=s=>String(s??"").split(/[;,]/).map(x=>x.trim()).filter(Boolean).join(", ");
 // ce que chaque fiche met au Planning (types existants de la liste ; « Accompagnement Sarrebruck » = Crémation + Sarrebruck, comme partout)
+/* 29/12/2026 : la fiche de transfert porte deux jours, celui du départ (« jour ») et celui de la crémation (« crJ », vide = le même). Avant, imprimer la fiche d'un transfert
+   parti un autre jour mettait la crémation au jour du DÉPART, au Planning et dans le dossier. Le défunt n'arrive jamais après sa crémation : des deux, c'est le dernier. */
+const jourCrema=d=>{ const a=dateLue(String(d.jour||d.j||"")), b=dateLue(String(d.crJ||"")); return b&&(!a||b>=a)?d.crJ:d.jour||d.j; };
+/* La crémation dite sur la fiche « mise en bière + cérémonie » : changée ICI (d._b = ce que disait le dossier à l'ouverture), le Planning suit ; pas touchée, une ligne existante n'est jamais bougée. */
+const touche=(d,...K)=>!!d._b&&K.some(k=>k in d._b&&String(d[k]??"").trim()!==String(d._b[k]??"").trim());
 function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut:String(j??"").trim(),q:quand(j,h),aH:!!heureLue(h),lieu:String(lieu??"").trim(),por:PN(por),...(x||{})});
   const REPOS=d.repos||"Chambre funéraire de Behren";
   if(m==="meb") add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb);
   if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb); add("Cérémonie",d.j2||d.j,d.cer||d.rdv2,d.egl,d.por);
-    if(!String(d.apres??"").trim()&&String(d.cre??"").trim()&&String(d.crJ??"").trim()) add("Crémation",d.crJ,d.crH,/sarre|saar/i.test(d.cre)?"Sarrebruck":/avold/i.test(d.cre)?"Saint-Avold":d.cre,"");
+    const crx=touche(d,"crD","crH","crema");
+    if(!String(d.apres??"").trim()&&String(d.cre??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.cre)?"Sarrebruck":/avold/i.test(d.cre)?"Saint-Avold":d.cre,"",d._b&&!crx?{siAbsente:1}:{});
     /* 22/12/2026 (l'agence, une crémation absente du Planning) : le corps revient à Behren après la cérémonie (« apres ») ;
        la crémation est quand même connue (crema, crD, crH). Elle est posée si le Planning n'en a aucune ; une ligne existante n'est jamais bougée d'ici. */
-    else if(/cr[ée]m/i.test(d.obs||"")&&String(d.crema??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.crema)?"Sarrebruck":/avold/i.test(d.crema)?"Saint-Avold":d.crema,"",{siAbsente:1}); }   // 20/12 (l'agence, cas M. X.) : 3 éléments, la crémation aussi
-  if(m==="mbt"){ add("Mise en bière",d.rdv,d.h||d.j,d.meb||REPOS,d.por); if(String(d.cre??"").trim()) add("Crémation",d.rdv,d.creh,d.cre,""); }
-  if(m==="mbi"){ add("Mise en bière",d.rdv,d.h||d.j,d.meb||REPOS,d.por); add("Inhumation",d.rdv,d.inh,d.cim,d.por); }
+    else if(/cr[ée]m/i.test(d.obs||"")&&String(d.crema??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.crema)?"Sarrebruck":/avold/i.test(d.crema)?"Saint-Avold":d.crema,"",crx?{}:{siAbsente:1}); }   // 20/12 (l'agence, cas M. X.) : 3 éléments, la crémation aussi
+  if(m==="mbt"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); if(String(d.cre??"").trim()) add("Crémation",d.rdv,d.creh,d.cre,""); }
+  if(m==="mbi"){ add("Mise en bière",d.rdv,d.j||d.h,d.meb||REPOS,d.por); add("Inhumation",d.rdv,d.inh,d.cim,d.por); }
   if(m==="inh") add("Inhumation",d.j,d.inh||d.rdv,d.cim,d.por);
   if(m==="i02"){ const sb=/sarre|saar/i.test(d.cre||""), a=dateLue(String(d.jour||"")), b=dateLue(String(d.crJ||"")); if(sb&&a&&b&&!memeJ(a,b)) add("Transfert",d.jour,d.hd,"Crématorium de Sarrebruck",d.por);
-    else add("Crémation",d.jour||d.j,d.creh,d.cre||"Saint-Avold",sb?"":d.por,sb?{acc:PN(d.por),dep:PFCREMA.heure(d.hd)}:{}); }
+    else add("Crémation",jourCrema(d),d.creh,d.cre||"Saint-Avold",sb?"":d.por,sb?{acc:PN(d.por),dep:PFCREMA.heure(d.hd)}:{}); }
   if(m==="sarre") add("Crémation",d.rdv,d.creh,"Sarrebruck",""
     ,{acc:String(d.acc??"").trim()});
   if(m==="urne") add("Inhumation d'urne",d.j,d.h||d.rdv,d.cim,d.por);
@@ -391,7 +397,7 @@ function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k
   if(m==="i01"){ s("CeremonieLe",jj(d.j2)); s("CeremonieA",hh(d.cer)); s("CeremonieLieu",d.egl);
     if(/cr[ée]m/i.test(d.obs||"")){ s("CremaLe",jj(d.crD)); s("CremaA",hh(d.crH)); s("Crema",/sarre|saar/i.test(d.crema||"")?"Sarrebruck":/avold/i.test(d.crema||"")?"Saint-Avold":""); } }
   if(m==="inh"){ s("InhumLe",jj(d.j)); s("InhumA",hh(d.inh));   /* 29/12 : jamais le rendez-vous au dépôt à la place de l'heure du cimetière */ s("Cimetiere",d.cim); }
-  if(m==="i02"){ s("CremaLe",jj(d.jour||d.j)); s("CremaA",hh(d.creh)); s("Crema",/sarre|saar/i.test(d.cre||"")?"Sarrebruck":/avold/i.test(d.cre||"")?"Saint-Avold":""); }
+  if(m==="i02"){ s("CremaLe",jj(jourCrema(d))); s("CremaA",hh(d.creh)); s("Crema",/sarre|saar/i.test(d.cre||"")?"Sarrebruck":/avold/i.test(d.cre||"")?"Saint-Avold":""); }
   if(m==="sarre"){ s("CremaLe",jj(d.rdv)); s("CremaA",hh(d.creh)); o.Crema="Sarrebruck"; }
   return o; }
 /* 28/12/2026 (l'agence : « pourquoi je dois le renoter ? ») : un numéro tapé sur la fiche va au dossier du défunt, donc à toutes les pages. Jamais un numéro incomplet, jamais un vide. */
@@ -403,7 +409,10 @@ async function versDossier(m,d){ if(d.ten&&!d._tenA) try{ await PFTENT.retenir(P
   try{ await telDossier(d); }catch(x){ console.warn("téléphone de la famille",x); }
   /* une saisie est commencée : la fiche envoyée reçoit quand même (à l'envoi, l'Info de dossier garde ce qui a changé ailleurs). Pas d'Info du tout : rien n'est créé, elle reste à faire. */
   const i=DEF&&DEF.info, f=i&&(i._brouillon?i._vraie:i.id?i:null); if(!f) return 0;
-  const o=versInfo(m,d), vide=k=>!String(f[k]??"").trim(); if(o._cer&&vide("Ceremonie")) o.Ceremonie=o._cer; if(o._type&&vide("Obseques")) o.Obseques=o._type; delete o._cer; delete o._type;   // jamais un « Non » ou un choix de la famille retourné par une fiche
+  const o=versInfo(m,d), vide=k=>!String(f[k]??"").trim();
+  /* 29/12/2026 : seulement ce que la fiche CHANGE. Ce qu'elle a repris du dossier (d._b, fiche-mission.html) n'y est pas réécrit : une fiche ouverte avant une correction la défaisait à l'impression */
+  if(d._b){ const B=versInfo(m,{...d._b}); for(const k in B) if(k[0]!=="_"&&o[k]===B[k]&&!vide(k)) delete o[k]; }
+  if(o._cer&&vide("Ceremonie")) o.Ceremonie=o._cer; if(o._type&&vide("Obseques")) o.Obseques=o._type; delete o._cer; delete o._type;   // jamais un « Non » ou un choix de la famille retourné par une fiche
   /* 29/12/2026 : le registre et la tenture répondus sur la fiche vont au dossier, la fiche suivante ne les redemande pas. Une tenture écrite d'après le lieu n'est pas une réponse. */
   if(["meb","i01","mbt","mbi"].includes(m)){ const L=String(f.Options||"").split(";").map(x=>x.trim()).filter(Boolean), N=L.slice(); for(const [k,t] of [["reg","Registre"],...(d._tenA?[]:[["ten","Tenture"]])]){ const v=String(d[k]??""); if(!/^(oui|non)$/i.test(v)) continue;
       const q=N.findIndex(x=>x.toLowerCase().replace(/^sans /,"")===t.toLowerCase()), w=/^oui$/i.test(v)?t:"Sans "+t.toLowerCase(); if(q<0) N.push(w); else N[q]=w; } if(N.join(";").toLowerCase()!==L.join(";").toLowerCase()) o.Options=";"+N.join(";")+";"; }
