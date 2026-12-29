@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Statistiques – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Statistiques – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/connus.js"></script>
 <!-- 16/12/2026 : page Statistiques, d'après la maquette montrée le 16/12 à 0 h 06 (sprint/2026-12-15-statistiques).
      ÉTAPE 1 = LES QUANTITÉS SEULEMENT : aucun montant n'est affiché (les montants viendront d'AVA, plus tard).
      LECTURE SEULE : la page lit les listes SharePoint (Planning, InfoDossier, Dossiers, Journal dossiers,
@@ -144,6 +144,7 @@ async function charger(interactive){
   if(R.every(r=>r.status==="rejected")) throw R[0].reason;   // rien de lisible : on repropose la connexion
   const o={};
   SOURCES.forEach((s,i)=>{ o[s[0]]=R[i].status==="fulfilled"?R[i].value.map(it=>({...(it.fields||{}),_cree:it.createdDateTime})):null; });
+  try{ o.connus=await PFCONNUS.lire(); }catch(x){ console.warn("connus",x); o.connus=null; }   // 29/12/2026 : un compteur sans nom, dans le OneDrive de contact@ ; illisible = dit, le reste s'affiche
   o.err={}; SOURCES.forEach((s,i)=>{ if(R[i].status==="rejected") o.err[s[0]]=String(R[i].reason&&R[i].reason.message||R[i].reason); });
   D=o; }
 
@@ -169,7 +170,8 @@ function demo(){ let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647, pick=
       if(addJ(h,40)>auj) dossiers.push({Defunt:nom,Agence:ag,DateObseques:h.toISOString(),TypeObseques:cr?"Crémation":"Inhumation",Urne:cr?"⏳ En cours":"—",Gravure:r()<.4?"⏳ En cours":"—",Medaillon:r()<.15?"⏳ En cours":"—",Keskastel:!cr&&r()<.3?"⏳ En cours":"—",EnRetard:r()<.08,Statut:"En cours"});
       enc.push({Title:nom,DateEnc:addJ(h,-2).toISOString(),Type:"Acompte",Statut:addJ(h,-2)>addJ(auj,-10)?"Gardé":"Déposé"});
       if(fin<auj) enc.push({Title:nom,DateEnc:fin.toISOString(),Type:"Paiement",Statut:"Déposé"}); } }
-  return {planning,info,dossiers,journal,familles,enc,err:{}}; }
+  const connus={}; for(let i=0;i<6;i++){ const m=new Date(auj.getFullYear(),auj.getMonth()-i,1); connus[m.getFullYear()+"-"+pad(m.getMonth()+1)]={Behren:{connu:3-i%2,conseil:1,net:i<3?2:1},Forbach:{connu:1,conseil:1,net:i<2?1:0}}; }
+  return {planning,info,dossiers,journal,familles,enc,connus,err:{}}; }
 
 // ===================== Comptes =====================
 function periode(p,auj){ const y=auj.getFullYear(), m=auj.getMonth();
@@ -240,6 +242,12 @@ function dessiner(){
   // Obsèques par semaine / par mois
   if(plOk&&X.histo.length){ const mx=Math.max(1,...X.histo.map(x=>x.n));
     h+=`<h2>Obsèques ${PER==="mois"?"par semaine (du lundi)":"par mois"}</h2><div class="card histo">`+X.histo.map(x=>`<div class="hl"><span>${esc(x.lib)}</span><div class="tr"><i style="width:${Math.round(100*x.n/mx)}%"></i></div><b>${x.futur&&!x.n?"–":x.n}</b></div>`).join("")+`</div>`; }
+  // 29/12/2026 (la direction) : comment les familles nous ont connus. Des totaux seulement (lib/connus.js) ; jamais « 0 » quand rien n'est noté ou illisible
+  const C=D.connus?PFCONNUS.total(D.connus,P.deb,P.fin):null;
+  h+=`<h2>Comment les familles nous ont connus</h2><div class="card list">`+(!C?ligne("👪","Chiffres illisibles pour l'instant","rien n'est perdu, rouvrez la page un peu plus tard","")
+    :!C.n?ligne("👪","Aucune réponse notée","la question est à la fin d'un nouveau dossier","")
+    :PFCONNUS.CHOIX.map(([k,t,i])=>ligne(i,esc(t),`Behren ${C.ag.Behren[k]} · Forbach ${C.ag.Forbach[k]}`,nb(C[k]))).join("")
+     +ligne("👪","Réponses notées",plOk?`pour ${X.obs.length} obsèques sur la période`:"",nb(C.n)))+`</div>`;
   // Au planning sur la période
   const plv=aDonnees("planning"), lp=(o,sans)=>plv?nb(o.n):nd(vide("planning")), sp=o=>plv&&o.n?`dont ${o.fait} marquée${o.fait>1?"s":""} « fait »`:"";
   h+=`<h2>Au planning${esc(depuis)}</h2><div class="card list">`
@@ -266,6 +274,7 @@ function dessiner(){
     +`<li>Familles appelées : « Journal dossiers », lignes « Appel » (${st("journal")}). À appeler : « Familles à prévenir » (${st("familles")}).</li>`
     +`<li>En cours : « Dossiers », colonnes Urne, Gravure, Médaillon, Keskastel (${st("dossiers")}).</li>`
     +`<li>Encaissements : le nombre de lignes seulement (${st("enc")}).</li>`
+    +`<li>Comment les familles nous ont connus : un compteur sans nom, rempli à la fin d'un nouveau dossier.</li>`
     +`<li>${DEMO?"Exemples inventés : rien n'est lu.":"Rien d'avant le 15/12/2026, rien d'AVA. La page ne fait que lire : elle n'écrit rien."}</li></ul></details>`;
   $("zone").innerHTML=h; }
 
