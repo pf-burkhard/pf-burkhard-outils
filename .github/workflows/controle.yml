@@ -20,9 +20,12 @@ jobs:
       - run: node controle/creneau.js   # qui est déjà pris : durées, chevauchement, aucune marge (29/12/2026)
       - run: node controle/poser-obseques.js   # obsèques posées d'un coup : heures proposées, ce qui bloque (29/12/2026)
       - run: node controle/noms.js   # une personne = une seule clé, où que « née » soit écrit (28/12/2026)
+      - run: node controle/correction.js   # qui a encore l'ancienne information après une correction (26/12/2026)
       - run: node controle/mails-dossier.js   # à quel défunt est un mail : au moindre doute, « à ranger » (24/12/2026)
       - run: node controle/bon-journal.js   # le bon du journal comparé au dossier : une vraie différence est vue, jamais de fausse alerte (29/12/2026)
       - run: node controle/bon-complet.js   # bon de crématorium : cases vides, arrivée après le recueillement, cendres (29/12/2026)
+      - run: node controle/mails-suivis.js   # crémation confirmée, silence, mail parti d'Outlook, papiers de la mairie (29/12/2026)
+      - run: node controle/croise.js   # dossier, Planning, bon et fiche : les contradictions vues, rien d'allumé pour rien (29/12/2026)
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node controle/pages-sans-erreur.js
