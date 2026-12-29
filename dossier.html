@@ -480,7 +480,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* Le nom ne voyage jamais après le « ? » (il partirait chez l'hébergeur) : toujours après le dièse.
    Ancien lien « ?defunt= » : on le range tout de suite derrière le dièse. */
 (function(){ const d=(Q.get("defunt")||"").trim(); if(!d||/[#&]dos=/.test(location.hash)) return; const id=Q.get("id"); Q.delete("defunt"); Q.delete("id"); const s=Q.toString();
-  history.replaceState(null,"",location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):"")); })();
+  history.replaceState(null,"",PFDOSNUM.adresse(location.pathname+(s?"?"+s:"")+"#defunt="+encodeURIComponent(d)+(id?"&id="+encodeURIComponent(id):""))); })();
 /* Qui remplit : même règle que les autres pages (lib/qui.js) */
 try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_par",q); }catch(e){}
 
@@ -603,7 +603,7 @@ async function charger(interactive){
     let reg=[];
     try{ const tf=await token(SC_FILES,false), r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+tf},cache:"no-store"});
       if(r.ok){ const j=await r.json(); if(Array.isArray(j)) reg=j; lu.reg=true; } else if(r.status===404) lu.reg=true; }catch(e){}   // 404 : le registre n'existe pas encore = rien de noté
-    COMMUN={dos,info,plan,reg,lu}; CONN="ok"; if(window.PFLISTE) PFLISTE.garder(dos);
+    COMMUN={dos,info,plan,reg,lu}; CONN="ok"; PFDOSNUM.apprendre(dos); if(window.PFLISTE) PFLISTE.garder(dos);
   }catch(e){ CONN="non"; if(!COMMUN.lu.plan&&!COMMUN.lu.info) COMMUN.dos=[]; if(interactive) dire("Connexion pas terminée : recliquez et choisissez "+BOX+", sans fermer la fenêtre Microsoft."); }
   fusion(); route();
   if(CONN==="ok"){ await inscrireAttente(); plus(); }
@@ -869,7 +869,7 @@ function liste(){
   $("liste").innerHTML=h; $("liste").hidden=!h; const p=$("plus"); if(p) p.onclick=()=>{ TOUT=true; liste(); };
   let n="";
   if(mots.length&&complet&&!deja) n=`<a class="card neuf" id="nouveau" href="${esc("#defunt="+encodeURIComponent(nom)+"&nouveau=1")}"><b>＋ Nouveau défunt : ${esc(nom)}</b><span>${vus.length?"Ce n'est aucun de ceux-là : on ouvre sa page.":"On ouvre sa page : tout part de là."}</span></a><button type="button" class="inv" id="inv">Prénom et nom inversés ? Toucher ici</button>`;
-  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre="+encodeURIComponent($("nq").value.trim()):""))}"><b>＋ Nouveau défunt</b></a>`;   // 16/12 : toujours visible
+  else if(!deja) n=`<a class="card neuf" href="${esc("#nouveau=1"+(mots.length?"&pre=1":""))}"><b>＋ Nouveau défunt</b></a>`;   // 16/12 : toujours visible
   $("neuf").innerHTML=n; const b=$("inv"); if(b) b.onclick=()=>{ INV=!INV; liste(); $("nq").focus(); };
   voirDoublons();
 }
@@ -880,7 +880,7 @@ function dire(t){ $("bandeau").innerHTML=t?`<div class="demo">${esc(t)}</div>`:"
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-cx]"); if(!b) return; b.disabled=true; b.textContent="Connexion…"; dire(""); charger(true); });
 $("nq").addEventListener("input",()=>{ INV=false; liste(); });
 /* Entrée : ouvre le défunt s'il n'y en a qu'un ; sinon rien de surprenant (comme sur l'accueil) */
-$("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); if(r.mots.length&&r.L.length===1) location.hash=adresse(r.L[0]).slice(1); });
+$("who").addEventListener("submit",e=>{ e.preventDefault(); const r=trouves(); if(r.mots.length&&r.L.length===1) location.href=PFDOSNUM.adresse(adresse(r.L[0])); });
 
 /* ===================== Vue 2 : la page du défunt ===================== */
 const BONS=[["🔥","Crématorium","formulaires.html?g=crema","","crema"],["🏛️","Chambre funéraire","formulaires.html?g=cf","","cf"],["🪨","Marbrerie de Keskastel","keskastel.html","keskastel","kes"],["🪨","LANTZ","formulaires.html?f=lan","","lan"],
@@ -1515,7 +1515,7 @@ function planifierUrne(){ const H=new URLSearchParams(location.hash.slice(1)), u
   H.delete("urne"); history.replaceState(history.state,"",location.pathname+location.search+"#"+H.toString().replace(/\+/g,"%20")); $("dTout").open=$("pSuiv").open=true; b.click();
   let n=0; const i=setInterval(()=>{ const t=[...document.querySelectorAll(".pfgAp [data-t]")]; if(!t.length&&++n<40) return; clearInterval(i); const x=t.find(y=>y.dataset.t===u); if(x) x.click(); },100); }
 function dossier(){ const d=CUR; FILTOUT=false;
-  $("dN").textContent=titreDe(d); document.title=nomDe(d)+" – Dossier – Pompes Funèbres BURKHARD";
+  $("dN").textContent=titreDe(d); document.title="Dossier"+(d.id?" "+d.id:"")+" – Pompes Funèbres BURKHARD";   /* 29/12 : jamais le nom, le titre reste dans l'historique du poste */
   suivisDemande(); voir();
   if(window.PFGESTES&&gestesUtiles(d)){ const tq=Q.get("test"); PFGESTES.monter($("gestes"),{nom:(d.prenom+" "+d.nom).trim(),dossierId:d.id||0,plan:COMMUN.plan,token,demo:DEMO,onPlan:()=>{ fusion(); recaler(); voir(); if(window.PFNAV&&PFNAV.lieu.tache()) PFNAV.fait(null,nomDe(CUR),null,"✅ Posé au planning"); },   /* 23/12 : venu de « À faire » : on y revient */
     test:TEST?(/^[^@\s]+@pf-burkhard\.fr$/i.test(tq||"")?tq:"adresse d'essai à préciser"):null}).then(()=>{ if(CUR&&!gestesUtiles(CUR)) $("gestes").hidden=true; else planifierUrne(); }).catch(e=>console.warn("gestes",e)); }
@@ -1598,7 +1598,7 @@ function nouveau(nom){ const c=couper(nom||""), f=$("nvF"), V={type:"",agence:""
     if(!DEMO&&window.PFINSCRIT&&!(dej&&dej.id)){ PFINSCRIT.noter(plein,{test:TEST,champs:{dd,dn,type:V.type,agence:V.agence}}); if(CONN==="ok") setTimeout(inscrireAttente,0); }
     if(V.agence) try{ localStorage.setItem("pfb_agence",V.agence); }catch(x){}
     NEUF[cle(plein)]={dd,dn,type:V.type,agence:V.agence};
-    fermer(); location.hash="defunt="+encodeURIComponent(plein); };
+    fermer(); location.href=PFDOSNUM.adresse("#defunt="+encodeURIComponent(plein)); };
 }
 /* 20/12 (l'agence) : « Madame Jeanne MODÈLE née EXEMPLE » ; ce qu'on ne sait pas ne s'écrit pas (jamais « néant ») */
 function civDe(d){ const c=String(d.inf&&d.inf.Civilite||"").trim()||(d.reg&&/^(f|femme|madame)$/i.test(d.reg.sexe||"")?"Madame":d.reg&&/^(h|homme|monsieur)$/i.test(d.reg.sexe||"")?"Monsieur":""); return /^(Monsieur|Madame)$/.test(c)?c:""; }
@@ -1667,7 +1667,7 @@ function montrerVue(v){ ["vA","vB","vS"].forEach(x=>{ $(x).hidden=x!==v; }); }
 let VU_K="", VIENT="";   // VIENT : le sujet d'où l'on a ouvert ce défunt (« ‹ Scellés »)
 function route(){ const h=lire(); VIENT=h?SUJET||VIENT:""; SUJET=h?"":lireSujet();
   if(/(^|[#&])nouveau=1(&|$)/.test(location.hash)){   // « ＋ Nouveau défunt » : la fiche s'ouvre ; le dossier est créé à « Créer le dossier » (jamais en ?demo)
-    const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
+    const H=new URLSearchParams(location.hash.slice(1)), pre=H.get("pre")==="1"?$("nq").value.trim():H.get("pre")||""; H.delete("nouveau"); H.delete("pre");
     history.replaceState(history.state,"",location.pathname+location.search+(String(H)?"#"+String(H):""));
     nouveau(h?h.nom:pre); if(!h){ CUR=null; liste(); montrerVue("vA"); note(); return; } }
   if(h){ const k=cle(h.nom), c=couper(h.nom);
