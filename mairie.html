@@ -68,6 +68,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #mFiche{background:#f5f5f7;border-radius:14px;padding:12px 14px;margin-top:10px}
 #mFiche b{font-size:18px}#mFiche .ad{display:block;color:#0071e3;font-weight:600;overflow-wrap:anywhere}
 #mFiche small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
+.deuxM{display:grid;gap:10px}.deuxM button.g{display:flex;gap:14px;align-items:center;text-align:left;border:1px solid #e5e5ea;background:#fff;border-radius:16px;padding:14px;min-height:64px;color:#1d1d1f;width:100%}.deuxM button.g[aria-pressed=true]{border-color:#0071e3;box-shadow:0 0 0 2px #0071e3;background:#f5faff}.deuxM i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:#e5e5ea;display:grid;place-items:center;font-weight:700}.deuxM .ok i{background:#d8f5df;color:#187a33}.deuxM b{display:block;font-size:18px}.deuxM span{display:block;color:#6e6e73;font-size:15px}#cDeux .b.lien{margin-top:10px}
 #mOuv{border-left:4px solid #ff9500;background:#fff8ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#1d1d1f}#mOuv div+div{margin-top:12px}#mOuv b{display:block;font-size:18px}#mOuv span{display:block;font-size:15.5px;margin-top:2px}#mOuv small{display:block;color:#6e6e73;font-size:14px;margin-top:4px}
 #mFiche .bas{display:block;background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14.5px}
 .dem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -116,6 +117,7 @@ input:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25);border-color:#0
 #drop.sur{background:#e8f1fd;border-color:#0071e3}
 #drop small{display:block;color:#6e6e73;font-weight:500;font-size:14px;margin-top:3px}
 #pjAide:empty{display:none}
+#cDc p{margin:4px 0 12px;color:#5b6b85;font-size:16px}#cDc .l1{display:flex;gap:10px}#cDc .l1 input{flex:1;min-width:0}#cDc .l2,#autM .l2{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#cDc .un{display:flex;align-items:center;gap:12px}#cDc .un b{flex:1;min-width:0;font-size:17px}#cDc .un small{display:block;font-weight:400;color:#5b6b85;font-size:14px}#autM{margin:0 0 10px}#autM .lien{padding-left:0}
 #scR{margin:0 0 14px}
 #scR .t{font-size:13px;font-weight:700;color:#6e6e73;margin:0 0 8px}
 #scR .t a{color:#0071e3;font-weight:600;text-decoration:none;margin-left:8px}
@@ -189,6 +191,12 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   <div id="repR"></div><div id="repP" class="aide"></div>
 </section>
 
+<!-- 29/12/2026 : deux mairies, deux mails (lib/mairie-ouverte.js, partage) -->
+<section class="card" id="cDeux" hidden></section>
+
+<!-- 29/12/2026 : l'acte se demande à la mairie du décès, jamais ailleurs -->
+<section class="card" id="cDc" hidden></section>
+
 <section class="card" id="cMai">
   <h2><i id="n2">2</i>La mairie</h2>
   <input type="text" id="mq" autocomplete="off" placeholder="Tapez la commune (ex. Forbach)…" aria-label="Chercher la mairie">
@@ -221,6 +229,7 @@ body>#pfdNav{max-width:980px;margin:0 auto}
   <h2><i id="n5">5</i>Le mail</h2>
   <div id="mOuv" role="status" hidden></div>
   <div class="mlE" id="mlE"></div>
+  <div id="autM" hidden></div>
   <input type="text" id="apS" class="no-garde" aria-label="Objet du mail">
   <textarea id="apB" class="no-garde" aria-label="Texte du mail" placeholder="Choisissez le défunt et la demande : le mail s'écrit tout seul."></textarea>
   <div data-signe></div>
@@ -267,6 +276,7 @@ const qui=()=>[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "
 const nomObjet=()=>[D.nom.toUpperCase(),cap(D.prenom)].filter(Boolean).join(" ");
 
 // ===================== Les demandes (textes repris des mails réellement envoyés par contact@) =====================
+const leJour=()=>{ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(D.dossier&&D.dossier.dd||""); return m?", survenu le "+m[3]+"/"+m[2]+"/"+m[1]:""; };   // l'acte se cherche par le nom et la date
 const FIN="\n\nMerci beaucoup !";   // 21/12 (l'agence, chasse aux mots) : court, le mot aimable reste
 const auCim=c=>{ c=String(c||"").trim().replace(/\.+$/,""); if(!c) return ""; if(/^cimeti[èe]re/i.test(c)) return " au "+c.charAt(0).toLowerCase()+c.slice(1);
   return " au cimetière "+(/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(c)?"d'":"de ")+c; };
@@ -291,10 +301,10 @@ const DEMANDES=[
   champs:[{k:"tt",t:"choix",lab:"Ce qu'on demande (touchez pour cocher ou décocher)",opts:Object.keys(TT_L),def:()=>ttDef(),oblig:"au moins une chose à demander"},
    {k:"nb",t:"text",lab:"Nombre d'actes",c:2,ph:"ex. 3"},{k:"jour",t:"date",lab:"Jour des obsèques (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière (inhumation)",c:3,ph:"ex. Forbach"}],
   corps:v=>{ if(REL) return corpsRelance(v); const L=(v.tt||[]).map(k=>TT_L[k]?TT_L[k](v):k), ty=typeDos(), qu=ty==="Crémation"?"La crémation":"L'inhumation";
-   return "Bonjour,\n\nPour le décès de "+qui()+", pourriez-vous nous faire :\n"+L.map((x,i)=>"- "+x+(i===L.length-1?".":" ;")).join("\n")
-    +(v.jour?"\n"+prevu(ty==="Crémation"?{...v,cim:""}:v,qu).trim():"")+(ty!=="Crémation"&&(v.emp||"").trim()?"\nLa sépulture : "+(String(v.cim||"").trim()?"cimetière de "+String(v.cim).trim()+", ":"")+"emplacement "+String(v.emp).trim()+".":"")+"\n\nVous pouvez nous retourner le tout par mail."+FIN; }},   /* 21/12 : plus « s'il vous plaît » ni « Les documents sont en pièces jointes » */
+   return "Bonjour,\n\nPour le décès de "+qui()+(L.length&&(v.tt||[]).some(k=>/^acte /.test(k))?leJour():"")+", pourriez-vous nous faire :\n"+L.map((x,i)=>"- "+x+(i===L.length-1?".":" ;")).join("\n")
+    +(v.jour?"\n"+prevu(ty==="Crémation"?{...v,cim:""}:v,qu).trim():"")+(ty!=="Crémation"&&(v.emp||"").trim()?"\nLa sépulture : "+(String(v.cim||"").trim()?"cimetière de "+String(v.cim).trim()+", ":"")+"emplacement "+String(v.emp).trim()+".":"")+"\n\nVous pouvez nous "+(L.length>1?"retourner le tout":"répondre")+" par mail."+FIN; }},   /* 21/12 : plus « s'il vous plaît » ni « Les documents sont en pièces jointes » */
  {id:"dc",e:"📄",nom:"Déclaration de décès",sous:"Les documents du décès, pour recevoir l'acte",pj:"il faut joindre les documents (déclaration, certificat de décès, pouvoir)",
-  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès","pouvoir"]}],
+  champs:[{k:"docs",t:"choix",lab:"Documents joints",opts:["déclaration de décès","certificat de décès","pouvoir","livret de famille","pièce d'identité"],def:["déclaration de décès","certificat de décès"]}],
   corps:v=>"Bonjour,\n\nCi-joint les documents pour le décès de "+qui()+((v.docs||[]).length?" : "+v.docs.join(", "):"")+".\n\nPourriez-vous nous renvoyer l'acte de décès dès qu'il est prêt ?"+FIN},
  {id:"fi",e:"🔒",nom:"Fermeture et inhumation",sous:"La demande d'autorisation signée, en pièce jointe",pj:"il faut joindre la demande d'autorisation signée",
   champs:[{k:"jour",t:"date",lab:"Jour de l'inhumation (facultatif)",c:4},{k:"heure",t:"time",lab:"Heure",c:3},{k:"cim",t:"text",lab:"Cimetière de",c:5,ph:"ex. Forbach"}],
@@ -320,8 +330,8 @@ const DEMANDES=[
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
 ];
-/* l'agence 16/12 : le pouvoir est TOUJOURS joint, quelle que soit la demande (conseillé, jamais bloquant). */
-DEMANDES.forEach(d=>{ if(!d.pj) d.pj="il faut joindre le pouvoir"; else if(!/pouvoir/.test(d.pj)) d.pj+=" et le pouvoir"; });
+/* l'agence 16/12 : le pouvoir était toujours conseillé. 29/12 (carte) : jamais. */
+DEMANDES.forEach(d=>{ if(d.pj) d.pj=d.pj.replace(", pouvoir)",")"); });
 const defDe=c=>typeof c.def==="function"?c.def():c.def.slice();
 const typeObjet=()=>R?(R.id==="tt"?"Demandes":R.libre?String(V.quoi||"").replace(/\s*[–—]\s*/g," - ").trim()||"Demande":R.nom):"";
 const sansTiret=t=>String(t||"").replace(/\s*[–—]\s*/g," - ").trim();   // le tiret long sépare les 4 morceaux de l'objet : jamais dedans
@@ -361,7 +371,7 @@ function poserDefunt(x,src){ D.sexe=x.sexe==="F"||x.sexe==="M"?x.sexe:(D.sexe||"
   $("prenom").value=cap(D.prenom); $("nom").value=D.nom.toUpperCase(); $("dq").value=""; $("dSug").innerHTML="";
   // ce que le dossier sait déjà sert de point de départ (modifiable)
   if(x.cim&&!V.cim) V.cim=x.cim;
-  ttMaj(); maj(); dessinerChamps(); mairiesVite(); dessinerDem(); }
+  ttMaj(); maj(); dessinerChamps(); mairiesVite(); dessinerDem(); if(MAIRIES.length) lireDeces().then(()=>{ if(DECES[nomDef()]) maj(); }); }
 function ttMaj(){ if(R&&R.id==="tt"&&!V.ttMoi){ V.tt=ttDef(); if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); } }
 function retrouver(){ if(!D.nom||!DEFUNTS.length) return; const k=cle(D.nom)+"|"+cle(D.prenom); const x=DEFUNTS.find(d=>cle(d.nom)+"|"+cle(d.prenom)===k);
   if(x){ if(!D.sexe&&(x.sexe==="F"||x.sexe==="M")) D.sexe=x.sexe; D.dossier=x; if(x.cim&&!V.cim){ V.cim=x.cim; if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); } ttMaj(); maj(); mairiesVite(); dessinerDem(); } }
@@ -379,8 +389,8 @@ $("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=nul
   maj(); dessinerDem(); $("dq").focus(); $("cDef").scrollIntoView({block:"start",behavior:"smooth"}); });
 
 // ===================== 2. La mairie =====================
-function choisirMairie(m){ M=m?{...m}:null; $("mq").value=""; $("mSug").innerHTML=""; $("mAutre").hidden=true; $("mMail").value="";
-  if(M&&!V.cimMoi&&R&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()){ V.cim=M.commune; dessinerChamps(); }
+function choisirMairie(m,seule){ M=m?{...m}:null; $("mq").value=""; $("mSug").innerHTML=""; $("mAutre").hidden=true; $("mMail").value="";
+  if(M&&!seule&&!V.cimMoi&&R&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()){ V.cim=M.commune; dessinerChamps(); }
   ficheMairie(); mairiesVite(); maj(); }
 /* 29/12/2026 : la mairie choisie à la main se retrouve quand on rouvre la même demande (la commune seulement ; son adresse se relit dans l'Annuaire). Un lien qui la nomme déjà passe devant. */
 let MGARDE="";
@@ -440,7 +450,7 @@ function demVue(){ const {ty,sc}=demUtiles(), u=R?R.id:"tt";
 dessinerDem();
 $("dem").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; R=DEMANDES.find(d=>d.id===b.dataset.d); DEM_TOUT=false;
   R.champs.forEach(c=>{ if(c.def&&V[c.k]===undefined) V[c.k]=defDe(c); });
-  if(M&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
+  if(M&&!M.auto&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()) V.cim=M.commune;
   dessinerChamps(); maj(); });
 function dessinerChamps(){ const box=$("dChamps"); if(!R){ box.innerHTML=""; return; }
   let h='<div class="row">';
@@ -452,7 +462,8 @@ function dessinerChamps(){ const box=$("dChamps"); if(!R){ box.innerHTML=""; ret
   box.innerHTML=h; }
 $("dChamps").addEventListener("input",e=>{ const k=e.target.dataset&&e.target.dataset.k; if(!k) return; V[k]=e.target.value; if(k==="cim") V.cimMoi=1; maj(); });
 $("dChamps").addEventListener("click",e=>{ const b=e.target.closest("[data-o]"); if(!b) return; const k=b.parentNode.dataset.k, o=b.dataset.o; V[k]=V[k]||[];
-  if(k==="tt") V.ttMoi=1; const c=R.champs.find(c=>c.k===k); V[k]=V[k].includes(o)?V[k].filter(x=>x!==o):c.opts.filter(x=>V[k].includes(x)||x===o); b.classList.toggle("on"); maj(); });
+  if(k==="tt") V.ttMoi=1; if(k==="tt"&&/^acte /.test(o)&&!V.tt.includes(o)&&acteDe().k!=="ok"){ TENU=[...new Set(TENU.concat(o))]; DCE=acteDe().k==="manque"; maj(); const i=$("dcCo"); if(i) i.focus(); return; } const c=R.champs.find(c=>c.k===k); V[k]=V[k].includes(o)?V[k].filter(x=>x!==o):c.opts.filter(x=>V[k].includes(x)||x===o); b.classList.toggle("on");
+  if(k==="tt"&&G2.length>1&&G2[G2I]&&!G2UN){ G2[G2I].dem=V.tt.slice(); dessinerDeux(); } maj(); });
 
 // ===================== 4. Les pièces jointes =====================
 async function alleger(f){ // photo trop lourde : on la réduit (2 200 px de large au plus), le texte d'un scan reste lisible
@@ -490,11 +501,64 @@ function manques(){ const m=[];
   return m; }
 /* 29/12/2026 : la bonne mairie, et son dernier moment avant la mise en bière, la crémation ou l'inhumation, dits avant l'envoi (lib/mairie-ouverte.js). Rien ne bloque. */
 function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let V2=[];
-  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; V2=[V2.find(a),V2.find(x=>!a(x))].filter(Boolean); }   /* la bonne mairie, puis son heure */
-  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"?"❓":x.k==="autre"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
+  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; V2=[V2.find(a),V2.find(x=>!a(x)&&x.k!=="sar"),V2.find(x=>x.k==="sar")].filter(Boolean); }   /* la bonne mairie, puis son heure */
+  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"?"❓":x.k==="autre"||x.k==="sar"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
     return '<div><b>'+ic+" "+esc(p.titre)+'</b><span>'+esc(p.suite)+(p.ferme&&M.tel?" "+esc(M.tel):"")+'</span>'+(x.k==="lieu"?'<span><a href="info-dossier/'+q+'#defunt='+encodeURIComponent([cap(D.prenom),D.nom.toUpperCase()].join(" "))+'&etape=repos">Noter le lieu ›</a></span>':"")+(p.note?'<small>'+esc(p.note)+'</small>':"")+'</div>'; }).join("");
   b.hidden=!h; if(b.innerHTML!==h) b.innerHTML=h; }
-function maj(){ porteMairie(); // boutons Madame / Monsieur
+/* ---------- 29/12/2026 : UN MAIL PAR MAIRIE ----------
+   Le cercueil est fermé dans une commune, enterré dans une autre (ou le décès a eu lieu ailleurs) : chaque mairie reçoit sa demande et ses papiers, jamais ceux de l'autre.
+   G2 = les mails à faire, dans l'ordre. Le premier est ouvert ; une fois parti, le suivant se prépare tout seul, relu et envoyé par une personne comme le premier.
+   « Tout dans un seul mail » revient comme avant. Une seule mairie : rien ne se montre, elle est seulement choisie. */
+let G2=[], G2I=-1, G2K="", G2UN=false, DECES={};
+const memeCo=(a,b)=>PFSCEL.cleCommune(a)===PFSCEL.cleCommune(b), mairieDe=c=>MAIRIES.find(m=>memeCo(m.commune,c));
+const cimCo=()=>typeDos()==="Crémation"?"":PFMAIRIE.communeCim(V.cim||faits().f&&faits().f.Cimetiere||"",mairieDe);
+function partager(){ const ad=acteDe();   /* la commune arrive après un premier mail : l'acte rejoint les mails qui restent */
+  if(G2.some(g=>g.parti)&&TENU.length&&ad.k==="ok"&&!occupe){ const g=G2.find(g=>!g.parti&&memeCo(g.ou,ad.co)), T=TENU; TENU=[]; if(g){ g.dem=Object.keys(TT_L).filter(x=>g.dem.includes(x)||T.includes(x)); if(G2[G2I]===g){ V.tt=g.dem.slice(); dessinerChamps(); } } else G2.push({ou:ad.co,dem:T}); dessinerDeux(); }
+  if(!window.PFMAIRIE||!window.PFOUVRE||occupe||MAIN.t||!MAIRIES.length||document.activeElement&&document.activeElement.tagName==="INPUT"&&$("dChamps").contains(document.activeElement)||G2.some(g=>g.parti)&&G2K.startsWith(nomDef()+"|")) return;
+  const k=REP||REL||OU||!R||R.id!=="tt"||!D.nom||!faits().f?"":[nomDef(),typeDos(),cimCo(),JSON.stringify(acteDe()),G2UN].join("|"); if(k===G2K) return;
+  const avant=G2; G2K=k; const tout=avant.length>1?Object.keys(TT_L).filter(x=>avant.some(g=>!g.parti&&g.dem.includes(x))||TENU.includes(x)):Object.keys(TT_L).filter(x=>(V.tt||[]).includes(x)||TENU.includes(x)), ac=acteDe();
+  G2=k?PFOUVRE.partage(faits().f,tout,{cim:cimCo(),deces:ac.k==="ok"?ac.co:""}):[]; if(k) TENU=ac.k==="ok"?[]:tout.filter(x=>/^acte /.test(x));
+  if(!k||!G2[0]||G2.some(g=>!g.ou)){ G2=[]; if(k&&R&&R.id==="tt"){ V.tt=tout.filter(x=>!TENU.includes(x)); dessinerChamps(); } return dessinerDeux(); }
+  if(G2UN&&G2.length>1){ V.tt=tout.filter(x=>!TENU.includes(x)); G2I=-1; dessinerChamps(); return dessinerDeux(); }
+  const garde=M&&M.main&&G2.length===1; if(MGARDE){ const i=G2.findIndex(g=>memeCo(g.ou,MGARDE)); if(i<0&&G2.length===1) return dessinerDeux(); if(i>0) return ouvrirMail(i); }
+  if(!garde) ouvrirMail(0); else dessinerDeux(); }
+function ouvrirMail(i){ const g=G2[i]; if(!g||g.parti) return; G2I=i; V.tt=g.dem.slice(); if(G2.length>1) V.ttMoi=1; MGARDE=""; MAIN.s=MAIN.t=false;
+  const m=mairieDe(g.ou); choisirMairie(m||{titre:"Mairie"+(/^[aeiouyéèêœ]/i.test(g.ou)?" d'":" de ")+g.ou,commune:g.ou,mail:"",fi:"Pas dans l'Annuaire",tel:"",bon:""},true); M.auto=1; dessinerChamps(); dessinerDeux(); maj(); }
+/* les papiers joints à la main restent avec leur mairie quand on passe d'un mail à l'autre ; les automatiques se rejoignent tout seuls */
+let PJA=[];   // ceux des autres mails
+function trierPj(ou){ const k=nomDef(), T=PJ.concat(PJA.filter(f=>f._de===k)); T.forEach(f=>{ f._de=k; }); T.forEach(f=>{ if(!f._ou||!G2.some(g=>memeCo(g.ou,f._ou))) f._ou=ou; }); PJ=T.filter(f=>memeCo(f._ou,ou)); PJA=T.filter(f=>!PJ.includes(f)); dessinerPj(); dessinerSond(); if(!$("scR").hidden) dessinerScR(); }
+/* la commune du décès : lue dans l'avis, ou tapée ici (et montrée avant l'envoi). Deux communes différentes = on demande. Hors de France = pas d'acte à demander à une mairie. */
+let TENU=[], DCM={}, DCE=false;   // TENU : l'acte voulu, mais pas encore demandable · DCM : ce qui a été tapé ou choisi ici · DCE : la case est ouverte
+function acteDe(){ const e=DCM[nomDef()]||{}, a=DECES[nomDef()]||"", b=e.co||"";
+  if(e.etr||!b&&/D[ée]part du d[ée]lai\s*:\s*[ée]tranger/i.test(String((faits().f||{}).Notes||""))) return {k:"etr"};
+  if(a&&b&&!e.sur&&!memeCo(a,b)) return {k:"deux",a,b}; const co=b||a; return !co?{k:"manque"}:PFOUVRE.etranger(co)?{k:"etr",co}:{k:"ok",co,avis:!b}; }
+/* une mairie choisie à la main qui n'est pas celle du décès : l'acte attend, il ne part pas chez elle */
+function tenirActe(){ if(!R||R.id!=="tt"||REL||REP||!window.PFOUVRE){ TENU=[]; return; } const a=acteDe(), bon=a.k==="ok"&&(!M||memeCo(M.commune,a.co)), A=(V.tt||[]).filter(x=>/^acte /.test(x));
+  if(A.length&&!bon){ TENU=[...new Set(TENU.concat(A))]; V.tt=V.tt.filter(x=>!A.includes(x)); if(!$("dChamps").contains(document.activeElement)) dessinerChamps(); }
+  else if(bon&&M&&TENU.length&&G2.length<2){ V.tt=Object.keys(TT_L).filter(x=>(V.tt||[]).includes(x)||TENU.includes(x)); TENU=[]; dessinerChamps(); } }
+function dessinerDc(){ const b=$("cDc"); if(b.contains(document.activeElement)&&document.activeElement.tagName==="INPUT") return; const vu=!!D.nom&&R&&R.id==="tt"&&!REL&&!REP&&(TENU.length||(V.tt||[]).concat(...G2.map(g=>g.dem)).some(x=>/^acte /.test(x))), a=vu?acteDe():{}; b.hidden=!vu; let h="";
+  const un=(t,s)=>'<div class="un"><b>'+t+(s?"<small>"+s+"</small>":"")+'</b><button type="button" class="b lien" data-dc="mod">Modifier</button></div>';
+  if(!vu) h=""; else if(a.k==="deux") h='<h2>Quelle est la bonne commune du décès ?</h2><p>L\'acte de décès se demande à cette mairie.</p><div class="l2"><button type="button" class="b" data-dc="'+esc(a.a)+'">'+esc(a.a)+' (avis de décès)</button><button type="button" class="b" data-dc="'+esc(a.b)+'">'+esc(a.b)+' (tapée ici)</button></div>';
+  else if(a.k==="manque"||DCE) h='<h2>Commune du décès à compléter</h2><p>L\'acte de décès se demande à cette mairie. Le reste part sans attendre.</p><div class="l1"><input type="text" id="dcCo" data-commune autocomplete="off" placeholder="ex. Forbach" aria-label="Commune du décès" value="'+esc(a.co||"")+'"><button type="button" class="b" data-dc="ok">Valider</button></div><div class="l2"><button type="button" class="b lien" data-dc="etr">Décès à l\'étranger</button><button type="button" class="b lien" data-dc="deja">Acte déjà demandé</button></div>';
+  else if(a.k==="etr") h=un("Décès à l'étranger","L'acte ne se demande pas à une mairie.");
+  else h=un("Décès à "+esc(a.co),(TENU.length?"L'acte se demande à cette mairie : il vous sera rappelé.":a.avis?"D'après l'avis de décès":"Tapée ici, à vérifier avant l'envoi")); if(b.innerHTML!==h) b.innerHTML=h; }
+function noterDc(o){ DCM[nomDef()]=o; DCE=false; if(document.activeElement) document.activeElement.blur(); partager(); maj(); }
+$("cDc").addEventListener("click",e=>{ const b=e.target.closest("[data-dc]"); if(!b||occupe) return; const v=b.dataset.dc;
+  if(v==="mod"){ DCE=true; DCM[nomDef()]={...DCM[nomDef()],etr:false}; if(acteDe().k==="etr") DCM[nomDef()]={}; dessinerDc(); const i=$("dcCo"); if(i) i.focus(); return; }
+  if(v==="etr") return noterDc({etr:true}); if(v==="deja"){ TENU=[]; if(!G2.some(g=>g.parti)){ V.tt=Object.keys(TT_L).filter(x=>!/^acte /.test(x)&&(V.tt||[]).concat(...G2.map(g=>g.dem)).includes(x)); V.ttMoi=1; G2=[]; G2K=""; } DCE=false; dessinerChamps(); return maj(); }
+  if(v==="ok"){ const t=($("dcCo").value||"").trim(); if(!t) return $("dcCo").focus(); const c=PFCIM.commune(t), m=mairieDe(c); return noterDc({co:m?m.commune:c}); }
+  noterDc({co:v,sur:true}); });
+$("cDc").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="dcCo"){ e.preventDefault(); setTimeout(()=>{ const b=$("cDc").querySelector('[data-dc="ok"]'); if(b) b.click(); },0); } });
+const courtD=k=>k.replace("acte international","acte plurilingue").replace("fermeture du cercueil","fermeture");
+function dessinerDeux(){ const b=$("cDeux"), n=G2.length; b.hidden=n<2; if(b.hidden){ b.innerHTML=""; return; }
+  b.innerHTML=G2UN?'<h2>'+n+' mairies</h2><button type="button" class="b lien" data-un="0">Un mail pour chaque mairie</button>'
+   :'<h2>'+n+' mairies, '+n+' mails</h2><div class="deuxM">'+G2.map((g,i)=>'<button type="button" class="g'+(g.parti?" ok":"")+'" data-g2="'+i+'" aria-pressed="'+(i===G2I)+'"'+(g.parti?" disabled":"")+'><i>'+(g.parti?"✓":i+1)+'</i><div><b>'+esc(g.ou)+'</b><span>'+(g.parti?"Parti · ":"")+esc(g.dem.map(courtD).join(", ").replace(/^./,c=>c.toUpperCase()))+'</span></div></button>').join("")+'</div>'+(G2.some(g=>g.parti)||G2.some(g=>g.dem.every(x=>/^acte /.test(x)))?"":'<button type="button" class="b lien" data-un="1">Tout dans un seul mail</button>'); }
+$("cDeux").addEventListener("click",e=>{ const g=e.target.closest("[data-g2]"), u=e.target.closest("[data-un]"); if(occupe) return; if(g){ const i=+g.dataset.g2; if(i===G2I||!G2[i]||G2[i].parti) return; if(G2[G2I]) PJ.forEach(f=>{ f._ou=G2[G2I].ou; }); trierPj(G2[i].ou); return ouvrirMail(i); } if(u){ if(!G2UN&&G2[G2I]) PJ.forEach(f=>{ f._ou=G2[G2I].ou; }); G2UN=u.dataset.un==="1"; if(G2UN){ PJ=PJ.concat(PJA.filter(f=>f._de===nomDef())); PJA=[]; dessinerPj(); dessinerSond(); } partager(); if(!G2UN&&G2[0]) trierPj(G2[0].ou); maj(); } });
+$("dChamps").addEventListener("focusout",()=>setTimeout(()=>{ if(!$("dChamps").contains(document.activeElement)) maj(); },0));   /* le cimetière vient d'être tapé */
+/* le lieu du décès, s'il est déjà écrit dans l'avis de décès (Nécro et avis) : la commune seulement */
+async function lireDeces(){ const n=[cap(D.prenom),D.nom.toUpperCase()].join(" "), k=nomDef(); if(DEMO||!D.nom||!D.prenom||k in DECES||!window.PFSAISIE) return; DECES[k]="";
+  try{ const o=await PFSAISIE.lire("necro",n,"Nécro & avis"), d=o&&o.d; if(d&&d.lieuOn&&d.lieuCommune){ const c=PFCIM.commune(d.lieuCommune), m=mairieDe(c); DECES[k]=m?m.commune:c; } }catch(e){ console.warn("lieu du décès",e); } }
+function maj(){ partager(); tenirActe(); dessinerDc(); dessinerAut(); porteMairie(); // boutons Madame / Monsieur
   document.querySelectorAll("#sexe .pk").forEach(b=>b.classList.toggle("on",b.dataset.s===D.sexe));
   // bandeau du défunt (le même que sur les autres pages ; « ‹ Dossier » et « 🏠 Accueil » y sont ajoutés par lib/dossier-barre.js)
   const ban=$("pfdBan"), n=[civ(),cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "); const montre=!!(D.nom&&D.prenom);
@@ -502,7 +566,7 @@ function maj(){ porteMairie(); // boutons Madame / Monsieur
   const connu=D.deLaPorte||!!D.dossier; $("dFind").hidden=connu&&montre; $("defOk").hidden=!(connu&&montre); $("defOk").textContent=D.sexe?"":"choisissez Madame ou Monsieur"; $("defOk").style.color=D.sexe?"":"#b45309";
   const ok1=montre&&!!D.sexe, ok2=!!M&&mailOk(adresse()), ok3=!!R&&!R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim()), ok4=!!PJ.length;
   [["n1",ok1],["n2",ok2],["n3",ok3],["n4",ok4]].forEach(([id,ok],i)=>{ const e=$(id); e.className=ok?"ok":""; e.textContent=ok?"✓":String(i+1); });
-  $("pjAide").textContent=R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
+  $("pjAide").textContent=acteSeul()?"":R&&R.id==="tt"&&!PJ.length&&(V.tt||[]).join()==="inhumation"?"💡 "+PFLECTURE.attendus(V.tt,faits()).join(", ").toLowerCase().replace(/^./,c=>c.toUpperCase())+" (conseillé)":R&&R.pj&&!PJ.length?"💡 "+R.pj.replace(/^il faut /,"").replace(/^./,c=>c.toUpperCase())+" (conseillé)":"";   /* 21/12 (l'agence, chasse aux mots) : seulement le conseil utile */
   demVue(); $("fin").hidden=!R&&!REP; mailMaj(); { const e=$("n5"), ok=!!mailTexte().trim(); e.className=ok?"ok":""; e.textContent=ok?"✓":"5"; }
   papiers(); const m=manques(), ob=oublis(); if(ob.length) AVERT="Pas rempli : "+ob.join(", ")+". Le mail part sans."+(AVERT?" "+AVERT:""); const rl=aRelire(), qm=rl?"Relire et envoyer":AVERT?"Envoyer quand même":REP?"Répondre à la mairie":"Envoyer à la mairie"; $("bVoir").disabled=!!m.length||occupe; $("bVoir").textContent="📨 "+qm;
   { const a=document.querySelector("#pfNav .ev .lg"), b=document.querySelector("#pfNav .ev .ct"); if(a) a.textContent=qm; if(b) b.textContent=rl?"Relire":"Envoyer"; }
@@ -545,6 +609,22 @@ async function partir(p){ // 1) brouillon dans contact@, 2) pièces jointes une 
     await gx("POST",GR+"me/messages/"+encodeURIComponent(j.id)+"/send",await token(["Mail.Send"],true)); g.sent=true; }
   catch(x){ console.warn("envoi",x); g.err=x; }
   return g; }
+/* une demande est partie (mail, ou autre moyen) : la page se vide, puis s'ouvre sur la mairie suivante s'il y en a une */
+const resteActe=()=>acteDe().k!=="etr"&&(TENU.length>0||G2.some((g,i)=>i!==G2I&&!g.parti&&g.dem.some(x=>/^acte /.test(x))));
+let TENU_AV=[];
+function passer(){
+  const suiv=(()=>{ if(G2UN||G2.length<2||!G2[G2I]||R.id!=="tt") return -1; G2[G2I].parti=true; G2[G2I].ou=M.commune; return G2.findIndex(g=>!g.parti&&g.dem.length); })(), garde={}; if(suiv>=0) ["jour","heure","cim","cimMoi","nb","emp"].forEach(k=>{ if(V[k]!==undefined) garde[k]=V[k]; });
+  TENU_AV=TENU.slice(); R=null; REL=null; PJ=[]; AUTO_NON={}; OUI={}; DECLARE=false; GARDE={}; MAIN.s=MAIN.t=false; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); DEM_TOUT=false; dessinerChamps(); dessinerPj(); dessinerSond();
+  return {suiv,garde}; }
+function ouvrirSuite(suiv,garde){ if(suiv>=0){ Object.assign(V,garde); R=DEMANDES.find(d=>d.id==="tt"); occupe=false; trierPj(G2[suiv].ou); TENU=TENU_AV; ouvrirMail(suiv); } else { G2=[]; PJA=[]; G2I=-1; G2K=nomDef()+"|fini"; OU=""; dessinerDeux(); } }
+/* 29/12/2026 (avis réglementation) : la mairie ne prend pas les mails : sur son site, par courrier, au guichet. Noté comme demandé, sans mail ; s'annule. */
+let AUT=false, AUTL=null;
+function dessinerAut(){ const b=$("autM"), vu=!!(R&&R.id==="tt"&&!REL&&!REP&&M&&D.nom&&(V.tt||[]).length&&window.PFMAIRIE); if(!vu) AUT=false; b.hidden=!vu; const h=!vu?"":AUT?'<b>Demandé comment ?</b><div class="l2">'+["en ligne","par courrier","sur place"].map(x=>'<button type="button" class="b" data-aut="'+x+'">'+x.charAt(0).toUpperCase()+x.slice(1)+'</button>').join("")+'<button type="button" class="b lien" data-aut="">Annuler</button></div>':'<button type="button" class="b lien" data-aut="?">La mairie demande un autre moyen</button>'; if(b.innerHTML!==h) b.innerHTML=h; }
+$("autM").addEventListener("click",async e=>{ const b=e.target.closest("[data-aut]"); if(!b||occupe) return; const x=b.dataset.aut; if(!x||x==="?"){ AUT=x==="?"; return dessinerAut(); }
+  const ou=M.commune, L=V.tt.slice(); occupe=true; AUT=false; maj(); let r=null; try{ r=await PFMAIRIE.envoye({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,ou,L,moyen:x,acte:resteActe()},{jeton:s=>token(s,true)}); }
+  catch(z){ console.warn("autre moyen",z); occupe=false; maj(); return dire("⚠️ Pas noté : réessayez.",true); }
+  AUTL=r&&r.f&&r.f._id?{id:r.f._id}:null; const {suiv,garde}=passer(); dire("✅ Noté : demandé "+x+" à la mairie de "+esc(ou)+"."+(suiv>=0?" <b>Reste "+esc(G2[suiv].ou)+", juste dessous.</b>":"")+(AUTL?' <button type="button" class="b lien" data-autx>Annuler</button>':"")); ouvrirSuite(suiv,garde); occupe=false; maj(); });
+$("msg").addEventListener("click",async e=>{ const b=e.target.closest("[data-autx]"); if(!b||!AUTL||occupe) return; b.disabled=true; try{ await PFJOURNAL.changer(AUTL.id,{Etat:"Annulé"},{jeton:s=>token(s,true)}); AUTL=null; location.reload(); }catch(z){ b.disabled=false; dire("⚠️ Pas annulé : réessayez.",true); } });
 $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) return; if(aRelire()) return relire();
   const p=REP?{to:REP.de,subject:REP.objet,text:mailTexte(),files:PJ.slice(),rep:REP.id}:{to:adresse(),subject:$("apS").value.trim()||objet(),text:mailTexte(),files:PJ.slice()};
   occupe=true; maj(); dire("⏳ Envoi en cours…");
@@ -552,18 +632,22 @@ $("bVoir").addEventListener("click",async()=>{ if(occupe||manques().length) retu
     /* 29/12 : la trace de ce qui est parti (à quelle mairie, pour quoi, quels papiers ; le Journal ajoute qui et quand), sans garder de copie */
     if(g.sent&&p.files.some(f=>f._od)&&window.PFJOURNAL){ const ou=REP?REP.ou||"":M&&M.commune||"", L=[...new Set(p.files.flatMap(f=>{ const n=nomsPap(f); return n.length?n:["papier sans nom"]; }))];
       try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Info",libelle:("Papiers envoyés à la mairie"+(ou?" ("+ou+")":"")+" : "+L.join(", ")).slice(0,250),motif:"ou="+ou+";pour="+(REP?"réponse":(demandees()||[]).join(",")||typeObjet())+";pieces="+L.join(",")},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal papiers",e); noteKo=true; } }
-    if(g.sent&&REP){ try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Fait",libelle:"Répondu à la mairie"+(REP.ou?" ("+REP.ou+")":""),motif:"vu=1",preuve:g.conv?"conv="+g.conv:""},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal réponse",e); }
+    if(g.sent&&REP){ try{ await PFJOURNAL.noter({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,etape:"MAI",etat:"Fait",libelle:"Répondu à la mairie"+(REP.ou?" ("+REP.ou+")":""),motif:"vu=1"+(REP.ou?";ou="+REP.ou:""),preuve:g.conv?"conv="+g.conv:""},{jeton:s=>token(s,true)}); }catch(e){ console.warn("journal réponse",e); }
       try{ nr=await rangerScansJoints(p.files,"Réponse"+(REP.ou?" (mairie de "+REP.ou+")":"")); }catch(e){ console.warn(e); } PJ=[]; MAIN.t=false; REP.lu=false; $("cRep").hidden=true; dessinerPj();
       dire(g.demo?"Exemple : rien n'est parti (mode démonstration).":"✅ Réponse partie"+(TQ?" (essai : seulement chez "+esc(TQ)+")":" à la mairie")+"."+(nr?" 📁 Le scan est rangé dans son dossier.":"")); }
-    else if(g.sent){ if(R&&R.id==="tt"&&window.PFMAIRIE){ try{ await PFMAIRIE.envoye({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,ou:M&&M.commune||"",L:(V.tt||[]).slice(),relance:!!REL,conv:g.conv},{jeton:s=>token(s,true)}); }catch(e){ console.warn("suivi mairie",e); noteKo=!e.attente; } }
+    else if(g.sent){ if(R&&R.id==="tt"&&window.PFMAIRIE){ try{ await PFMAIRIE.envoye({nom:[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),dossierId:D.dossier&&+D.dossier.id||0,ou:M&&M.commune||"",L:(V.tt||[]).slice(),relance:!!REL,conv:g.conv,acte:resteActe()},{jeton:s=>token(s,true)}); }catch(e){ console.warn("suivi mairie",e); noteKo=!e.attente; } }
       if(GESTE&&!DEMO&&window.PFGESTES){ try{ await PFGESTES.marquer({nom:GESTE.nom,token,test:TQ},GESTE.id,"mairie","mail : "+(TQ?"TEST – ":"")+p.subject); }catch(e){ console.warn("geste",e); } GESTE=null; }
       /* 21/12 : « Tout en un seul mail » avec les scellés : le contrôle 🛡️ du dossier les coche (même ligne que son bouton « ✓ Prévus ») */
       if(R&&R.id==="tt"&&(V.tt||[]).includes("scellés")&&!DEMO){ try{ const par=(()=>{ try{ return window.PFQUI&&PFQUI.get()||localStorage.getItem("pfb_par")||""; }catch(e){ return ""; } })();
         await gx("POST",LISTES+encodeURIComponent("Journal dossiers")+"/items",await token(["Sites.ReadWrite.All"],false),{fields:{Title:(TQ?"SUPPRIMER TEST ":"")+[cap(D.prenom),D.nom.toUpperCase()].filter(Boolean).join(" "),DossierID:D.dossier&&+D.dossier.id||0,Etape:"OBS",Libelle:"Obsèques : scellés demandés à la mairie",Etat:"Fait",Par:par,Quand:new Date().toISOString(),Origine:"Appli"}}); }catch(e){ console.warn("journal scellés",e); } }
       try{ nr=await rangerScansJoints(p.files,typeObjet()+(M&&M.commune?" (mairie de "+M.commune+")":"")); }catch(e){ console.warn(e); } const n=p.files.length, ou=esc(M.titre);
       if(!TQ&&!DEMO){ try{ localStorage.setItem("burkhard-mairies-recentes",JSON.stringify([M.commune].concat(recents().filter(c=>c!==M.commune)).slice(0,6))); }catch(x){} }
-      R=null; REL=null; PJ=[]; AUTO_NON={}; OUI={}; GARDE={}; MAIN.s=MAIN.t=false; Object.keys(V).forEach(k=>{ if(k!=="cim") delete V[k]; }); DEM_TOUT=false; dessinerChamps(); dessinerPj();
-      dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt."); if(!$("scR").hidden) dessinerScR(); }
+      /* le mail suivant, pour l'autre mairie */
+      const titreM=M.commune, {suiv,garde}=passer();
+      /* « ✅ Parti chez » ramène à la page du défunt (lib/partout.js) : pas tant qu'il reste un mail */
+      if(suiv>=0) dire((g.demo?"🧪 Exemple, rien n'est parti":TQ?"🧪 1er mail parti chez "+esc(TQ):"✅ Premier mail parti à la mairie de "+esc(titreM))+(n&&!g.demo?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+"."+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" <b>Reste celui pour "+esc(G2[suiv].ou)+", prêt juste dessous.</b>");
+      else dire((g.demo?"🧪 Essai : mail d'exemple, il ne part pas.":TQ?"🧪 Essai : le mail est parti seulement chez "+esc(TQ):"✅ Parti chez "+ou+" ("+esc(p.to)+")")+(g.demo?"":(n?" avec "+n+" pièce"+(n>1?"s":"")+" jointe"+(n>1?"s":""):"")+(TQ?", pas à la mairie":"")+".")+(nr?" 📁 "+nr+" scan"+(nr>1?"s":"")+" rangé"+(nr>1?"s":"")+" au nom du défunt"+(TQ?" (dossier d'essai)":"")+".":"")+(noteKo?" ⚠️ Le suivi « reçu / attendu » n'a pas pu être noté.":"")+" Vous pouvez faire une autre demande pour le même défunt.");
+      ouvrirSuite(suiv,garde); if(!$("scR").hidden) dessinerScR(); }
     else dire("📝 L'envoi direct n'a pas abouti"+(g.err&&g.err.message?" ("+esc(g.err.message.slice(0,60))+")":"")+". Le mail est gardé dans Outlook (contact@ › Brouillons) : vérifiez-y les pièces jointes, puis envoyez-le de là.",true); }
   catch(x){ console.warn(x); dire("⚠️ "+(/pas connecté|login|interaction/i.test(String(x&&x.message||x))?"Connectez-vous à contact@ (bouton en haut à droite)":"Le mail n'a pas pu être préparé ("+esc(String(x&&x.message||x).replace(/\s*\{[\s\S]*$/,"").slice(0,80))+")")+" : rien n'est parti.",true); }
   finally{ occupe=false; maj(); if(p.parti) try{ PFSAISIE.envoye(); }catch(e){} } });
@@ -637,7 +721,7 @@ async function autoJoindre(){ if(AUTO_OCC||occupe||!window.PFLECTURE) return;
   if(SOND_K&&nomDef()!==SOND_K){ const n=PJ.length; PJ=PJ.filter(f=>!f._od); SOND=[]; SOND_K=""; AUTO_NON={}; if(n!==PJ.length) dessinerPj(); dessinerSond(); if(D.dossier&&D.dossier.id) lireSonDossier().then(maj).catch(e=>console.warn("son dossier",e)); return maj(); }
   /* autre mairie, autre demande : tout se regarde à nouveau */
   const km=[adresse(),R&&R.id,(demandees()||[]).join()].join("|"); if(km!==AUTO_M){ AUTO_M=km; if(PJ.some(f=>f._vu)){ PJ.forEach(f=>{ f._vu=f._ok=false; }); return maj(); } }
-  if(!SOND.length) return; const AT=REP||REL||!R||!M||!M.mail||adresse()!==M.mail?[]:PFLECTURE.attendus(demandees(),faits()).concat(PFLECTURE.siRange(demandees(),faits()));
+  if(!SOND.length) return; const AT=REP||REL||!R||!M||!M.mail||adresse()!==M.mail?[]:acteSeul()?[]:papiersPour(demandees()).concat(PFLECTURE.siRange(demandees(),faits()));
   const trop=PJ.filter(f=>f._auto&&!f._pap.some(p=>AT.includes(p))); if(trop.length){ PJ=PJ.filter(f=>!trop.includes(f)); dessinerPj(); dessinerSond(); return maj(); }
   const eux=new Set(PJ.flatMap(f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name))), L=[];
   for(const p of AT){ if(eux.has(p)||OUI[p]) continue; const x=SOND.find(x=>!AUTO_NON[x.id]&&papDe(x).includes(p)); if(x&&!L.includes(x)&&!SOND.some(y=>AUTO_NON[y.id]===1&&papDe(y).includes(p))) L.push(x); }
@@ -666,7 +750,8 @@ $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]
 const nomsPap=f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name);
 const aCocher=f=>{ const L=nomsPap(f); return !L.length||L.includes("Certificat de décès"); };
 const regarde=f=>!!f._vu&&(!aCocher(f)||!!f._ok);
-const aRelire=()=>PJ.some(f=>f._od)&&!PJ.every(regarde);
+/* avis réglementation du 29/12 : le certificat de décès est ouvert et contrôlé avant l'envoi, aussi quand il est joint à la main */
+const aRelire=()=>PJ.some(f=>f._od||nomsPap(f).includes("Certificat de décès"))&&!PJ.every(regarde);
 async function relire(){ if($("relire")) return; const w=document.createElement("dialog"); w.id="relire"; w.setAttribute("aria-labelledby","rlT");
   w.innerHTML='<div class="rh"><div><h2 id="rlT">Relire avant d\'envoyer</h2><small>'+esc(qui())+" → "+esc(REP?REP.de:(M?M.titre+" · ":"")+adresse())+'</small></div><button type="button" class="rx" aria-label="Fermer">✕</button></div><div class="rp" tabindex="0" aria-label="Les papiers"></div><div class="rb"><span role="status"></span><button type="button" class="b go">Envoyer</button></div>';
   document.body.appendChild(w); const P=w.querySelector(".rp"), go=w.querySelector(".go"), st=w.querySelector(".rb span"), fin=()=>{ io.disconnect(); w.remove(); maj(); };
@@ -699,9 +784,15 @@ async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Le
   try{ x.lu=await PFLECTURE.lire(x.id+(x.src==="od"?"":"|"+x.att),()=>octetsScan(x),DEFUNTS.concat(D.nom&&D.prenom?[D]:[]),(p,n)=>{ x.lit="Lecture du scan… page "+p+" sur "+n; const e=document.querySelector("#papR .att"); if(e) e.textContent=x.lit; }); communeDuScan(x); }
   catch(e){ console.warn("lecture",e); x.lu={n:0,papiers:[],nonLues:[],alertes:[],rate:true}; } x.lit=""; maj(); }
 function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const k=cle(x.lu.commune), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
+/* avis réglementation du 29/12 : la demande d'acte seule part sans pièce jointe */
+function acteSeul(){ return !!R&&R.id==="tt"&&!REP&&(V.tt||[]).length>0&&V.tt.every(x=>/^acte /.test(x)); }
+/* l'agence 29/12 (carte) : le pouvoir n'est jamais joint tout seul ni réclamé, même à Forbach ; il s'ajoute à la main si une mairie le demande. La déclaration de décès, si le décès n'est pas encore déclaré */
+let DECLARE=false;
+const laisse=p=>p!=="Pouvoir"&&!(p==="Déclaration de décès"&&DECLARE);
+const papiersPour=DM=>{ if(acteSeul()) return []; return PFLECTURE.attendus(DM,faits()).filter(laisse); };
 function demandees(){ return REP?null:!R?[]:R.id==="tt"?(V.tt||[]):R.id==="dc"?["acte de décès"]:R.id==="fi"?["fermeture du cercueil","inhumation"]:R.id==="in"?["inhumation"]:R.id==="ur"?["urne"]:[]; }
 function papiers(){ const b=$("papR"); AVERT=""; if(!window.PFLECTURE||REL){ b.hidden=true; return; }
-  const S=PJ.filter(f=>f._scan).map(f=>f._scan), lit=S.find(x=>x.lit), DM=demandees(), AT=REP?PFLECTURE.demandes(REP.texte):PFLECTURE.attendus(DM,faits()), eux=new Set(), W=[];
+  const S=PJ.filter(f=>f._scan).map(f=>f._scan), lit=S.find(x=>x.lit), DM=demandees(), AT=REP?PFLECTURE.demandes(REP.texte):papiersPour(DM), eux=new Set(), W=[];
   PJ.forEach(f=>{ (f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name)).forEach(p=>eux.add(p)); });
   S.forEach(x=>{ const l=x.lu; if(!l||GARDE[x.id]||!D.nom) return; const i=SCR.indexOf(x), a=l.qui&&!PFLECTURE.meme(l.qui,D)?l.qui:l.autre&&!PFLECTURE.meme(l.autre,D)?l.autre:null;
     if(a){ const tout=a===l.qui; AVERT="Ce scan est au nom de "+dEnt(a)+"."; W.push('<div class="w"><b>'+(tout?"Ce scan est au nom de "+esc(dEnt(a)):"Il y a aussi un papier au nom de "+esc(dEnt(a)))+'</b><div class="bs"><button type="button" data-pa="ote" data-i="'+i+'">Changer de scan</button><button type="button" data-pa="garde" data-i="'+i+'">Garder quand même</button><button type="button" data-pa="lui" data-n="'+esc(dEnt(a))+'" data-i="'+i+'">Écrire pour '+esc(dEnt(a))+'</button></div></div>'); }
@@ -711,11 +802,13 @@ function papiers(){ const b=$("papR"); AVERT=""; if(!window.PFLECTURE||REL){ b.h
   if((S.length||PJ.length)&&!lit&&mq.length&&!AVERT) AVERT=mq.length===1?"Il manque : "+mq[0].toLowerCase()+".":"Il manque "+mq.length+" papiers.";
   b.hidden=!(W.length||lit||(AT.length&&(PJ.length||REP))); if(b.hidden){ b.innerHTML=""; return; }
   b.innerHTML=W.join("")+(lit?'<p class="att" role="status">'+esc(lit.lit)+'</p>':(AT.length?'<div class="t">'+(REP?"Demandé par la mairie":"Papiers à joindre")+'</div>':"")+AT.map(p=>{ const ok=eux.has(p), o=OUI[p];
-      return '<div class="p'+(ok||o?"":" no")+'"><i>'+(ok||o?"✓":"!")+'</i><b>'+esc(p)+'</b>'+(ok?'<span>joint</span>':'<span>'+(o?"joint":PJ.length?"manque":"à joindre")+'</span><button type="button" data-pa="oui" data-p="'+esc(p)+'" aria-pressed="'+!!o+'">'+(o?"Annuler":"Il y est")+'</button>')+'</div>'; }).join("")
+      return '<div class="p'+(ok||o?"":" no")+'"><i>'+(ok||o?"✓":"!")+'</i><b>'+esc(p)+'</b>'+(ok?'<span>joint</span>'+(p==="Déclaration de décès"&&!REP?'<button type="button" data-pa="decl">Déjà déclaré</button>':""):'<span>'+(o?"joint":PJ.length?"manque":"à joindre")+'</span><button type="button" data-pa="oui" data-p="'+esc(p)+'" aria-pressed="'+!!o+'">'+(o?"Annuler":"Il y est")+'</button>')+'</div>'; }).join("")
     +(REP?[]:PFLECTURE.selonCas(DM,faits())).map(c=>{ const ok=eux.has(c.p); return '<div class="p"><i'+(ok?'':' class="si"')+'>'+(ok?"✓":"?")+'</i><b>'+esc(c.p)+'</b><span>'+(ok?"joint":esc(c.si))+'</span></div>'; }).join("")
+    +(DECLARE&&!REP&&!acteSeul()&&PFLECTURE.attendus(DM,faits()).includes("Déclaration de décès")?'<div class="p"><i class="si">–</i><b>Déclaration de décès</b><span>décès déjà déclaré</span><button type="button" data-pa="decl">Annuler</button></div>':"")
     +(rate?'<p class="att">Le scan n\'a pas pu être lu : regardez-le avant d\'envoyer.</p>':nl&&mq.length?'<p class="att">'+nl+" page"+(nl>1?"s":"")+' pas reconnue'+(nl>1?"s":"")+'. <button type="button" data-pa="voir" data-i="'+SCR.indexOf(S.find(x=>x.lu&&x.lu.nonLues.length))+'">⤢ Voir le scan</button></p>':"")); }
 $("papR").addEventListener("click",e=>{ const b=e.target.closest("[data-pa]"); if(!b) return; const a=b.dataset.pa, x=SCR[+b.dataset.i];
   if(a==="oui"){ OUI[b.dataset.p]=!OUI[b.dataset.p]; return maj(); }
+  if(a==="decl"){ DECLARE=!DECLARE; if(DECLARE) PJ=PJ.filter(f=>!(f._od&&f._pap&&f._pap.length&&f._pap.every(p=>p==="Déclaration de décès"))); dessinerPj(); dessinerSond(); return maj(); }
   if(a==="voir") return voirGrand(+b.dataset.i);
   if(a==="garde"){ GARDE[x.id]=1; return maj(); }
   if(a==="ote"){ joindreScan(x); $("scR").scrollIntoView({block:"center",behavior:"smooth"}); return; }
@@ -789,7 +882,7 @@ const cleCiv=(nom,prenom)=>cle(nom+" "+prenom).split(" ").sort().join(" ");
 function civConnue(){ if(D.sexe||!D.nom||!D.prenom) return; const s=CIV[cleCiv(D.nom,D.prenom)]; if(s){ D.sexe=s; setTimeout(()=>document.dispatchEvent(new Event("pfnav-maj")),0); } }   /* la barre du bas ne le redemande plus */
 async function lireCivilites(){
   if(DEMO){ { const j=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(); }, f={Repos:"Chambre funéraire d'Exempleville",MEBDate:j(2),MEBHeure:"10:00",CremaLe:j(3),CremaA:"14:30"};
-    FAITS={[cleCiv("EXEMPLE","Jeanne")]:{avm:"Oui",pf:"Oui",f},[cleCiv("MODÈLE","Paul")]:{avm:"",pf:"Non",f}}; } CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
+    FAITS={[cleCiv("EXEMPLE","Jeanne")]:{avm:"Oui",pf:"Oui",f},[cleCiv("MODÈLE","Paul")]:{avm:"",pf:"Non",f},[cleCiv("ESSAI","Louis")]:{avm:"",pf:"Oui",f:{Repos:f.Repos,Notes:"Lieu de mise en bière : "+f.Repos,MEBDate:j(2),MEBHeure:"10:00",InhumLe:j(3),InhumA:"14:30"}}}; } CIV={[cleCiv("DUPONT","Jean")]:"M",[cleCiv("DÉMO","Rose")]:"F",[cleCiv("MARTIN","Marie")]:"F",[cleCiv("EXEMPLE","Agnès")]:"F",[cleCiv("SPÉCIMEN","Sacha")]:"M"}; return; }
   const t=await token(["Sites.Read.All"],false), C={}, Z={}; let u=LISTES+"InfoDossier/items?$expand=fields($select=Title,Civilite,PresenceFamille,Notes,Repos,Cimetiere,MEBDate,MEBHeure,Crema,CremaLe,CremaA,InhumLe,InhumA)&$top=999";
   while(u){ const j=await gx("GET",u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}, s=f.Civilite==="Madame"?"F":f.Civilite==="Monsieur"?"M":""; if(!f.Title||(/SUPPRIMER/i.test(f.Title)&&!TQ)) return;
       const n=PFDOS.split(f.Title.replace(/^SUPPRIMER TEST\s+/i,"")), k=cleCiv(n.n,n.p), x=lireFaits(f), y=Z[k]; Z[k]=y?{avm:x.avm===y.avm?x.avm:"",pf:x.pf===y.pf?x.pf:"",f:null}:x;
@@ -797,7 +890,7 @@ async function lireCivilites(){
     u=j["@odata.nextLink"]; }
   CIV=C; FAITS=Z; }
 async function lireDefunts(){
-  if(DEMO){ DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre"}]; return; }
+  if(DEMO){ DECES["ESSAI Louis"]="Exempleville"; DEFUNTS=[{sexe:"F",prenom:"Jeanne",nom:"EXEMPLE",dd:"2026-12-14",cim:"Exempleville"},{sexe:"M",prenom:"Louis",nom:"ESSAI",dd:"2026-12-12",cim:"Modèle-sur-Sarre",type:"Inhumation"}]; return; }
   let reg=[]; try{ const t=await token(["Files.ReadWrite"],false); const r=await fetch(GR+"me/drive/root:/"+REGISTRE.split("/").map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"}); if(r.ok){ const l=await r.json(); if(Array.isArray(l)) reg=l; } }catch(e){ console.warn("registre",e); }
   let appli=[]; try{ appli=await PFDOS.get(app,acc(),false)||[]; }catch(e){ appli=[]; }
   DEFUNTS=PFDOS.mix(reg,appli).filter(d=>d&&d.nom&&!/SUPPRIMER/i.test(d.nom+" "+(d.prenom||""))||(TQ&&d&&d.nom)); }
@@ -815,6 +908,7 @@ async function charger(interactive){
   try{ await scanArrive(); }catch(e){ console.warn("scan",e); }
   if(REL&&!M&&REL.ou){ const k=cle(REL.ou), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
   if(OU&&!M){ const k=PFSCEL.cleCommune(OU), m=MAIRIES.find(m=>PFSCEL.cleCommune(m.commune)===k); if(m) choisirMairie(m); }
+  await Promise.race([lireDeces(),new Promise(ok=>setTimeout(ok,4000))]); partager();
   mairieRetrouvee();
   try{ await lireSonDossier(); }catch(e){ console.warn("son dossier",e); }
   if(GESTE&&!M&&(V.cim||"").trim()){ const k=cle(V.cim).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
@@ -836,7 +930,7 @@ if(DEMO){ $("essai").hidden=false; $("essai").textContent="Exemples inventés : 
   const reste=arg("dem").split(",").map(x=>x.trim()).filter(x=>TT_L[x]); if(reste.length&&dm&&dm.id==="tt"){ V.tt=Object.keys(TT_L).filter(x=>reste.includes(x)); V.ttMoi=1; OU=arg("ou"); dessinerChamps(); }
   const rl=arg("relance"); if(rl&&dm&&dm.id==="tt"){ REL={recu:arg("recu").split(",").map(x=>x.trim()).filter(Boolean),ou:arg("ou")}; V.tt=rl.split(",").map(x=>x.trim()).filter(x=>TT_L[x]); V.ttMoi=1; dessinerChamps(); } })();
 maj(); charger(false);
-window.addEventListener("load",()=>setTimeout(maj,60));   /* 22/12 : la barre du bas arrive après : son bouton dit « Envoyer quand même » s'il manque un papier */
+window.addEventListener("load",()=>setTimeout(()=>{ maj(); },60));   /* 22/12 : la barre du bas arrive après : son bouton dit « Envoyer quand même » s'il manque un papier */
 </script>
 <script src="lib/dossier-barre.js"></script><script src="lib/deja-rempli.js"></script>
 <script src="lib/qui.js"></script><script src="lib/journal.js"></script><script src="lib/mails-prives.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/saisie-partagee.js"></script><script src="lib/navigation.js"></script><script src="lib/essentiel.js"></script>
@@ -854,7 +948,7 @@ PFNAV.page({...(REP_ID?{page:"mairie-reponse-"+REP_ID,titre:"Réponse à la mair
 PFESS.cartes([
  {el:$("cDef"),titre:"Le défunt",passer:()=>!!(D.nom&&D.prenom),mi:()=>D.nom&&D.prenom?qui():"",clic:"#sexe [data-s]",su:()=>D.nom&&D.prenom&&D.sexe?qui():""},
  {el:$("cMai"),titre:"La mairie",passer:()=>true,clic:"[data-c],[data-i]",su:()=>M&&mailOk(adresse())?M.titre+($("mMail").value.trim()?" · "+adresse():""):""},
- {el:$("cDem"),titre:"La demande",passer:()=>!!R,mi:()=>R?R.nom:"",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
+ {el:$("cDem"),titre:"La demande",passer:()=>!!R,mi:()=>R?R.nom:"",clic:"[data-d]",su:()=>!R||R.champs.some(c=>c.oblig&&!String(V[c.k]||"").trim())?"":[G2.length>1&&!G2UN&&R.id==="tt"?"Ce qu'on demande à cette mairie":R.nom,jourLong(V.jour).replace(/ \d{4}$/,""),heureFr(V.heure)].filter(Boolean).join(" · ")},
  {el:$("cPj"),titre:"Les pièces jointes",passer:()=>!REP,mi:()=>"Sans pièce jointe",su:()=>PJ.length?PJ.length+(PJ.length>1?" pièces jointes":" pièce jointe"):"",garde:()=>!!REP}]);
 </script>
 </body>
