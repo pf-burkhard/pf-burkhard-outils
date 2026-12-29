@@ -17,6 +17,8 @@
      #remise=B-2026-01 la montre. La page redevient « Encaissements » ; carte et virement des règlements restent dans AVA.
      24/12/2026 (l'agence : « un tableau de suivi, toute l'espèce qui est rentrée… un suivi en béton ») : #suivi montre le mois, les espèces
      et chaque remise famille par famille, et l'imprime pour la comptable (../lib/caisse.js) ; la fiche de remise se remplit à chaque paiement noté.
+     29/12/2026 (l'agence : une seule personne passe prendre les chèques des deux agences) : une remise se confie avant d'être déposée, et
+     « où est l'argent » se lit en haut de la page ; #ou=Behren, #ou=Forbach ou #ou=chez montre chaque nom et s'imprime.
      Les règles et les blocages sont dans ../lib/encaissements.js. Aucun rouge, aucun noir en aplat. -->
 <style>
 *{box-sizing:border-box}
@@ -73,6 +75,10 @@ details.sold summary::-webkit-details-marker{display:none}details.sold summary s
 .aco{padding:18px 22px;border-top:1px solid #f0f0f2}.aco:first-child{border-top:0}.aco .mt{font-size:28px;font-weight:700;letter-spacing:-.3px;margin:8px 0 2px}.aco small{display:block;color:#6e6e73;font-size:15px}
 .aco .q{margin:14px 0 0;font-weight:700}.aco .act{margin-top:12px}.aco details{margin-top:8px}.aco summary,.form summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0071e3;font-weight:600;font-size:16px}
 .aco details .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0}.aco input{font:inherit;font-size:17px;border:1.5px solid #d2d2d7;border-radius:12px;padding:8px 12px;min-height:44px;background:#fff;color:#1d1d1f;max-width:180px}
+/* où est l'argent */
+.lx{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 18px;overflow:hidden}.lx.n5{grid-template-columns:repeat(5,1fr)}.lx a{display:block;padding:14px 20px;border-left:1px solid #f0f0f2;color:#1d1d1f;text-decoration:none}.lx a:first-child{border-left:0}.lx a:hover{background:#f5f9ff}.lx span{display:block;color:#6e6e73;font-size:15px}.lx b{display:block;font-size:24px;letter-spacing:-.3px;line-height:1.25;white-space:nowrap}.lx small{display:block;color:#6e6e73;font-size:13.5px;min-height:1.4em}
+@media(max-width:700px){.lx,.lx.n5{grid-template-columns:1fr}.lx a{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:10px 16px;min-height:48px;border-left:0;border-top:1px solid #f0f0f2}.lx a:first-child{border-top:0}.lx span{font-size:17px;color:#1d1d1f}.lx b{font-size:18px;grid-row:1;grid-column:2}.lx small{grid-column:1/-1;min-height:0}.lx small:empty{display:none}}
+.pasP{margin-top:6px}.pasP summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0071e3;font-weight:600;font-size:16px}.pasP small{margin-bottom:8px}.pasP .cli{padding:10px 0;min-height:52px}.pasP .cli b{font-size:16px}
 /* la banque */
 .banque{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;padding:20px 22px;margin:0 0 16px}.banque .tx{flex:1 1 260px}.banque b{display:block;font-size:30px;font-weight:700;letter-spacing:-.4px;line-height:1.15}.banque small{display:block;font-size:15px;color:#6e6e73;margin-top:3px}.banque small.o{color:#8a4b00;font-weight:600}.banque .btn{flex:0 0 auto}
 .fic{flex:1 1 100%;list-style:none;margin:0;padding:0}.fic li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #f0f0f2;font-size:17px}.fic li b{display:inline;font-size:17px;letter-spacing:0;white-space:nowrap}.fic i{font-style:normal;color:#6e6e73;font-size:15px}.ficP{flex:1 1 100%;margin-top:-12px}.ficP summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0071e3;font-weight:600;font-size:16px}
@@ -114,6 +120,7 @@ body.remise #pfRetour{display:none!important}
  <div class="card form" id="fN" hidden style="margin:0 0 16px"><label for="nQ" style="margin-top:0">Pour les obsèques de</label><input class="lib" id="nQ" autocomplete="off" placeholder="Prénom NOM"><div class="sug" id="nS"></div><div class="act"><button type="button" class="btn" id="nNo">Annuler</button></div></div>
  <div class="ok" id="zOk" hidden style="margin:0 0 14px"></div>
  <div class="alerte" id="zErr" hidden style="margin:0 0 14px"></div>
+ <div id="zL"></div>
  <div class="deuxC"><div>
  <div id="zB"></div>
  <div class="kpis" id="kpis"></div>
@@ -141,6 +148,12 @@ body.remise #pfRetour{display:none!important}
  <div class="tet"><h1 id="sT"></h1><button type="button" class="btn p" id="sImp">🖨️ Imprimer</button></div>
  <div class="tet"><div class="seg"><button type="button" id="sAv" aria-label="Mois d'avant">‹</button><button type="button" id="sAp" aria-label="Mois d'après">›</button></div><div class="seg" id="sAgs"><button type="button" data-v="">Les deux</button><button type="button" data-v="Behren">Behren</button><button type="button" data-v="Forbach">Forbach</button></div></div>
  <div class="cs" id="sC"></div>
+</section>
+
+<!-- ============ Où est l'argent : #ou=Behren, #ou=Forbach, #ou=chez ============ -->
+<section id="vO" hidden>
+ <div class="tet"><h1 id="oT"></h1><button type="button" class="btn" id="oImp">🖨️ Imprimer</button></div>
+ <div id="oC"></div>
 </section>
 
 <!-- ============ Vue 2 : un défunt ============ -->
@@ -192,7 +205,7 @@ let L=DEMO?E.lire({demo:true}):[], CUR=null, F={quoi:"",mode:"",ou:"",agence:""}
 function bandeau(h){ $("bandeau").innerHTML=h||""; }
 if(DEMO) bandeau('<div class="demo">👀 Exemples inventés : rien n\'est lu ni enregistré ailleurs que dans cet onglet.</div>');
 async function connecter(interactive){
-  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture des encaissements…</div>'); $("vA").hidden=$("vB").hidden=$("vC").hidden=$("vS").hidden=true;
+  bandeau('<div class="demo" style="background:#eaf3ff;color:#0058b0">Lecture des encaissements…</div>'); $("vA").hidden=$("vB").hidden=$("vC").hidden=$("vS").hidden=$("vO").hidden=true;
   try{ L=await E.charger({test:TEST,interactive}); PRET=true;
     bandeau(TEST?'<div class="demo">🧪 Mode test : les lignes notées ici commencent par « SUPPRIMER TEST » et seules celles-là sont lues. Aucun mail ne part.</div>':"");
     route(); }
@@ -208,7 +221,7 @@ function alerteListe(t){ $("zErr").textContent=t||""; $("zErr").hidden=!t; }
 
 /* ---------- un acompte et ses gestes : le même bloc dans la liste (à trancher, à noter) et dans le dossier ---------- */
 const POURQUOI=["Noté deux fois","Mauvais dossier","Rendu à la famille"];
-const ouEst=e=>e.annule?['inf','Retiré'+(motifDe(e)?" : "+esc(motifDe(e).toLowerCase()):"")]:e.impaye?['or','Revenu impayé']:e.etat==="rejete"&&/\[Impayé réglé/.test(e.note||"")?['ok','✓ Impayé, réglé autrement']:E.aDeposer(e)?['run','🏦 À déposer']:e.numRemise&&!e.deposeLe?['run','🏦 Dans la remise '+esc(e.numRemise)]:e.etat==="garde"?(E.arrive(e)?['or','🔔 28 jours passés']:['run','🔒 Au coffre']):e.etat==="depose"?(E.aNoter(e)?['or','À noter dans AVA']:['ok','✓ Noté dans AVA']):e.etat==="rendu"?['ok','✓ Rendu à la famille']:e.etat==="detruit"?['inf','Détruit']:['inf','Rejeté'];
+const ouEst=e=>e.annule?['inf','Retiré'+(motifDe(e)?" : "+esc(motifDe(e).toLowerCase()):"")]:e.impaye?['or','Revenu impayé']:e.etat==="rejete"&&/\[Impayé réglé/.test(e.note||"")?['ok','✓ Impayé, réglé autrement']:E.aDeposer(e)?['run','🏦 À déposer']:e.numRemise&&!e.deposeLe?['run',e.confie?'🏦 '+esc(E.chez(e.confie)):'🏦 Dans la remise '+esc(e.numRemise)]:e.etat==="garde"?(E.arrive(e)?['or','🔔 28 jours passés']:['run','🔒 Au coffre']):e.etat==="depose"?(E.aNoter(e)?['or','À noter dans AVA']:['ok','✓ Noté dans AVA']):e.etat==="rendu"?['ok','✓ Rendu à la famille']:e.etat==="detruit"?['inf','Détruit']:['inf','Rejeté'];
 const motifDe=e=>((/\[Annulé le[^\]]*· ([^·\]]+)\]/.exec(e.note||"")||[])[1]||"").trim();
 /* 23/12 (l'agence : « dans combien de temps il faut les relancer ») */
 const dans=iso=>{ const [a,m,j]=String(iso||"").slice(0,10).split("-").map(Number), d=new Date(), n=Math.round((Date.UTC(a,m-1,j)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return n>1?"dans "+n+" jours, ":n===1?"demain, ":""; };
@@ -236,10 +249,17 @@ const vers=h=>{ history.pushState(null,"",location.pathname+location.search+(h||
 const ilya=iso=>{ const n=Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(iso+"T12:00:00"))/864e5); return n<1?"aujourd'hui":n===1?"hier":"il y a "+n+" jours"; };
 /* la fiche de remise en cours : chaque paiement noté y est déjà, famille par famille */
 const fiche=l=>{ const li=k=>`<li><span>${esc(k.x.nom)} <i>${esc(moyen(k.e.mode).toLowerCase())}</i></span><b>${eur(k.e.montant)}</b></li>`, n=6; return `<ul class="fic">${l.slice(0,n).map(li).join("")}</ul>${l.length>n?`<details class="ficP"><summary>${l.length-n} de plus</summary><ul class="fic">${l.slice(n).map(li).join("")}</ul></details>`:""}`; };
-function banque(){ const l=R.plateau(L), t=R.resume(l), rs=R.remises(L), at=rs.filter(r=>r.etat!=="finie"), fi=rs.filter(r=>r.etat==="finie"); PLATEAU=l.length+at.length;
-  const ags=["Behren","Forbach"].filter(a=>l.some(k=>k.agence===a)), vieux=l.length?Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(l[0].e.date+"T12:00:00"))/864e5):0;
-  $("zB").innerHTML=(l.length?`<div class="card banque"><div class="tx"><b>${eur(t.total)}</b><small>${esc(R.mots(t))} à déposer à la banque</small>${ags.length>1?`<small>${ags.map(a=>a+" : "+eur(R.resume(R.plateau(L,a)).total)).join(" · ")}</small>`:""}<small class="${vieux>7?"o":""}">Le plus ancien : reçu ${ilya(l[0].e.date)}</small></div><button type="button" class="btn p" data-prep>Préparer la remise</button>${fiche(l)}</div>`:"")
-    +(at.length?`<div class="card list" style="margin:0 0 16px">${at.map(r=>`<a class="row" href="#remise=${encodeURIComponent(r.num)}"><span class="rn"><b>Remise ${esc(r.num)}</b><span>${eur(r.total)} · ${esc(R.mots(r))}</span></span><span class="encSt or">${r.etat==="prete"?"À porter à la banque":"À noter dans AVA"}</span><em aria-hidden="true">›</em></a>`).join("")}</div>`:"");
+/* où est l'argent, en un regard : chaque case ouvre les noms */
+const NL=v=>v==="chez"?E.chez():v==="autre"?"Agence ?":v==="banque"?"À la banque ce mois-ci":"À "+v;
+function ouArgent(){ const o=R.lieux(L), v=["Behren","Forbach","chez","banque"].concat(o.autre.length?["autre"]:[]), n=v.reduce((t,a)=>t+o[a].length,0);
+  $("zL").innerHTML=n?`<nav class="card lx${v.length>4?" n5":""}" aria-label="Où est l'argent">${v.map(a=>{ const t=R.resume(o[a]), g=o[a].filter(k=>k.e.etat==="garde"&&!k.e.numRemise); return `<a href="#${a==="banque"?"suivi":"ou="+a}"><span>${esc(NL(a))}</span><b>${eur(t.total)}</b><small>${esc(R.mots(t))}${g.length?", dont "+g.length+" au coffre":""}</small></a>`; }).join("")}</nav>`:""; }
+function voirOu(v){ const l=R.lieux(L)[v]||[], t=R.resume(l), nom=NL(v); $("oT").textContent=nom; document.title=nom+" – Encaissements – Pompes Funèbres BURKHARD"; $("oImp").hidden=!l.length;
+  $("oC").innerHTML=l.length?`<div class="card tot" style="margin:0 0 16px"><div class="big">${eur(t.total)}</div><small>${esc(R.mots(t))}</small></div><div class="card list">${l.map(k=>`<a class="row" href="${k.e.numRemise?"#remise="+encodeURIComponent(k.e.numRemise):lienD(k.x)}"><span class="rn"><b>${esc(k.x.nom)}</b><span>${esc([k.agence&&v==="chez"?k.agence:"",chq(k.e),k.e.payeur?"signé par "+k.e.payeur:"",R.ouCa(k)].filter(Boolean).join(" · "))}</span></span><b style="white-space:nowrap">${eur(k.e.montant)}</b><em aria-hidden="true">›</em></a>`).join("")}</div>`:`<div class="card vide">Rien pour l'instant.</div>`;
+  $("oImp").onclick=()=>{ $("recu").innerHTML=R.releve(nom,l); window.print(); }; }
+function banque(){ ouArgent(); const l=R.plateau(L), t=R.resume(l), rs=R.remises(L), at=rs.filter(r=>r.etat!=="finie"), fi=rs.filter(r=>r.etat==="finie"); PLATEAU=l.length+at.length;
+  const vieux=l.length?Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(l[0].e.date+"T12:00:00"))/864e5):0;
+  $("zB").innerHTML=(l.length?`<div class="card banque"><div class="tx"><b>${eur(t.total)}</b><small>${esc(R.mots(t))} à déposer à la banque</small><small class="${vieux>7?"o":""}">Le plus ancien : reçu ${ilya(l[0].e.date)}</small></div><button type="button" class="btn p" data-prep>Préparer la remise</button>${fiche(l)}</div>`:"")
+    +(at.length?`<div class="card list" style="margin:0 0 16px">${at.map(r=>`<a class="row" href="#remise=${encodeURIComponent(r.num)}"><span class="rn"><b>Remise ${esc(r.num)}</b><span>${eur(r.total)} · ${esc(R.mots(r))}</span></span><span class="encSt ${r.confie&&r.etat==="prete"?"run":"or"}">${r.confie&&r.etat==="prete"?esc(E.chez(r.confie)):r.etat==="prete"?(E.banquier()?"À confier":"À porter à la banque"):"À noter dans AVA"}</span><em aria-hidden="true">›</em></a>`).join("")}</div>`:"");
   $("zB").querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>vers("#remise"));
   $("zR").innerHTML=fi.length?`<details class="sold"><summary>✓ Remises terminées <span>${fi.length}</span></summary><div class="card list">${fi.map(r=>`<a class="row" href="#remise=${encodeURIComponent(r.num)}"><span class="rn"><b>Remise ${esc(r.num)}</b><span>${eur(r.total)} · ${esc(R.mots(r))} · à la banque le ${E.dTxt(r.deposeLe)}</span></span><em aria-hidden="true">›</em></a>`).join("")}</div></details>`:"";
   /* ce qui a été retiré ou dont le montant a changé reste sous les yeux de tous : motif et date, jamais qui */
@@ -299,17 +319,22 @@ function totaux(){ const t=R.resume(R.plateau(L,RM.ag).filter(k=>!RM.non[k.e.id]
   $("cGo").disabled=!t.n||!!d; }
 function voirRemise(num){ const r=R.remise(L,num); $("cA").hidden=true; $("cT").textContent="Remise "+num.replace(/-/g,"\u2011"); document.title="Remise "+num+" – Pompes Funèbres BURKHARD";
   if(!r){ $("cC").innerHTML=`<div class="card vide">Cette remise n'existe pas ou a été défaite.</div>`; return; }
-  const et=(i,cl,t,s,b)=>`<div class="etp ${cl}"><span class="r">${cl==="fait"?"✓":i}</span><div class="c"><b>${t}</b>${s||""}${b||""}</div></div>`, dep=r.etat!=="prete";
+  const et=(i,cl,t,s,b)=>`<div class="etp ${cl}"><span class="r">${cl==="fait"?"✓":i}</span><div class="c"><b>${t}</b>${s||""}${b||""}</div></div>`, dep=r.etat!=="prete", QB=E.banquier();
   $("cC").innerHTML=`<div class="card tot" style="margin:0 0 16px"><div class="big">${eur(r.total)}</div><small>${esc(r.agence)} · ${[r.cheques.length?r.cheques.length+" chèque"+(r.cheques.length>1?"s":"")+" : "+eur(r.totC):"",r.especes.length?"espèces : "+eur(r.totE):""].filter(Boolean).join(" · ")}</small></div>
    <div class="card list">`
-   +et(1,dep?"fait":"ici","Imprimer la feuille",dep?"":"<small>Elle part avec les chèques et les espèces. Une copie reste au classeur.</small>",`<div class="act"><button type="button" class="btn" id="cImp">🖨️ Imprimer la feuille</button></div>`)
-   +et(2,dep?"fait":"ici",dep?"À la banque le "+E.dTxt(r.deposeLe):"Déposer à la banque","",dep?(r.nAva?"":`<div class="act"><button type="button" class="lien" id="cAnn">Annuler le dépôt</button></div>`):`<div class="act"><input type="date" id="cDt" name="remise" value="${E.jIso(0)}" max="${E.jIso(0)}" aria-label="Date du dépôt"><button type="button" class="btn p" id="cDep">C'est déposé</button></div>`)
-   +et(3,r.etat==="finie"?"fait":r.etat==="ava"?"ici":"",r.etat==="finie"?"Noté dans AVA":"Noter dans AVA",r.etat==="ava"?"<small>Touchez chaque ligne notée : vous pouvez vous arrêter et reprendre.</small>":"",`<ul class="avaL">${r.lignes.map(k=>`<li><div>${esc(k.x.nom)}<br><span>${esc([E.quoi(k.e).toLowerCase(),chq(k.e),k.e.payeur?"signé par "+k.e.payeur:""].filter(Boolean).join(" · "))}</span></div><span class="fv"><b>${eur(k.e.montant)}</b>${k.e.etat==="rejete"?`<span class="encSt or">Impayé</span>`:r.etat!=="ava"?"":k.e.ava?`<span class="encSt ok">✓ Noté</span>`:`<button type="button" class="sbtn" data-av1="${esc(k.e.id)}" aria-label="Noté dans AVA : ${esc(k.x.nom)}, ${eur(k.e.montant)}">Je l'ai noté</button>`}</span></li>`).join("")}</ul>`+(r.etat==="ava"?`<div class="act"><button type="button" class="btn p" id="cAva">${r.nAva?"Le reste est noté aussi":"Tout est noté dans AVA"}</button></div>`:""))
-   +`</div>`+(r.etat==="prete"?`<button type="button" class="lien" id="cDef" style="margin-top:14px">Défaire cette remise</button>`:r.lignes.some(k=>k.e.mode==="Chèque"&&k.e.etat!=="rejete")?`<details class="sold imp"><summary>Un chèque est revenu impayé ?</summary><div class="card list">${r.cheques.filter(k=>k.e.etat!=="rejete").map(k=>`<a class="row" href="${lienD(k.x)}"><span class="rn"><b>${esc(k.x.nom)}</b><span>${esc(chq(k.e))}</span></span><b style="white-space:nowrap">${eur(k.e.montant)}</b><em aria-hidden="true">›</em></a>`).join("")}</div></details>`:"");
+   +et(1,dep||r.confie?"fait":"ici","Imprimer la feuille",dep||r.confie?"":"<small>Elle part avec les chèques et les espèces, avec une case à cocher par ligne. Une copie reste au classeur.</small>",`<div class="act"><button type="button" class="btn" id="cImp">🖨️ Imprimer la feuille</button></div>`)
+   +(dep&&!r.confie?"":et(2,dep||r.confie?"fait":"ici",r.confie?esc(E.chez(r.confie).replace(/^Chez /,"Confié à ").replace(/^En route.*/,"Confié"))+" le "+E.dTxt(r.confie.le):QB?"Confier à "+esc(QB):"Confier pour la banque","",dep?"":r.confie?`<div class="act"><button type="button" class="lien" id="cRep">Annuler</button></div>`:`<div class="act"><button type="button" class="btn p" id="cCon">C'est confié</button></div>`))
+   +et(dep&&!r.confie?2:3,dep?"fait":r.confie?"ici":"",dep?"À la banque le "+E.dTxt(r.deposeLe):"Déposer à la banque","",dep?(r.nAva?"":`<div class="act"><button type="button" class="lien" id="cAnn">Annuler le dépôt</button></div>`):`<div class="act"><input type="date" id="cDt" name="remise" value="${E.jIso(0)}" max="${E.jIso(0)}" aria-label="Date du dépôt"><button type="button" class="btn${r.confie?" p":""}" id="cDep">C'est déposé</button></div>`
+     +(r.cheques.length+(r.especes.length?1:0)>1?`<details class="pasP"><summary>Tout n'est pas parti ?</summary><small>Décochez ce qui n'est pas encore à la banque.</small>${r.cheques.map(k=>[k.e.id,k.x.nom,k.e.montant]).concat(r.especes.length?[[r.especes.map(k=>k.e.id).join(","),"Les espèces",r.totE]]:[]).map(([i,n,m])=>`<div class="cli"><input type="checkbox" checked id="p${esc(i)}" data-pp="${esc(i)}"><label for="p${esc(i)}"><b>${esc(n)}</b></label><span class="m">${eur(m)}</span></div>`).join("")}</details>`:""))
+   +et(dep&&!r.confie?3:4,r.etat==="finie"?"fait":r.etat==="ava"?"ici":"",r.etat==="finie"?"Noté dans AVA":"Noter dans AVA",r.etat==="ava"?"<small>Touchez chaque ligne notée : vous pouvez vous arrêter et reprendre.</small>":"",`<ul class="avaL">${r.lignes.map(k=>`<li><div>${esc(k.x.nom)}<br><span>${esc([E.quoi(k.e).toLowerCase(),chq(k.e),k.e.payeur?"signé par "+k.e.payeur:""].filter(Boolean).join(" · "))}</span></div><span class="fv"><b>${eur(k.e.montant)}</b>${k.e.etat==="rejete"?`<span class="encSt or">Impayé</span>`:r.etat!=="ava"?"":k.e.ava?`<span class="encSt ok">✓ Noté</span>`:`<button type="button" class="sbtn" data-av1="${esc(k.e.id)}" aria-label="Noté dans AVA : ${esc(k.x.nom)}, ${eur(k.e.montant)}">Je l'ai noté</button>`}</span></li>`).join("")}</ul>`+(r.etat==="ava"?`<div class="act"><button type="button" class="btn p" id="cAva">${r.nAva?"Le reste est noté aussi":"Tout est noté dans AVA"}</button></div>`:""))
+   +`</div>`+(r.etat==="prete"?r.confie?"":`<button type="button" class="lien" id="cDef" style="margin-top:14px">Défaire cette remise</button>`:r.lignes.some(k=>k.e.mode==="Chèque"&&k.e.etat!=="rejete")?`<details class="sold imp"><summary>Un chèque est revenu impayé ?</summary><div class="card list">${r.cheques.filter(k=>k.e.etat!=="rejete").map(k=>`<a class="row" href="${lienD(k.x)}"><span class="rn"><b>${esc(k.x.nom)}</b><span>${esc(chq(k.e))}</span></span><b style="white-space:nowrap">${eur(k.e.montant)}</b><em aria-hidden="true">›</em></a>`).join("")}</div></details>`:"");
+  const PP=()=>[...$("cC").querySelectorAll("[data-pp]:not(:checked)")].flatMap(b=>b.dataset.pp.split(","));
+  $("cC").querySelectorAll("[data-pp]").forEach(b=>b.onchange=()=>{ b.closest(".cli").classList.toggle("non",!b.checked); $("cDep").disabled=!$("cC").querySelector("[data-pp]:checked"); });
   const g=(id,fn,mot,apres)=>{ if($(id)) $(id).onclick=async()=>{ const z=await agir(fn); if(!z) return; if(apres&&z.ok){ apres(); return; } voirRemise(num); motC(z.ok?mot:z.msg,!z.ok); }; };
   $("cC").querySelectorAll("[data-av1]").forEach(b=>b.onclick=async()=>{ const y=window.scrollY, z=await agir(()=>R.noterAva(L,num,b.dataset.av1)); if(!z) return; voirRemise(num); if(!z.ok) motC(z.msg,true); else window.scrollTo(0,y); });
   $("cImp").onclick=()=>{ $("recu").innerHTML=R.feuille(R.remise(L,num)); window.print(); };
-  g("cDep",()=>{ let v=$("cDt").value; const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) v=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"); return R.deposer(L,num,v); },"C'est à la banque. Il reste à le noter dans AVA.");
+  g("cDep",()=>{ let v=$("cDt").value; const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) v=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"); return R.deposer(L,num,v,PP()); },"C'est à la banque. Il reste à le noter dans AVA.");
+  g("cCon",()=>R.confier(L,num),"C'est noté."); g("cRep",()=>R.reprendre(L,num),"Annulé : la remise est à l'agence.");
   g("cAnn",()=>R.annulerDepot(L,num),"Dépôt annulé.");
   g("cAva",()=>R.noterAva(L,num),"Terminé : la remise est rangée.");
   g("cDef",()=>R.defaire(L,num),"",()=>{ vers(""); direListe("Remise défaite : tout attend de nouveau d'être déposé."); }); }
@@ -372,10 +397,11 @@ $("dNo").onclick=()=>{ $("fD").hidden=true; };
 $("dOk").onclick=()=>une(async()=>{ $("dOk").disabled=true; const r=await E.ajouterDeb(CUR,{lib:$("dL").value,montant:+$("dM").value,four:$("dF").value}); $("dOk").disabled=false;
   if(!r.ok){ $("dA").textContent=r.msg; $("dA").hidden=false; return; } $("fD").hidden=true; dossier(); dire("Débours ajouté : à trancher, refacturé ou pas."+(r.msg||"")); });
 
-function route(){ if(!PRET) return; let n="", rm=null, su=false; try{ const h=new URLSearchParams(location.hash.slice(1)); su=h.has("suivi"); n=h.get("defunt")||""; rm=h.get("remise"); const ag=h.get("agence"); if(ag==="Behren"||ag==="Forbach") RM.ag=ag; }catch(e){}
-  document.body.classList.toggle("remise",(rm!==null||su)&&!n);
+function route(){ if(!PRET) return; let n="", rm=null, su=false, ou=""; try{ const h=new URLSearchParams(location.hash.slice(1)); su=h.has("suivi"); ou=h.get("ou")||""; n=h.get("defunt")||""; rm=h.get("remise"); const ag=h.get("agence"); if(ag==="Behren"||ag==="Forbach") RM.ag=ag; }catch(e){}
+  document.body.classList.toggle("remise",(rm!==null||su||ou)&&!n);
   $("fN").hidden=true; direListe(""); motC("");
   $("vS").hidden=!su||!!n; if(su&&!n){ CUR=null; $("vA").hidden=$("vB").hidden=$("vC").hidden=true; $("retour").hidden=false; $("retour").style.removeProperty("display"); suivi(); return; }
+  $("vO").hidden=!ou||!!n; if(ou&&!n){ CUR=null; $("vA").hidden=$("vB").hidden=$("vC").hidden=true; $("retour").hidden=false; $("retour").style.removeProperty("display"); voirOu(ou); return; }
   if(rm!==null&&!n){ CUR=null; $("vA").hidden=$("vB").hidden=true; $("vC").hidden=false; $("retour").hidden=false; $("retour").style.removeProperty("display"); if(rm) voirRemise(rm); else preparer(); return; }
   $("vC").hidden=true;
   CUR=n?E.trouver(L,n):null;
