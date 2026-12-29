@@ -245,7 +245,7 @@ function gestes(el,suite){ const q=(s,f)=>el.querySelectorAll(s).forEach(b=>b.on
 
 /* ---------- vue 1 : la banque, ce qui attend un geste, puis le coffre ---------- */
 let PLATEAU=0;
-const vers=h=>{ history.pushState(null,"",location.pathname+location.search+(h||"")); route(); window.scrollTo(0,0); };
+const vers=h=>{ history.pushState(null,"",PFDOSNUM.adresse(location.pathname+location.search+(h||""))); route(); window.scrollTo(0,0); };
 const ilya=iso=>{ const n=Math.round((new Date(E.jIso(0)+"T12:00:00")-new Date(iso+"T12:00:00"))/864e5); return n<1?"aujourd'hui":n===1?"hier":"il y a "+n+" jours"; };
 /* la fiche de remise en cours : chaque paiement noté y est déjà, famille par famille */
 const fiche=l=>{ const li=k=>`<li><span>${esc(k.x.nom)} <i>${esc(moyen(k.e.mode).toLowerCase())}</i></span><b>${eur(k.e.montant)}</b></li>`, n=6; return `<ul class="fic">${l.slice(0,n).map(li).join("")}</ul>${l.length>n?`<details class="ficP"><summary>${l.length-n} de plus</summary><ul class="fic">${l.slice(n).map(li).join("")}</ul></details>`:""}`; };
@@ -350,7 +350,7 @@ $("sImp").onclick=()=>{ $("recu").innerHTML=C.feuille(C.mois(L,SU.ym,SU.ag)); wi
 
 /* ---------- vue 2 : un défunt ---------- */
 function dossier(){ const x=CUR, s=E.etat(x);
-  $("bN").textContent=x.nom; document.title=x.nom+" – Encaissements – Pompes Funèbres BURKHARD";
+  $("bN").textContent=x.nom; document.title="Encaissements"+(PFDOSNUM.numero()?" – Dossier "+PFDOSNUM.numero():"")+" – Pompes Funèbres BURKHARD";
   $("bS").innerHTML=E.pastille(s)+" <span style='margin-left:6px'>"+esc((x.agence||"Agence à choisir")+(x.domicile?` · contrat signé à domicile le ${E.dTxt(x.domicile)}`:""))+"</span>";
   const ac=x.enc.filter(e=>e.type==="Acompte"||e.suivi).sort((a,b)=>!!a.annule-!!b.annule), pa=x.enc.filter(e=>e.type==="Paiement"&&!e.suivi);
   $("bAc").innerHTML=ac.length?ac.map(e=>acompte(x,e)).join(""):`<div class="vide">Rien de reçu pour l'instant.</div>`;
