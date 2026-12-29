@@ -72,6 +72,11 @@ egal("en même temps : une information", A.enMemeTemps(M("C", "Mise en bière", 
   egal("les lignes du Planning : qui, et l'accompagnant pour Sarrebruck ; ni annulée, ni sans date", L.map(x => [x.id, x.nom, x.aff, x.qui, x.sans]), [["1", "LOUIS MODÈLE", "Louis MODÈLE", ["Alex", "Sam", "Luc"], false], ["2", "LOUIS MODÈLE", "Louis MODÈLE", ["Noé"], false], ["3", "LOUIS MODÈLE", "Louis MODÈLE", [], true]]); }
 { const L = [M("A", "Mise en bière", q(9, 0, 4), ["Sam", "Alex"], { statut: "Fait" }), M("B", "Cérémonie", q(9, 0, 5), ["Luc", "Sam"]), M("C", "Inhumation d'urne", q(9, 0, 5), ["Rose"]), M("D", "Mise en bière", new Date(2026, 10, 1, 9), ["Vieux"])];
   egal("qui proposer : la dernière équipe d'abord, le même genre de mission, depuis 45 jours", A.habitues(M("E", "Mise en bière", q(14)), L), ["Luc", "Sam", "Alex"]); }
+/* 30/12/2026 : la page du défunt et l'Info de dossier ne lisent que les missions voisines (rapide avec un an de Planning), et toujours celles de ce défunt */
+{ const I = [-60, -44, -1, 0, 10, 20, 40].map((k, i) => ({ id: i, fields: { Title: i === 6 ? "Louis MODÈLE" : "Nadia DÉMO", TypeInter: "Mise en bière", Quand: q(9, 0, 7 + k).toISOString(), Statut: "Prévu" } })), N = o => A.lignes(I, { cle: n => n === "Louis MODÈLE" ? "0" : n, moi: "0", ...o }).map(x => x.id);
+  egal("autour d'une date : six semaines avant, deux semaines après, et ce défunt même plus loin", N({ autour: [q(9), null] }), [1, 2, 3, 4, 6]);
+  egal("autour de deux dates : l'une ou l'autre", N({ autour: [q(9), q(9, 0, 30)] }), [1, 2, 3, 4, 5, 6]);
+  egal("aucune date encore choisie : seulement ce défunt ; rien de demandé : toutes", [N({ autour: [null] }), N().length], [[6], 7]); }
 { const v = (Etat, c) => ({ Etape: "CONSEIL", Etat, Motif: "cs=planning:" + c + ";rep=fait" }), V = A.voulus([v("Annulé", "a"), v("Info", "a"), v("Annulé", "b"), { Etape: "N0", Etat: "Info", Motif: "" }]); egal("« C'est voulu », annulé puis redit : le dernier mot compte", [!!V.a, V.b, Object.keys(V).length], [true, null, 2]); }
 
 /* chaque solution proposée tient vraiment : on l'applique, l'alerte disparaît et aucune plus grave n'apparaît */
