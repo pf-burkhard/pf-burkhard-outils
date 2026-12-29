@@ -200,7 +200,7 @@ body{padding:12px 16px 10px}
 .top #wk{min-width:138px;font-size:18px;white-space:nowrap}.top .vues{margin:0}.vues button{padding:0 16px}
 .top .sp{flex:1}.top .nb.rdvB{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 20px!important;min-height:48px;font-size:17px!important}.rdvB span{display:none}.top #print,.top #envoi,.top #reload{min-width:46px;padding:0 10px}.top :is(#print,#envoi) .pfIn{margin:0!important}
 .vw{margin:0;gap:6px;flex-wrap:nowrap}.vw button{position:relative;min-height:46px;padding:0 11px 0 6px;gap:8px;border-radius:14px;background:#fff;color:#3a3a3c;font-size:16px;box-shadow:0 0 0 1px #e3e6ec;white-space:nowrap;cursor:pointer}
-.vw:empty{display:none!important}.vw .nm2{display:none}.vw button.on{background:var(--f);color:var(--k);box-shadow:0 0 0 2px var(--k)}.vw button.on .nm2{display:inline}.vw em{position:absolute;right:-5px;top:-7px;font-size:12.5px;padding:0 6px}
+.vw:empty{display:none!important}.vw .nm2{font-size:15px;font-weight:600}.top.s0 .vw .nm2{display:none}.vw button.on{background:var(--f);color:var(--k);box-shadow:0 0 0 2px var(--k)}.top.s0 .vw button.on .nm2{display:inline}.vw em{position:absolute;right:-5px;top:-7px;font-size:12.5px;padding:0 6px}
 .ti{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-style:normal;font-size:19px;line-height:1;background:linear-gradient(160deg,color-mix(in srgb,var(--k,#53637d) 76%,#fff),var(--k,#53637d));color:#fff}
 .ti .pfIn[data-ic]:not(#pf):not(#pf_){--ct:#fff;margin:0;font-size:20px!important}
 .sb{--k:#0369A1;--f:#e0f2fe}.sa{--k:#b03a0b;--f:#ffedd5}.me{--k:#6D28D9;--f:#f1ebfe}.ce{--k:#8a5a00;--f:#fef3c7}.ur{--k:#046b4c;--f:#d1fae5}.in{--k:#3730A3;--f:#e0e7ff}
@@ -239,6 +239,10 @@ body{padding:12px 16px 10px}
   .seul{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;border-radius:13px;padding:0 16px;margin:0 0 9px;background:var(--f);color:var(--k);font-weight:700;font-size:16px}
 }
 
+/* 29/12/2026 : la mission en toutes lettres sous l'heure ; le lieu puis la commune, la commune ressort */
+.m .hm{display:flex;flex-direction:column;min-width:0;white-space:normal!important}.m .hm>span{line-height:1.12}.m .hm small{font-size:13px;font-weight:700;line-height:1.15;letter-spacing:0;color:var(--k,#3a3a3c)}.ag.grand .sem .hm small{font-size:13.5px}.famT .m .hm small{font-size:12.5px;line-height:1.1}.agL .m .hm small{font-size:15px}
+body:has(#panel:not([hidden])) .sem .m .hr{gap:6px}body:has(#panel:not([hidden])) .sem .m .hr .ti{width:30px;height:30px;border-radius:9px}body:has(#panel:not([hidden])) .sem .m .hm small{font-size:12.5px}
+.m .ou{display:flex;flex-wrap:wrap;gap:0 7px}.m .ou em{font-style:normal;font-weight:700;color:var(--ink)}
 /* 29/12/2026 (maquette choisie par l'agence) : tout sur la mission, un seul gros bouton à la fois */
 .m .qv:not(#pf){color:#14612c!important;font-weight:700}.eqN{font:700 15px/1 inherit;font-family:inherit;border:0;background:#fff1e4;color:#8f3a08;border-radius:999px;padding:0 16px;min-height:44px;white-space:nowrap;cursor:pointer}.eqN[hidden]{display:none}@media print{.eqN{display:none!important}}.mqB.ft{background:#fff;border-color:#0071e3;color:#0058b0}button.mqB{font-family:inherit}
 #panel .eq{margin:14px 0 0}#panel .eq h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:21px;letter-spacing:-.01em}#panel .eq h3 button,#panel .nm button,#panel .pt2,#panel .aj2 button{border:0;background:none;color:#0071e3;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 2px;cursor:pointer}
@@ -679,12 +683,14 @@ const suiteDeCer=l=>LINES.find(x=>x.statut!=="Annulé"&&suiteDe(x)===l);
 /* les prénoms d'une étape (l'inhumation qui suit la cérémonie comprise), une fois chacun */
 function nomsDe(l){ const s=suiteDeCer(l), vus=new Set(); return [...quiEtape(l),...(s?quiEtape(s):[])].map(nomEcrit).filter(n=>{ const k=norm(n); return k&&!vus.has(k)&&vus.add(k); }); }
 const pastilles=l=>{ const Q=nomsDe(l); return Q.length?`<span class="ps1${l.statut==="Fait"?"":" prv"}">${Q.map(n=>`<em>${esc(n)}</em>`).join("")}</span>`:""; };
-/* le lieu ; le type en toutes lettres seulement si l'icône ne suffit pas */
-const lieuCarte=l=>{ const L=PFNOM.lieu(l.lieu).trim(); return ["Mise en bière","Cérémonie","Crémation","Inhumation","Inhumation d'urne"].includes(l.type)?L||l.type:l.type+(L?" · "+L:""); };
-/* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt · o.type : la mission en toutes lettres (téléphone) */
+/* 29/12/2026 (l'agence : « pour ceux qui connaissent pas le code couleur, qu'ils sachent ») : la mission en toutes lettres sur chaque case, écran et papier ;
+   le lieu puis la commune, écrits pareil partout (lib/feuille-semaine.js). Affichage seulement : la donnée du dossier ne change pas. */
+const typeMot=l=>estSarre(l)?"Accompagnement crématorium":l.type==="Inhumation d'urne"?"Inhumation de l'urne":l.type;
+const ou=l=>{ const x=PFSEMAINE.lieu(l.lieu,l.type); return x.lieu||x.ville?`<span class="ou">${x.lieu?`<span>${esc(x.lieu)}</span>`:""}${x.ville?`<em>${esc(x.ville)}</em>`:""}</span>`:""; };
+/* 21/12/2026 (l'agence 12 h 21) : au premier regard, seulement les heures ; le reste au clic. o.noms : les prénoms (vue Familles, téléphone) · o.nom : le défunt */
 function carte(l,o){ o=o||{nom:1}; const s=suiteDeCer(l), h=sansHeure(l)?"Heure ?":hTxt(hDe(l.start)), sec=!sansHeure(l)&&AVANT(l)?"👷 Porteurs "+porH(l):!sansHeure(l)&&estCrem(l)?(avecRec(l)?"👪 Famille "+sarFam(l):"sans recueil"):"";
   const dit=l.title+" · "+lieuTxt(l)+(l.start?", "+JOURS[l.start.getDay()]+" "+l.start.getDate()+(sansHeure(l)?"":" à "+h):"")+(l.statut==="Fait"?" · fait":"")+(aConf(l)?" · à confirmer par la mairie":"");
-  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span>${h}</span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b><span>${o.type?esc(estSarre(l)?"Accompagnement":l.type)+" · ":""}${esc(o.type?PFNOM.lieu(l.lieu):lieuCarte(l))}</span>`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis 🪦 ${sansHeure(s)?"":hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc(s.lieu):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
+  return `<div class="m no-pf ${CLS(l)}${l.statut==="Fait"?" fait":""}${l.id===SEL?" sel":""}${aConf(l)?" acf":""}${duDossier(l)&&l.id!==SEL?" dos":""}" data-id="${l.id}" role="button" tabindex="0" title="${esc(dit)}" aria-label="${esc(dit)}"><span class="hr"><i class="ti" aria-hidden="true">${ICO(l)}</i><span class="hm"><span>${h}</span><small>${esc(typeMot(l))}</small></span>${l.statut==="Fait"?`<i class="okI">✓</i>`:""}</span>${o.nom?`<b>${esc(l.title)}</b>${ou(l)}`:""}${sec?`<span>${sec}</span>`:""}${s?`<span>puis inhumation${sansHeure(s)?"":" "+hTxt(hDe(s.start))}${o.nom&&s.lieu?" · "+esc((x=>x.ville||x.lieu)(PFSEMAINE.lieu(s.lieu,s.type))):""}</span>`:""}${aConf(l)?`<span>⏳ à confirmer</span>`:""}${o.noms?pastilles(l):quiVa(l)}${manqueB(l)}</div>`; }
 /* vue Semaine : les prénoms, sur une ligne ; une mission faite reste légère */
 function quiVa(l){ const Q=l.statut==="Fait"?[]:nomsDe(l); return Q.length?`<span class="qv">✓ ${Q.map(esc).join(", ")}</span>`:""; }
 const majJ=d=>JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1), parH=(a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start);
@@ -712,14 +718,14 @@ function vueTel(J,vus,auj){ const bas=`<div class="basL"><button type="button" c
   const fl=seul(); const d=J[JT]||J[0], L=vus.filter(l=>memeJ(l.start,d)).sort(parH), f=PFFERIE.nom(d);
   return `<div class="bj" role="group" aria-label="Jour">${J.map((x,n)=>{ const X=vus.filter(l=>memeJ(l.start,x)).sort(parH), k=X.length, fe=PFFERIE.nom(x); return `<button type="button" class="no-pf${n===JT?" on":memeJ(x,auj)?" t":fe?" f":""}" data-jt="${n}" aria-pressed="${n===JT}" aria-label="${JOURS[x.getDay()]} ${x.getDate()}, ${k} mission${k>1?"s":""}${fe?", "+esc(fe):""}"><small>${majJ(x).slice(0,3)}</small><b>${x.getDate()}</b><small class="pts">${k?X.slice(0,4).map(l=>`<i class="${CLS(l)}"></i>`).join(""):fe?"férié":""}</small></button>`; }).join("")}</div>
    <div class="jT"><h2>${majJ(d)} ${d.getDate()}<small>${esc(f||(memeJ(d,auj)?"aujourd'hui":memeJ(d,addJ(auj,1))?"demain":""))}</small></h2>${lienJour(d,"sarJL",n=>"🖨️ "+n)}${lienJour(d,"sarJL sarJM",()=>"✏️",0)}</div>${fl}`+
-   (L.length?L.map(l=>carte(l,{nom:1,noms:1,type:1})).join(""):`<p class="rien">Rien de prévu.</p>`)+`<button type="button" class="aj no-pf" data-j="${J.indexOf(d)}">＋ Ajouter ce jour-là</button>`+bas; }
-const FILTRES=[["meb","me","⚰️","Mises en bière"],["cer","ce","⛪","Cérémonies"],["sar","sb","🚐","Sarrebruck"],["tra","sa","🔥","Saint-Avold"],["urn","ur","⚱️","Urnes"]];
+   (L.length?L.map(l=>carte(l,{nom:1,noms:1})).join(""):`<p class="rien">Rien de prévu.</p>`)+`<button type="button" class="aj no-pf" data-j="${J.indexOf(d)}">＋ Ajouter ce jour-là</button>`+bas; }
+const FILTRES=[["meb","me","⚰️","Mises en bière"],["cer","ce","⛪","Cérémonies"],["sar","sb","🚐","Accompagnements"],["tra","sa","🔥","Crémations"],["urn","ur","⚱️","Urnes"]];
 /* une ligne en haut : « Accueil » au début ; au téléphone les filtres passent sous la liste du jour */
 const TEL=matchMedia("(max-width:700px)");
 function ranger(){ const n=$("pfdNav"), t=$("tabs"), h=$("top"); if(n&&n.parentElement!==h) h.prepend(n);
   if(TEL.matches){ if(t.parentElement===h) $("agL").after(t); } else if(t.parentElement!==h) $("vues").after(t); }
 /* les missions s'écrivent en grand tant que la semaine tient dans la page */
-function ajuster(){ const h=$("top"); h.classList.remove("s1","s2"); if(!TEL.matches) for(const c of ["s1","s2"]) if(h.offsetHeight>62) h.classList.add(c);   // la barre reste sur une ligne : les mots s'effacent avant les boutons
+function ajuster(){ const h=$("top"); const S=["s0","s1","s2"], met=c=>S.forEach(x=>h.classList.toggle(x,c.includes(x))); met(""); if(!TEL.matches) for(const c of ["s1","s0","s0s1","s0s1s2"]) if(h.offsetHeight>62) met(c);   // la barre reste sur une ligne ; les mots des couleurs s'effacent après « Accueil » et « Nouvelle mission »
   const a=$("ag"); a.classList.add("grand"); if(a.scrollHeight>a.clientHeight+1) a.classList.remove("grand"); }
 TEL.addEventListener("change",ranger); addEventListener("resize",ajuster); addEventListener("load",()=>{ ranger(); ajuster(); setTimeout(ajuster,300); }); setTimeout(ranger,0);
 function dessiner(){
@@ -1114,7 +1120,6 @@ $("pose").addEventListener("click",async e=>{ const ag=e.target.closest("[data-a
 $("pose").addEventListener("input",e=>{ if(e.target.id==="poH") majDispo(); });
 /* 29/12/2026 (l'agence, photos à l'appui) : la semaine s'imprime et s'envoie pareille que l'écran (lib/feuille-semaine.js) : l'heure, la mission en toutes lettres, le nom, le lieu.
    Remplace le tableau de fiche-mission.html, où tout se suivait. Une mission faite reste sur la feuille avec son ✓. Plus aucun nom dans l'adresse de la page. */
-const typeMot=l=>estSarre(l)?"Accompagnement crématorium":l.type==="Inhumation d'urne"?"Inhumation de l'urne":l.type;
 function feuilleSem(){ const J=semaineJours(), V=visibles(), f=J[J.length-1], m=d=>d.getDate()+" "+MOIS[d.getMonth()], a=new Date();
   return {titre:"du "+JOURS[J[0].getDay()]+" "+(J[0].getMonth()===f.getMonth()?J[0].getDate():m(J[0]))+" au "+JOURS[f.getDay()]+" "+m(f)+" "+f.getFullYear(), maj:"À jour le "+JOURS[a.getDay()]+" "+a.getDate()+" à "+hTxt(hDe(a)),
    jours:J.map(d=>({nom:majJ(d)+" "+d.getDate(),note:PFFERIE.nom(d)||"",L:V.filter(l=>l.start&&memeJ(l.start,d)).sort(parH).map(l=>{ const x=PFSEMAINE.lieu(l.lieu,l.type), s=suiteDeCer(l), y=s&&PFSEMAINE.lieu(s.lieu,s.type), sh=sansHeure(l);
