@@ -985,7 +985,7 @@ function bloc(q){ const v=val(q.k), ch=(o,on,a="")=>`<button type="button" class
   else if(q.ty==="multi"){ const O=q.o.map(o=>Array.isArray(o)?o:[o,low(o)]).concat(FM==="i01"||FM==="meb"?[["Rien","rien"]]:[]); b=`<div class="qBs">${O.map(([l,x])=>ch(l,opt(FD,x),`data-m="${esc(x)}"`)).join("")}</div>`; }
   else if(q.ty==="ouiH"||q.ty==="ouiL"){ const non=estNon(v), oui=!!v&&!non; b=`<div class="qBs">${ch("Non",non,'data-v="Non"')}${ch("Oui",oui,'data-v="Oui"')}</div>`
     +(oui?`<label class="qL">${q.ty==="ouiH"?"À quelle heure ?":"Vers où ?"}</label><input class="qI" data-i2="${q.k}" value="${esc(sansOui(v).replace(/^·\s*/,""))}" autocomplete="off">`:""); }
-  else if(q.ty==="scelles"){ const pol=/^police/i.test(v); b=`<div class="qBs">${["Scellés funéraires","Police","Pas besoin"].map(o=>ch(o,low(v).startsWith(low(o)),`data-v="${esc(o)}"`)).join("")}</div>`
+  else if(q.ty==="scelles"){ const pol=/^police/i.test(v); b=`<div class="qBs">${["Scellés funéraires","Police","Pas besoin"].filter(o=>o!=="Pas besoin"||!/cr[ée]m/i.test(FD.obs||"")||/^pas besoin/i.test(v)).map(o=>ch(o,low(v).startsWith(low(o)),`data-v="${esc(o)}"`)).join("")}</div>`
     +(pol?`<label class="qL">La police : quoi, quand ?</label><input class="qI" data-i2="${q.k}" value="${esc((v.match(/·\s*(.+)$/)||[])[1]||"à prévoir")}" autocomplete="off">`:""); }
   else if(q.ty==="note"){ const r=!!FD["_r"+q.k]&&!v; b=`<div class="qBs">${ch("Rien à savoir",r,'data-r="1"')}</div><textarea class="qI qTa" data-i="${q.k}" placeholder="Écrire ici…">${esc(v)}</textarea>`; }
   else if(q.ty==="por") b=porBloc(q,v);
@@ -1000,7 +1000,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
   document.documentElement.style.setProperty("--qtrh",($("qTr").offsetHeight+16)+"px");
   $("qTr").onclick=e=>{ const b=e.target.closest("[data-st]"); if(b) revoir(b.dataset.st); };
   if(QM.fin){ W.hidden=false; const rb=retourBehren();
-    z.innerHTML=`<div class="qF"><h2 id="qzT">Tout est prêt</h2><p class="qSub">Vérifiez l'aperçu, puis imprimez. Pour changer une réponse : touchez son étape.</p>${rb?`<div class="qX">🔥 Ensuite : la fiche Transfert au crématorium${FD.crD?" · "+esc(jour(FD.crD)):""}</div>`:""}
+    z.innerHTML=`<div class="qF">${IMPRIMEE!==null&&IMPRIMEE===JSON.stringify(FD)?SORTIE():`<h2 id="qzT">Tout est prêt</h2><p class="qSub">Vérifiez l'aperçu, puis imprimez. Pour changer une réponse : touchez son étape.</p>`}${rb?`<div class="qX">🔥 Ensuite : la fiche Transfert au crématorium${FD.crD?" · "+esc(jour(FD.crD)):""}</div>`:""}
       <div class="qN"><button type="button" class="qP" id="qP">‹ Étape précédente</button></div></div>`;
     $("qP").onclick=revenir; if(!etapeAvant(null)) $("qP").hidden=true;
     if(!$("qVal")){ W.insertAdjacentHTML("beforeend",`<div class="qV">${D.nx||rb?`<button type="button" class="qG sec" id="qNx">${esc(rb?"Transfert crématorium":D.nx)} ›</button>`:""}<button type="button" class="qG" id="qVal">Enregistrer › ${esc(D.ret||"Dossier")}</button></div>`);
@@ -1140,8 +1140,10 @@ function planGagne(m,d,pl,av){ if(!pl) return d; const vide=v=>!String(v??"").tr
   if("h" in d&&m==="amb"&&pl.rdv) d.h=d.rdv;
   d._pl=pl; return d; }
 /* 24/12 : fiche imprimée et déjà au Planning, des porteurs restent à déclarer → le bouton du bas y mène tout droit (missions/index.html › suite) */
-let IMPRIMEE=null;
-window.addEventListener("message",e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_suite"||!$("qVal")) return; IMPRIMEE=JSON.stringify(FD); $("qVal").textContent=e.data.txt+" ›"; $("fPrint").classList.remove("p"); $("fPrint").textContent="🖨️ Réimprimer"; const pv=$("pfSv"); if(pv) pv.style.display="none"; });   // « Envoyé » (la fiche) ne se lit pas à côté de « Envoyer à PRESTIM »
+let IMPRIMEE=null, SCNOTE=false;
+/* 29/12/2026 : la fiche est sortie : on le dit, et le bouton bleu mène à la suite */
+function SORTIE(){ return `<h2 id="qzT"><span style="color:#14803a">✓</span> Fiche imprimée</h2><p class="qSub">${SCNOTE?"Scellés notés dans le dossier : "+esc(String(FD.sc||"").replace(/^police\s*·?\s*/i,"")):"Notée au Planning et au dossier"}</p>`; }
+window.addEventListener("message",e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_suite"||!$("qVal")) return; IMPRIMEE=JSON.stringify(FD); SCNOTE=!!e.data.sc; { const t=$("qzT"), p=t&&t.nextElementSibling; if(QM.fin&&t&&p){ p.remove(); t.outerHTML=SORTIE(); } } $("qVal").textContent=e.data.txt+" ›"; $("fPrint").classList.remove("p"); $("fPrint").textContent="🖨️ Réimprimer"; const pv=$("pfSv"); if(pv) pv.style.display="none"; });   // « Envoyé » (la fiche) ne se lit pas à côté de « Envoyer à PRESTIM »
 const PLJ={meb:["j","rdv","repos","porMeb"],i01:["j","rdv","repos","porMeb"],i02:["jour","creh","","por"],inh:["j","inh","cim","por"],urne:["j","h","cim","por"],amb:["j","rdv","lev","por"]};
 async function uneJour(x){ if(x.m==="sarre") return {x,d:await uneSarre(x)};
   const m=x.m, n=String(x.n??"").trim(), G0=D;
@@ -1197,6 +1199,7 @@ else if(D.m==="meb"||(D.form&&FORMS[D.m])){ FM=D.m;
   const datesPropres=()=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.e==="📅"&&String(FD[c.k]??"").trim()) FD[c.k]=jour(FD[c.k]); if(FD.crD) FD.crD=jour(FD.crD); };
   datesPlan(); datesPropres();
   { const av=FD._pl; planGagne(FM,FD,D.pl,av); }
+  if(D.scel&&(!String(FD.sc||"").trim()||/pr[ée]voir|poser/i.test(FD.sc)&&!/\d/.test(FD.sc))) FD.sc=D.scel;   // 29/12/2026 : le rendez-vous des scellés déjà fixé au dossier ne se retape pas
   if(FM==="i02"&&!HEUREV(FD.hd)) FD.hd=avantCrema(FD.creh,FD.recF);   // 21/12 16 h 14 (l'agence) : sur place 2 h avant le recueil, modifiable
   reposRepris(); telRepris(D.i?D.i.tel:D.tel||(D.x&&D.x.tel));
   /* 20/12/2026 : venu d'un clic dans le Planning (jour, heure) : la 1re date et la 1re heure de la fiche sont déjà mises, si elles sont vides */
