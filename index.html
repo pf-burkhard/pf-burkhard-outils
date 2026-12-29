@@ -327,6 +327,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
 <div class="fb" id="fbObs"></div><!-- 21/12/2026 (l'agence, « dossier en béton ») : 🛡️ obsèques dans 2 jours ou moins où il manque quelque chose (lib/obseques-controle.js) -->
 <div class="fb" id="fbMai"></div><!-- 22/12/2026 : 🏛️ mail à la mairie prêt, ou réponse encore attendue (lib/mairie-suivi.js) -->
 <div class="fb" id="fbBon"></div><!-- 29/12/2026 : 📰 le bon du journal n'est pas pareil que l'Info de dossier (lib/bon-journal.js) -->
+<div class="fb" id="fbCor"></div><!-- 26/12/2026 : ✉️ quelqu'un a encore l'ancienne information (lib/correction.js) -->
 <div class="fb" id="fbSbr"></div><!-- 22/12/2026 : 📨 le bon nom à Sarrebruck : demande, bon, nom faux (lib/sarrebruck.js) -->
 <div class="fb" id="fbOub"></div><!-- 22/12/2026 : « Rien ne s'oublie » : porteurs pas déclarés, crémation à refacturer, nouvelles de la famille, gravure à préciser (lib/rien-oublie.js) -->
 <div class="fb" id="fbFam"></div><!-- 21/12/2026 : ✉️ mails à la famille préparés au bon moment (lib/mails-familles.js) : rien ne part sans clic -->
@@ -408,7 +409,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
   function voir(){ var k=""; try{ k=localStorage.getItem("pfb_par")||""; }catch(e){} a.hidden=!PFEQUIPE.acces(k); }
   voir(); document.addEventListener("pfequipe",voir); document.addEventListener("pfqui",voir); })();</script>
 <script>/* la date du jour, en titre */(function(){ var e=document.getElementById("jour"); if(!e) return; try{ var t=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); e.textContent=t.charAt(0).toUpperCase()+t.slice(1); }catch(x){} })();</script>
-<script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/nom-cherche.js"></script><script src="lib/heure-partout.js"></script><script src="lib/correction.js"></script><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/liste-gardee.js"></script><script src="lib/que-faire.js"></script><script src="lib/porte-accueil.js"></script><script src="lib/dossier-defunt.js"></script><script src="lib/photo-defunt.js"></script><!-- 📷 16/12 : la photo du défunt à côté de son nom -->
 <script src="lib/appels.js"></script>
 <script>
@@ -535,7 +536,9 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
     var hd=new Date(); hd.setDate(hd.getDate()+1); hd.setHours(14,0,0,0); var ha=new Date(hd.getTime()-3*36e5);   /* le même changement que sur la page de Jean DUPONT (dossier.html) */
     var hq=m.toISOString(); try{ hq=sessionStorage.getItem("pfb_demo_hq")||hq; sessionStorage.setItem("pfb_demo_hq",hq); }catch(e){} /* même changement après un rechargement : « Fait » tient */
     var HDEMO=window.PFHEURE?[{k:"heure",id:"h-demo",mod:m.toISOString(),refaire:true,renvoyer:false,f:{Title:"Jean DUPONT",Libelle:PFHEURE.LIB,Motif:PFHEURE.motif({type:"Mise en bière",avant:ha,apres:hd}),Par:"Sacha",Quand:hq}}]:[];
-    var exD=function(){ var jl=window.PFJOURNAL?PFJOURNAL.demoLignes():[]; HDEMO.forEach(function(it){ it.regle=PFHEURE.reglee(it.f,jl); it.prev=["crématorium"]; });
+    var exD=function(){ var jl=window.PFJOURNAL?PFJOURNAL.demoLignes():[]; HDEMO.forEach(function(it){ it.regle=PFHEURE.reglee(it.f,jl); it.prev=[]; });
+     (function(){ var q=function(n,h,mn){ var d=new Date(); d.setDate(d.getDate()+n); d.setHours(h,mn||0,0,0); return d.toISOString(); }, x=function(e,l,t,mo){ return {Title:"Paul MODÈLE",DossierID:14,Etape:e,Libelle:l,Motif:mo||"",Etat:"Fait",Par:"Alix",Quand:t}; };   /* le même changement que sur la page de Paul MODÈLE (dossier.html) */
+      corriges([x("N2","Bon envoyé au crématorium de Sarrebruck",q(-2,10,45)),x("MAI","Demandé à la mairie (Exempleville) : fermeture du cercueil, crémation",q(-2,11),"ou=Exempleville;dem=fermeture du cercueil,crémation")].concat(window.PFHEURE?[x("N0",PFHEURE.LIB+" : crémation",q(-1,9,15),PFHEURE.motif({type:"Crémation",avant:q(2,14),apres:q(2,10,30)}))]:[]).concat(jl.filter(function(f){ return f.Etape==="COR"; }))); })();
      montrer((PFEQUIPE.est(MOI,"forbach")?[{k:"ret",id:"r-demo",mod:"1",p:{id:"demo",nom:"Marie MODÈLE",par:"Alix",pour:MOI,quand:m.toISOString()}}]:[]).concat(HDEMO).concat([{k:"plan",id:"p-demo2",mod:m.toISOString(),f:{Title:"Simone SPÉCIMEN",TypeInter:"Crémation",Lieu:"Sarrebruck",Quand:dm.toISOString(),SaisiPar:"M. Modèle"}},{k:"plan",id:"p-demo3",mod:m.toISOString(),f:{Title:"Camille ESSAI",TypeInter:"Mise en bière",Lieu:"Behren",Quand:new Date(+dm+864e5).toISOString(),SaisiPar:"M. Modèle"}},{id:"demo1",mod:m.toISOString(),f:{Title:"Jeanne EXEMPLE",Civilite:"Madame",Obseques:"Crémation",Crema:"Sarrebruck",CremaLe:"18/12/2026",CremaA:"11h",MEBDate:"17/12/2026",MEBHeure:"",Repos:"Forbach",Ceremonie:"Non",FamilleTel:"06 00 00 00 07",EnvoyePar:"M. Modèle"}}])); }; var exD0=exD; exD=function(){ exD0(); if(window.PFSORTIES&&window.PFJOURNAL){ var fm=PFJOURNAL.demoLignes(); DER.forEach(function(it){ if(it.k==="plan"&&PFSORTIES.deja(mission(it),fm)) SORT[it.id]=1; }); montrer(DER); } }; exD(); document.addEventListener("DOMContentLoaded",exD); return; }
   var dejaCo=false; try{ for(var k=0;k<localStorage.length;k++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(k))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
@@ -547,6 +550,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
   var FM=[];
   function faitSeul(it){ var f=it.fields||{}, q=new Date(f.Quand); if(!isNaN(q)){ if(!q.getHours()&&!q.getMinutes()) q.setHours(23,59); if(q<Date.now()) return true; }
     return !!window.PFSORTIES&&PFSORTIES.deja({nom:f.Title,type:f.TypeInter,quand:f.Quand,lieu:f.Lieu},FM.concat(window.PFJOURNAL?PFJOURNAL.attente().map(function(x){ return x.f; }):[])); }
+  function corriges(F){ if(window.PFCORR&&!PFEQUIPE.est(MOI,"fleurs")) PFCORR.accueil(document.getElementById("fbCor"),F,suiteQ()); }   /* 26/12 */
   var RATE=false;   /* 23/12 : une des listes n'a pas répondu (avant : silence) */
   async function json(u,t){ var r=await fetch(u,{headers:{Authorization:"Bearer "+t}}); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
   var PLANS=[], JOURN=[];
@@ -567,7 +571,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
   async function changees(t,depuis,test){ try{ if(!window.PFHEURE) return []; var moi=""; try{ moi=(localStorage.getItem("pfb_par")||"").toLowerCase(); }catch(e){}
     var u="https://graph.microsoft.com/v1.0/sites/pfburkhard.sharepoint.com:/sites/PFBurkhard:/lists/"+encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Libelle,Motif,Par,Quand,Etat,Preuve)&$top=999", J=[];
     while(u){ var j=await json(u,t); (j.value||[]).forEach(function(it){ J.push(it); }); u=j["@odata.nextLink"]; }
-    var F=J.map(function(it){ var y=it.fields||{}; y._id=it.id; return y; }), vu={}; FM=F.filter(function(f){ return f.Etape==="FM"; }); if(window.PFACCUEIL) PFACCUEIL.lire(F); JOURN=F;   /* 24/12 : les réponses données dans le chemin d'un défunt */
+    var F=J.map(function(it){ var y=it.fields||{}; y._id=it.id; return y; }), vu={}; FM=F.filter(function(f){ return f.Etape==="FM"; }); if(window.PFACCUEIL) PFACCUEIL.lire(F); JOURN=F; corriges(F.filter(function(f){ return /SUPPRIMER/i.test(f.Title||"")===!!test; }));   /* 24/12 : les réponses données dans le chemin d'un défunt */
     return J.filter(function(it){ var f=it.fields||{}, n=String(f.Title||""), par=String(f.Par||"").toLowerCase();
         return PFHEURE.lire(f)&&Date.parse(f.Quand||it.createdDateTime)>depuis&&par!==moi&&(test?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n)); })
       .sort(function(x,y){ return Date.parse(y.fields.Quand)-Date.parse(x.fields.Quand); })
@@ -576,7 +580,7 @@ body.pfg-reste #petit{display:none!important}   /* le petit plus du jour attend 
         var M=F.filter(function(f){ return PFHEURE.cle(f.Title)===k; }), rc=M.filter(function(f){ return f.Libelle==="Récap envoyé à la famille"||f.Libelle==="Obsèques : famille prévenue de la date"; }).map(function(f){ return Date.parse(f.Quand)||0; }).sort(function(a,b){ return a-b; }).pop()||0;
         var q=Date.parse(it.fields.Quand), c=PFHEURE.lire(it.fields), refaire=!!PFHEURE.aRefaire(M), renvoyer=!!rc&&rc<q&&!M.some(function(f){ return /^(Mail|Lettre) à la famille : heure changée$/.test(f.Libelle||"")&&Date.parse(f.Quand)>q; });
         /* 22/12 : fiche ressortie ou famille prévenue depuis, ou étape passée : c'est fait, la ligne part toute seule */
-        var regle=PFHEURE.reglee(it.fields,M), prev=PFHEURE.aPrevenir(it.fields,M);
+        var regle=PFHEURE.reglee(it.fields,M), prev=PFHEURE.aPrevenir(it.fields,M).filter(function(x){ return !window.PFCORR||x==="porteurs"; });   /* 29/12 : crématorium, mairie, marbrier, scellés ont leur ligne, avec le mail prêt (lib/correction.js) */
         var fini=new Date(c.apres)<Date.now()||(!regle&&!refaire&&!renvoyer&&!prev.length&&(rc>q||M.some(function(f){ return f.Etape==="FM"&&Date.parse(f.Quand)>q; })));
         return {fini:fini,k:"heure",id:"h-"+it.id,mod:it.fields.Quand,f:it.fields,refaire:refaire,renvoyer:renvoyer,prev:prev,regle:regle}; }).filter(function(x){ return !x.fini; }); }catch(e){ RATE=true; return []; } }
   function go(){ (async function(){ try{
