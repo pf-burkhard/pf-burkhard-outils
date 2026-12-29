@@ -269,7 +269,7 @@ function carte(s,i,e,pretL){
       :'<b>✅ '+(e.parti?"Envoyé et rangé":"Rangé")+'</b><span>'+esc(e.chemin.split("/").slice(-1)[0])+'</span><div>'
         +(e.url?'<a class="lien" href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir le fichier ›</a>':"")
         +(defaisable(s)?'<button class="lien" data-a="defaire">↩ Annuler</button>':"")
-        +(e.idF?'<button class="lien" data-a="envoyer">✉️ Envoyer ›</button>':"")
+        +(e.idF&&envoyable(s)?'<button class="lien" data-a="envoyer">✉️ Envoyer ›</button>':"")
         +'<a class="lien" href="mairie.html#defunt='+encodeURIComponent(cap(e.d.prenom)+" "+String(e.d.nom).toUpperCase())+'">🏛️ Écrire à la mairie ›</a></div>')
       +'</div></section>';
     if(pretL) return '<section class="scan pret'+(CHK.has(k(s))?" sel":"")+'" data-i="'+i+'"><input type="checkbox" data-a="coche" aria-label="Ranger ce scan"'+(CHK.has(k(s))?" checked":"")+'><div class="pv" data-z="'+i+'" title="Agrandir">'+(s.demo?papier(s):'<span>…</span>')+'</div>'
@@ -292,7 +292,8 @@ function carte(s,i,e,pretL){
 /* ✉️ 29/12/2026 (l'agence : « regarde toutes les demandes qu'on fait par mail ») : avant, on transférait le mail « SCAN » depuis Outlook. Ici, le scan part
    par « Envoyer des papiers » (lib/papiers-envoi.js), déjà coché ; il est rangé et noté au dossier en même temps. Les autres scans du même défunt
    sont juste en dessous, pas cochés. Un vieux scan resté dans un mail se range d'abord. */
-const envoyable=s=>DEMO||s.src==="od";
+/* un livret ou une pièce d'identité (des proches vivants) ne part pas d'ici : pas de mot de passe sur les pièces jointes */
+const envoyable=s=>{ const e=E[k(s)]||{}; return (DEMO||s.src==="od")&&!/livret|identite|passeport|titre de sejour/.test(cle(e.type||e.autre)); };
 function envoyer(s){ const e=E[k(s)]; if(!e.d) return; const mot=(x,on)=>{ const y=E[k(x)]; return {id:y.fait?y.idF:x.id,t:(y.type||y.autre||DEMO&&(x.lira.papiers||[])[0]||"").trim(),medical:!!y.medical,recu:x.recu,range:!!y.fait,on}; };
   const L=[mot(s,true)].concat(SCANS.filter(x=>{ const y=E[k(x)]; return x!==s&&y&&y.d&&!y.fait&&envoyable(x)&&memeN(y.d,e.d); }).map(x=>mot(x,false)));
   try{ sessionStorage.setItem("pfb_scan_envoi",JSON.stringify({t:Date.now(),l:L})); }catch(x){}
