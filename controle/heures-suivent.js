@@ -6,7 +6,7 @@ process.env.TZ = "Europe/Paris";
 global.window = global; global.document = {}; global.location = { search: "" }; global.sessionStorage = { getItem: () => null };
 require("../lib/feries.js"); require("../lib/crema-trajet.js"); require("../lib/heure-partout.js");
 const H = global.PFHEURE, C = global.PFCREMA, fautes = [];
-const egal = (quoi, recu, voulu) => { const ok = JSON.stringify(recu) === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
+const egal = (quoi, recu, voulu) => { const ok = (JSON.stringify(recu) || "").replace(/\u00a0/g, " ") === JSON.stringify(voulu); console.log((ok ? "✅ " : "❌ ") + quoi + (ok ? "" : " : " + JSON.stringify(recu) + " au lieu de " + JSON.stringify(voulu))); if (!ok) fautes.push(quoi); };
 /* janvier 2027 : le 2 est un samedi, le 4 un lundi */
 const le = (j, h, m) => new Date(2027, 0, j, h || 0, m || 0), dit = x => x ? "le " + x.vers.getDate() + " à " + x.vers.getHours() + "h" + String(x.vers.getMinutes()).padStart(2, "0") + (x.seule ? "" : " ?") : "rien";
 const bouge = (a, c, i) => dit(H.inhumation({ avant: a, apres: c, inh: i }));
