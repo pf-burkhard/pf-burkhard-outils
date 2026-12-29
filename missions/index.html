@@ -288,8 +288,8 @@ const jourCrema=d=>{ const a=dateLue(String(d.jour||d.j||"")), b=dateLue(String(
 const touche=(d,...K)=>!!d._b&&K.some(k=>k in d._b&&String(d[k]??"").trim()!==String(d._b[k]??"").trim());
 function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut:String(j??"").trim(),q:quand(j,h),aH:!!heureLue(h),lieu:String(lieu??"").trim(),por:PN(por),...(x||{})});
   const REPOS=d.repos||"Chambre funéraire de Behren";
-  if(m==="meb") add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb);
-  if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb); add("Cérémonie",d.j2||d.j,d.cer||d.rdv2,d.egl,d.por);
+  if(m==="meb") add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb,{fa:hh(d.pf)});
+  if(m==="i01"){ add("Mise en bière",d.j,d.rdv,REPOS,d.porMeb,{fa:hh(d.pf)}); add("Cérémonie",d.j2||d.j,d.cer||d.rdv2,d.egl,d.por);
     const crx=touche(d,"crD","crH","crema");
     if(!String(d.apres??"").trim()&&String(d.cre??"").trim()&&String(d.crD||d.crJ||"").trim()) add("Crémation",d.crD||d.crJ,d.crH,/sarre|saar/i.test(d.cre)?"Sarrebruck":/avold/i.test(d.cre)?"Saint-Avold":d.cre,"",d._b&&!crx?{siAbsente:1}:{});
     /* 22/12/2026 (l'agence, une crémation absente du Planning) : le corps revient à Behren après la cérémonie (« apres ») ;
@@ -327,7 +327,7 @@ async function versPlanning(nom,m,fiche,d,imprimee){
       ||(UNIQUE&&mien.length===1?mien[0]:null);
     /* pas d'heure sur la fiche et le même jour déjà noté avec son heure : on garde l'heure (jamais « minuit ») */
     const garderH=ex&&!x.aH&&ex.Quand&&memeJ(new Date(ex.Quand),x.q);
-    const f={...(garderH?{}:{Quand:x.q.toISOString()}),DateAConfirmer:false,...(x.lieu?{Lieu:x.lieu}:{}),...(x.por?{PorteursNoms:x.por}:{}),...(x.acc?{Accompagnant:x.acc}:{}),...(x.dep&&PFCREMA.remH(ex&&ex.Remarques)!==x.dep?{Remarques:PFCREMA.rem(ex&&ex.Remarques,x.dep)}:{}),...(x.av&&ex&&PFCREMA.remAv(ex.Remarques,x.av)!==String(ex.Remarques||"")?{Remarques:PFCREMA.remAv(ex.Remarques,x.av)}:{})};
+    const f={...(garderH?{}:{Quand:x.q.toISOString()}),DateAConfirmer:false,...(x.lieu?{Lieu:x.lieu}:{}),...(x.por?{PorteursNoms:x.por}:{}),...(x.acc?{Accompagnant:x.acc}:{}),...(x.dep&&PFCREMA.remH(ex&&ex.Remarques)!==x.dep?{Remarques:PFCREMA.rem(ex&&ex.Remarques,x.dep)}:{}),...(x.av&&ex&&PFCREMA.remAv(ex.Remarques,x.av)!==String(ex.Remarques||"")?{Remarques:PFCREMA.remAv(ex.Remarques,x.av)}:{}),...(x.fa&&ex&&PFHEURE.famRem(ex.Remarques,x.fa)!==String(ex.Remarques||"")?{Remarques:PFHEURE.famRem(ex.Remarques,x.fa)}:{})};
     /* 21/12/2026 (« une heure partout ») : la fiche change l'heure d'une mission déjà notée → « Heure changée » au Journal (l'autre agence le voit) ;
        l'Info de dossier suit avec versDossier() ; la fiche sort juste après, donc elle n'est pas « à refaire » */
     const hAv=ex&&!garderH&&ex.Quand&&ex.Statut!=="Fait"&&window.PFHEURE&&PFHEURE.CH[x.type]&&!PFHEURE.memeMinute(ex.Quand,x.q)?ex.Quand:"";
