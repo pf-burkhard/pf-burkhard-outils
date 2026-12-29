@@ -49,10 +49,12 @@ egal("fiche sans sa trace (avant le 24/12)", voir(o => { delete o.J[1].Preuve; o
 egal("anciennes cases de crémation, dossier passé en inhumation", voir(o => { o.info.Obseques = "Inhumation"; o.plan = o.plan.slice(0, 2); o.bon = null; }), []);
 
 /* après le choix */
-const M = C.marque(+new Date(2027, 0, 7, 16));
-egal("le dossier a raison : bon à renvoyer", voir(o => caseBon(o, "hr", "14h20", M)), ["bon:renvoi"]);
-egal("bon renvoyé depuis : plus rien", voir(o => { caseBon(o, "hr", "14h20", M); o.bon.partis.sta = +new Date(2027, 0, 7, 16, 30); }), []);
 const chg = par => ({ Etape: "N0", Etat: "Info", Libelle: "Heure changée : crémation", Par: par, Quand: a(16, 0, 7), Motif: "type=Crémation;avant=" + a(15) + ";apres=" + a(14) });
+const ren = (h, etat) => ({ Etape: "HEURE", Etat: etat || "Info", Libelle: C.ARENVOYER + " : recueillement 13 h 20", Quand: a(h, 0, 7) });
+egal("le dossier a raison : bon à renvoyer, la case n'est plus comparée", voir(o => { caseBon(o, "hr", "14h20", C.MARQUE); o.J.push(ren(16)); }), ["bon:renvoi"]);
+egal("bon renvoyé depuis : plus rien", voir(o => { caseBon(o, "hr", "14h20", C.MARQUE); o.J.push(ren(16)); o.bon.partis.sta = +new Date(2027, 0, 7, 16, 30); }), []);
+egal("dit au téléphone, « C'est fait » : plus rien", voir(o => { o.J.push(ren(16, "Fait")); }), []);
+egal("le bon avait raison : il ne se renvoie pas", voir(o => { o.bon.bons.sta = {}; const c = chg("Sacha DÉMO"); c.Motif += ";page=demain-bon"; o.J.push(c); }), []);
 egal("heure changée par moi après l'envoi : bon à renvoyer", voir(o => { o.bon.bons.sta = {}; o.J.push(chg("Sacha DÉMO")); }), ["bon:renvoi"]);
 egal("changée par un collègue : l'accueil le dit déjà", voir(o => { o.bon.bons.sta = {}; o.J.push(chg("Louis MODÈLE")); }), []);
 egal("qui et quand, pour montrer la plus récente", (() => { const o = base(); o.info.CremaA = "15h00"; o.J.push(chg("Louis MODÈLE")); return C.ecarts(o)[0].v.map(v => v.par || ""); })(), ["", "Louis MODÈLE"]);
