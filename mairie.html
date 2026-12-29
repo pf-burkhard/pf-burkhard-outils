@@ -400,9 +400,12 @@ $("mSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if
 const recents=()=>{ try{ const r=JSON.parse(localStorage.getItem("burkhard-mairies-recentes")||"[]"); return Array.isArray(r)?r.filter(x=>typeof x==="string").slice(0,6):[]; }catch(x){ return []; } };
 function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden=true; return; }
   const vu=new Set(), out=[]; const add=(c,de)=>{ const k=cle(c).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m&&!vu.has(m.commune)){ vu.add(m.commune); out.push({m,de}); } };
+  /* 29/12/2026 (avis de PF - Réglementation) : corps transporté avant la mise en bière : la fermeture et la crémation se demandent à la mairie du lieu où le cercueil
+     sera fermé (CGCT R. 2213-17 et R. 2213-34, legifrance.gouv.fr, 29/12/2026). Proposée en premier avec la raison, jamais choisie toute seule. */
+  const fe=(()=>{ try{ return (new URLSearchParams(location.hash.slice(1)).get("ferme")||"").trim(); }catch(e){ return ""; } })(); if(fe&&typeDos()!=="Inhumation") add(fe,"où le cercueil sera fermé");
   const x=D.dossier||{}; [x.cim,x.obsC,x.commune,V.cim].forEach(c=>c&&add(c,1)); recents().forEach(c=>add(c,0));
   if(!out.length){ box.hidden=true; return; }
-  box.hidden=false; box.innerHTML='<span>Au plus vite :</span>'+out.slice(0,7).map(o=>'<button type="button" data-c="'+esc(o.m.commune)+'">'+(o.de?"🕊️ ":"")+esc(o.m.commune)+'</button>').join(""); }
+  box.hidden=false; box.innerHTML='<span>Au plus vite :</span>'+out.slice(0,7).map(o=>'<button type="button" data-c="'+esc(o.m.commune)+'">'+(o.de?"🕊️ ":"")+esc(o.m.commune)+(typeof o.de==="string"?" · "+esc(o.de):"")+'</button>').join(""); }
 $("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) choisirMairie(MAIRIES.find(m=>m.commune===b.dataset.c)); });
 
 // ===================== 3. La demande =====================
