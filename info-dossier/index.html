@@ -59,6 +59,7 @@ textarea.t{min-height:60px;resize:vertical}
 .acq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}.acq .b{min-height:44px;padding:8px 14px}.acq .hint{margin:0}   /* 21/12 : ⏳ Pas encore connue */
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .go{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.go.deja{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px #d2d2d7}#recapDlg .rcSeg button.parti::after{content:"✓";color:#1d7a3a;font-weight:800;margin-left:6px}
 .back{background:#e8e8ed;color:var(--ink);border:0;border-radius:12px;padding:13px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer}
 .garde{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:#f0f7ff;border:1.5px solid #cfe3fb;border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:15px;color:var(--ink)}
 .garde .gb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -911,17 +912,21 @@ let RECAP_ETAT=null, RECAP_CLE="", ET={rappel:null}, FAM_MAIL="";   // 21/12 : r
 const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
 const rSig=()=>window.PFRECAP?PFRECAP.sig({...d,repos:reposTxt()}):"";   // même valeur que la colonne Repos enregistrée (lieu libre compris)
 const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&mMotif(RECAP_ETAT.motif,"sig")&&mMotif(RECAP_ETAT.motif,"sig")!==rSig());   // 16/12 : une date a changé depuis l'envoi
-function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
+/* 29/12/2026 : le récap crématorium parti compte aussi : « Pas encore envoyé » ne s'affiche plus après lui */
+const rRap=()=>!RECAP_ETAT&&!!ET.rappel&&d.type==="Crémation"&&!eVieux("rappel");
+function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(rRap()) return eEtatTxt("rappel").replace(/^(Déjà e|E)nvoyé/,"Récap crématorium envoyé"); if(!RECAP_ETAT) return "Pas encore envoyé";
   const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
   if(rARenvoyer()) return "À renvoyer : une date a changé depuis l'envoi"+(isNaN(x)?"":" du "+z(x.getDate())+"/"+z(x.getMonth()+1));
   return isNaN(x)?"Déjà envoyé":"Envoyé le "+z(x.getDate())+"/"+z(x.getMonth()+1)+" à "+x.getHours()+" h "+z(x.getMinutes())+(p?" par "+PFEQUIPE.nom(p):""); }
 function rEtatMaj(){ const t=rEtatTxt();
   document.querySelectorAll("[data-recap]").forEach(a=>{ let s=a.querySelector(".rcEt"); if(!t){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="rcEt"; a.appendChild(s); }
-    const ok=!!RECAP_ETAT&&!rARenvoyer(); s.textContent=(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t; s.classList.toggle("ok",ok); s.classList.toggle("re",!!RECAP_ETAT&&!ok); });
+    const ok=rRap()||!!RECAP_ETAT&&!rARenvoyer(); s.textContent=(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t; s.classList.toggle("ok",ok); s.classList.toggle("re",!!RECAP_ETAT&&!ok); });
   const w=$("recapDlg"), M=w&&w.dataset.m, rap=!!ETP[M], E=rap?ET[M]:RECAP_ETAT;
-  const sb=$("rcSend"); if(sb) sb.textContent=(E?"📨 Renvoyer ":"📨 Envoyer ")+"à la famille";
+  const parti=m=>ETP[m]?!!ET[m]&&!eVieux(m):!!RECAP_ETAT&&!rARenvoyer();
+  if(w) w.querySelectorAll(".rcSeg button").forEach(b=>b.classList.toggle("parti",b.dataset.m!=="feuille"&&parti(b.dataset.m)));   /* ✓ sur ce qui est déjà parti */
+  const sb=$("rcSend"); if(sb){ sb.textContent=(E?"📨 Renvoyer ":"📨 Envoyer ")+"à la famille"; sb.classList.toggle("deja",!!M&&parti(M)); }
   const h=$("rcEtat"); if(h){ if(rap){ const t2=eEtatTxt(M), ok=!!ET[M]&&!eVieux(M); h.textContent=t2?(ok?"✓ ":ET[M]?"🟠 ":"")+t2:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!ET[M]&&!ok); return; }
-    const ok=!!RECAP_ETAT&&!rARenvoyer(); h.textContent=t?(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!RECAP_ETAT&&!ok); } }
+    const ok=rRap()||!!RECAP_ETAT&&!rARenvoyer(); h.textContent=t?(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!RECAP_ETAT&&!ok); } }
 /* mail d'étape : « envoyé » vaut pour le jour et l'heure écrits dans sa ligne (jour=JJ/MM/AAAA;h=…) ; s'ils ont changé, il est à renvoyer */
 const eCle=m=>String(ETP[m].jour()||"").trim(), eH=m=>{ const x=window.PFRECAP?PFRECAP.minutes(ETP[m].h()):null; return x===null?"":String(x); };
 const eVieux=m=>{ const e=ET[m]; if(!e) return false; const j=mMotif(e.motif,"jour"), h=mMotif(e.motif,"h"); return !!(j&&(j!==eCle(m)||(h&&h!==eH(m)))); };
@@ -944,8 +949,9 @@ async function recapNoter(dest){ const sg=[window.PFRECAP?"sig:"+rSig():"",dest&
   try{ const t=await token(SC_WRITE,true);
     await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli",...(sg?{Motif:sg}:{})}}); }
   catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }
-setInterval(()=>{ if(!RECAP_ON||!document.querySelector("[data-recap]")||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
-  if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
+/* 29/12/2026 : la fenêtre ouverte seule (« Revoir », « Relire et envoyer ») n'a pas toujours le bouton derrière elle : l'envoi n'était alors jamais relu, et elle disait encore « Envoyer » */
+setInterval(()=>{ const rw=$("recapDlg"); if(!RECAP_ON||!(document.querySelector("[data-recap]")||rw&&rw.open)||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
+  if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(document.querySelector("[data-recap]")&&!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
 /* 16/12 : arrivée par #…&recap=1 (bouton « 💌 Récap famille » du Planning et de la page du défunt) : la fenêtre du récap s'ouvre seule */
 /* 21/12/2026 16 h (l'agence : « je suis dans le dossier, je vois pas le récap ») : un défunt sans Info de dossier a quand même sa crémation
    au Planning. Le mail de la crémation reprend alors jour, heure et crématorium du Planning (seulement les cases vides ; rien n'est enregistré). */
