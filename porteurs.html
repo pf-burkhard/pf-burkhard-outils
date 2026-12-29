@@ -251,7 +251,7 @@ document.querySelector("main").addEventListener("click",e=>{ const b=e.target.cl
   else if(d.split){ const t=l.tete||l; t.split=d.split==="1"; if(t.split) SEL=t.suite.id; else { poserQ(t,t.q.slice()); SEL=t.id; } dessiner(); } });
 document.querySelector("main").addEventListener("change",e=>{
   if(e.target.id==="heure"){ const v=hLue(e.target.value); if(v) HM[SELJ]=v; else delete HM[SELJ]; e.target.value=hAff(heure()); maj(); }
-  else if(e.target.id==="date"){ const m=e.target.value.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const an=m[3]?(m[3].length<3?2000+ +m[3]:+m[3]):AUJ.getFullYear(); let x=new Date(an,m[2]-1,+m[1]); if(!m[3]&&x<addJ(AUJ,-60)) x=new Date(an+1,m[2]-1,+m[1]); if(isNaN(x)||x.getDate()!==+m[1]) return; AUTREJ=false; choisirJour(iso(x)); } });
+  else if(e.target.id==="date"){ const m=e.target.value.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const an=m[3]?(m[3].length<3?2000+ +m[3]:+m[3]):AUJ.getFullYear()-1; let x=new Date(an,m[2]-1,+m[1]); for(let n=1;!m[3]&&n<3&&x<addJ(AUJ,-60);n++) x=new Date(an+n,m[2]-1,+m[1]); if(isNaN(x)||x.getDate()!==+m[1]) return; AUTREJ=false; choisirJour(iso(x)); } });
 document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; if(e.target.id==="autre"){ e.preventDefault(); ajouterAutre(); } else if(e.target.id==="heure"||e.target.id==="date") e.target.blur(); });
 mq.addEventListener("change",()=>dessiner());
 
