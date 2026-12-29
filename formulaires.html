@@ -225,6 +225,8 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
   else{const p=v.split(/\s+/).filter(Boolean),up=p.filter(w=>w.length>1&&w===w.toUpperCase()&&/\p{L}/u.test(w));PRE.nom=up.join(" ")||p.slice(-1).join(" ");PRE.prenom=p.filter(w=>!up.includes(w)&&w!==PRE.nom).join(" ");$("dosN").textContent=v?"✏️ nom pris tel quel":""}
   if(cur)open(cur.id)});
  (async()=>{for(let i=0;i<40&&!(PFBG.ready&&PFBG.acc());i++)await new Promise(r=>setTimeout(r,250));if(PFBG.acc())load()})();})();
+// la barre du bas suit le bon : ouvert, prêt, en cours d'envoi (29/12 : elle ne voyait rien, « Envoyer » était bleu avant même de choisir un bon)
+new MutationObserver(()=>document.dispatchEvent(new Event("pfnav-maj"))).observe($("bSend"),{attributes:true,attributeFilter:["disabled","hidden"]});
 // démarrage
 (async()=>{for(let i=0;i<40&&!PFBG.ready;i++)await new Promise(r=>setTimeout(r,150));who();const f=PRE.f&&FORMS.find(x=>x.id===PRE.f);if(f)open(f.id);
  /* 29/12/2026 (avis réglementation) : une fois par jour et par poste, les saisies trop vieilles s'effacent ; un bon jamais parti est signalé (lib/fiche-bon.js) */
@@ -234,8 +236,8 @@ $("bPrint").onclick=async()=>{const f=cur;if(!f||!doc)return;const nom=val(f.nom
 <script src="lib/navigation.js"></script><script src="lib/bon-joint.js"></script>
 <script>/* 20/12 22 h 51 (règle de navigation unique) : Annuler · Enregistrer · Envoyer en bas, « C'est fait » puis la page du défunt.
    Le bon (PDF) se remplit dans la page ; « Envoyer » est le même envoi qu'avant (📨 Envoyer à …). */
-PFNAV.page({page:"crema",titre:"Bon crématorium",lien:"formulaires.html",sansPartage:true,zone:"main",
+PFNAV.page({page:"crema",titre:"Bon crématorium",lien:"formulaires.html",sansPartage:true,zone:"main",vide:()=>!document.querySelector(".tile.on"),
   enregistrer:async()=>{try{await PFFICHE.garder()}catch(e){console.warn("bon",e);throw new Error("Pas enregistré, Microsoft ne répond pas : réessayez")}return true},annuler:()=>PFFICHE.oublier(),   // 29/12/2026 : le bon est vraiment gardé (lib/fiche-bon.js)
-  envoyer:{texte:"Envoyer le bon",court:"Envoyer",bouton:"bSend",manque:()=>{ const b=$("bSend"); return !doc?["choisir le bon"]:(b.hidden?["la connexion à contact@"]:b.disabled?["attendre la fin de l'envoi"]:[]); }}});
+  envoyer:{texte:"Envoyer le bon",court:"Envoyer",bouton:"bSend",manque:()=>{ const b=document.getElementById("bSend"); return b.hidden?["la connexion à contact@"]:b.disabled?["un instant, le bon s'ouvre"]:[]; },montrer:()=>{ const c=document.getElementById("cnx"); if(c&&!c.hidden) c.scrollIntoView({behavior:"smooth",block:"center"}); }}});
 </script>
 </body></html>
