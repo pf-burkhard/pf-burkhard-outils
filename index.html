@@ -286,6 +286,7 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 <div class="fb" id="fbDbl"></div><!-- 21/12/2026 : 🔁 alerte doublon du Planning (lib/doublons-planning.js) -->
 <div class="fb" id="fbObs"></div><!-- 21/12/2026 (l'agence, « dossier en béton ») : 🛡️ obsèques dans 2 jours ou moins où il manque quelque chose (lib/obseques-controle.js) -->
 <div class="fb" id="fbMai"></div><!-- 22/12/2026 : 🏛️ mail à la mairie prêt, ou réponse encore attendue (lib/mairie-suivi.js) -->
+<div class="fb" id="fbBon"></div><!-- 29/12/2026 : 📰 le bon du journal n'est pas pareil que l'Info de dossier (lib/bon-journal.js) -->
 <div class="fb" id="fbSbr"></div><!-- 22/12/2026 : 📨 le bon nom à Sarrebruck : demande, bon, nom faux (lib/sarrebruck.js) -->
 <div class="fb" id="fbOub"></div><!-- 22/12/2026 : « Rien ne s'oublie » : porteurs pas déclarés, crémation à refacturer, nouvelles de la famille, gravure à préciser (lib/rien-oublie.js) -->
 <div class="fb" id="fbFam"></div><!-- 21/12/2026 : ✉️ mails à la famille préparés au bon moment (lib/mails-familles.js) : rien ne part sans clic -->
@@ -708,6 +709,26 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
     else { var apres=porte; L.forEach(function(b){ if(b.parentNode!==ici){ ici.insertBefore(b,apres.nextSibling); } apres=b; }); } }
   placer(); if(mq.addEventListener) mq.addEventListener("change",placer); else mq.addListener(placer);
   document.addEventListener("DOMContentLoaded",placer); })();
+</script>
+
+<script src="lib/bon-journal.js"></script>
+<script>
+/* 29/12/2026 : 📰 le bon du journal comparé à l'Info de dossier, chez ceux qui font les dossiers (comme Sarrebruck, dont il reprend la comparaison des noms). */
+(function(){ var box=document.getElementById("fbBon"), moi=""; try{ moi=localStorage.getItem("pfb_par")||""; }catch(e){}
+  if(!box||!window.PFBON||PFEQUIPE.est(moi,"forbach","fleurs")) return;
+  var Q=new URLSearchParams(location.search), app=null, m=null;
+  if(Q.has("demo")){ window.addEventListener("load",function(){ PFBON.monter({box:box,demo:true}); }); return; }
+  var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
+  if(!dejaCo) return;
+  async function jeton(sc){ if(!app){ app=new msal.PublicClientApplication({auth:{clientId:"4a3e408f-1ab1-4027-9433-86e355b7007c",authority:"https://login.microsoftonline.com/4116a500-a5b1-4f83-8074-fb2462f505b4",redirectUri:location.origin+"/pf-burkhard-outils/necro/"},cache:{cacheLocation:"localStorage"}});
+      if(app.initialize) await app.initialize(); }
+    var a=app.getAllAccounts()[0]; if(!a) throw new Error("poste non connecté");
+    try{ return (await app.acquireTokenSilent({scopes:sc,account:a})).accessToken; }
+    catch(e){ if(!/^(Mail\.Send|Sites\.ReadWrite\.All)$/.test(sc[0])) throw e; return (await app.acquireTokenPopup({scopes:sc,account:a})).accessToken; } }
+  function go(){ if(m) m.charger(); else m=PFBON.monter({box:box,test:Q.has("test")?(Q.get("test")||"1"):"",jeton:jeton}); }
+  window.addEventListener("load",function(){ if(window.msal) go(); else { var s=document.querySelector('script[src*="msal-browser"]'); if(s) s.addEventListener("load",go); } });
+  setInterval(function(){ if(document.visibilityState==="visible"&&window.msal&&!document.getElementById("pfbj")) go(); },180000);
+})();
 </script>
 <script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/ecrire.js"></script><script>/* 24/12/2026 (l'agence) : 💬 écrire à l'équipe */(function(){ var Q=new URLSearchParams(location.search); PFECRIRE.monter({bouton:document.getElementById("ecrire"),box:document.getElementById("fbEq"),demo:Q.has("demo"),test:Q.has("test")}); })();</script><script src="lib/coince.js"></script><script src="lib/chemin-accueil.js"></script><script src="lib/a-faire-jeu.js"></script><!-- 22/12 : « Faire, pas valider » ; la fenêtre « 🔔 Du nouveau » (« C'est vu ») est retirée -->
 </body>
