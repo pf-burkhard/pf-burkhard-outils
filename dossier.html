@@ -1002,10 +1002,11 @@ function duPlanning(d,r){ const k=r.k, z=n=>String(n).padStart(2,"0"), jj=q=>z(q
   [["Crémation",cr,"crD"],["Inhumation",inh,"inD"],["Mise en bière",meb,"mebD"],["Cérémonie",cer,"cerD"]].forEach(([l,p,c])=>{ if(p&&!pl.includes(c)&&jn(k[c])&&jn(k[c])!==jn(jj(p.quand))) cf.push({l,info:jn(k[c]),plan:jn(jj(p.quand))}); });
   if(cf.length) k._conf=cf;
   if(pl.length) k._pl=pl; return r; }
-function sait(d){ return duPlanning(d,sait0(d)); }
+/* 29/12/2026 : le recueil de la famille, Oui ou Non, est rangé dans Notes. Sans lui, un récap « sans recueil » restait « à renvoyer » après chaque envoi. */
+function sait(d){ const r=sait0(d), m=(String(r.k.notes||"").match(/Recueil de la famille\s*:\s*(Oui|Non)/gi)||[]).pop(); if(!r.k.rec&&m) r.k.rec=/non$/i.test(m)?"Non":"Oui"; return duPlanning(d,r); }
 function sait0(d){ const T=v=>String(v??"").trim();
   if(d.inf){ const k={}; for(const c in INFO_COL) k[c]=T(d.inf[INFO_COL[c]]); const q=d.inf.PrisLe?new Date(d.inf.PrisLe):null; return {src:"info",k,par:T(d.inf.EnvoyePar),quand:q&&!isNaN(q)?q:null}; }
-  const br=x=>{ const k={}; for(const c in INFO_COL) k[c]=T(x[c]); if(x.repos==="Autre") k.repos=T(x.reposTxt); return k; };
+  const br=x=>{ const k={}; for(const c in INFO_COL) k[c]=T(x[c]); if(x.repos==="Autre") k.repos=T(x.reposTxt); k.rec=T(x.rec); return k; };
   if(d.sais&&(+d.sais.t||1)>=(d.loc?+d.loc._t||1:0)) return {src:"saisie",k:br(d.sais.d),par:T(d.sais.par)};
   if(d.loc) return {src:"poste",k:br(d.loc),par:""};
   return {src:"",k:{}}; }
@@ -1028,11 +1029,11 @@ function lignesSait(d,S){ const k=S.k, R=[], A=(e,l,v,sous,cls)=>R.push({e,l,h:`
   /* 16/12 (l'agence : « savoir quand on a déjà prévenu la famille, quelle info il leur manque ») : UN récap par famille ;
      ✓ envoyé · 🟠 à renvoyer (une date a changé depuis l'envoi) · pas encore ; + ce qui manque pour qu'il soit complet (lib/recap-famille.js) */
   if(k.fam||k.famTel||S.src==="info"){ const tel=k.famTel.replace(/[^\d+]/g,""), rc=recapDe(d), q=rc&&new Date(rc.Quand);
-    const e=rc===null?null:window.PFRECAP?PFRECAP.etat(rc?[rc].concat(jouDe(d)):[],k,()=>true):(rc?{t:"envoye",rc}:{t:"pas"}), mq=window.PFRECAP&&S.src==="info"?PFRECAP.manque(k):[];
+    const e=rc===null?null:window.PFRECAP?PFRECAP.etat(rc?[rc].concat(jouDe(d)):jouDe(d),k,()=>true):(rc?{t:"envoye",rc}:{t:"pas"}), mq=window.PFRECAP&&S.src==="info"?PFRECAP.manque(k):[];
     R.push({e:"📞",l:"Famille",cls:"",h:`${esc(k.fam||"")}${k.fam&&k.famTel?" · ":""}${k.famTel?`<a href="tel:${esc(tel)}">${esc(k.famTel)}</a>`:""}`
       /* 21/12 (l'agence : « le récap famille, il faut qu'il soit à cet endroit-là ») : sur la ligne Famille, l'état en clair
          (✓ envoyé le … par … / 🟠 à renvoyer) et l'action utile à droite, comme les étapes du récap */
-      +(S.src==="info"?(e&&e.t!=="pas"&&window.PFRECAP?`<span class="rcE${e.t==="renvoyer"?" ko":""}" title="${esc(PFRECAP.texte(e))}" data-detail="${esc(PFRECAP.texte(e))}" role="button" tabindex="0">${e.t==="renvoyer"?"🟠 Récap à renvoyer":"✓ Récap envoyé"}</span>`:"")   /* 21/12 (l'agence, chasse aux mots) : quand et qui au survol / toucher */
+      +(S.src==="info"?(e&&e.t!=="pas"&&window.PFRECAP?`<span class="rcE${e.t==="renvoyer"?" ko":""}" title="${esc(PFRECAP.texte(e))}" data-detail="${esc(PFRECAP.texte(e))}" role="button" tabindex="0">${e.t==="renvoyer"?"🟠 Récap à renvoyer":e.rap?"✓ Récap crématorium envoyé":"✓ Récap envoyé"}</span>`:"")   /* 21/12 (l'agence, chasse aux mots) : quand et qui au survol / toucher */
         +`<a class="${e&&e.t==="envoye"?"etB":"rcf rcA"}" href="${esc(vers("info-dossier/",[["id",d.id||""],["recap","1"]]))}">${e&&e.t==="envoye"?"💌 Revoir":e&&e.t==="renvoyer"?"💌 Renvoyer le récap ›":"💌 Envoyer le récap ›"}</a>`
         :"")}); }
   return R; }
