@@ -53,6 +53,15 @@ egal("le nouveau bon garde la faute : redemandée", voir([Object.assign({}, vieu
 const M = B.mail(l, l.E);
 egal("le mail dit quel avis, ce qui est faux et ce qu'il faut écrire", [/AVIS N° 990000001/.test(M.objet), /06\/05\/2026/.test(M.objet), /<s>15 h 30<\/s>/.test(M.html), /<b>14 h 30<\/b>/.test(M.html)], [true, true, true, true]);
 
+/* tout colle : une personne relit le bon une fois (la photo et la famille ne sont comparées par personne d'autre) */
+const nb = (b, jou) => B.lignes([].concat(b), AUTRES.concat(DOS), jou || [], LE).length, juste = bon(), J1 = B.lignes([juste], AUTRES.concat(DOS), [], LE)[0];
+egal("tout colle : une ligne à relire, sans différence", [nb(juste), J1.E.length], [1, 0]);
+egal("« C'est bon » : la ligne part", nb(juste, note("vu=" + J1.recu)), 0);
+egal("correction libre envoyée : la ligne part", nb(juste, note("cor=libre." + J1.recu)), 0);
+egal("un nouveau bon arrive : à relire de nouveau", nb(bon(null, { recu: "2026-05-04T15:00:00Z" }), note("vu=" + J1.recu)), 1);
+egal("une différence passe devant un bon juste", B.lignes([juste, Object.assign({}, vieux, { num: "990000002" })], AUTRES.concat(DOS), [], LE).map(x => x.E.length), [1, 0]);
+egal("correction libre : le texte tapé, sans tableau vide", [/La photo est trop sombre<br>Merci/.test(B.mail(J1, [], "La photo est trop sombre\nMerci").html), /<table/.test(B.mail(J1, [], "x").html)], [true, false]);
+
 /* le lien porte le n° du DOSSIER ; le n° de la ligne Info de dossier ouvrirait un autre défunt */
 const X = B.dossier({ id: 41, fields: { Title: "Alix EXEMPLE", DossierID: 12, Ceremonie: "Oui", CeremonieLe: "08/05/2026" } });
 egal("« Ouvrir l'Info de dossier » ouvre le bon défunt, au bon endroit", B.versInfo(X, [{ k: "heure" }], {}), "info-dossier/#defunt=Alix%20EXEMPLE&id=12&page=1&etape=cer");
