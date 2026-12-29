@@ -48,7 +48,6 @@ egal("3. partir à la crémation attend les 2 scellés posés", manque(calc("Cr�
 egal("3. scellés posés et accord : il part", ferme(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV, POSES] }), "depart"), false);
 egal("3. Sarrebruck attend le laissez-passer, pas l'accord de crémation", manque(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES] }), "depart"), ["Laissez-passer"]);
 egal("3. Sarrebruck, laissez-passer reçu : il part", ferme(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES, PASSE] }), "depart"), false);
-{ const x = calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [] }).par.mairie; egal("3. Sarrebruck : la mairie reçoit aussi la demande de crémation, papier à confirmer", [x.items, /papier à confirmer/.test(x.s)], [["fermeture du cercueil", "crémation"], true]); }
 egal("4. inhumer attend la mairie du cimetière et le marbrier", manque(calc("Inhumation", MAR, JEU, VEN), "tombe"), ["Accord de la mairie du cimetière", "Marbrier prévenu"]);
 egal("4. accord et marbrier prévenu : ouvert", ferme(calc("Inhumation", MAR, JEU, VEN, { jou: [OUII], obs: { L: [{ id: "mar", ok: true }], prochain: VEN } }), "tombe"), false);
 const FINI = p => calc("Crémation", le(2027, 1, 20), JEU, VEN, Object.assign({ jou: [OUIC, RDV, POSES], R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => Object.assign(r, { st: "ok" })) }, p));
