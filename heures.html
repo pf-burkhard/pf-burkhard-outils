@@ -9,7 +9,8 @@
 <title>Heures des porteurs – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
 <!-- 29/12/2026 (la direction : « qu'on puisse revérifier si tout est calculé, combien d'heures a fait chacun ») : page RÉSERVÉE (lib/verrou.js, comme les statistiques).
      LECTURE SEULE pour le Planning et la liste des porteurs. Aucun service extérieur, aucune IA.
-     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, choisie et relue par la personne, depuis contact@), puis le scan est rangé dans Scans/Heures des porteurs/année, à part, pour s'effacer d'un bloc au bout d'un an.
+     Un seul geste sort d'ici : « Envoyer à PRESTIM » (la feuille signée, photo ou PDF, relue par la personne). Avis PF - Réglementation du même jour : JAMAIS par contact@, que toute l'agence ouvre.
+     Elle part de la boîte de la personne et se range dans SON OneDrive, Heures des porteurs/AAAA-MM - mois ; au bout d'un an, la page rappelle de supprimer le mois.
      Semaine : les missions « faites » donnent qui et quoi, avec la durée habituelle du type ; on ne touche que ce qui diffère de la feuille. Facture : le PDF est lu sur l'appareil, jamais gardé.
      Ce qui est tapé reste sur l'appareil, seulement s'il est à soi (lib/code.js), et s'efface 4 mois après la semaine. Ailleurs : rien n'est gardé.
      Jamais de moyenne par personne, de classement ni de compteur d'écarts ; une heure oubliée se signale comme une heure en trop. Le calcul : lib/heures-porteurs.js. -->
@@ -85,7 +86,7 @@ const AUJ=new Date(), addJ=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDat
 // ===================== État =====================
 /* la première semaine contrôlée : jamais une semaine d'avant l'information des porteurs (C. trav. L. 1222-4). À remettre à la bonne date le jour de la mise en service. */
 const DEPUIS=DEMO?"":"2027.01", avant=s=>!!DEPUIS&&s<DEPUIS;
-let VUE="sem", LUN=avant(H.semaine(addJ(H.lundi(AUJ),-7)))?H.lundiDe(DEPUIS):addJ(H.lundi(AUJ),-7), OUV="", PL="attente", PLMSG="", LINES=[], PORTEURS=[], EQUIPE=[], GENS=[], MOI=null, FAC=null, AJP=false;
+let VUE="sem", LUN=avant(H.semaine(addJ(H.lundi(AUJ),-7)))?H.lundiDe(DEPUIS):addJ(H.lundi(AUJ),-7), OUV="", PL="attente", PLMSG="", LINES=[], PORTEURS=[], EQUIPE=[], GENS=[], MOI=null, FAC=null, AJP=false, EFF=false;
 /* S = ce qui a été tapé : {"2026.52":{fini, p:{clé:{mod:{mission:minutes}, plus:[{t,m}], tot:total écrit, ok:total contrôlé}}}}. Aucun nom de défunt dedans. */
 const CLE="pfb_heures"; let S={};
 const garde=()=>!DEMO&&!!MOI&&PFCODE.a(MOI.k);
@@ -154,6 +155,7 @@ function dessinerSem(){ const s=H.semaine(LUN), W=semaine(s), cours=addJ(LUN,7)>
   return nav+(W.change?`<p class="info">Le Planning a changé depuis votre contrôle : à revoir.</p>`:"")+(W.K.length?`<div class="carte">${W.K.map(carteP).join("")}</div>`:`<div class="carte"><div class="un">Aucune heure notée cette semaine</div></div>`)
     +(AJP&&reste.length?`<div class="aj" style="border:0">${reste.map(g=>`<button type="button" class="no-pf" data-ag="${esc(g.k)}">${esc(g.n)}</button>`).join("")}</div>`:reste.length?`<button type="button" class="lien no-pf" data-ap style="margin:8px 4px 0">＋ Un autre porteur</button>`:"")
     +manque+inc+(imp?`<button type="button" class="${cours?"go":"lien"} no-pf" data-im${cours?"":' style="margin:8px 4px 0;display:block"'}>Imprimer ${imp>1?"les "+imp+" feuilles":"la feuille"} à remplir</button>`:"")+(cours?`<p class="info">Semaine en cours : elle se contrôle une fois finie.</p>`:W.K.length?`<button type="button" class="go no-pf" data-ok>✓ ${finir(W)}</button>`:"")
+    +(!garde()||!Object.keys(S).length?"":EFF?`<p class="info">Toutes vos semaines tapées sur cet appareil seront effacées. <button type="button" class="no-pf al" data-tef="oui">Effacer</button> <button type="button" class="no-pf" data-tef="non">Garder</button></p>`:`<p class="info">Gardé 4 mois sur cet appareil. Vous en changez ? <button type="button" class="no-pf" data-tef="?">Tout effacer</button></p>`)
     +(DEMO||garde()?"":`<p class="info">Rien n'est gardé sur cet appareil. Sur le vôtre, choisissez un code avec 🔒, en haut.</p>`); }
 /* 29/12/2026 (la direction : « il faut qu'on trouve la solution pour simplifier la chose ») : la feuille sort avec les missions déjà écrites.
    Avis PF - Réglementation du même jour (C. trav. D. 3171-8, L. 3171-4) : les heures RÉELLES restent VIDES, jamais préremplies ; seule l'heure prévue est écrite, en gris.
@@ -165,36 +167,48 @@ function imprimer(){ const s=H.semaine(LUN); let p=$("fp"); if(!p){ p=document.c
 /* une fois contrôlée : l'envoi */
 function dessinerSuite(W){ const E=W.E; if(ENV) return dessinerEnvoi();
   return E.envoye?`<div class="carte" style="margin-top:12px"><div class="un"><span>📨 Envoyé à PRESTIM le ${E.envoye.slice(8,10)}/${E.envoye.slice(5,7)}</span></div></div><button type="button" class="lien no-pf" data-en style="margin:8px 4px">Envoyer à nouveau</button>`:`<button type="button" class="go no-pf" data-en>Envoyer les feuilles signées</button>`; }
-/* 29/12/2026 (la direction : « un lien direct, on appuie, on scanne, ça va direct ») : le scan arrivé de l'imprimante, ou des photos. Rien n'est coché d'avance : un scan peut être le papier d'une famille. */
-let ENV=null;   // {etat:"lit"|"ok"|"panne", L:[{id,titre,s,b,vue}], sel, msg, occ}
-const mailFeuille=()=>{ const s=H.semaine(LUN); return {sujet:(ENTEST?"TEST ":"")+"PRESTIM – Heures des porteurs – Semaine "+num(s)+" – Pompes Funèbres BURKHARD",corps:"Bonjour,\n\nVoici les heures des porteurs pour la semaine "+num(s)+", du "+bornes(LUN)+" : les feuilles signées sont jointes.\n\nMerci beaucoup.\nBien cordialement,"}; };
+/* 29/12/2026 (la direction : « un lien direct, on appuie, on scanne, ça va direct ») : une photo de la feuille, ou un PDF. Avis PF - Réglementation : ni contact@ ni ses Scans, l'équipe les ouvre. */
+let ENV=null;   // {L:[{id,titre,b,vue}], sel, msg, occ, vieux:[{t,u}], ferme}
+const DROITS=["Mail.ReadWrite","Mail.Send","Files.ReadWrite"], COFFRE="Heures des porteurs", ALLER="pfb_heures_aller";
+const maBoite=()=>{ const c=MOI&&PFEQUIPE.comptes().find(x=>x.k===MOI.k); return c&&c.mail||"votre boîte"; };
+const moisTxt=(a,m)=>new Date(a,m-1,1).toLocaleDateString("fr-FR",{month:"long"});
+const mailFeuille=()=>{ const s=H.semaine(LUN); return {boite:maBoite(),sujet:(ENTEST?"TEST ":"")+"PRESTIM – Heures des porteurs – Semaine "+num(s)+" – Pompes Funèbres BURKHARD",corps:"Bonjour,\n\nVoici les heures des porteurs pour la semaine "+num(s)+", du "+bornes(LUN)+" : les feuilles signées sont jointes.\n\nMerci beaucoup.\nBien cordialement,"}; };
 function dessinerEnvoi(){ const x=ENV.L.find(y=>y.id===ENV.sel), m=mailFeuille(), a=PFPRESTIM.dest();
-  return `<div class="env"><h2>Quelle feuille signée ?</h2>${ENV.etat==="lit"?`<p class="info">Lecture des scans…</p>`:""}${ENV.etat==="panne"?`<p class="info al">Les scans n'ont pas pu être lus. <button type="button" class="no-pf" data-en>Réessayer</button></p>`:""}${ENV.etat==="ok"&&!ENV.L.length?`<p class="info">Aucun scan depuis 7 jours.</p>`:""}
-   <div class="vues">${ENV.L.map(y=>`<div class="v${y===x?" on":""}"><button type="button" class="no-pf" data-sc="${esc(y.id)}" aria-pressed="${y===x}"><span class="im" data-vue="${esc(y.id)}"></span><b>${esc(y.titre)}</b></button><button type="button" class="lien no-pf" data-zo="${esc(y.id)}">Voir</button></div>`).join("")}</div>
-   <label class="dep pt no-pf">📷 Prendre ou choisir des photos<input type="file" id="pho" accept="image/jpeg,image/png,application/pdf" multiple></label>
-   ${x?`<div class="carte ml"><b>${esc(m.sujet)}</b><p>${esc(m.corps.replace(/\nBien cordialement,$/,"")).replace(/\n/g,"<br>")}</p></div><p class="info">La feuille dit autre chose ? Touchez d'abord « Modifier », en haut.</p>`:""}
+  if(ENV.ferme) return `<div class="env">${ENV.ferme==="att"?`<p class="info">Ouverture de ${esc(maBoite())}…</p>`:`<p class="info al" role="alert">${esc(ENV.msg)}</p><button type="button" class="go no-pf" data-en>Réessayer</button><button type="button" class="lien no-pf" data-fe style="margin:8px 4px">Annuler</button>`}</div>`;
+  return `<div class="env"><h2>La feuille signée</h2>${ENV.vieux.map(v=>`<p class="info">🗑️ Feuilles de ${esc(v.t)} : plus d'un an. <a class="lien" href="${esc(v.u)}" target="_blank" rel="noopener">Ouvrir le dossier</a> pour les supprimer, avec leur mail envoyé.</p>`).join("")}
+   <div class="vues"${ENV.L.length?"":" hidden"}>${ENV.L.map(y=>`<div class="v${y===x?" on":""}"><button type="button" class="no-pf" data-sc="${esc(y.id)}" aria-pressed="${y===x}"><span class="im" data-vue="${esc(y.id)}"></span><b>${esc(y.titre)}</b></button><button type="button" class="lien no-pf" data-zo="${esc(y.id)}">Voir</button></div>`).join("")}</div>
+   <label class="dep pt no-pf">📷 ${ENV.L.length?"D'autres photos":"Prendre ou choisir des photos"}<input type="file" id="pho" accept="image/jpeg,image/png,application/pdf" multiple${ENV.occ?" disabled":""}></label>${DEMO&&!ENV.L.length?`<button type="button" class="lien no-pf" data-ef style="margin:8px 4px">Essayer avec une feuille inventée</button>`:""}
+   ${x?`<div class="carte ml"><b>${esc(m.sujet)}</b><p>${esc(m.corps.replace(/\nBien cordialement,$/,"")).replace(/\n/g,"<br>")}</p></div><p class="info">Part de ${esc(maBoite())}, jamais de la boîte de l'agence. La feuille dit autre chose ? Touchez d'abord « Modifier », en haut.</p>`:`<p class="info">Pas avec le scanner de l'agence : toute l'équipe verrait la feuille.</p>`}
    ${ENV.msg?`<p class="info al" role="alert">${esc(ENV.msg)}</p>`:""}
    <button type="button" class="go no-pf" data-pa${!x||ENV.occ||(!a&&!DEMO)?" disabled":""}>${ENV.occ?"Envoi…":"Envoyer à PRESTIM"}</button><button type="button" class="lien no-pf" data-fe style="margin:8px 4px"${ENV.occ?" hidden":""}>Annuler</button></div>`; }
-async function ouvrirEnvoi(){ const E=ENV={etat:"lit",L:[],sel:""}; dessiner();
-  try{ if(DEMO) E.L=[feuilleDemo("ex1","Aujourd'hui à 9 h 12"),feuilleDemo("ex2","Hier à 16 h 40",1)];
-    else E.L=(await PFSCANS.lister(await token(true,["Files.ReadWrite"]),{grouper:true})).filter(s=>Date.now()-Date.parse(s.recu)<7*864e5).slice(0,8).map(s=>{ const d=new Date(s.recu); return {id:s.id,s,titre:d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})+" à "+hTxt(+d)}; });
-    E.etat="ok"; }catch(e){ console.warn("scans",e); E.etat="panne"; }
-  if(ENV===E) dessiner(); }
-const octetsDe=async x=>x.b||(x.b=await PFSCANS.octets(x.s,await token(true,["Files.ReadWrite"])));
-async function vues(){ const E=ENV; for(const x of E?E.L:[]){ if(!x.vue&&!x.rate) try{ const b=await octetsDe(x); if(PFSCANS.estPdf(b)){ await lirePdfjs(); const t=pdfjs.getDocument({data:b.slice(0)}), p=await (await t.promise).getPage(1), v=p.getViewport({scale:360/p.getViewport({scale:1}).width}), c=document.createElement("canvas"); c.width=v.width; c.height=v.height; await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise; t.destroy(); x.vue=c; } else x.vue=await PFSCANS.enImage(b,360); }catch(e){ console.warn("vue",e); x.rate=1; }
+/* sa boîte d'abord : au téléphone la page part chez Microsoft et revient, une photo déjà prise serait perdue. retour = elle en revient */
+async function ouvrirEnvoi(retour){ const E=ENV={L:[],sel:"",vieux:[],ferme:DEMO?"":"att"}; dessiner(); if(DEMO) return;
+  try{ sessionStorage.setItem(ALLER,JSON.stringify({k:MOI.k,s:S,w:H.semaine(LUN),t:Date.now()})); }catch(e){}
+  try{ await PFVERROU.droit(DROITS,retour); E.ferme=""; }
+  catch(e){ console.warn("boîte",e); E.ferme="non"; E.msg=/autre compte/.test(e&&e.message)?"Ce n'est pas votre compte : choisissez "+maBoite()+".":/popup_window|empty_window/.test(String(e&&e.errorCode||""))?"La fenêtre Microsoft ne s'est pas ouverte : autorisez les fenêtres pour cette page.":"Votre boîte ne s'est pas ouverte."; }
+  try{ sessionStorage.removeItem(ALLER); }catch(e){}
+  if(ENV!==E) return; dessiner(); if(E.ferme) return;
+  /* le mois est fini depuis un an : à supprimer, par une personne */
+  try{ const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+encodeURIComponent(COFFRE)+":/children?$select=name,webUrl,folder&$top=200",{headers:{Authorization:"Bearer "+await PFVERROU.jeton(["Files.ReadWrite"])}}); if(!r.ok) return;
+    E.vieux=((await r.json()).value||[]).map(x=>({m:/^(\d{4})-(\d\d) /.exec(x.name||""),x})).filter(y=>y.m&&y.x.folder&&y.x.folder.childCount!==0&&new Date(+y.m[1]+1,+y.m[2],1)<=AUJ).map(y=>({t:moisTxt(+y.m[1],+y.m[2])+" "+y.m[1],u:y.x.webUrl})); if(ENV===E&&E.vieux.length&&!E.occ) dessiner(); }catch(e){ console.warn("coffre",e); } }
+/* retour de Microsoft au téléphone : ce qui était tapé revient, l'envoi se rouvre */
+function revenir(){ let o=null; try{ o=JSON.parse(sessionStorage.getItem(ALLER)||"null"); sessionStorage.removeItem(ALLER); }catch(e){} if(!o||o.k!==MOI.k||Date.now()-o.t>9e5) return false; S=o.s||{}; LUN=H.lundiDe(o.w); garder(); return true; }
+async function vues(){ const E=ENV; for(const x of E?E.L:[]){ if(!x.vue&&!x.rate) try{ const b=x.b; if(PFSCANS.estPdf(b)){ await lirePdfjs(); const t=pdfjs.getDocument({data:b.slice(0)}), p=await (await t.promise).getPage(1), v=p.getViewport({scale:360/p.getViewport({scale:1}).width}), c=document.createElement("canvas"); c.width=v.width; c.height=v.height; await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise; t.destroy(); x.vue=c; } else x.vue=await PFSCANS.enImage(b,360); }catch(e){ console.warn("vue",e); x.rate=1; }
     if(ENV!==E) return; const z=[...document.querySelectorAll("[data-vue]")].find(y=>y.dataset.vue===x.id); if(z&&x.vue&&!z.firstChild) z.appendChild(x.vue); else if(z&&x.rate) z.textContent="Aperçu indisponible"; } }
 /* les photos : réduites, une par page, un seul PDF */
 async function photos(F){ const E=ENV; E.msg=""; try{ let b; F=[...F];
     if(F.length===1&&/pdf$/i.test(F[0].type)) b=new Uint8Array(await F[0].arrayBuffer());
     else { const P=[]; for(const f of F){ if(/pdf$/i.test(f.type)) throw new Error("un PDF seul, ou des photos"); const c=await PFSCANS.enImage(new Uint8Array(await f.arrayBuffer()),1700); P.push(new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82))).arrayBuffer())); } b=await PFSCANS.enPdf(P); }
     const x={id:"ph"+Date.now(),titre:F.length>1?F.length+" photos":/pdf$/i.test(F[0].type)?"PDF choisi":"1 photo",b}; E.L.unshift(x); E.sel=x.id; }catch(e){ console.warn("photos",e); E.msg="Ces fichiers ne s'ouvrent pas : des photos, ou un seul PDF."; } if(ENV===E) dessiner(); }
+/* rangée d'abord, envoyée ensuite : jamais une feuille partie sans copie. Le mois est celui du dimanche, pour ne rien supprimer trop tôt */
+async function ranger(x,p,nom){ const d=addJ(LUN,6), m=String(d.getMonth()+1).padStart(2,"0"), dir=COFFRE+"/"+d.getFullYear()+"-"+m+" - "+moisTxt(d.getFullYear(),+m), t=await PFVERROU.jeton(["Files.ReadWrite"]); await PFSCANS.dossier(t,dir);
+  const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+(dir+"/"+nom).split("/").map(encodeURIComponent).join("/")+":/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"application/pdf"},body:p}); if(!r.ok) throw new Error("rangement "+r.status); x.range=1; }
 async function partir(){ const E=ENV, x=E&&E.L.find(y=>y.id===E.sel), s=H.semaine(LUN); if(!x||E.occ) return; E.occ=1; E.msg=""; dessiner();
-  try{ const m=mailFeuille(), nom="Heures porteurs – Semaine "+s.replace(".","-")+".pdf"; if(DEMO) await new Promise(r=>setTimeout(r,500)); else { const b=await octetsDe(x), p=PFSCANS.estPdf(b)?b:await PFSCANS.enPdf([b]);
-      await PFPRESTIM.envoyer({...m,pieces:[{nom,b:p}]},sc=>token(true,sc));
-      /* parti : le scan quitte « À ranger ». Un rangement raté ne change rien à l'envoi, le scan reste dans la liste. */
-      if(x.s&&!ENTEST) try{ const d=new Date(x.s.recu); await PFSCANS.deplacer(x.s,"11 - APPLI BURKHARD/Scans/Heures des porteurs/"+d.getFullYear()+"/"+H.iso(d)+" – "+nom,await token(true,["Files.ReadWrite"])); }catch(e){ console.warn("rangement",e); } }
+  try{ const m=mailFeuille(), nom="Heures porteurs – Semaine "+s.replace(".","-")+".pdf"; if(DEMO) await new Promise(r=>setTimeout(r,500)); else { const p=PFSCANS.estPdf(x.b)?x.b:await PFSCANS.enPdf([x.b]);
+      if(!x.range&&!ENTEST) try{ await ranger(x,p,nom); }catch(e){ console.warn("rangement",e); throw new Error("La feuille n'a pas pu être rangée dans votre OneDrive : rien n'est parti. Réessayez."); }
+      await PFPRESTIM.envoyer({...m,pieces:[{nom,b:p}]},sc=>PFVERROU.jeton(sc)); }
     S[s].envoye=H.iso(new Date()); ENV=null; note(); }
-  catch(e){ console.warn("envoi",e); E.occ=0; E.msg=String(e&&e.message||e).replace(/^Microsoft \d+.*/,"Microsoft n'a pas répondu : regardez « Éléments envoyés » dans contact@ avant de recommencer."); dessiner(); } }
+  catch(e){ console.warn("envoi",e); E.occ=0; E.msg=String(e&&e.message||e).replace(/^Microsoft \d+.*/,"Microsoft n'a pas répondu : regardez vos « Éléments envoyés » avant de recommencer."); dessiner(); } }
 /* pendant la frappe : les totaux changent, la case garde le curseur */
 function majP(){ const x=semaine(H.semaine(LUN)).K.find(y=>y.k===OUV), p=document.querySelector('.pT[aria-expanded="true"]'); if(!x||!p) return; p.querySelector("[data-m]").textContent=H.txt(x.m);
   const n=x.L.filter(l=>(x.e.mod||{})[l.id]!==0).length+(x.e.plus||[]).length, d=p.querySelector("[data-s]"); d.textContent=x.d?ditD(x):n?s1(n,"mission"):"Aucune mission"; d.className=x.d?"al":""; $("tot").placeholder=H.txt(x.m); const b=document.querySelector("[data-ok]"); if(b) b.textContent="✓ "+finir(semaine(H.semaine(LUN))); }
@@ -254,7 +268,9 @@ $("zone").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!
   else if("en" in d) ouvrirEnvoi();
   else if("fe" in d){ ENV=null; dessiner(); }
   else if(d.sc){ if(!ENV.occ){ ENV.sel=ENV.sel===d.sc?"":d.sc; dessiner(); } }
-  else if(d.zo){ const x=ENV.L.find(y=>y.id===d.zo); PFSCANS.zoom(()=>octetsDe(x),x.titre); }
+  else if(d.zo){ const x=ENV.L.find(y=>y.id===d.zo); PFSCANS.zoom(()=>Promise.resolve(x.b),x.titre); }
+  else if("ef" in d){ const x=feuilleDemo("ex1","Feuille inventée"); ENV.L.unshift(x); ENV.sel=x.id; dessiner(); }
+  else if(d.tef){ EFF=d.tef==="?"; if(d.tef==="oui"){ S={}; OUV=""; try{ localStorage.removeItem(CLE); }catch(e){} } dessiner(); }
   else if("pa" in d) partir();
   else if("ex" in d){ FAC={etat:"ok",F:H.facture(factureDemo())}; dessiner(); } });
 /* une durée : « 3 », « 2h30 », « 2,5 ». Illisible : la case le montre et le dernier total juste reste */
@@ -271,8 +287,8 @@ function demo(){ PORTEURS=[["Alix","EXEMPLE"],["Camille","ESSAI"],["Louis","MOD�
   mk(0,2,10,"Luc TEST","Mise en bière","Prévu","Alix, Camille"); mk(0,3,14,"Luc TEST","Cérémonie","Prévu",T);
   mk(-1,5,11,"Hugo TEST","Mise en bière","Prévu","Alix, Sacha");
   for(let s=-6;s<-1;s++){ const k=H.semaine(addJ(B,s*7)), W=semaine(k), E=S[k]={fini:true,p:{}}; W.K.forEach(x=>E.p[x.k]={ok:x.m}); } }
-/* un faux scan : la feuille de la semaine, dessinée */
-function feuilleDemo(id,titre,autre){ const c=document.createElement("canvas"), x=c.getContext("2d"); c.width=720; c.height=510; x.fillStyle="#fff"; x.fillRect(0,0,720,510); x.fillStyle="#1d1d1f"; x.font="700 30px Arial"; x.fillText(autre?"AUTRE PAPIER (EXEMPLE)":"Heures de la semaine "+num(H.semaine(LUN)),40,60); x.font="22px Arial"; if(!autre) x.fillText("Alix EXEMPLE",40,100); x.strokeStyle="#6e6e73"; for(let i=0;i<8;i++) x.strokeRect(40,130+i*34,640,34); if(!autre){ x.font="italic 40px Georgia"; x.fillText("Alix",70,460); }
+/* une fausse photo : la feuille de la semaine, dessinée */
+function feuilleDemo(id,titre){ const c=document.createElement("canvas"), x=c.getContext("2d"); c.width=720; c.height=510; x.fillStyle="#fff"; x.fillRect(0,0,720,510); x.fillStyle="#1d1d1f"; x.font="700 30px Arial"; x.fillText("Heures de la semaine "+num(H.semaine(LUN)),40,60); x.font="22px Arial"; x.fillText("Alix EXEMPLE",40,100); x.strokeStyle="#6e6e73"; for(let i=0;i<8;i++) x.strokeRect(40,130+i*34,640,34); x.font="italic 40px Georgia"; x.fillText("Alix",70,460);
   const b=Uint8Array.from(atob(c.toDataURL("image/jpeg",.9).split(",")[1]),y=>y.charCodeAt(0)); return {id,titre,b,vue:c}; }
 function factureDemo(){ const B=H.lundi(AUJ), T=[]; let tot=0; GENS.forEach((g,i)=>{ const p=g.n.split(" "); [-5,-4,-3,-2].forEach(s=>{ const k=H.semaine(addJ(B,s*7)), x=semaine(k).K.find(y=>y.k===g.k); if(!x) return; const m=x.m+(i===2&&s===-3?180:0), v=(m/60).toFixed(2).replace(".",","); tot+=m; T.push(p[1]+" "+p[0]+" : PORTEUR Semaine "+k,"Semaine "+k+" "+v+" 100,00"); }); }); T.push("Nb Heures "+(tot/60).toFixed(2).replace(".",",")); return T; }
 
@@ -282,6 +298,6 @@ if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : 
 async function lancer(interactive){ try{ await lire(interactive); }catch(e){ console.warn("heures",e); PL="deconnecte"; if(/Microsoft \d|fetch|network/i.test(String(e&&e.message))){ PL="erreur"; PLMSG="Microsoft ne répond pas."; } } dessiner(); }
 </script>
 <script src="lib/qui.js"></script><script src="lib/code.js"></script><script src="lib/verrou.js"></script>
-<script>PFVERROU.ouvrir({box:$("verrou"),titre:"Heures des porteurs",accueil:"./"+(DEMO?"?demo=1":""),ouvert:p=>{ MOI=p; reprendre(); $("ouvert").hidden=false; $("ferme").innerHTML=PFVERROU.bouton(); dessiner(); lancer(false); }});</script>
+<script>PFVERROU.ouvrir({box:$("verrou"),titre:"Heures des porteurs",accueil:"./"+(DEMO?"?demo=1":""),ouvert:p=>{ MOI=p; reprendre(); const R=!DEMO&&revenir(); $("ouvert").hidden=false; $("ferme").innerHTML=PFVERROU.bouton(); dessiner(); lancer(false).then(()=>{ if(R&&PL==="ok") ouvrirEnvoi(true); }); PFVERROU.pret().catch(()=>{}); }});</script>
 </body>
 </html>
