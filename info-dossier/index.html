@@ -1118,7 +1118,7 @@ async function relireFiche(){ if(d._modif||!d.dosId||!d._infoId) return; const x
 const HMAIN=/^(dpD|dpH|trM|trD|trH|mebD|mebH|famA|cerD|cerH|crD|crH|inD|inH|type|cer)$/;
 const HTYPES=[["Mise en bière","mebD","mebH",()=>true],["Cérémonie","cerD","cerH",()=>d.cer==="Oui"],["Crémation","crD","crH",()=>d.type==="Crémation"],["Inhumation","inD","inH",()=>d.type==="Inhumation"]];
 const tMain=(kD,kH)=>Math.max(0,...[kD,kH,"type","cer"].map(k=>+(d._th&&d._th[k])||0));
-async function planDuDefunt(t){ const T=x=>String(x||""); return (await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Statut,Source,Lieu,Remarques)&$top=999",t))
+async function planDuDefunt(t){ const T=x=>String(x||""); return (await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Statut,Source,Lieu,Remarques,PorteursNoms)&$top=999",t))
   .filter(v=>{ const n=T(v.fields.Title); return (TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&window.PFHEURE&&PFHEURE.cle(n)===PFHEURE.cle(d.nom); }); }
 const ligneP=(plan,ty)=>plan.filter(v=>v.fields.TypeInter===ty&&v.fields.Statut!=="Annulé"&&v.fields.Statut!=="Fait"&&v.fields.Quand).sort((a,b)=>Date.parse(b.lastModifiedDateTime)-Date.parse(a.lastModifiedDateTime))[0]||null;
 /* → la liste des heures reprises du Planning (« crémation 15h00 ») ; d est mis à jour */
@@ -1154,7 +1154,12 @@ async function suiteEnvoi(plan,nom){ d._garde=null; if(!plan||!window.PFHEURE||d
 /* 29/12/2026 : la famille et le transfert, la même règle (lib/heure-partout.js, lib/crema-trajet.js). Pendant la saisie ils ont suivi tout seuls ; s'ils avaient leur heure à eux et
    qu'elle ne tient plus (la famille avant la mise en bière, le transfert après le recueil, le départ vers Sarrebruck), la question se pose ici. Une heure retapée après coup ne se rediscute pas. */
 const qDe=(D,H)=>{ const p=pDate(D); return p?new Date(iso(p,pHeure(H)||null)):null; }, tQ=(...K)=>Math.max(0,...K.map(k=>+(d._th&&d._th[k])||0));
-async function tientEnvoi(plan,nom){ if(!plan||!window.PFHEURE) return true; const lm=d.pf==="Oui"&&ligneP(plan,"Mise en bière"), m=lm&&qDe(d.mebD,d.mebH), lc=d.type==="Crémation"&&ligneP(plan,"Crémation"), c=lc&&qDe(d.crD,d.crH);
+/* 29/12/2026 : la mise en bière change ici, le transfert avant mise en bière (sa ligne au Planning) se demande ; la réponse s'écrit avec le reste, dans envoyer(). Rend faux si la fenêtre est fermée. */
+let SORQ=null, SORT="";
+async function sorEnvoi(plan,nom){ SORQ=null; SORT=""; if(!plan||!window.PFHEURE) return true; const lm=ligneP(plan,"Mise en bière"), m=lm&&qDe(d.mebD,d.mebH), l=m&&PFHEURE.ligneSor(plan), x=l&&PFHEURE.amener({avant:lm.fields.Quand,apres:m,sor:l.fields.Quand}); if(!x) return true;
+  if(!x.vers){ SORT="transfert avant mise en bière à vérifier : "+PFHEURE.ditS(l.fields.Quand,m); return true; }
+  const q=PFHEURE.questionSor(nom,m,l,x), r=await PFHEURE.demander(q); if(r==="vers"){ SORQ={id:l.id,de:l.fields.Quand,vers:x.vers}; SORT="transfert avant mise en bière aussi : "+PFHEURE.ditS(x.vers,m)+(q.note?", porteurs à prévenir":""); } return !!r; }
+async function tientEnvoi(plan,nom){ if(!(await sorEnvoi(plan,nom))) return false; if(!plan||!window.PFHEURE) return true; const lm=d.pf==="Oui"&&ligneP(plan,"Mise en bière"), m=lm&&qDe(d.mebD,d.mebH), lc=d.type==="Crémation"&&ligneP(plan,"Crémation"), c=lc&&qDe(d.crD,d.crH);
   const f=m&&tQ("famA")<=tQ("mebD","mebH")&&PFHEURE.famille({avant:lm.fields.Quand,apres:m,fam:d.famA});
   if(f){ const r=f.seule?"vers":await PFHEURE.demander({nom,cer:m,inh:qDe(d.mebD,d.famA),vers:f.vers,mots:PFHEURE.MOTS.fam}); if(!r) return false; if(r==="vers"){ d.famA=PFHEURE.hh(f.vers); d._famMain=false; save(); } }
   const x=c&&tQ("trD","trH","dpD","dpH","trM")<=tQ("crD","crH")&&PFCREMA.suit({avant:lc.fields.Quand,apres:c,notes:notesPack(),sar:estSb()});
@@ -1279,6 +1284,7 @@ async function send(o){ o=o||{}; trAuto();
           catch(e){ if(ty!=="Transfert") throw e; plIds.push((await gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:T2?"Transfert vers Sarrebruck":"Transfert vers Saint-Avold · "+rq}})).id); } }
       }catch(e){ console.warn("planning",ty,e); plErr.push(ty); }
     }
+    if(SORQ){ const s=SORQ; SORQ=null; try{ await gsend("PATCH",G+"Planning/items/"+s.id+"/fields",t,{Quand:s.vers.toISOString()}); plIds.push(s.id); if(window.PFJOURNAL) PFJOURNAL.noter({nom,dossierId:dos.id,...PFHEURE.noteSor(s.de,s.vers)},{jeton:sc=>token(sc,false)}).catch(()=>{}); }catch(e){ console.warn("planning","transfert avant mise en bière",e); plErr.push("Transfert avant mise en bière"); } }
     // 3 bis) 📅 calendrier Outlook de contact@ (rappel la veille) : en arrière-plan, jamais bloquant (lib/agenda.js relit chaque ligne)
     if(window.PFAGENDA) (async()=>{ for(const id of plIds.filter(Boolean)) await PFAGENDA.synchroniser({id},token,{}); })();
     // 4) Journal du dossier
@@ -1289,7 +1295,7 @@ async function send(o){ o=o||{}; trAuto();
     if(!plErr.length) d._th={};   // 21/12 : tout est au Planning ; une heure changée ailleurs ensuite reviendra ici
     d._sent=Date.now(); d._modif=0; delete d._connu; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
     if(mailKo||plErr.length||flous.length) toast("⚠️ Enregistré, mais "+[flous.length&&"PAS au Planning : "+flous.map(k=>k.toLowerCase()+", date pas comprise « "+FLOU[k]+" »").join(" ; ")+" (écrivez par ex. 23/12)",mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
-    else toast("✅ "+nom+" : enregistré dans l'appli"+(hPris.length?" · heure du Planning gardée : "+hPris.join(", "):"")+(o.mail&&!BON_PAR_MAIL?" : l'autre agence le voit sur son accueil (🧰 Bon de travail)":o.mail?", bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"):""),6000);
+    else toast("✅ "+nom+" : enregistré dans l'appli"+(hPris.length?" · heure du Planning gardée : "+hPris.join(", "):"")+(SORT?" · "+SORT:"")+(o.mail&&!BON_PAR_MAIL?" : l'autre agence le voit sur son accueil (🧰 Bon de travail)":o.mail?", bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"):""),6000);
     return !mailKo&&!plErr.length&&!flous.length;   // la barre du bas dit « C'est fait » et ramène à la page du défunt (lib/navigation.js)
   }catch(e){ console.error(e); const m=e&&(e.errorCode||e.message); toast("⚠️ Rien n'est parti : "+(/^\d{3}\b/.test(m||"")?"Microsoft ne répond pas ("+m.slice(0,3)+"). La fiche est gardée, réessayez dans 1 minute.":m&&typeof m==="string"?m.slice(0,120):"pas de connexion à Microsoft. La fiche est gardée, réessayez dans un instant."),10000); return false; }
   finally{ sending=false; }
