@@ -58,7 +58,7 @@ egal("une étape de Behren n'arrête pas Forbach", E.ouvertes(calc("Inhumation",
 
 /* ---------- 29/12/2026 : le dossier de crémation (lib/dossier-cremation.js) : ce qui est là, ce qui manque, jamais un faux « prêt » ---------- */
 const dcr = plus => calc("Crémation", MAR, JEU, VEN, plus).par.dcr || {}, prets = plus => (dcr(plus).pieces || []).filter(x => x.ok).map(x => x.n), OUIR = L({ Etape: "MAI", Libelle: "Accord de la mairie reçu", Motif: "recu=fermeture du cercueil,crémation" });
-egal("dossier de crémation : Saint-Avold, 3 papiers", (dcr().pieces || []).map(x => x.n), ["Bon du crématorium", "Fermeture du cercueil", "Autorisation de crémation"]);
+egal("dossier de crémation : Saint-Avold, 4 papiers", (dcr().pieces || []).map(x => x.n), ["Bon du crématorium", "Fermeture du cercueil", "Autorisation de crémation", "Demande de crémation signée"]);
 egal("dossier de crémation : Sarrebruck, 6 papiers", (dcr({ lieu: "Sarrebruck" }).pieces || []).length, 6);
 egal("un oui au téléphone n'est pas un papier", prets({ jou: [OUIC] }), []);
 egal("les 2 accords reçus sont cochés", prets({ jou: [OUIR] }), ["Fermeture du cercueil", "Autorisation de crémation"]);
