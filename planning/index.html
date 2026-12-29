@@ -383,12 +383,13 @@ function recL(l){ const r=window.PFRECAP?PFRECAP.recDe(l.rem):""; if(r) return r
 const avecRec=l=>estCrem(l)&&recL(l)!=="Non";
 const famFla=(l,sep)=>(avecRec(l)?"👪 Famille "+sarFam(l)+sep:"")+"🔥 Mise à la flamme "+sarFla(l)+(avecRec(l)?"":sep+"sans recueil");
 const remSans=r=>window.PFRECAP?PFRECAP.recSans(r):String(r||"");
-const groupe=l=>LINES.filter(x=>cleD(x.title)===cleD(l.title)&&x.statut!=="Annulé");
+const groupe=l=>{ const k=cleD(l.title); return LINES.filter(x=>x.statut!=="Annulé"&&cleD(x.title)===k); };
 /* 29/12/2026 : une seule table de durées pour toute l'appli (lib/creneau.js) : le Planning, les obsèques posées d'un coup, les heures des porteurs */
-function duree(l){ const G=groupe(l).map(mis); let x=G.find(v=>v.id===l.id); if(!x) G.push(x=mis(l)); return PFCRENEAU.duree(x,G); }
+function duree(l){ const G=l.start?groupe(l).map(mis):[]; let x=G.find(v=>v.id===l.id); if(!x) G.push(x=mis(l)); return PFCRENEAU.duree(x,G); }   // sans date (« Date à fixer ») : la durée habituelle, rien à comparer
 // l'inhumation qui suit la cérémonie du même défunt (même jour, dans les 3 h) fait partie de la cérémonie : une seule carte
+// (29/12/2026 : l'heure se compare avant le nom ; avec un an de missions, le Planning mettait plusieurs secondes à se dessiner)
 function suiteDe(l){ if(l.type!=="Inhumation"||!l.start) return null;
-  return groupe(l).find(c=>c.type==="Cérémonie"&&c.start&&memeJ(c.start,l.start)&&l.start>=c.start&&(l.start-c.start)<=3*3600e3)||null; }
+  return LINES.find(c=>c.type==="Cérémonie"&&c.start&&l.start>=c.start&&(l.start-c.start)<=3*3600e3&&c.statut!=="Annulé"&&memeJ(c.start,l.start)&&cleD(c.title)===cleD(l.title))||null; }
 const besoin=l=>BESOIN[l.type]||0;
 const ACF="⏳ À confirmer (mairie)", ACT="⏳ À confirmer par téléphone", aConf=l=>(l.rem||"").includes(ACF)||(l.rem||"").includes(ACT), confQui=l=>(l.rem||"").includes(ACF)?"la mairie":({"Cérémonie":"l'église","Crémation":"le crématorium","Inhumation":"le cimetière"})[l.type]||"téléphone";   // 25/12 (essai) : posé d'un coup depuis la page du défunt (lib/poser-obseques.js)
 function etat(l){
@@ -406,7 +407,7 @@ function lieuTxt(l){ const L=PFNOM.lieu(l.lieu).trim();
   if(URN.includes(l.type)) return (l.type==="Inhumation d'urne"?"Urne":l.type)+(L?" · "+L:"");
   return l.type+(L?" · "+L:""); }
 const dansFiltre=(l,k=F)=>!k||(k==="cer"&&["Cérémonie","Convoi","Inhumation"].includes(l.type))||(k==="urn"&&URN.includes(l.type))||(k==="meb"&&["Mise en bière","Sortie de corps","Transfert"].includes(l.type));
-const visibles=()=>LINES.filter(l=>l.statut!=="Annulé"&&!suiteDe(l));
+const visibles=t=>LINES.filter(l=>l.statut!=="Annulé"&&(!t||t(l))&&!suiteDe(l));   // t : trier d'abord (un jour…), avant de chercher la cérémonie de chaque inhumation
 /* 21/12/2026 (l'agence) : cérémonie = les porteurs viennent TOUJOURS 1 h avant (14 h 30 → 13 h 30), forfait 3 h = 1 h avant + 2 h après.
    L'heure de la ligne reste celle de la cérémonie ; le créneau des porteurs commence 1 h plus tôt. */
 const AVANT=l=>l.type==="Cérémonie"?1:0;
@@ -446,7 +447,7 @@ function fiche(l){   // {nom, url} : 16/12/2026 16 h (l'agence : « une seule po
 /* 21/12/2026 (l'agence : « 3 dossiers à Sarrebruck demain : les 3 sur une même feuille A4, ça fait des économies d'encre ») :
    dès 2 accompagnements Sarrebruck le même jour, une seule feuille pour l'accompagnant, les défunts l'un sous l'autre
    (fiche-mission.html m:"sarreJour", refaite le 29/12). Le jour, la flamme et l'accompagnant viennent d'ici ; recueil, discours, note… de chaque fiche. */
-const sarDuJour=d=>visibles().filter(l=>estSarre(l)&&l.start&&memeJ(l.start,d)&&traj(l).fiche==="sarre").sort((a,b)=>a.start-b.start);
+const sarDuJour=d=>visibles(l=>memeJ(l.start,d)&&estSarre(l)).filter(l=>traj(l).fiche==="sarre").sort((a,b)=>a.start-b.start);
 function feuilleSar(d,imp=1){ const L=sarDuJour(d), tel=l=>{ const f=infoDe(l.title); return l.contact||(f&&f.FamilleTel)||""; };
   return "../fiche-mission.html"+(TEST?"?test="+encodeURIComponent(TEST):DEMO?"?demo=1":"")+"#"+encodeURIComponent(JSON.stringify({m:"sarreJour",print:imp?1:0,
     L:L.map(l=>avecTrace(l,{m:"sarre",n:l.title.replace(/^SUPPRIMER TEST\s+/i,""),rdv:jourFiche(l.start),creh:sansHeure(l)?"":hTxt(hDe(l.start)),acc:accs(l).join(", ")||(window.PFDEF?PFDEF.de("sarre").join(", "):""),tel:tel(l),note:PFCREMA.rem(remSans(l.rem),""),recF:recL(l),i:(f=>f?{civ:f.Civilite||"",nom:f.Title||"",nee:f.NeeNom||"",opt:f.Options||""}:undefined)(infoDe(l.title))}))})); }
@@ -459,7 +460,7 @@ const modSar=(d,cls)=>lienSar(d,cls,()=>"✏️ Modifier avant d'imprimer",0);
    Fiches mission (mêmes règles : situation de l'Info de dossier) ; plus de retour à plier. */
 const MOTIF_J={meb:"Mise en bière",i01:"Mise en bière + cérémonie",i02:"Transfert crématorium",sarre:"Accompagnement crémation",inh:"Inhumation",urne:"Inhumation d'urne",amb:"Avant mise en bière"};
 const CER_S=["cr-sb","cr-cc","cr-sa","in-cer"];
-function itemsDuJour(d){ return visibles().filter(l=>l.start&&memeJ(l.start,d)&&l.statut!=="Annulé").sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start)).map(l=>avecTrace(l,itemDe(l))).filter(Boolean); }
+function itemsDuJour(d){ return visibles(l=>memeJ(l.start,d)).sort((a,b)=>(sansHeure(a)?-1:+a.start)-(sansHeure(b)?-1:+b.start)).map(l=>avecTrace(l,itemDe(l))).filter(Boolean); }
 /* 29/12/2026 (l'agence : « une fois qu'elles sont sorties… ») : ce que la fiche dira au Journal une fois imprimée (fiche-mission.html › noterSorties) */
 function avecTrace(l,x){ if(!x) return null; const su=suiteDeCer(l), q=y=>y.start.toISOString(); return {...x,mo:x.m==="i01"?l.type:MOTIF_J[x.m],pv:PFMISSION.trace([{type:l.type,quand:q(l),lieu:l.lieu,por:equipe(l),suite:su&&su.start?{type:su.type,quand:q(su),lieu:su.lieu}:null}])}; }
 try{ new BroadcastChannel("pfb_fiche").addEventListener("message",e=>{ if(!e.data||e.data.t!=="sorties"||DEMO) return; const q=new Date().toISOString();
@@ -718,7 +719,7 @@ function manque(l){ if(!l.start||(l.start<BASE0&&VUE!=="fam")) return ""; const 
 /* la cérémonie puis le crématorium dans la foulée : la même équipe continue, on ne la redemande pas */
 const memeEquipe=l=>estCrem(l)&&!estSarre(l)&&groupe(l).some(c=>c!==l&&["Cérémonie","Convoi","Transfert"].includes(c.type)&&c.start&&memeJ(c.start,l.start)&&c.start<=l.start&&nomsDe(c).length>0);
 const manqueB=l=>{ const m=manque(l), a=/^(fait|qui)$/.test(m)?null:alerteDe(l); if(a) return attP(l,a); return m==="fait"?`<button type="button" class="mqB ft no-pf" data-qf="${l.id}" aria-label="Fait ? ${esc(l.title)}">Fait ?</button>`:m==="qui"?`<button type="button" class="mqB no-pf" data-qf="${l.id}">Qui l'a fait ?</button>`:m==="por"?`<button type="button" class="mqB no-pf" data-qf="${l.id}">Équipe à choisir</button>`:""; };
-const suiteDeCer=l=>LINES.find(x=>x.statut!=="Annulé"&&suiteDe(x)===l);
+const suiteDeCer=l=>l.type!=="Cérémonie"||!l.start?undefined:LINES.find(x=>x.type==="Inhumation"&&x.statut!=="Annulé"&&memeJ(x.start,l.start)&&suiteDe(x)===l);
 /* les prénoms d'une étape (l'inhumation qui suit la cérémonie comprise), une fois chacun */
 function nomsDe(l){ const s=suiteDeCer(l), vus=new Set(); return [...quiEtape(l),...(s?quiEtape(s):[])].map(nomEcrit).filter(n=>{ const k=norm(n); return k&&!vus.has(k)&&vus.add(k); }); }
 const pastilles=l=>{ const Q=nomsDe(l); return Q.length?`<span class="ps1${l.statut==="Fait"?"":" prv"}">${Q.map(n=>`<em>${esc(n)}</em>`).join("")}</span>`:""; };
