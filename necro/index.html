@@ -66,7 +66,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .tags:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px #f1e6cf}
 .tags span{background:#e8f1fd;color:#1d1d1f;border-radius:999px;padding:5px 10px;font-weight:700;font-size:14.5px;display:inline-flex;gap:6px;align-items:center}
 .tags span b{cursor:pointer;opacity:.7}
-.avBloc{border-radius:18px;background:#fff4e5;color:#7a3e00;padding:18px 18px 10px;margin:0 0 14px}.avBloc b{display:block;font-size:22px;letter-spacing:-.01em;margin-bottom:6px}.avBloc button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:6px 0;border:0;border-top:1px solid rgba(122,62,0,.16);background:none;color:inherit;font:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer}.avBloc i{font-style:normal;font-size:24px;opacity:.6}
+.avBloc{border-radius:18px;background:#fff4e5;color:#7a3e00;padding:18px 18px 10px;margin:0 0 14px}.avBloc b{display:block;font-size:22px;letter-spacing:-.01em;margin-bottom:6px}.avBloc button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:6px 0;border:0;border-top:1px solid rgba(122,62,0,.16);border-radius:0;background:none;color:inherit;font:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer}.avBloc i{font-style:normal;font-size:24px;opacity:.6}
 .avCs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.avCs span{display:inline-flex;align-items:center;background:#f2ede7;color:#5b4e41;border-radius:999px;padding-left:16px;font-weight:700;font-size:17px}.avCs span button{min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font-size:15px;cursor:pointer;opacity:.75}.avCs+.ac{margin-top:12px}.avCs .link{margin:0;min-height:44px;padding:0 8px;font-size:16px}
 .tags input{border:0;flex:1;min-width:140px;padding:5px;box-shadow:none!important}
 .count{font-weight:800;color:var(--gold);margin-left:6px}
@@ -368,7 +368,7 @@ function avis(d){
   const ou=d.lieuOn&&["dom","etab","commune"].includes(d.lieuType)&&clean(d.lieuCommune)?` à ${cap(d.lieuCommune)}`:"";
   A.deces=`Décédé${e} le ${d.dod?fdLong(d.dod):"[date du décès]"}${ou}${ag!==null&&!isNaN(ag)?`, à l'âge de ${ag} ans`:""}`;
   const t=d.ceremType, lieuC=lieuAvis(clean(d.cerLieu)), comC=up(d.cerCommune);
-  const TIT={rel:"La cérémonie religieuse sera célébrée le :",civ:"La cérémonie civile aura lieu le :",hom:"Le dernier adieu aura lieu le :",ent:"L'inhumation aura lieu le :",pri:"Une prière sera dite le :"};
+  const TIT={rel:"Cérémonie religieuse",civ:"Cérémonie civile",hom:"Dernier adieu",ent:"Inhumation",pri:"Prière"};   /* 29/12/2026 l'agence : moins d'écriture ; avant, « La cérémonie religieuse sera célébrée le : » */
   A.cer=[];
   if(t==="intim") A.cer=["Les obsèques auront lieu","dans l'intimité familiale."];
   else if(t&&t!=="none"){
