@@ -40,6 +40,7 @@ input.t:focus,textarea.t:focus{outline:3px solid rgba(0,113,227,.2);border-color
 textarea.t{min-height:60px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){#lien .seg{gap:6px}#lien .seg .b{padding-left:13px!important;padding-right:13px!important}}   /* 29/12 : les 3 réponses restent sur une ligne, coche comprise */
 .b{border:2px solid #d2d2d7;border-radius:12px;padding:10px 14px;font:600 15px inherit;font-family:inherit;background:#fff;color:var(--ink);cursor:pointer}
 .b:hover{border-color:var(--blue)}
 .hq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hq .b{padding:8px 12px;min-height:44px}.hq .b.on:before{content:""}
@@ -293,7 +294,7 @@ function hLien(){ const c=PFLIEN.couper(d.fam); if(!PFLIEN.possible(c.nom)) retu
    ${LIEN_OUV?`<div class="hq">${C.autres.map(v=>B(v,v===c.lien)).join("")}</div><label class="l">Ou en quelques mots</label><input class="t" id="lienT" maxlength="40" autocomplete="off" value="${au&&!C.autres.includes(c.lien)?esc(c.lien):""}">`:""}`; }
 function lienMontre(foc){ const z=$("lien"); if(!z) return; z.innerHTML=hLien(); lienBind(); if(foc){ const b=z.querySelector(foc); if(b) b.focus(); } }
 function lienBind(){ const z=$("lien"); if(!z) return; const met=l=>_setK0("fam",PFLIEN.joindre(PFLIEN.nom(d.fam),l),false);
-  z.querySelectorAll("[data-lien]").forEach(b=>b.onclick=()=>{ const v=b.dataset.lien; if(v==="?"){ LIEN_OUV=!LIEN_OUV; return lienMontre('[data-lien="?"]'); } LIEN_OUV=false; met(PFLIEN.couper(d.fam).lien===v?"":v); lienMontre(".on"); });
+  z.querySelectorAll("[data-lien]").forEach(b=>b.onclick=ev=>{ if(ev.detail>1) return;   /* double clic : ne défait pas le choix */ const v=b.dataset.lien; if(v==="?"){ LIEN_OUV=!LIEN_OUV; return lienMontre('[data-lien="?"]'); } LIEN_OUV=false; met(PFLIEN.couper(d.fam).lien===v?"":v); lienMontre(".on"); });
   const i=$("lienT"); if(i){ i.oninput=()=>met(i.value); i.addEventListener("change",()=>{ if(i.value.trim()){ LIEN_OUV=false; setTimeout(()=>lienMontre(),180); } }); }
   const n=document.querySelector('#main input[data-k="fam"]'); if(n&&!n._lien){ n._lien=1; n.addEventListener("change",()=>{ const c=PFLIEN.couper(d.fam); if(c.lien) _setK0("fam",PFLIEN.joindre(c.nom,c.lien),false); n.value=c.nom; }); } }
 const hNaiss=()=>d.naiss||d._naissOn?`<label class="l">Naissance</label>${dIn("naiss","12/05/1940")}`:`<button type="button" class="add" data-naiss="1">＋ Date de naissance (pour l'avis, plus tard)</button>`;

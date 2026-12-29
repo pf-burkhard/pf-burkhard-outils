@@ -462,7 +462,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 </main>
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
-<script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
+<script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/lien-defunt.js"></script><script src="lib/liste-gardee.js"></script>
 <script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/avant-meb.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
@@ -1355,7 +1355,7 @@ function enTete(d,S,L){ const p=$("dS"), k=S.k; p.querySelectorAll(".dQ").forEac
   const H=L.filter(r=>["meb","cer","cre","inh"].includes(r.id)&&r.st==="prev"&&r.quand).sort((a,b)=>a.quand-b.quand);
   if(!N.length&&!H.length) return;
   const o=document.createElement("span"); o.className="dQ";
-  o.innerHTML=N.map((x,i)=>`<a class="no-pf dQt" href="tel:${esc(x.replace(/[^\d+]/g,""))}" aria-label="Appeler la famille : ${esc([k.fam,x].filter(Boolean).join(", "))}"><i aria-hidden="true">📞</i>${k.fam&&!i?`<span>${esc(k.fam)}</span>`:""}<b>${esc(x)}</b></a>`).join("")
+  o.innerHTML=N.map((x,i)=>`<a class="no-pf dQt" href="tel:${esc(x.replace(/[^\d+]/g,""))}" aria-label="Appeler la famille : ${esc([k.fam,x].filter(Boolean).join(", "))}"><i aria-hidden="true">📞</i>${k.fam&&!i?(c=>`<span>${esc(c.nom)}${c.lien?`<small style="display:block;font-size:13px;line-height:1.2;opacity:.8;overflow:hidden;text-overflow:ellipsis">${esc(c.lien.charAt(0).toUpperCase()+c.lien.slice(1))}</small>`:""}</span>`)(PFLIEN.couper(k.fam)):""}<b>${esc(x)}</b></a>`).join("")
     +H.map(r=>`<button type="button" class="no-pf dQe" data-q="${r.id}" title="${esc(r.l)}" aria-label="${esc(r.l+" "+jourF(r.quand)+(r.avecH?" "+hfr(r.quand):""))}"><i aria-hidden="true">${r.e}</i><span>${esc(jourF(r.quand))}</span>${r.avecH?`<b>${esc(hfr(r.quand))}</b>`:""}</button>`).join("");
   p.appendChild(o); }
 $("dS").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; if(OUV!==b.dataset.q) ouvrir(b.dataset.q); ($("dEtat").querySelector(".etD")||$("dEtat")).scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); });
