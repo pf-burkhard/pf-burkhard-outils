@@ -460,7 +460,8 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 
 <script src="lib/cimetieres.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
-<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/laissez-papier.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
+<script src="lib/laissez-papier.js"></script><!-- 29/12 : la demande de laissez-passer à signer, la réponse à ranger -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
 <script src="lib/agenda.js"></script><!-- 📅 urne posée ici : aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 <script src="lib/appels.js"></script><script src="lib/suivis-geste.js"></script><!-- 24/12 : gravure, médaillon, caveau : à nous, on attend, fini (la règle de Suivis) -->
@@ -1194,8 +1195,11 @@ const jjmm=q=>q?pad(q.getDate())+"/"+pad(q.getMonth()+1):"";
 /* 22/12/2026 (l'agence, maquette validée) : l'étape se change ici : 📅 Jour · 🕐 Heure · 📍 Lieu · 👷 Porteurs, puis Enregistrer (prévu) ou ✓ C'est fait.
    Le lieu s'écrit ici pour la cérémonie et l'inhumation ; ailleurs il dépend d'autres choix (repos, crématorium et transfert) : il ouvre Modifier sur l'étape. */
 const LIEU_ICI={cer:"CeremonieLieu",inh:"Cimetiere"};
+/* 29/12/2026, 17 h 27 (l'agence : « faciliter… attribuer les porteurs, enregistrer ») : personne de noté, la dernière équipe du même genre de mission est déjà cochée ; rien n'est écrit sans un toucher */
+function proposes(d,r){ const q=r.P&&r.P.quand||r.quand; if(!q||!window.PFAFAIT||!PRENOMS) return [];
+  return PFAFAIT.proposer({_id:r.P?r.P.id:null,Title:nomDe(d),TypeInter:r.typ,Lieu:r.P&&r.P.lieu||r.lieuP||"",Quand:q.toISOString()},COMMUN.plan.map(x=>({_id:+x.id,...x.fields})),PRENOMS); }
 function panQui(r){ const d=ETAT_A&&ETAT_A[0]||CUR, p=r.P, fait=r.st==="ok", passe=fait||r.st==="conf", q=p&&p.quand||r.quand||null, avecH=p&&p.quand?!!(p.quand.getHours()||p.quand.getMinutes()):r.avecH;
-  if(!QSEL) QSEL=(r.qui||[]).slice(); const L=[...new Set((PRENOMS||[]).concat(QSEL))], sar=estSar(p)||r.id==="cre"&&/sarre|saar/i.test(r.lieuP||"");
+  if(!QSEL){ QSEL=(r.qui||[]).slice(); if(!QSEL.length&&r.st!=="ok") QSEL=proposes(d,r); } const L=[...new Set((PRENOMS||[]).concat(QSEL))], sar=estSar(p)||r.id==="cre"&&/sarre|saar/i.test(r.lieuP||"");
   const lieu=r.id==="inh"?String(p&&p.lieu||sait(d).k.cim||d.cim||""):r.lieuP||"";
   /* 24/12 (les 5 blocages) : il manque quelque chose pour fermer le cercueil, partir ou inhumer : le bouton y mène au lieu de noter « C'est fait ».
      « Enregistrer » n'est jamais bloqué ; rien n'est fermé quand le suivi n'a pas pu être lu */
@@ -1209,7 +1213,7 @@ function panQui(r){ const d=ETAT_A&&ETAT_A[0]||CUR, p=r.P, fait=r.st==="ok", pas
     +(QERR?`<p class="err">${esc(QERR)}</p>`:"")+`</div>`; }
 function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.focus(); }
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
-  if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id) revoirEtat(); });
+  if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
   ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
 /* 24/12 : écrire une mission au Planning, d'où que vienne le geste (la frise, le chemin) : la ligne de la mission si elle existe, sinon une nouvelle
    ligne « Page du défunt » ; l'Info de dossier suit (jour, heure, lieu). o = {q, noms (null = on n'y touche pas), lieu, prevu}.
