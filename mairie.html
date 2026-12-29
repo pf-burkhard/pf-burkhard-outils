@@ -750,7 +750,8 @@ $("doR").addEventListener("click",async e=>{ const b=e.target.closest("[data-od]
 const nomsPap=f=>f._scan?f._scan.lu&&f._scan.lu.papiers||[]:f._pap||PFLECTURE.duNom(f.name);
 const aCocher=f=>{ const L=nomsPap(f); return !L.length||L.includes("Certificat de décès"); };
 const regarde=f=>!!f._vu&&(!aCocher(f)||!!f._ok);
-const aRelire=()=>PJ.some(f=>f._od)&&!PJ.every(regarde);
+/* avis réglementation du 29/12 : le certificat de décès est ouvert et contrôlé avant l'envoi, aussi quand il est joint à la main */
+const aRelire=()=>PJ.some(f=>f._od||nomsPap(f).includes("Certificat de décès"))&&!PJ.every(regarde);
 async function relire(){ if($("relire")) return; const w=document.createElement("dialog"); w.id="relire"; w.setAttribute("aria-labelledby","rlT");
   w.innerHTML='<div class="rh"><div><h2 id="rlT">Relire avant d\'envoyer</h2><small>'+esc(qui())+" → "+esc(REP?REP.de:(M?M.titre+" · ":"")+adresse())+'</small></div><button type="button" class="rx" aria-label="Fermer">✕</button></div><div class="rp" tabindex="0" aria-label="Les papiers"></div><div class="rb"><span role="status"></span><button type="button" class="b go">Envoyer</button></div>';
   document.body.appendChild(w); const P=w.querySelector(".rp"), go=w.querySelector(".go"), st=w.querySelector(".rb span"), fin=()=>{ io.disconnect(); w.remove(); maj(); };
