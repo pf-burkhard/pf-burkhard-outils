@@ -34,6 +34,7 @@ body{padding:16px 22px 40px}
 .top small{display:block;color:#86868b;font-weight:600;font-size:13px}
 .top h1{margin:2px 0 0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .top p{margin:6px 0 0;color:#6e6e73;font-size:15px}
+.top .conn:has(#who:empty):has(#bLogin[hidden]){display:none!important}
 .top .conn{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:#6e6e73}
 button{font:inherit;cursor:pointer}
 .b{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px}
@@ -108,7 +109,7 @@ body>#pfdNav{max-width:1080px;margin:0 auto}
 <body>
 <div class="wrap">
 <header class="top">
-  <div><small>Pompes Funèbres BURKHARD</small><h1>Scans à ranger</h1></div><!-- 21/12 (l'agence, chasse aux mots) -->
+  <div><small class="pfEye">Pompes Funèbres BURKHARD</small><h1>Scans à ranger</h1></div><!-- 21/12 (l'agence, chasse aux mots) -->
   <div class="conn"><span id="who"></span><button class="b" id="bLogin" hidden>🔑 Se connecter à contact@</button></div>
 </header>
 <div id="essai" hidden></div>
@@ -170,7 +171,7 @@ async function token(sc,interactive){ await msalInit(); const a=acc();
 async function gx(m,u,t,body,brut){ const r=await fetch(u,{method:m,headers:{Authorization:"Bearer "+t,...(body&&!brut?{"Content-Type":"application/json"}:{})},...(body?{body:brut?body:JSON.stringify(body)}:{})});
   if(!r.ok){ let d=""; try{ d=(await r.text()).slice(0,140); }catch(x){} const e=new Error("Microsoft "+r.status+(d?" "+d:"")); e.status=r.status; throw e; }
   return r.status===204||r.status===202?null:r.json().catch(()=>null); }
-function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":a?"✅ "+a.username:""; $("bLogin").hidden=DEMO||!!a; }
+function quiSuisJe(){ const a=acc(); $("who").textContent=DEMO?"Exemples inventés":""; $("bLogin").hidden=DEMO||!!a; }
 
 // ===================== Aperçu du PDF (pdf.js déjà dans le site) =====================
 let pdfjs=null;
@@ -257,7 +258,7 @@ const k=s=>s.id+"|"+s.att;
 function papier(s){ return '<div class="papier"><b>'+esc(s.demo[0])+'</b><i></i><i style="width:80%"></i><em>'+esc(s.demo[1])+'</em><i></i><i style="width:60%"></i><i></i><i style="width:70%"></i></div>'; }
 function dessiner(){
   resume(); const box=$("liste");
-  if(!SCANS.length){ box.innerHTML=OD_ERR?'<div class="vide"><b>⚠️ Les scans déposés dans le OneDrive n\'ont pas pu être lus</b>Rechargez la page. Si le message revient, les scans sont toujours dans Outlook, dossier SCAN.</div>':'<div class="vide"><b>Rien à ranger 🎉</b>Les prochains scans arriveront ici tout seuls.</div>'; return; }
+  if(!SCANS.length){ box.innerHTML=OD_ERR?'<div class="vide"><b>⚠️ Les scans déposés dans le OneDrive n\'ont pas pu être lus</b>Rechargez la page. Si le message revient, les scans sont toujours dans Outlook, dossier SCAN.</div>':""; return; }   // 29/12 : « ✅ Tout est rangé » est déjà écrit juste au-dessus
   const pretD=e=>e.lu&&e.d&&!e.ouvert&&!e.fait, groupe=s=>{ const e=E[k(s)]||(E[k(s)]={}); return e.fait?3:pretD(e)?(e.aVoir?1:0):2; }, TITRES=["Prêts à ranger","À vérifier","À compléter","Rangés"];
   const ORD=SCANS.map((s,i)=>[s,i]).sort((a,b)=>groupe(a[0])-groupe(b[0])||a[1]-b[1]), multi=new Set(ORD.map(x=>groupe(x[0]))).size>1; let avant=-1;
   box.innerHTML=ORD.map(([s,i])=>{ const e=E[k(s)], gp=groupe(s), h=(multi||gp===1)&&gp!==avant?'<h2 class="gr">'+TITRES[gp]+'</h2>':""; avant=gp; return h+carte(s,i,e,pretD(e)); }).join("");
