@@ -692,7 +692,7 @@ function heurePartout(l,avant,quand,muet){ const cer=EMMENE(l)&&!!avant; if(!win
   return PFHEURE.apresPlanning({nom:l.title,type:l.type,avant,apres:quand.toISOString(),seulementSiVide:!avant,G,page:"Planning",jeton:sc=>token(sc,false),
     poser:async(id,f)=>{ const x=LINES.find(y=>String(y.id)===String(id)); if(!x) return false; if(!await ecrire(x,f,{start:new Date(f.Quand),rem:f.Remarques==null?x.rem:f.Remarques})) throw new Error("Planning"); },
     poserInfo:async(ch,id)=>{ await gsend("PATCH",G+"InfoDossier/items/"+id+"/fields",await token(SC_WRITE,false),ch); const i=infoDe(l.title); if(i&&String(i._id)===String(id)) Object.assign(i,ch); },
-    exemples:DEMO?{info:null,lignes:LINES.filter(x=>norm(x.title)===norm(l.title)).map(x=>({id:x.id,fields:{Title:x.title,TypeInter:x.type,Quand:x.start?x.start.toISOString():"",Lieu:x.lieu||"",Remarques:x.rem||"",Statut:x.statut}}))}:null})
+    exemples:DEMO?{info:null,lignes:LINES.filter(x=>norm(x.title)===norm(l.title)).map(x=>({id:x.id,fields:{Title:x.title,TypeInter:x.type,Quand:x.start?x.start.toISOString():"",Lieu:x.lieu||"",Remarques:x.rem||"",Statut:x.statut,PorteursNoms:nomsDe(x).join(", ")}}))}:null})
     .then(r=>{ if(muet) return r; if(cer){ if(r.inh&&(r.inh.ko||r.inh.attente)) toast("⚠️ "+l.type+" déplacée, mais "+r.inh.dit.replace(/^⚠️ /,""),true); else toast("✅ Déplacé : "+l.title+(r.dit?" · "+r.dit:r.info?" · aussi changé dans l'Info de dossier":"")); }
       else if(r.info) toast(avant?"✅ Déplacé : "+l.title+" · aussi changé dans l'Info de dossier":"✅ Posé au planning : "+l.title+" · repris dans l'Info de dossier"); return r; })
     .catch(x=>{ console.warn("heure partout",x); return null; }); }
