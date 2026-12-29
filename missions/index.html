@@ -300,9 +300,9 @@ function missions(m,d){ const L=[], add=(type,j,h,lieu,por,x)=>L.push({type,brut
   if(m==="amb") add("Sortie de corps",d.j,d.h||d.rdv,d.lev,d.por);
   return L; }
 const memeJ=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
-async function versPlanning(nom,m,fiche,d){
+async function versPlanning(nom,m,fiche,d,imprimee){
   const dejaLa=x=>PLAN.some(p=>cle(p.Title)===cle(nom)&&p.TypeInter===x.type&&(p.Statut!=="Annulé"||(x.q&&p.Quand&&memeJ(new Date(p.Quand),x.q))));   // annulée le même jour : c'est un choix, elle ne revient pas
-  const L=missions(m,d).filter(x=>!x.siAbsente||!dejaLa(x)), sans=L.filter(x=>!x.q), ok=L.filter(x=>x.q), faits=[], sorties=[];
+  const L=missions(m,d).filter(x=>!x.siAbsente||!dejaLa(x)), sans=L.filter(x=>!x.q), ok=L.filter(x=>x.q), faits=[], sorties=[], suivi=[];
   const titre=(TEST&&!/SUPPRIMER/i.test(nom)?"SUPPRIMER TEST ":"")+nom;
   let t=null; if(!DEMO) t=await token(SC_WRITE,true);
   for(const x of ok){
@@ -329,6 +329,12 @@ async function versPlanning(nom,m,fiche,d){
     else { let ag="Behren"; try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){}
       const F={Title:titre,TypeInter:x.type,Statut:"Prévu",Agence:ag,SaisiPar:QUI||"Fiches mission",Source:"Fiche mission",...f};
       let id=Date.now(); if(!DEMO){ const r=await gsend("POST",G+"Planning/items",t,{fields:F}).catch(e=>{ if(x.type!=="Transfert") throw e; return gsend("POST",G+"Planning/items",t,{fields:{...F,TypeInter:"Autre",Remarques:"Transfert vers Sarrebruck"}}); }); id=+r.id; } lig={id,...F}; PLAN.push(lig); faits.push("＋ "+x.type); }
+    /* 29/12/2026 : la cérémonie change sur la fiche, l'inhumation suit ou se demande (lib/heure-partout.js). La feuille est déjà sortie : pas de question ici, l'accueil la pose */
+    if(hAv&&x.type==="Cérémonie"){ const vr=DEF&&DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null);
+      const R=await PFHEURE.suivre({nom,avant:hAv,apres:x.q.toISOString(),G,page:"Fiche de mission",sansQuestion:!!imprimee,jeton:sc=>token(sc,false),
+        poser:async(id,ch)=>{ const p=PLAN.find(y=>String(y.id)===String(id)); if(!p) return false; if(!DEMO) await gsend("PATCH",G+"Planning/items/"+id+"/fields",t,ch); Object.assign(p,ch); },
+        poserInfo:async ch=>{ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",t,ch); Object.assign(vr,ch); }},
+       {dosId:DEF&&DEF.dos?DEF.dos.id:0,info:vr?{id:vr.id,fields:{...vr,Ceremonie:vr.Ceremonie||"Oui"}}:null,lignes:PLAN.filter(p=>cle(p.Title)===cle(nom)).map(({id,...fields})=>({id,fields}))}); if(R&&R.dit) suivi.push(R); }
     /* cérémonie + inhumation (ou convoi) le même jour = la même équipe, comme au Planning ; une équipe déjà différente n'est pas touchée */
     const suite=x.type==="Cérémonie"?PLAN.find(p=>cle(p.Title)===cle(nom)&&["Inhumation","Convoi"].includes(p.TypeInter)&&p.Statut!=="Annulé"&&p.Statut!=="Fait"&&p.Quand&&memeJ(new Date(p.Quand),x.q)):null;
     if(suite&&x.por&&PN(suite.PorteursNoms)!==x.por&&(!PN(suite.PorteursNoms)||PN(suite.PorteursNoms)===porAv)){ if(!DEMO) await gsend("PATCH",G+"Planning/items/"+suite.id+"/fields",t,{PorteursNoms:x.por}); suite.PorteursNoms=x.por; }
@@ -338,7 +344,7 @@ async function versPlanning(nom,m,fiche,d){
     await gsend("POST",G+encodeURIComponent("Journal dossiers")+"/items",t,{fields:{Title:titre,DossierID:dosId,Etape:"FM",Libelle:"Fiche de mission sortie",Motif:fiche,Preuve:preuve,Etat:"Fait",Par:QUI,Quand:now,Origine:"Fiches mission"}}); }
   else if(window.PFJOURNAL) PFJOURNAL.noter({nom,dossierId:DEF&&DEF.dos?DEF.dos.id:0,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:fiche,preuve},{}).catch(()=>{});   // exemples : la page du défunt voit que la fiche est sortie
   if(DEMO&&PFMISSION.demo.lire()) PFMISSION.demo.ecrire(PLAN.map(({id,...f})=>({...f,_id:id})),INFO);
-  return {faits,sans,sorties}; }
+  return {faits,sans,sorties,suivi}; }
 /* la suite d'une fiche sortie : les porteurs à déclarer (ou le changement à dire) pour le jour de cette mission ; sinon la mission au Planning */
 function ensuite(L){ const auj=new Date(); auj.setHours(0,0,0,0); const q=DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"", J=DEMO?PFJOURNAL.demoLignes():JT;
   const jours=[...new Set(L.filter(x=>x.quand&&new Date(x.quand)>=auj&&x.por.length).map(x=>PFMISSION.iso(new Date(x.quand))))].sort();
@@ -418,22 +424,26 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.t==="pfb_fiche_tel"){ const df=DEF; if(cle(e.data.n)!==cle(df.nom)) return; telDossier(e.data).catch(x=>console.warn("téléphone de la famille",x)); return; }   // raté : le numéro reste sur ce poste et repart avec la fiche
   if(e.data.t!=="pfb_fiche_valider") return;
   if(e.data.va==="direct"&&APRES) return partir(APRES.url);
-  const E=$("etat"); let r; try{ r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); await versScelles(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } }
+  const E=$("etat"), rendre=()=>{ try{ const b=$("fr").contentDocument.getElementById("qVal"); if(b) b.textContent="Enregistrer"; }catch(x){} };
+  let r; try{ r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); await versScelles(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Pas noté au Planning : ${esc(x.message||x)}. Réessayez.</div>`; return; }
   /* 22/12/2026 : une date écrite mais pas comprise ne passe plus sous silence : on reste sur la fiche et on le dit */
   const flou=r.sans.filter(x=>x.brut); if(flou.length){ E.innerHTML=`<div class="att">⚠️ Pas au Planning : ${esc(flou.map(x=>x.type.toLowerCase()+", date pas comprise « "+x.brut+" »").join(" ; "))}. Écrivez par ex. 23/12.</div>`;
-    try{ const b=$("fr").contentDocument.getElementById("qVal"); if(b) b.textContent="Enregistrer"; }catch(x){} return; }
-  if(e.data.va==="apres"){ const s=ensuite(r.sorties); return partir(s?s.url:lienDos()); }
+    rendre(); return; }
+  const sv=r.suivi[0], svT=sv&&sv.dit.replace(/^./,c=>c.toUpperCase());   // 29/12 : l'inhumation a suivi la cérémonie : ça se dit
+  if(sv&&sv.ko){ E.innerHTML=`<div class="att">⚠️ Cérémonie changée, mais ${esc(sv.dit.replace(/^⚠️ /,""))}</div>`; rendre(); return; }
+  if(e.data.va==="apres"){ const s=ensuite(r.sorties), u=s?s.url:lienDos(); if(sv&&window.PFNAV) return PFNAV.fait(u,svT,null,"✅ Cérémonie changée"); return partir(u); }
   const P="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
   /* 20/12 (règle de navigation, point 4) : « ✅ C'est fait » 2 secondes, puis le profil du défunt */
-  if(window.PFNAV) PFNAV.fait(P,"Retour à la page "+PFNAV.de(DEF.nom)); else location.href=PFDOSNUM.adresse(P); });
+  if(window.PFNAV) PFNAV.fait(P,svT||"Retour à la page "+PFNAV.de(DEF.nom),null,sv?"✅ Cérémonie changée":null); else location.href=PFDOSNUM.adresse(P); });
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
-  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
+  try{ const r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{},true); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } JOU.unshift({Title:DEF.nom,Etape:"FM",Motif:e.data.fiche,Quand:new Date().toISOString()}); menu();
     let sc=null; try{ sc=await versScelles(e.data.m,e.data.d||{}); }catch(x){ console.warn("scellés",x); }   // raté : la page du défunt le demande encore
     APRES=ensuite(r.sorties)||{url:lienDos(),txt:"La suite"}; let gros=false; try{ const f=$("fr"); gros=!!f.contentDocument.getElementById("qVal"); if(gros) f.contentWindow.postMessage({t:"pfb_fiche_suite",txt:APRES.txt,sc:sc?1:0},location.origin); }catch(x){}
     E.innerHTML=`<div class="fait">✓ Au Planning et au dossier · ${APRES&&!gros?`<a href="${esc(APRES.url)}">${APRES.txt} ›</a>`:`<a href="${esc(lienPlan())}">Voir ›</a>`}</div>`
+      +r.suivi.map(x=>x.ko?`<div class="att">${esc(x.dit)}</div>`:`<div class="fait">✓ ${esc(x.dit.replace(/^./,c=>c.toUpperCase()))}</div>`).join("")
       +(r.sans.length?`<div class="att">Date manquante : ${esc(r.sans.map(x=>x.type).join(", "))}</div>`:"")
 ; }
   catch(x){ E.innerHTML=`<div class="att">⚠️ Fiche imprimée, mais pas notée au Planning : ${esc(x.message||x)}. Réessayez avec « Imprimer ».</div>`; }
