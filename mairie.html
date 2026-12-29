@@ -786,9 +786,9 @@ async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Le
 function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const k=cle(x.lu.commune), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
 /* avis réglementation du 29/12 : la demande d'acte seule part sans pièce jointe */
 function acteSeul(){ return !!R&&R.id==="tt"&&!REP&&(V.tt||[]).length>0&&V.tt.every(x=>/^acte /.test(x)); }
-/* avis réglementation du 29/12 : le pouvoir n'est joint que si la mairie l'exige (« Pouvoir » écrit dans « Bon à savoir » de sa fiche) ; la déclaration de décès, si le décès n'est pas encore déclaré */
+/* l'agence 29/12 : le pouvoir n'est jamais joint tout seul, sauf à Forbach, qui le réclame, ou si « Pouvoir » est écrit dans « Bon à savoir » de la mairie ; la déclaration de décès, si le décès n'est pas encore déclaré */
 let DECLARE=false;
-const exigePouvoir=()=>/pouvoir/i.test(M&&M.bon||"")&&!/(pas|sans|jamais|inutile)[^.\n·]{0,25}pouvoir/i.test(M.bon);
+const exigePouvoir=()=>!!M&&cle(M.commune)==="forbach"||/pouvoir/i.test(M&&M.bon||"")&&!/(pas|sans|jamais|inutile)[^.\n·]{0,25}pouvoir/i.test(M.bon);
 const laisse=p=>!(p==="Pouvoir"&&!exigePouvoir())&&!(p==="Déclaration de décès"&&DECLARE);
 const papiersPour=DM=>{ if(acteSeul()) return []; return PFLECTURE.attendus(DM,faits()).filter(laisse); };
 function demandees(){ return REP?null:!R?[]:R.id==="tt"?(V.tt||[]):R.id==="dc"?["acte de décès"]:R.id==="fi"?["fermeture du cercueil","inhumation"]:R.id==="in"?["inhumation"]:R.id==="ur"?["urne"]:[]; }
@@ -804,7 +804,7 @@ function papiers(){ const b=$("papR"); AVERT=""; if(!window.PFLECTURE||REL){ b.h
   b.hidden=!(W.length||lit||(AT.length&&(PJ.length||REP))); if(b.hidden){ b.innerHTML=""; return; }
   b.innerHTML=W.join("")+(lit?'<p class="att" role="status">'+esc(lit.lit)+'</p>':(AT.length?'<div class="t">'+(REP?"Demandé par la mairie":"Papiers à joindre")+'</div>':"")+AT.map(p=>{ const ok=eux.has(p), o=OUI[p];
       return '<div class="p'+(ok||o?"":" no")+'"><i>'+(ok||o?"✓":"!")+'</i><b>'+esc(p)+'</b>'+(ok?'<span>joint</span>'+(p==="Déclaration de décès"&&!REP?'<button type="button" data-pa="decl">Déjà déclaré</button>':""):'<span>'+(o?"joint":PJ.length?"manque":"à joindre")+'</span><button type="button" data-pa="oui" data-p="'+esc(p)+'" aria-pressed="'+!!o+'">'+(o?"Annuler":"Il y est")+'</button>')+'</div>'; }).join("")
-    +(REP?[]:PFLECTURE.selonCas(DM,faits()).concat(!acteSeul()&&!exigePouvoir()&&PFLECTURE.attendus(DM,faits()).includes("Pouvoir")?{p:"Pouvoir",si:"si la mairie l'exige"}:[])).map(c=>{ const ok=eux.has(c.p); return '<div class="p"><i'+(ok?'':' class="si"')+'>'+(ok?"✓":"?")+'</i><b>'+esc(c.p)+'</b><span>'+(ok?"joint":esc(c.si))+'</span></div>'; }).join("")
+    +(REP?[]:PFLECTURE.selonCas(DM,faits())).map(c=>{ const ok=eux.has(c.p); return '<div class="p"><i'+(ok?'':' class="si"')+'>'+(ok?"✓":"?")+'</i><b>'+esc(c.p)+'</b><span>'+(ok?"joint":esc(c.si))+'</span></div>'; }).join("")
     +(DECLARE&&!REP&&!acteSeul()&&PFLECTURE.attendus(DM,faits()).includes("Déclaration de décès")?'<div class="p"><i class="si">–</i><b>Déclaration de décès</b><span>décès déjà déclaré</span><button type="button" data-pa="decl">Annuler</button></div>':"")
     +(rate?'<p class="att">Le scan n\'a pas pu être lu : regardez-le avant d\'envoyer.</p>':nl&&mq.length?'<p class="att">'+nl+" page"+(nl>1?"s":"")+' pas reconnue'+(nl>1?"s":"")+'. <button type="button" data-pa="voir" data-i="'+SCR.indexOf(S.find(x=>x.lu&&x.lu.nonLues.length))+'">⤢ Voir le scan</button></p>':"")); }
 $("papR").addEventListener("click",e=>{ const b=e.target.closest("[data-pa]"); if(!b) return; const a=b.dataset.pa, x=SCR[+b.dataset.i];
