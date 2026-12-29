@@ -17,4 +17,8 @@ egal("pas de nom, pas de lien", L.joindre("", "fille"), ""); egal("lien vidé", 
 const info = fs.readFileSync(path.join(R, "info-dossier/index.html"), "utf8"), fm = fs.readFileSync(path.join(R, "fiche-mission.html"), "utf8");
 egal("Planning : nom sans le lien", /ContactFamille:d\.fam\b/.test(info), false); egal("mail à l'agence : nom sans le lien", /famille : "\+d\.fam\b/.test(info), false);
 egal("fiche de mission : nom sans le lien", /function depuisInfo\(m,i,premiere\)\{ i=\{\.\.\.i,fam:PFLIEN\.nom\(i\.fam\)\}/.test(fm), true);
+/* la règle de la fiche déjà chez Microsoft (lib/fiche-connue.js) garde aussi le lien */
+global.document = global.document || {}; require("../lib/fiche-connue.js"); const F = (vu, ici, lu) => { const r = window.PFCONNU.fondre({ vu: { fam: vu }, ici: { fam: ici }, lu: { fam: lu } }); return r.q.length ? "question" : r.d.fam; }, N = "Mme Léa DÉMO";
+egal("ajouté ici : gardé", F(N, N + ", fille", N), N + ", fille"); egal("ajouté par l'autre agence : pas effacé", F(N, N, N + ", fille"), N + ", fille"); egal("jamais lu : pas effacé", F("", N, N + ", fille"), N + ", fille");
+egal("retiré exprès : retiré", F(N + ", fille", N, N + ", fille"), N); egal("deux réponses : on demande", F(N, N + ", fille", N + ", nièce"), "question");
 console.log(ko ? ko + " défaut(s)" : "✓ lien avec le défunt : tout est bon"); process.exit(ko ? 1 : 0);
