@@ -1,0 +1,24 @@
+/* Contrôle de lib/creneau.js (qui est déjà pris), sans navigateur : node controle/creneau.js. Noms inventés. */
+global.window = {}; require("../lib/creneau.js"); const C = window.PFCRENEAU; let faux = 0;
+const egal = (t, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) faux++; console.log((ok ? "✅ " : "❌ ") + t + (ok ? "" : " : " + JSON.stringify(a) + " au lieu de " + JSON.stringify(b))); };
+const q = (h, m = 0, j = 7) => new Date(2027, 0, j, h, m), M = (nom, type, quand, qui = [], o) => ({ nom, type, quand, qui, statut: "Prévu", lieu: "", ...o }), h = x => x.map(d => d.getHours() + d.getMinutes() / 60);
+const cer = M("Alix EXEMPLE", "Cérémonie", q(14, 30), ["Sam"]), inh = M("Alix EXEMPLE", "Inhumation", q(15, 30), ["Sam"]), meb = M("Louis MODÈLE", "Mise en bière", q(9), ["Sam"]);
+egal("cérémonie : 1 h avant, 2 h après", h(C.creneau(cer, [cer])), [13.5, 16.5]);
+egal("mise en bière : 2 h", h(C.creneau(meb, [meb])), [9, 11]);
+egal("mise en bière puis crémation, sans cérémonie : 4 h", C.duree(meb, [meb, M("Louis MODÈLE", "Crémation", q(14))]), 4);
+egal("avec une cérémonie : 2 h", C.duree(meb, [meb, M("Louis MODÈLE", "Crémation", q(16)), M("Louis MODÈLE", "Cérémonie", q(14))]), 2);
+egal("une crémation annulée ne compte pas", C.duree(meb, [meb, M("Louis MODÈLE", "Crémation", q(14), [], { statut: "Annulé" })]), 2);
+egal("Sarrebruck 1 h 30, Saint-Avold 1 h", ["Sarrebruck", "Saint-Avold"].map(lieu => C.duree(M("A", "Crémation", q(10), [], { lieu }), [])), [1.5, 1]);
+egal("urne et transfert : 1 h 30", ["Inhumation d'urne", "Columbarium", "Transfert"].map(t => C.duree(M("A", t, q(10)), [])), [1.5, 1.5, 1.5]);
+const suit = M("Sacha DÉMO", "Mise en bière", q(11), ["sam"]), dans = M("Sacha DÉMO", "Mise en bière", q(10, 45), ["SAM"]);
+egal("l'une finit quand l'autre commence : libre", C.pris(suit, "Sam", [meb, suit]), null);
+egal("15 minutes de chevauchement : prise", C.pris(dans, "Sam", [meb, dans]) === meb, true);
+egal("quelqu'un d'autre : libre", C.pris(dans, "Alex", [meb, dans]), null);
+egal("sans heure : ne prend personne", C.pris(dans, "Sam", [{ ...meb, quand: q(0) }, dans]), null);
+egal("annulée ou déjà faite : ne prend personne", ["Annulé", "Fait"].map(statut => C.pris(dans, "Sam", [{ ...meb, statut }, dans])), [null, null]);
+egal("l'inhumation à la suite n'est pas un conflit avec sa cérémonie", [C.pris(cer, "Sam", [cer, inh]), C.pris(inh, "Sam", [cer, inh])], [null, null]);
+const tard = M("Sacha DÉMO", "Mise en bière", q(16), ["Sam"]);
+egal("la cérémonie prend jusqu'à la fin, inhumation comprise, une seule fois", C.chocs(C.creneau(tard, []), [cer, inh, tard], { sauf: [tard], qui: "Sam" }).map(x => x.type), ["Cérémonie"]);
+egal("un autre jour : libre", C.pris(M("Sacha DÉMO", "Cérémonie", q(10, 0, 8)), "Sam", [meb]), null);
+egal("la page donne sa façon de comparer les noms", C.pris(dans, "Sam DÉMO", [meb, dans], { meme: (a, b) => a.split(" ")[0].toLowerCase() === b.split(" ")[0].toLowerCase() }) === meb, true);
+console.log(faux ? "\n" + faux + " faute(s)" : "\nQui est pris : tout est bon."); process.exit(faux ? 1 : 0);
