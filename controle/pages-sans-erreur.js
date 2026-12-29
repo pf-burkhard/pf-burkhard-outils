@@ -15,6 +15,7 @@ const BROUILLONS = {
   pfb_par: "Camille",
   pfb_equipe: { v: 1, t: Date.now(), p: [{ k: "Camille", n: "Camille CONTROLE", r: "appli", porte: 1 }, { k: "Luc", n: "Luc CONTROLE", r: "forbach", signe: 1 }], porteurs: ["Alex", "Sam"] }
 };
+PAGES.push("cercueils.html");
 (async () => {
   const b = await chromium.launch(), fautes = [];
   for (const [ecran, opt] of [["ordinateur", { viewport: { width: 1440, height: 900 } }], ["iPhone", devices["iPhone 13"]]]) {
