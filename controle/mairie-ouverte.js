@@ -82,13 +82,17 @@ dit("Sarrebruck : la fermeture est calculée, le reste à vérifier", vs.map(y =
 dit("fermé hors de France : aucun rappel", O.voir({ ...sb, Notes: "Lieu de mise en bière : Sarrebruck" }, ["fermeture du cercueil", "crémation"], M, mer).length === 0);
 
 /* un mail par mairie */
-const TT = ["acte de décès", "acte international", "fermeture du cercueil", "inhumation"], pt = (o, q, g) => O.partage({ ...f, ...g }, q || TT, o).map(y => y.ou + ":" + y.dem.join("+")).join(" | ");
+const TT = ["acte de décès", "acte international", "fermeture du cercueil", "inhumation"], pt = (o, q, g) => O.partage({ ...f, ...g }, q || TT, { deces: "Behren-lès-Forbach", ...o }).map(y => y.ou + ":" + y.dem.join("+")).join(" | ");
 dit("deux mairies, deux mails", pt({ cim: "Exempleville" }) === "Behren-lès-Forbach:acte de décès+acte international+fermeture du cercueil | Exempleville:inhumation", pt({ cim: "Exempleville" }));
 dit("même mairie, un seul mail", pt({ cim: "Behren" }).split("|").length === 1);
 dit("cimetière pas reconnu, un seul mail", pt({ cim: "" }).split("|").length === 1);
 dit("décès ailleurs : l'acte d'abord, à la mairie du décès", pt({ cim: "Forbach", deces: "Forbach" }) === "Forbach:acte de décès+acte international+inhumation | Behren-lès-Forbach:fermeture du cercueil", pt({ cim: "Forbach", deces: "Forbach" }));
 dit("trois mairies", pt({ cim: "Exempleville", deces: "Forbach" }).split("|").length === 3);
-dit("lieu de fermeture inconnu : rien n'est séparé", pt({ cim: "Exempleville" }, TT, { Repos: "" }) === ":" + TT.join("+"));
+dit("lieu de fermeture inconnu : l'acte seul est placé", pt({ cim: "Exempleville" }, TT, { Repos: "" }) === "Behren-lès-Forbach:acte de décès+acte international | :fermeture du cercueil+inhumation", pt({ cim: "Exempleville" }, TT, { Repos: "" }));
+dit("commune du décès inconnue : l'acte n'est dans aucun mail", pt({ cim: "Exempleville", deces: "" }) === "Behren-lès-Forbach:fermeture du cercueil | Exempleville:inhumation", pt({ cim: "Exempleville", deces: "" }));
+dit("commune du décès inconnue, l'acte seul : aucun mail", pt({ deces: "" }, ["acte de décès"]) === "");
+dit("décès hors de France, Sarre comprise", ["Sarrebruck", "Saarbrücken", "Völklingen", "Homburg", "Luxembourg", "Berlin (Allemagne)"].every(O.etranger), ["Sarrebruck", "Saarbrücken", "Völklingen", "Homburg", "Luxembourg", "Berlin (Allemagne)"].filter(x => !O.etranger(x)));
+dit("nos communes ne sont pas à l'étranger", !["Sarreguemines", "Sarrebourg", "Sarralbe", "Sarre-Union", "Sarrewerden", "Sarreinsming", "Forbach", "Hombourg-Haut", "Modèle-sur-Sarre", "Freyming-Merlebach", "Neunkirchen-lès-Bouzonville"].some(O.etranger), ["Sarreguemines", "Sarrebourg", "Sarre-Union", "Modèle-sur-Sarre", "Neunkirchen-lès-Bouzonville"].filter(O.etranger));
 dit("la commune du cimetière", PFMAIRIE.communeCim("Cimetière Sainte-Croix de Exempleville", M) === "Exempleville" && PFMAIRIE.communeCim("Ailleurs", M) === "");
 
 /* la liste de l'accueil : le jour est donné, le contrôle dit pareil n'importe quand */
@@ -114,6 +118,10 @@ dit("le 2e mail pas parti : la ligne reste", y2.k === "env" && y2.u.dem.join() =
 dit("l'acte seul est parti : la fermeture reste, à la bonne mairie", (z => z.k === "env" && z.u.dem[0] === "fermeture du cercueil" && z.u.ou === "Behren-lès-Forbach")(B2([mail(1, "Forbach", "acte de décès")])), B2([mail(1, "Forbach", "acte de décès")]));
 const deuxM = [mail(80, "Behren-lès-Forbach", "acte de décès,fermeture du cercueil"), mail(1, "Exempleville", "inhumation")];
 dit("les 2 sont partis : seule l'ancienne se relance", (z => z.k === "rel" && z.R.ou === "Behren-lès-Forbach" && z.R.reste.length === 2)(B2(deuxM)), B2(deuxM));
+y2 = B2([mail(1, "Behren-lès-Forbach", "fermeture du cercueil;acte=plus"), mail(1, "Exempleville", "inhumation;acte=plus")]);
+dit("commune du décès manquante : l'acte est rappelé", y2.k === "env" && y2.u.dem.join() === "acte de décès,acte international" && y2.u.ou === "" && /acte de décès/.test(y2.u.dit), y2);
+dit("l'acte est parti ensuite : plus rien", !B2([mail(2, "Behren-lès-Forbach", "fermeture du cercueil;acte=plus"), mail(1, "Exempleville", "inhumation;acte=plus"), mail(1, "Forbach", "acte de décès")]).k);
+dit("demandé par un autre moyen : compte comme demandé", !B2([mail(1, "Behren-lès-Forbach", "acte de décès,fermeture du cercueil;moyen=en ligne"), mail(1, "Exempleville", "inhumation")]).k);
 dit("« Déjà fait » : plus rien", !B2([mail(1, "Behren-lès-Forbach", "fermeture du cercueil"), { Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "fait=1", Quand: il(0.5).toISOString() }]).k);
 dit("un seul mail, même commune : comme avant", !B(dem(il(1)), seul).length);
 global.Date = vrai;
