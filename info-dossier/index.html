@@ -128,7 +128,7 @@ body.pgM #chips{display:none}
  .top h1:not(#pf):not(#pf_):not(#pf__){font-size:26px!important;min-height:0!important;padding:2px 0!important;white-space:nowrap}
 }
 </style>
-<script src="../lib/famille-tel.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/indispensable.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/urne-apres.js"></script><script src="../lib/feuille-famille.js"></script><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
@@ -389,13 +389,15 @@ function papOui(){ return !!d._papOui||(!!d.pap&&d.pap!=="Non"); }
 function seg(k,opts){ return `<div class="seg">${opts.map(o=>`<button type="button" class="b${d[k]===o?" on":""}" data-k="${k}" data-v="${esc(o)}">${DRAP[o]||""}${esc(LAB[o]||o)}</button>`).join("")}</div>`; }
 
 // ===================== Vérifications =====================
-function problems(){ const P=[], add=(m,s)=>P.push({m,s});
+/* 29/12/2026 : la date du décès, le lieu de repos et crémation ou inhumation ne retiennent plus « Transmettre » : ils se demandent dans la fenêtre d'enregistrement,
+   avec « Je ne sais pas encore » (lib/indispensable.js). problems(true) les compte quand même, pour dire que le dossier n'est pas complet. */
+function problems(tout){ const P=[], add=(m,s)=>P.push({m,s});
   if(!d.civ) add("Monsieur ou Madame","defunt"); if(!d.nom.trim()) add("Nom du défunt","defunt");
   [["naiss","Date de naissance","defunt"],["deces","Date du décès","defunt"],["mebD","Date de mise en bière","meb"],["depD","Date de départ du délai","ensuite"],["cerD","Date de cérémonie","cer"],["crD","Date de crémation","ensuite"],["trD","Jour du transfert","ensuite"],["inD","Date d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&(k!=="depD"||d.depK)&&pDate(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 15/12)`,s); });
   [["mebH","Heure de mise en bière","meb"],["cerH","Heure de cérémonie","cer"],["crH","Heure de crémation","ensuite"],["trH","Heure du transfert","ensuite"],["famA","Heure d'arrivée de la famille","meb"],["inH","Heure d'inhumation","ensuite"]].forEach(([k,l,s])=>{ if(d[k]&&pHeure(d[k])===false) add(`${l} pas comprise : « ${d[k]} » (ex. 14h30)`,s); });
-  if(!String(d.deces||"").trim()) add("Date du décès",PAGE?"repos":"defunt");   /* 23/12 : sans elle, l'appli ne peut pas compter les 2 mois sans offre (CGCT L. 2223-33) ; Enregistrer n'est pas bloqué */
-  if(!reposTxt()) add("Lieu de repos","repos");
-  if(!d.cer) add("Cérémonie : oui ou non","cer"); if(!d.type) add("Crémation ou inhumation","ensuite");
+  if(tout&&!String(d.deces||"").trim()) add("Date du décès",PAGE?"repos":"defunt");   /* 23/12 : sans elle, l'appli ne peut pas compter les 2 mois sans offre (CGCT L. 2223-33) ; Enregistrer n'est pas bloqué */
+  if(tout&&!reposTxt()) add("Lieu de repos","repos");
+  if(!d.cer) add("Cérémonie : oui ou non","cer"); if(tout&&!d.type) add("Crémation ou inhumation","ensuite");
   /* 21/12/2026 (l'agence, « dossier en béton ») : Envoyer attend une réponse à chaque étape des obsèques.
      « ⏳ Pas encore connue » compte comme une réponse (elle revient dans « À faire »). Enregistrer n'est jamais bloqué. */
   if(!d.avm) add("Transfert avant mise en bière : oui ou non","repos");
@@ -489,7 +491,7 @@ function recapLignes(){
   return `<div class="rl">${L.map(l=>`<div class="rlL"><span class="rlI">${l.ico}</span><b class="rlT">${esc(l.t)}</b><span class="rlV${l.ok?"":" ko"}">${l.ok?'<span class="rlOk">✓</span> '+esc(l.v):"✎ à compléter"+(l.v?" · "+esc(l.v):"")}</span>${l.ok?`<a class="rlM" data-go="${l.i}">✏️ Modifier</a>`:`<a class="rlC" data-go="${l.i}">Compléter ›</a>`}</div>`).join("")}</div>`;
 }
 function envoiHTML(){
-  const P=problems(), M=missingSoft();
+  const P=problems(true), M=missingSoft();
   /* 20/12 22 h 51 (règle de navigation, registre §11) : en bas, la barre Annuler · Enregistrer · Envoyer (lib/navigation.js).
      Enregistrer marche toujours (même incomplet) ; seul « Envoyer à l'agence » attend ce qui manque. Ici : l'état, en clair. */
   const fait=d._sent?`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">✅ Enregistré à ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())}${d._mail?` · bon de travail envoyé à l'agence à ${new Date(d._mail).getHours()} h ${pad(new Date(d._mail).getMinutes())}`:""}</div>`:"";
@@ -526,9 +528,9 @@ const recAide=()=>d.rec==="Oui"?`<div class="hint">${recArr()?"Recueil à "+esc(
    pour « Envoyer » ; rangé dans Notes « À confirmer : mise en bière, crémation » ; la page du défunt et l'accueil le remettent dans « À faire ». */
 const AC_NOM={meb:"mise en bière",cer:"cérémonie",ensuite:()=>d.type==="Inhumation"?"inhumation":"crémation"};
 const acNom=id=>typeof AC_NOM[id]==="function"?AC_NOM[id]():AC_NOM[id];
-const acManque=id=>id==="meb"?!(d.mebD&&d.mebH):id==="cer"?d.cer==="Oui"&&!(d.cerD&&d.cerH):id==="ensuite"?(d.type==="Crémation"?!(d.crD&&d.crH):d.type==="Inhumation"?!(d.inD&&(d.inH||suiteCer())):false):false;
+const acManque=id=>id==="meb"?!(d.mebD&&d.mebH):id==="cer"?d.cer==="Oui"&&!(d.cerD&&d.cerH):id==="ensuite"?(d.type==="Crémation"?!(d.crD&&d.crH):d.type==="Inhumation"?!(d.inD&&(d.inH||suiteCer())):false):id==="deces"?!String(d.deces||"").trim():id==="repos"?!reposTxt():id==="type"?!d.type:id==="tel"?!String(d.famTel||"").trim():false;
 const acOn=id=>(d.ac||[]).includes(id)&&acManque(id);
-const acTxt=()=>{ const L=["meb","cer","ensuite"].filter(acOn).map(acNom); return L.length?"À confirmer : "+L.join(", "):""; };
+const acTxt=()=>{ const L=["meb","cer","ensuite"].filter(acOn).map(acNom).concat(PFINDIS.IDS.filter(acOn).map(i=>PFINDIS.Q[i].mot)); return L.length?"À confirmer : "+L.join(", "):""; };
 const acBtn=id=>acManque(id)?`<div class="acq"><button type="button" class="b${acOn(id)?" on":""}" data-ac="${id}">⏳ Pas encore connue</button>${acOn(id)?`<span class="hint">On peut envoyer : ça reviendra dans « À faire » tant que ce n'est pas posé.</span>`:""}</div>`:"";
 const depTxt=()=>d.depK?"Départ du délai : "+(d.depK==="procureur"?"procureur":"étranger")+(pDate(d.depD,true)?" "+pDate(d.depD,true).txt:""):"";
 const notesPack=()=>[avmTxt(),trfTxt(),recTxt(),urnTxt(),acTxt(),depTxt(),d.mebL&&"Lieu de mise en bière : "+String(d.mebL).trim(),d.pf==="Oui"&&d.famL&&"Lieu de présentation : "+String(d.famL).trim(),d.notes,d.ava?"N° AVA : "+String(d.ava).trim():""].filter(Boolean).join("\n");   // 21/12 : N° AVA en dernier (« Avant mise en bière » reste la 1re ligne, lue par dossier.html)
@@ -538,7 +540,7 @@ function notesUnpack(txt){ const rest=[]; d.ac=[]; d.depK=d.depD=""; d.urS=d.urL
     if(m[1]==="N° AVA"){ d.ava=m[2]; return; } if(m[1]==="Après la crémation"){ const u=PFURNEAP.valeur(m[2]); d.urS=u.q; d.urL=u.ou; d.urD=u.le; return; }
     if(m[1]==="Départ du délai"){ const x=PFREGLES.depart(m[0]); if(x){ d.depK=x.k; d.depD=(m[2].match(/\d.*$/)||[""])[0]; } return; }
     if(m[1]==="Lieu de mise en bière"){ d.mebL=m[2]; return; } if(m[1]==="Lieu de présentation"){ d.famL=m[2]; return; }
-    if(m[1]==="À confirmer"){ d.ac=["meb","cer","ensuite"].filter(id=>new RegExp(id==="meb"?"mise en bi":id==="cer"?"c[ée]r[ée]monie":"cr[ée]mation|inhumation","i").test(m[2])); return; }
+    if(m[1]==="À confirmer"){ d.ac=["meb","cer","ensuite"].filter(id=>new RegExp(id==="meb"?"mise en bi":id==="cer"?"c[ée]r[ée]monie":"cr[ée]mation|inhumation","i").test(m[2])).concat(PFINDIS.IDS.filter(i=>PFINDIS.Q[i].re.test(m[2]))); return; }
     if(m[1]==="Recueil de la famille"){ d.rec=/^non/i.test(m[2])?"Non":/^oui/i.test(m[2])?"Oui":""; return; }
     if(m[1]==="Avant mise en bière"){ if(/^non$/i.test(m[2])) d.avm="Non"; else { const q=m[2].split(" → "); d.avm="Oui"; d.avmDe=q[0]==="?"?"":q[0]; d.avmA=(q[1]||"")==="?"?"":(q[1]||""); } return; }
     if(m[1]==="Papiers") d.pap=m[2]; else if(m[1]==="Emplacement") d.emp=m[2]; else if(m[1]==="Marbrier") d.mar=m[2];
@@ -1035,9 +1037,17 @@ async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const 
 
 // ===================== Envoi =====================
 let sending=false;
+/* 29/12/2026 (l'agence : « une obligation avant de continuer ») : seulement ce qui manque, une fois ; « Je ne sais pas encore » enregistre aussi. Rend false si on ferme. */
+async function indispensable(){ const ids=PFINDIS.IDS.filter(i=>(acManque(i)||i==="deces"&&!pDate(d.deces,true))&&!acOn(i)); if(!ids.length) return true;
+  const R=await PFINDIS.demander({ids,defunt:d.nom,repos:REPOS,v:{deces:d.deces,tel:d.famTel},date:v=>pDate(v,true)}); if(!R) return false;
+  const v=R.v; if(v.deces) d.deces=v.deces; if(v.type) d.type=v.type; if(v.tel){ d.famTel=v.tel; PFTELFAM.garder(d.nom,v.tel); }
+  if(v.repos){ [d.repos,d.reposTxt]=reposDe(v.repos); d._repM=1; }
+  if(R.plusTard.includes("deces")) d.deces="";   // une date vidée dans la fenêtre
+  d.ac=[...new Set((d.ac||[]).filter(i=>!(i in v)).concat(R.plusTard))]; d._modif=1; save(); render(); return true; }
 async function send(o){ o=o||{}; trAuto();
   if(sending) return false;
   if(!String(d.nom||"").trim()){ toast("✍️ Tapez d'abord le nom du défunt : la fiche est gardée en attendant",5000); cur=0; render(); return false; }
+  if(!(await indispensable())) return false;   // la personne est revenue à la fiche : rien n'est écrit
   const P=problems(); if(o.mail&&P.length){ toast("Il manque : "+P[0].m,5000); cur=STEPS.findIndex(s=>s.id===P[0].s); render(); return false; }
   if(o.mail&&d._mail&&!confirm("Le bon de travail est déjà parti. Renvoyer une correction à l'agence ?")) return false;
   sending=true;
