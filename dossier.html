@@ -1350,7 +1350,7 @@ function enTete(d,S,L){ const p=$("dS"), k=S.k; p.querySelectorAll(".dQ").forEac
 $("dS").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; if(OUV!==b.dataset.q) ouvrir(b.dataset.q); ($("dEtat").querySelector(".etD")||$("dEtat")).scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); });
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */
-const ETAPE={FM:"Fiche de mise en bière",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
+const ETAPE={FM:"Fiche de mise en bière",N0:"Info de dossier",N2:"Bon envoyé au crématorium",N4:"Bon envoyé à la marbrerie",AVIS:"Avis envoyé au journal",CRE:"Crématorium",N5:"Bon de gravure ou de médaillon envoyé",E10:"Demande envoyée à la mairie",E11:"Demande envoyée à la mairie",E12:"Demande envoyée à la mairie",E13:"Demande envoyée à la préfecture",APPEL:"Famille appelée",REL:"Relance fournisseur"};
 let FILTOUT=false;
 /* 22/12 : le mail à la mairie est noté 2 fois (par l'appli avec le détail, par le flux « Suivi des envois ») : une seule ligne ici */
 const doubleMail=f=>/^E1[012]$/.test(f.Etape||"")&&PLUS.jou.some(x=>x.Etape==="MAI"&&/^ou=/.test(x.Motif||"")&&cle(x.Title)===cle(f.Title)&&Math.abs(Date.parse(x.Quand)-Date.parse(f.Quand))<36e5);
