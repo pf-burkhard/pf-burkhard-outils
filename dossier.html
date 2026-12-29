@@ -640,6 +640,8 @@ async function saisies(){ const t=await token(SC_FILES,false);
   /* 16/12 18 h 47 (l'agence : « je supprime, mais ça supprime pas ») : le numéro du FICHIER (F[i].id), pas celui du contenu (vide) */
   L.forEach((p,i)=>{ if(p&&F[i]) p._fid=F[i].id; });
   PLUS.fic=L.filter(p=>p&&p.titre&&String(p.nom||"").trim()&&!p.envoye).map(p=>{ const db=p.debut||{}; return {id:p._fid||"",nom:String(p.nom).trim(),titre:p.titre,lien:p.lien||"",t:+p.t||0,note:p.note||"",par:db.par||p.par||"",poste:db.poste||p.poste||""}; });
+  /* 29/12/2026 : la date de naissance déjà tapée dans une Nécro ou une Info de dossier, même pas finie (la plaquette la reprend : lib/plaquette.js) */
+  PLUS.nai=L.filter(p=>p&&p.d&&(p.titre?p.page==="necro"&&p.d.dob:p.d.naiss)).map(p=>({nom:String((p.titre?p.nom:p.d.nom)||"").trim(),v:p.titre?p.d.dob:p.d.naiss})).filter(x=>x.nom);
   return L.filter(p=>p&&!p.titre&&p.d&&String(p.d.nom||"").trim()).map(p=>({nom:String(p.d.nom).trim(),t:+p.t||0,par:p.par||"",envoye:!!p.envoye,d:p.d})); }
 
 /* Le suivi après les obsèques : les tableaux Excel de l'équipe (ceux de la page Suivis), en lecture seule, lus une seule fois
@@ -810,6 +812,7 @@ function fusion(){
     const q=f.Quand?new Date(f.Quand):null; d.plan.push({id:+it.id||0,acc:PFDEF.estSarre(f)?PFDEF.qui(f).join(", "):f.Accompagnant||"",type:f.TypeInter||"",quand:q&&!isNaN(q)?q:null,lieu:f.Lieu||"",fait:f.Statut==="Fait"||PFDEF.office(f),auto:PFDEF.office(f),src:f.Source||"",rem:f.Remarques||"",manque:manque(f),por:PFDEF.estSarre(f)?[]:PFDEF.qui(f)}); });   // auto : personne prédéfinie, faite d'office (l'agence 23/12)
   /* commencée sur un autre poste, pas encore envoyée : le dossier existe déjà pour tout le monde */
   (PLUS.sais||[]).forEach(p=>{ if(p.envoye||!garde(p.nom)) return; const c=couper(p.nom), d=fiche(c.p,c.n); if(!d||d.fait.info) return; d.sais=p; if(!d.type&&p.d.type) d.type=p.d.type; });
+  (PLUS.nai||[]).forEach(p=>{ if(!garde(p.nom)) return; const c=couper(p.nom), k=cle(c.p+" "+c.n), d=M.get((AL.get(k)||{k}).k); if(d&&!d.naiD) d.naiD=p.v; });
   /* 21/12/2026 (l'agence : « À reprendre » retiré de l'accueil, seulement dans le profil du défunt) : une fiche commencée (Nécro, bon, mairie…)
      dont le nom ne correspond à aucun dossier (faute de frappe, défunt pas encore inscrit) a quand même sa ligne ici et sa page :
      on la retrouve en tapant son nom, et sa page montre « À reprendre ». */
