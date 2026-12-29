@@ -28,5 +28,11 @@ egal("sans nom : jamais la même personne", N.meme("", ""), false);
 egal("suivis (urnes, gravures) : le NOM et le prénom sont bien séparés", ["DURAND NÉE EXEMPLE Marie", "Marie NÉE EXEMPLE DURAND", "Marie DURAND née EXEMPLE"].map(window.PFAPPELS.couper), Array(3).fill({ p: ["MARIE"], n: ["DURAND"] }));
 egal("accueil : le Planning et le dossier parlent de la même personne", ["DURAND NÉE EXEMPLE Marie", "Mme DURAND Marie", "SUPPRIMER TEST DURAND NÉE EXEMPLE Marie"].map(window.PFOBS.norm), Array(3).fill("DURAND MARIE"));
 egal("accueil : le nom se retrouve aussi dans une phrase entière", ["DURAND", "MARIE"].filter(m => !window.PFOBS.mots("Obsèques de DURAND NÉE EXEMPLE Marie : 3/5").includes(m)), []);
+/* 29/12/2026 : bien écrit partout (fiche de mission, récap, mails) */
+egal("la majuscule oubliée au prénom", ["Monsieur alix EXEMPLE", "EXEMPLE marie-thérèse née MODÈLE", "jean DE LA MOREAU", "Marie de la MOREAU (née EXEMPLE)", "Alix EXEMPLE", "", null].map(N.beau),
+  ["Monsieur Alix EXEMPLE", "EXEMPLE Marie-Thérèse née MODÈLE", "Jean DE LA MOREAU", "Marie de la MOREAU (née EXEMPLE)", "Alix EXEMPLE", "", ""]);
+egal("bien écrire un nom ne change jamais sa clé", toutes.filter(x => N.cle(N.beau(x)) !== N.cle(x)), []);
+egal("la ville déjà dans le nom du lieu n'est pas répétée", ["Oui → chambre funéraire de Hombourg-Haut · Hombourg-Haut", "église Saint-Hubert de Hambach, Hambach", "église Saint-Rémi · Forbach", "salle, 3 rue de Metz · Metz", "Chambre funéraire de Behren", "église de Behren · Behren-lès-Forbach", "", null].map(N.lieu),
+  ["Oui → chambre funéraire de Hombourg-Haut", "église Saint-Hubert de Hambach", "église Saint-Rémi · Forbach", "salle, 3 rue de Metz · Metz", "Chambre funéraire de Behren", "église de Behren · Behren-lès-Forbach", "", ""]);
 if (fautes.length) { console.error("\n" + fautes.length + " faute(s)"); process.exit(1); }
 console.log("\nNoms : tout est bon.");
