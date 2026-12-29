@@ -260,6 +260,11 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 .fb>.pfg-r>div:not(.ac)>b::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b30;margin-left:10px;vertical-align:2px}
 .fb>.pfg-t>.pfg-b{margin-left:auto;color:#0071e3;font-weight:600;font-size:16px;padding:10px 12px;white-space:nowrap;text-decoration:none}.fb>.pfg-t>div{flex:1;min-width:0}
 .fb>.pfl-o{max-height:none!important}
+/* 29/12/2026 (l'agence : « diminuer le nombre de mots, le nombre de clics ») : une ligne = un nom et UN bouton ; toucher le nom montre tout le reste */
+.haut .fb>div>.pfg-act.pfg-act{flex:none;margin:0 0 0 auto;font:inherit;font-size:16px;font-weight:600;line-height:1.2;color:#0062c4!important;background:#eaf3fe!important;border:1px solid #cfe3fb!important;border-radius:12px;min-height:44px;max-width:190px;padding:6px 14px!important;cursor:pointer;text-align:center}.haut .fb>div>.pfg-act.pfg-act:hover{background:#dcebfd!important}.fb>.pfg-t>.pfg-b.pfg-b{display:inline-flex;align-items:center}
+@media(max-width:1179px){.haut .fb>div.pfg-t.pfg-t,.haut .fb>div.pfl.pfl{border:1px solid #d2d2d7!important}}
+.fb>.pfg-t:has(.pfg-act)::after,.fb>.pfl:has(>.pfg-act)::after{content:none}
+.fb .pfg-loi.pfg-loi.pfg-loi{display:block!important;color:#8a5a00!important;font-size:15px;font-weight:600;margin-top:2px}
 @media(max-width:700px){.fb>div.pfl:not(.pfpt-c):not(.pfz):not(.pfg-loin){grid-template-columns:38px minmax(0,1fr) auto!important;align-items:center}.fb>.pfl>i{align-self:center!important}.fb>.pfl>.ac{order:2}.fb>div.pfg-o{grid-template-columns:38px minmax(0,1fr) auto auto!important}}
 </style>
 <link rel="stylesheet" href="lib/style.css"><script src="lib/style.js" defer></script><script src="lib/volume.js" defer></script><script src="lib/detail-toucher.js" defer></script><!-- 21/12 : le détail (qui, quand) s'ouvre aussi au toucher --><link rel="stylesheet" href="lib/iphone.css"><script src="lib/iphone.js" defer></script></head>
@@ -372,8 +377,8 @@ details.mini>nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px
 (function(){ var box=document.getElementById("ap"); if(!box||!window.PFAPPELS) return;
   var Q=new URLSearchParams(location.search), suite=Q.has("demo")?"?demo":Q.has("test")?"?test="+encodeURIComponent(Q.get("test")||"1"):"";
   function esc(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length, quoi=[]; T.forEach(function(l){ var q=l.rappel?"rappel pour l'urne":l.court; if(q&&quoi.indexOf(q)<0) quoi.push(q); });
-    box.href="afaire/"+suite; var sp=document.getElementById("apS"); if(sp) sp.textContent=c?c+(c>1?" familles":" famille")+" à appeler · "+quoi.slice(0,2).join(" · "):""; }
+  function dire(L){ var T=PFAPPELS.aFaire(L,false), c=T.length;
+    box.href="afaire/"+suite; var sp=document.getElementById("apS"); if(sp) sp.textContent=c?c+(c>1?" familles":" famille"):""; }
   if(Q.has("demo")){ PFAPPELS.lire({demo:true}).then(function(r){ dire(r.lignes); }); return; }
   var dejaCo=false; try{ for(var i=0;i<localStorage.length;i++){ if(/login\.windows\.net|login\.microsoftonline/.test(localStorage.key(i))){ dejaCo=true; break; } } }catch(e){}
   if(!dejaCo) return;
