@@ -143,6 +143,8 @@ body:has(.qpan) #pfRetour{display:none!important}.qpan{margin:0 0 10px;padding:1
 .qpan .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.qpan .chips button{font:inherit;font-weight:600;font-size:17px;padding:8px 18px;border-radius:999px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;cursor:pointer}
 .qpan .chips button.on{background:#0071e3;border-color:#0071e3;color:#fff}.qpan .chips input{width:140px;font-size:17px;padding:8px 14px;border-radius:999px}
 .qpan .ok{font:inherit;font-weight:700;font-size:18px;background:#0071e3;color:#fff;border:0;border-radius:14px;padding:12px 24px;cursor:pointer}
+.qpan .qA:not(:empty){margin:0 0 16px;font-size:16px;line-height:1.35;color:#5f5f66}.qpan .qA.at{background:#fff1e0;color:#7a2e00;border-radius:14px;padding:12px 16px}.qA.at b{display:block;font-size:18px}.qA.at span{display:block}
+.etat .qpan .qA button{display:inline-block;min-height:44px;margin:10px 10px 2px 0;padding:0 18px;border:0!important;border-radius:12px;background:#fff!important;color:#0058b0!important;box-shadow:none!important;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .qpan .lien{font:inherit;font-weight:600;background:none;border:0;color:#0071e3;cursor:pointer;margin-left:16px;font-size:17px}.qpan .err{color:#b3261e;margin:10px 0 0;font-weight:600}
 .etat .qpan{background:#fafafc!important}.etat .qpan .chips button{background:#fff!important;color:#1d1d1f!important;border:1.5px solid #d2d2d7!important;box-shadow:none!important;min-height:0}
 .etat .qpan .chips button.on{background:#0071e3!important;color:#fff!important;border-color:#0071e3!important}
@@ -1219,11 +1221,22 @@ function panQui(r){ const d=ETAT_A&&ETAT_A[0]||CUR, p=r.P, fait=r.st==="ok", pas
   return `<div class="qpan no-pf" data-qp="${r.id}"><div class="qr q3"><div><label for="qJ">📅 ${fait?"Fait le":"Jour"}</label><input id="qJ"${fait||/urne|columbarium|dispersion|scellement/i.test(r.type||"")?"":' data-loin="1"'} value="${q?esc(jjmm(q)):""}" inputmode="numeric" autocomplete="off"></div><div><label for="qH">🕐 Heure</label><input id="qH" value="${q&&avecH?esc(PFMASK.hTxt(q.getHours()+":"+pad(q.getMinutes()))):""}" inputmode="numeric" autocomplete="off"></div>`
     +`<div><label for="qL">📍 Lieu</label>${LIEU_ICI[r.id]?`<input id="qL" value="${esc(lieu)}" autocomplete="off">`:`<a id="qL" class="qLx" href="${esc(ET_INFO[r.id]?versInfo(d,ET_INFO[r.id]):vers("planning/"))}">${esc(lieu||"à choisir")}</a>`}</div></div>`
     +`<label>${sar?"🚐 Accompagnant":"👷 Porteurs"}</label><div class="chips">${L.map(n=>`<button type="button" data-qn="${esc(n)}" class="${QSEL.includes(n)?"on":""}" aria-pressed="${QSEL.includes(n)}">${esc(n)}</button>`).join("")}`
-    +(QPLUS?`<input id="qN" aria-label="Prénom">`:`<button type="button" data-qplus aria-label="Ajouter un prénom">＋</button>`)+`</div>`
+    +(QPLUS?`<input id="qN" aria-label="Prénom">`:`<button type="button" data-qplus aria-label="Ajouter un prénom">＋</button>`)+`</div><div class="qA" id="qA" role="status"></div>`
     +`<div class="qB">${fait?`<button type="button" class="ok" data-qok>Enregistrer</button>`:passe&&!V?okB("ok")+`<button type="button" class="ok2" data-qenr>Enregistrer</button>`:`<button type="button" class="ok" data-qenr>Enregistrer</button>`+okB("ok2")}`
     +(fait&&p&&p.fait&&!p.auto?`<button type="button" class="lien" data-qdef>Pas faite</button>`:"")+`</div>`
     +(QERR?`<p class="err">${esc(QERR)}</p>`:"")+`</div>`; }
-function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.focus(); }
+/* 29/12/2026 (l'agence : « dire attention, le porteur là il est déjà occupé », « quand on modifie l'un, que ça modifie l'autre ») : la même alerte qu'au Planning,
+   pendant qu'on choisit ici le jour, l'heure ou les porteurs (lib/attention.js), avec sa solution. Elle prévient, « Enregistrer » reste toujours possible. */
+let QATT=null;
+function qQuand(){ const J=$("qJ"), H=$("qH"), j=J&&PFMASK.lire(J.value.trim().replace(/\/$/,"")), m=H&&/^(\d{1,2})\s*(?:h|:)?\s*(\d{0,2})$/.exec(H.value.trim()); if(!j||!m||+m[1]>23||+m[2]>59) return null; const q=new Date(j); q.setHours(+m[1],+(m[2]||0),0,0); return q; }
+function qAlerte(){ const a=$("qA"), r=ETAT_R[OUV], d=ETAT_A&&ETAT_A[0], q=a&&qQuand(); if(!a) return; QATT=null; a.className="qA"; a.textContent=""; if(!q||!r||!d||r.st==="ok"||!window.PFATTENTION) return;
+  const X=PFATTENTION, k=sait(d).k, moi="0", L0=X.lignes(COMMUN.plan,{cle:t=>memeDefunt(d,t)?moi:cle(t),qui:prenom1}), id=r.P?r.P.id:"neuf", x=L0.find(y=>+y.id===+id)||{id,aff:nomDe(d),nom:moi,_d:moi,type:r.typ,quand:q,lieu:r.lieuP||"",qui:[],statut:"Prévu"};
+  const L=L0.map(y=>y!==x&&PFCRENEAU.suite(y,L0)===x?{...y,quand:new Date(+y.quand+(q-x.quand))}:y);   // l'inhumation à la suite avance avec sa cérémonie
+  const cadre=y=>y._d===moi?PFREGLES.cadre({deces:pJour(d.dd)||pJour(d.inf&&d.inf.Deces),depart:PFREGLES.depart(k.notes),type:y.type,crema:k.crema}):null, o={now:new Date(),gens:y=>X.habitues(y,L),vus:X.voulus(lignesJ()),cadre,accord:y=>{ const c=cadre(y); return !!(c&&c.lim&&PFREGLES.suivi(jouDe(d),{quoi:"tard",jour:y.quand,lim:c.lim}).ok); }};
+  const e=X.essai(x,{quand:q,qui:QSEL||[]},L,o), t=v=>esc(X.insec(v)); if(!e){ const E=X.enMemeTemps({...x,quand:q},L); if(E.length) a.innerHTML="En même temps : "+t(E.slice(0,2).map(y=>y.type.toLowerCase()+" de "+y.aff+" à "+X.heure(y.quand)).join(", ")+(E.length>2?" et "+(E.length-2)+" autre"+(E.length>3?"s":""):"")); return; }
+  QATT=e.choix.filter(c=>(c.qui||c.quand)&&String(c.id)===String(x.id)).slice(0,2); a.className="qA at"; a.innerHTML=`<b>⚠️ ${t(e.titre)}</b><span>${t(e.dit)}</span>`+QATT.map((c,i)=>`<button type="button" data-qa="${i}">${t(c.t)}</button>`).join(""); }
+document.addEventListener("input",e=>{ if(!/^q[JH]$/.test(e.target.id||"")) return; clearTimeout(qAlerte.t); qAlerte.t=setTimeout(qAlerte,300); });
+function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.focus(); if(OUV) qAlerte(); }
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
   if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
   ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
@@ -1280,6 +1293,7 @@ document.addEventListener("click",e=>{ const t=e.target;
   if(t.closest("[data-etx]")){ OUV=null; revoirEtat(); return; }
   const row=t.closest(".ets[data-et]"); if(row){ ouvrir(row.dataset.et); return; }
   const pan=t.closest(".qpan"); if(!pan) return; const r=ETAT_R[pan.dataset.qp]; if(!r) return;
+  const qa=t.closest("[data-qa]"), qc=qa&&QATT&&QATT[+qa.dataset.qa]; if(qc){ const q=qc.quand, J=q?jjmm(q):$("qJ").value, H=q?PFMASK.hTxt(q.getHours()+":"+pad(q.getMinutes())):$("qH").value, X=qLieu(); if(qc.qui) QSEL=qc.qui.slice(); revoirEtat(); $("qJ").value=J; $("qH").value=H; qLieu(X); ouvMask(); return; }
   const n=t.closest("[data-qn]"); if(n){ const v=n.dataset.qn; QSEL=QSEL.includes(v)?QSEL.filter(x=>x!==v):QSEL.concat(v); const J=$("qJ").value, H=$("qH").value, X=qLieu(); revoirEtat(); $("qJ").value=J; $("qH").value=H; qLieu(X); ouvMask(); return; }
   if(t.closest("[data-qplus]")){ const J=$("qJ").value, H=$("qH").value, X=qLieu(); QPLUS=true; revoirEtat(); $("qJ").value=J; $("qH").value=H; qLieu(X); ouvMask(); $("qN").focus(); return; }
   if(t.closest("[data-qx]")){ OUV=null; revoirEtat(); return; }
@@ -1287,7 +1301,7 @@ document.addEventListener("click",e=>{ const t=e.target;
   if(t.closest("[data-qok]")){ ecrireQui(r,false); return; } if(t.closest("[data-qenr]")){ ecrireQui(r,false,true); return; }
   if(t.closest("[data-qdef]")){ ecrireQui(r,true); } });
 function qLieu(v){ const i=$("qL"); if(!i||i.tagName!=="INPUT") return null; if(v!=null) i.value=v; return i.value; }
-function ouvMask(){ ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
+function ouvMask(){ ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); qAlerte(); }
 document.addEventListener("keydown",e=>{ if(e.target.id==="qN"&&e.key==="Enter"){ e.preventDefault(); const v=prenom1(e.target.value); const J=$("qJ").value, H=$("qH").value, X=qLieu(); QPLUS=false;
     if(v){ if(!QSEL.includes(v)) QSEL.push(v); PRENOMS=[...new Set((PRENOMS||[]).concat(v))]; } revoirEtat(); $("qJ").value=J; $("qH").value=H; qLieu(X); ouvMask(); return; }
   const row=e.target.closest&&e.target.closest(".ets[data-et]"); if(row&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); ouvrir(row.dataset.et); } });
@@ -1724,7 +1738,7 @@ if(!CUR&&matchMedia("(min-width:821px)").matches) $("nq").focus();
 charger(false);
 </script>
 <script src="lib/qui.js"></script><script src="lib/navigation.js"></script><script src="lib/journal.js"></script><script src="lib/mots.js"></script><script src="lib/mails-prives.js"></script><script src="lib/information-mails.js"></script><script src="lib/mairie-suivi.js"></script><script src="lib/epreuve.js"></script><script src="lib/contrat.js"></script><script src="lib/confirmation.js"></script><script src="lib/papiers-envoi.js"></script><script src="lib/mails-familles.js"></script><script src="lib/mails-dossier.js"></script><script src="lib/correction.js"></script><script src="lib/plus-tard.js"></script><script src="lib/services.js"></script><script src="lib/fait-journal.js"></script><script src="lib/urnes-stock.js"></script><script src="lib/urne-suite.js"></script>
-<script src="lib/regles.js"></script><script src="lib/creneau.js"></script><script src="lib/poser-obseques.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/a-part.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
+<script src="lib/regles.js"></script><script src="lib/creneau.js"></script><script src="lib/attention.js"></script><script src="lib/poser-obseques.js"></script><script src="lib/etapes.js"></script><script src="lib/chemin.js"></script><script src="lib/a-part.js"></script><script src="lib/chemin-dossier.js"></script><script src="lib/plaquette.js"></script><!-- 24/12 : LE CHEMIN : les étapes, l'écran, chaque bouton -->
 <!-- 21/12 : « C'est fait » au Journal --><!-- on s'identifie une seule fois : le prénom, mémorisé sur l'appareil -->
 </body>
 </html>
