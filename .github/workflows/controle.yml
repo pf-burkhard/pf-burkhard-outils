@@ -27,7 +27,11 @@ jobs:
       - run: node controle/mails-suivis.js   # crémation confirmée, silence, mail parti d'Outlook, papiers de la mairie (29/12/2026)
       - run: node controle/croise.js   # dossier, Planning, bon et fiche : les contradictions vues, rien d'allumé pour rien (29/12/2026)
       - run: node controle/lien-defunt.js   # le lien du pouvoir avec le défunt : bien relu, jamais sur une fiche de mission (29/12/2026)
+      - run: node controle/heures-suivent.js   # ce qui dépend d'une heure la suit : inhumation, famille, transfert ; une heure choisie n'est jamais écrasée (29/12/2026)
+      - run: node controle/noms-globaux.js   # deux outils ne prennent jamais le même nom : le premier éteignait l'autre, sans message (29/12/2026)
+      - run: node controle/avant-meb.js   # transfert avant mise en bière : déduit du lieu de repos, jamais réclamé sans raison (29/12/2026)
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node controle/pages-sans-erreur.js
       - run: node controle/envoyer-papiers.js   # « Envoyer des papiers » avec chaque destinataire (29/12/2026)
+      - run: node controle/fiches-dates.js   # une fiche enregistrée ou imprimée ne change jamais la date d'une autre étape (29/12/2026)
