@@ -36,8 +36,16 @@ egal("demandé au préfet : on le sait, pas encore d'accord", (x => [x.ok, !!x.d
 egal("accord donné sans date : vaut pour la date choisie ensuite", P.suivi([O, J("2026-12-24", "fait")], tard).ok, true);
 egal("accord jusqu'au 30 : vaut pour le 28, pas l'inverse", [P.suivi([J("2026-12-30", "fait")], tard).ok, P.suivi([J("2026-12-26", "fait")], tard).ok], [true, false]);
 egal("accord annulé : de nouveau à demander", P.suivi([J("2026-12-24", "fait", "10"), J("2026-12-24", "annule", "11")], tard).ok, false);
-const d = P.prefet({ civ: "Madame", nom: "Alix EXEMPLE", type: "Crémation", deces: "10/12/2026", obs: "28/12/2026", lim: "24/12/2026" });
-egal("demande au préfet : bon article, bonnes dates", [/R\. 2213-35/.test(d), /décédée le jeudi 10 décembre 2026/.test(d), /lundi 28 décembre 2026/.test(d), /undefined|null/.test(d)], [true, true, true, false]);
+/* 29/12/2026 : la demande de dérogation (lib/derogation.js) */
+require("../lib/laissez-passer.js"); require("../lib/derogation.js"); const D = window.PFDEROG;
+const X = { qui: "Madame Alix EXEMPLE", civ: "Madame", decesTxt: "10 décembre 2026", crem: true, quand: "lundi 28 décembre 2026 à 10 h", lieu: "crématorium de Saint-Avold", limite: "jeudi 24 décembre 2026", hab: "00", liste: "<ul></ul>" };
+const M = D.mail(Object.assign({ raison: "La fille <arrive> le 27." }, X));
+egal("dérogation : le mail dit tout", [/décédée le 10 décembre 2026/, /lundi 28 décembre 2026 à 10 h/, /jeudi 24 décembre 2026/, /&lt;arrive&gt; le 27/].every(r => r.test(M.html)), true);
+egal("dérogation : rien de vide ni de faux, et pas de nom dans l'objet", [/undefined|null|NaN/.test(M.html + D.mail({ qui: "Louis MODÈLE", liste: "" }).html), M.objet], [false, "Demande de dérogation au délai de crémation"]);
+egal("dérogation : 4 papiers, 5 avec le procureur", [D.pieces({ crem: true }).length, D.pieces({ procureur: true }).length], [4, 5]);
+const A = (m, q) => ({ Motif: m, Quand: q });
+egal("dérogation et laissez-passer : chacun son adresse, un autre département n'est pas retenu", [D.adresse, window.PFPASSE.adresse].map(f => f([A("pour=prefecture;a=lp@exemple.fr;cas=corps", "1"), A("pour=prefecture;a=der@exemple.fr;cas=delai", "2"), A("pour=prefecture;a=loin@exemple.fr;cas=delai;hors=1", "3")])), ["der@exemple.fr", "lp@exemple.fr"]);
+egal("dérogation : le mail parti fait passer l'étape à « demandé »", !!P.suivi([{ Etape: "OBS", Libelle: "Obsèques : délai demandé au préfet", Motif: "pour=prefecture;a=der@exemple.fr;cas=delai;jour=2026-12-28;papiers=Acte de décès", Quand: "2026-12-20T10:00:00Z" }], tard).dem, true);
 egal("chaque règle a sa source et sa date de relecture", Object.values(P.R).every(r => r.t && r.s.includes(P.RELU)), true);
 /* 29/12/2026 : une date tapée sans année, autour du 1er janvier (lib/date-mots.js ; même calcul dans chaque page) */
 require("../lib/date-mots.js");

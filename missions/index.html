@@ -127,6 +127,9 @@ function versChamps(d,nom){ const cr=d.type==="Crémation", inh=d.type==="Inhuma
     Options:Array.isArray(d.options)&&d.options.length?";"+d.options.join(";")+";":"",TransportApresMEB:d.tr,Ceremonie:d.cer,CeremonieLieu:c?d.cerL:"",CeremonieLe:c?d.cerD:"",CeremonieA:c?d.cerH:"",BoiteDons:c?d.dons:"",
     Obseques:d.type,Cimetiere:inh?d.cim:"",Concession:inh?d.conc:"",CroixRemarque:inh?d.croix:"",InhumLe:inh?d.inD:"",InhumA:inh?d.inH:"",Crema:cr?d.crema:"",CremaLe:cr?d.crD:"",CremaA:cr?d.crH:"",
     UrneModele:cr?d.urne:"",UrneCendrier:cr&&d.crema==="Sarrebruck"?d.urneC:"",Papiers:d.pap,Emplacement:inh?d.emp:"",Marbrier:inh?d.mar:"",Notes:[trf,cr&&d.rec?"Recueil de la famille : "+d.rec:"",d.notes].filter(Boolean).join("\n"),_brouillon:1}; }   // 21/12 : recueil Oui/Non (comme l'Info de dossier)
+/* 29/12/2026 (l'agence : « téléphone de la famille… je l'ai mis dans les fiches mission ») : un brouillon passe devant l'Info de dossier déjà envoyée ;
+   on garde celle-ci à côté, pour que le numéro tapé dans une fiche y arrive aussi */
+const vraie=(b,v)=>{ b._vraie=v&&(v._brouillon?v._vraie:v.id?v:null)||null; };
 async function brouillon(nom){ if(DEMO||!nom) return null;
   try{ const t=await token(["Files.ReadWrite"],false), f=PPRE+String(nom).normalize("NFC").replace(/[\\/:*?"<>|#%{}~&]/g," ").replace(/\s+/g," ").trim().toUpperCase()+".json";
     const r=await fetch("https://graph.microsoft.com/v1.0/me/drive/root:/"+[...PDIR.split("/"),f].map(encodeURIComponent).join("/")+":/content",{headers:{Authorization:"Bearer "+t},cache:"no-store"});
@@ -166,7 +169,7 @@ function choisirDefunt(nom,neuf){
   $("choisi").innerHTML=`<div class="ok">✓ ${esc(nom)}<span style="font-weight:500">${esc(bits.join(" · "))}</span><button type="button" id="chg">Changer</button></div>`;
   $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); };
   menu();
-  if(!neuf&&!DEMO) brouillon(nom).then(f=>{ if(!f||!DEF||cle(DEF.nom)!==cle(nom)) return; INFO[cle(nom)]=f; DEF.info=f;
+  if(!neuf&&!DEMO) brouillon(nom).then(f=>{ if(!f||!DEF||cle(DEF.nom)!==cle(nom)) return; vraie(f,INFO[cle(nom)]); INFO[cle(nom)]=f; DEF.info=f;
     const o=$("choisi").querySelector(".ok span"); if(o&&!/Info de dossier/.test(o.textContent)) o.textContent=["Info de dossier (pas encore envoyée)",o.textContent].filter(Boolean).join(" · ");
     if(!CUR) menu(); }); }
 
@@ -347,6 +350,7 @@ function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k
 /* 28/12/2026 (l'agence : « pourquoi je dois le renoter ? ») : un numéro tapé sur la fiche va au dossier du défunt, donc à toutes les pages. Jamais un numéro incomplet, jamais un vide. */
 async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos; if(!PFTELFAM.complet(v)) return; const neuf=x=>v!==String(x||"").trim()&&(!String(x||"").trim()||v!==String(d._tel||"").trim());
   if(DEF.info&&neuf(DEF.info.FamilleTel)&&(DEF.info._brouillon||!DEF.info.id)) DEF.info.FamilleTel=v;
+  const vr=DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null); if(vr&&neuf(vr.FamilleTel)){ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); vr.FamilleTel=v; }
   if(!o||!o.id||!neuf(o.FamilleTel)) return; if(!DEMO) await gsend("PATCH",G+"Dossiers/items/"+o.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); o.FamilleTel=v; }
 async function versDossier(m,d){ try{ await telDossier(d); }catch(x){ console.warn("téléphone de la famille",x); }
   const f=DEF&&DEF.info; if(!f||f._brouillon||!f.id) return 0;
@@ -363,6 +367,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
    « Fiche suivante › » ouvre la fiche d'après (Transfert crématorium après la cérémonie, par exemple) */
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||!DEF) return;
   if(e.data.t==="pfb_fiche_suivante"){ const px=FI[e.data.m]?e.data.m:prochaine(CUR); if(px) ouvrir(px); return; }
+  if(e.data.t==="pfb_fiche_tel"){ const df=DEF; if(cle(e.data.n)!==cle(df.nom)) return; telDossier(e.data).catch(x=>console.warn("téléphone de la famille",x)); return; }   // raté : le numéro reste sur ce poste et repart avec la fiche
   if(e.data.t!=="pfb_fiche_valider") return;
   if(e.data.va==="direct"&&APRES) return partir(APRES.url);
   const E=$("etat"); let r; try{ r=await versPlanning(DEF.nom,e.data.m,e.data.fiche,e.data.d||{}); try{ await versDossier(e.data.m,e.data.d||{}); }catch(x){ console.warn(x); } }
@@ -392,7 +397,7 @@ menu();
 (async()=>{ try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
     $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); TYPE=H.get("type")||""; HCONF=H.get("heure")==="attente"; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
-  if(n){ const b=await brouillon(n); if(b) INFO[cle(n)]=b;
+  if(n){ const b=await brouillon(n); if(b){ vraie(b,INFO[cle(n)]); INFO[cle(n)]=b; }
     choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);
     SUITE=String(H.get("fiche")||"").split(",").filter(x=>FI[x]); const k=SUITE.length?SUITE[0]:H.get("type")?typeFiche(H.get("type"),H.get("lieu")||""):null;
     /* 16/12/2026 18 h 09 (l'agence : « les fiches mission se font toutes seules quand on remplit l'Info de dossier ») :
