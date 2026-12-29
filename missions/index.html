@@ -355,7 +355,7 @@ async function accorder(nom,L){ const A=ACCORD(), Q=[], S=v=>String(v||"").repla
     if(v&&v.Quand&&C[1]){ A.vu[C[0]]=PFHEURE.jj(v.Quand); A.vu[C[1]]=PFHEURE.hh(v.Quand); } if(v&&LI[n]) A.vu[LI[n]]=v.Lieu;
     const e=ex.Quand?new Date(ex.Quand):null, ailleurs=c=>!v||S(v[c])!==S(ex[c]);
     if(e&&(!v||!PFHEURE.memeMinute(v.Quand,ex.Quand))&&(!memeJ(e,x.q)||x.aH&&H(e)&&!PFHEURE.memeMinute(e,x.q))){ const j=!memeJ(e,x.q); q(n+(j?"":", heure"),dire(x.q,j),dire(e,j),C,()=>{ x.garde=1; }); }
-    for(const [k,c,l] of [["lieu","Lieu","lieu"],["por","PorteursNoms","porteurs"],["acc","Accompagnant","personne"]]){ const w=S(ex[c]); if(!x[k]||!w||!ailleurs(c)) continue; if(k==="lieu"?PFMISSION.memeLieu(w,x[k]):PN(w)===PN(x[k])) x[k]=""; else q(n+", "+l,x[k],w,k==="lieu"&&LI[n]?[LI[n]]:[],()=>{ x[k]=""; }); }
+    for(const [k,c,l] of [["lieu","Lieu","lieu"],["por","PorteursNoms","porteurs"],["acc","Accompagnant","personne"]]){ const w=S(ex[c]); if(!x[k]||!w||!ailleurs(c)) continue; if(k==="lieu"?(PFMISSION.memeLieu||((a,b)=>cle(a)===cle(b)))(w,x[k]):PN(w)===PN(x[k])) x[k]=""; else q(n+", "+l,x[k],w,k==="lieu"&&LI[n]?[LI[n]]:[],()=>{ x[k]=""; }); }
     for(const k in PART){ const [l,lit,c]=PART[k], w=lit(String(ex.Remarques||"")); if(!x[k]||!w||v&&lit(String(v.Remarques||""))===w) continue; if(String(heureLue(w))===String(heureLue(x[k]))) x[k]=""; else q(n+", "+l,x[k],w,c?[c]:[],()=>{ x[k]=""; }); } }
   if(!Q.length) return A; const c=await PFCONNU.demander({nom,q:Q,mots:["sur la feuille","au Planning"]}); if(!c) return null;
   for(const y of Q){ const g=c[y.k]==="lu"; y.cles.forEach(k=>A[g?"pas":"oui"].add(k)); if(g){ y.garder(); A.stylo.push(auPapier(y.l,y.lu)); } } return A; }
