@@ -475,12 +475,12 @@ PFFAITS.page({nom:"Commander",boutons:[],apres:()=>window.pfbCharge(),
  const bon=x=>x&&(x.o.nom||x.o.prenom||!q)&&(q?nomDe(x.o)===q||kk(x.q)===q:true);
  b=lire(DK);if(!bon(b)){b=lire(AV);if(!bon(b))b=null}
  const garde=t=>PFNAV.garde(t||"✓ Brouillon gardé : vous reprenez là où vous en étiez");
- const SU={page:"commander",titre:"Commande",lien:"commander.html",prendre:()=>{const o=pfbCollect(),c={};for(const k in o){const x=o[k];if(typeof x==="string"&&x.length>20000)continue;c[k]=x}return {nom:o.c.g||o.c.m||o.c.u?pfbNom():"",d:c}}};
+ const SU={page:"commander",titre:"Commande",lien:"commander.html",prendre:()=>{const o=pfbCollect(),c={};for(const k in o){const x=o[k];if(typeof x==="string"&&x.length>20000)continue;c[k]=x}return {nom:o.c.g||o.c.m||o.c.u?pfbNom():"",d:c}},reprendre:d=>pfbFill({...pfbCollect(),...d})};
  if(/[?&]neuf=1/.test(location.search))b=null;
  if(b){pfbFill(b.o);garde()}
  if(window.PFSAISIE){PFSAISIE.suivre(SU);
   if(HD)(async()=>{let s=await PFSAISIE.lire("commander",HD);if(!s||s.envoye||s.jete){const a=await PFSAISIE.lire("Bon de gravure",HD);if(a&&!a.envoye&&!a.jete){SU.titre="Bon de gravure";s=a}else s=null}
-   if(!s||!s.d||(b&&(+b.t||0)>=(+s.t||0)))return;pfbFill(s.d);garde("✓ Brouillon repris : commencé"+(s.par?" par "+s.par:"")+(s.poste?" à "+s.poste:"")+" "+PFSAISIE.quand(s.t))})().catch(e=>console.warn("reprise",e))}
+   if(!s||!s.d||(b&&(+b.t||0)>=(+s.t||0))){if(b)setTimeout(()=>PFSAISIE.maintenant(false),1200);return}pfbFill(s.d);   /* resté sur ce poste (OneDrive coupé) : partagé dès que la page se rouvre */garde("✓ Brouillon repris : commencé"+(s.par?" par "+s.par:"")+(s.poste?" à "+s.poste:"")+" "+PFSAISIE.quand(s.t))})().catch(e=>console.warn("reprise",e))}
  const ecrire=()=>{if(sent)return;try{const o=pfbCollect();if(!o.nom&&!o.prenom)return;let s=JSON.stringify({t:Date.now(),q,o});if(s.length>1500000){delete o.photo;s=JSON.stringify({t:Date.now(),q,o})}localStorage.setItem(DK,s)}catch(e){}};
  const sv=()=>{sent=false;clearTimeout(tm);tm=setTimeout(ecrire,400)},f=document.getElementById("f");tape=e=>{if(e.isTrusted)sv()};f.addEventListener("input",tape);f.addEventListener("change",tape);window.pfbGarder=sv;   /* une page seulement ouverte ne laisse pas de brouillon */
  const vider=()=>{sent=true;clearTimeout(tm);try{localStorage.removeItem(DK);localStorage.removeItem(AV)}catch(e){}};
