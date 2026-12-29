@@ -31,8 +31,13 @@ egal("2. une inhumation n'attend que la mairie", manque(calc("Inhumation", MAR, 
 /* 29/12/2026 : la porte du cercueil dit la vérité, et se ferme en un toucher */
 const SOIR = le(2027, 1, 7, 16), PASSEE = (jou, st) => calc("Crémation", SOIR, JEU, VEN, { jou, R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => r.id === "meb" ? Object.assign(r, { st: st || "conf" }) : r) }), FERME = L({ Etape: "OBS", Libelle: "Obsèques : cercueil fermé" });
 const DEMANDE = L({ Etape: "MAI", Libelle: "Accord demandé à la mairie", Motif: "fait=1" }), etat = (C, i) => (C.par[i] || {}).st, close = C => C.V.cercueil.fait;
-egal("mise en bière passée sans l'accord : ni fait ni complet", [close(PASSEE([])), manque(PASSEE([]), "cercueil")], [false, ["Accord de la mairie", "Rendez-vous des scellés"]]);
-egal("mise en bière notée faite sans l'accord : le manque reste dit", manque(PASSEE([], "ok"), "cercueil"), ["Accord de la mairie", "Rendez-vous des scellés"]);
+egal("mise en bière passée sans l'accord : ni fait ni complet", [close(PASSEE([])), manque(PASSEE([]), "cercueil")], [false, ["Accord de la mairie"]]);
+egal("mise en bière notée faite sans l'accord : le manque reste dit", manque(PASSEE([], "ok"), "cercueil"), ["Accord de la mairie"]);
+/* 29/12/2026 (« une fois passé, ça ne se demande plus ») : après la mise en bière, on ne réclame plus le RENDEZ-VOUS des scellés, on demande s'ils sont POSÉS. Ce manque-là doit rester dit, en premier, sans jamais compter le cercueil comme fermé. */
+["conf", "ok"].forEach(st => { const C = PASSEE([], st), D = PASSEE([OUIC], st), q = C.par.poses || {};
+  egal("passée (" + st + ") : une seule question, « Le cercueil est fermé ? », en premier", [q.t, carte(C), etat(C, "scelles")], ["Le cercueil est fermé ?", "poses", undefined]);
+  egal("passée (" + st + ") sans accord : la question le dit, et la mairie garde sa ligne", [/accord de la mairie manque/.test(q.s), etat(C, "mairie")], [true, "dispo"]);
+  egal("passée (" + st + "), accord reçu, scellés pas notés : toujours pas fermé, toujours demandé", [close(D), carte(D), manque(D, "depart").includes("Scellés posés")], [false, "poses", true]); });
 egal("mise en bière passée : « Scellés posés » se dit tout de suite", etat(PASSEE([]), "poses"), "dispo");
 egal("scellés posés : le cercueil est fermé, l'accord reste à demander", [close(PASSEE([POSES])), etat(PASSEE([POSES]), "ferme"), etat(PASSEE([POSES]), "mairie")], [true, "fait", "dispo"]);
 egal("scellés annulés : le cercueil est de nouveau à fermer", close(PASSEE([Object.assign({}, POSES, { Etat: "Annulé", Libelle: "Obsèques : scellés posés (annulé)" })])), false);
