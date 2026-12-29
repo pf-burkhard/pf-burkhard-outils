@@ -379,13 +379,17 @@ $("bChg").addEventListener("click",()=>{ D.sexe=D.prenom=D.nom=""; D.dossier=nul
 function choisirMairie(m){ M=m?{...m}:null; $("mq").value=""; $("mSug").innerHTML=""; $("mAutre").hidden=true; $("mMail").value="";
   if(M&&!V.cimMoi&&R&&R.champs.some(c=>c.k==="cim")&&!(V.cim||"").trim()){ V.cim=M.commune; dessinerChamps(); }
   ficheMairie(); mairiesVite(); maj(); }
+/* 29/12/2026 : la mairie choisie à la main se retrouve quand on rouvre la même demande (la commune seulement ; son adresse se relit dans l'Annuaire). Un lien qui la nomme déjà passe devant. */
+let MGARDE="";
+function mairieMain(m){ MGARDE=""; choisirMairie(m); if(M) M.main=1; }
+function mairieRetrouvee(){ if(!MGARDE||!MAIRIES.length) return; const m=!M&&!REP&&!REL&&!OU&&MAIRIES.find(m=>m.commune===MGARDE); MGARDE=""; if(m){ mairieMain(m); document.dispatchEvent(new Event("pfnav-maj")); } }
 function ficheMairie(){ const f=$("mFiche"); $("mq").hidden=!!M; if(!M){ f.hidden=true; f.innerHTML=""; return; }
   f.hidden=false;
   f.innerHTML='<b>'+esc(M.titre)+'</b>'+(M.mail?'<span class="ad">'+esc(M.mail)+'</span>':'<span class="ad" style="color:#9f1239">Pas d\'adresse mail dans l\'Annuaire : tapez-la ci-dessous.</span>')
    +'<small>'+[M.fi,M.tel].filter(Boolean).map(esc).join(" · ")+'</small>'+(M.bon?'<span class="bas">'+esc(M.bon)+'</span>':'')
    +'<button type="button" class="b lien" id="mChg">Changer de mairie</button> <button type="button" class="b lien" id="mAd">Écrire à une autre adresse</button>';
   if(!M.mail) $("mAutre").hidden=false;
-  $("mChg").onclick=()=>{ choisirMairie(null); $("mq").focus(); };
+  $("mChg").onclick=()=>{ mairieMain(null); $("mq").focus(); };
   $("mAd").onclick=()=>{ $("mAutre").hidden=false; $("mMail").focus(); }; }
 const adresse=()=>{ const a=$("mMail").value.trim(); return (!$("mAutre").hidden&&a)?a:(M&&M.mail||""); };
 const mailOk=a=>/^[^@\s;,]+@[^@\s;,]+\.[^@\s;,]{2,}$/.test(a);
@@ -395,7 +399,7 @@ $("mq").addEventListener("input",()=>{ const q=cle($("mq").value), box=$("mSug")
   box.innerHTML=L.map(m=>'<button type="button" data-i="'+MAIRIES.indexOf(m)+'"><b>'+esc(m.titre)+'</b><span>'+esc(m.mail||"pas d'adresse")+'</span></button>').join("")
    ||'<div class="aide">'+(MAIRIES.length?'Pas dans l\'Annuaire. ':'L\'Annuaire n\'est pas chargé. ')+'<button type="button" class="b lien" id="mLibre">Écrire quand même à cette mairie</button></div>';
   const l=$("mLibre"); if(l) l.onclick=()=>{ const c=cap($("mq").value.trim()); choisirMairie({titre:"Mairie de "+c,commune:c,mail:"",fi:"Adresse tapée à la main",tel:"",bon:""}); $("mMail").focus(); }; });
-$("mSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) choisirMairie(MAIRIES[+b.dataset.i]); });
+$("mSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) mairieMain(MAIRIES[+b.dataset.i]); });
 /* raccourcis : la commune du dossier, puis les dernières mairies écrites (noms de communes seulement, dans ce navigateur) */
 const recents=()=>{ try{ const r=JSON.parse(localStorage.getItem("burkhard-mairies-recentes")||"[]"); return Array.isArray(r)?r.filter(x=>typeof x==="string").slice(0,6):[]; }catch(x){ return []; } };
 function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden=true; return; }
@@ -406,7 +410,7 @@ function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden
   const x=D.dossier||{}; [x.cim,x.obsC,x.commune,V.cim].forEach(c=>c&&add(c,1)); recents().forEach(c=>add(c,0));
   if(!out.length){ box.hidden=true; return; }
   box.hidden=false; box.innerHTML='<span>Au plus vite :</span>'+out.slice(0,7).map(o=>'<button type="button" data-c="'+esc(o.m.commune)+'">'+(o.de?"🕊️ ":"")+esc(o.m.commune)+(typeof o.de==="string"?" · "+esc(o.de):"")+'</button>').join(""); }
-$("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) choisirMairie(MAIRIES.find(m=>m.commune===b.dataset.c)); });
+$("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) mairieMain(MAIRIES.find(m=>m.commune===b.dataset.c)); });
 
 // ===================== 3. La demande =====================
 /* 16/12/2026 (l'agence : « pas besoin de scellés de police quand c'est une inhumation ») : la page du défunt dit le type
@@ -798,6 +802,7 @@ async function charger(interactive){
   try{ await scanArrive(); }catch(e){ console.warn("scan",e); }
   if(REL&&!M&&REL.ou){ const k=cle(REL.ou), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
   if(OU&&!M){ const k=PFSCEL.cleCommune(OU), m=MAIRIES.find(m=>PFSCEL.cleCommune(m.commune)===k); if(m) choisirMairie(m); }
+  mairieRetrouvee();
   try{ await lireSonDossier(); }catch(e){ console.warn("son dossier",e); }
   if(GESTE&&!M&&(V.cim||"").trim()){ const k=cle(V.cim).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
   maj(); }
@@ -828,8 +833,9 @@ window.addEventListener("load",()=>setTimeout(maj,60));   /* 22/12 : la barre du
    Le brouillon ne garde plus que le texte tapé à la main, et ne le rend qu'à la même demande. Une réponse a son brouillon à elle, qui ne revient que pour le même mail reçu. */
 const HR=new URLSearchParams(location.hash.slice(1)), REP_ID=HR.get("rep")||"";
 PFNAV.page({...(REP_ID?{page:"mairie-reponse-"+REP_ID,titre:"Réponse à la mairie",lien:"mairie.html#rep="+encodeURIComponent(REP_ID)+"&ou="+encodeURIComponent(HR.get("ou")||"")}:{page:"mairie",titre:"Écrire à la mairie",lien:"mairie.html"}),nom:()=>[D.prenom,D.nom].filter(Boolean).join(" ").trim(),
-  etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||"",m:REP_ID,t:MAIN.t?$("apB").value:"",o:MAIN.s?$("apS").value:""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
+  etat:{prendre:()=>({s:D.sexe||"",r:R&&R.id||"",c:REP_ID?"":M?(M.main&&M.mail?M.commune:""):MGARDE,m:REP_ID,t:MAIN.t?$("apB").value:"",o:MAIN.s?$("apS").value:""}),poser:e=>{ let n=0; if(e.s&&!D.sexe){ const b=document.querySelector('#sexe [data-s="'+e.s+'"]'); if(b){ b.click(); n++; } }
     if(e.r&&!R){ const b=document.querySelector('#dem [data-d="'+e.r+'"]'); if(b){ b.click(); n++; } }
+    if(e.c&&D.nom&&!REP_ID&&!M&&(e.r||"")===(R&&R.id||"")){ MGARDE=e.c; mairieRetrouvee(); n++; }
     if((e.m||"")===REP_ID&&(e.r||"")===(R&&R.id||"")) [["apS",e.o],["apB",e.t]].forEach(([i,v])=>{ if(v){ $(i).value=v; $(i).dispatchEvent(new Event("input",{bubbles:true})); n++; } }); return n; }},
   envoyer:{texte:"Envoyer à la mairie",court:"Envoyer",rappel:()=>{ const L=oublis(); return L.length?"Pas rempli : "+L.join(", "):""; },bouton:"bVoir",montrer:()=>PFESS.aller(),manque:()=>manques().map(x=>x.replace(/^l[ae] |^l'/,"").replace(/^./,c=>c.toUpperCase()))}});
 PFESS.cartes([
