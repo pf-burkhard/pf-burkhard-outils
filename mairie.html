@@ -330,7 +330,7 @@ const DEMANDES=[
   champs:[{k:"quoi",t:"text",lab:"Quelle demande ? (va dans l'objet du mail)",c:12,ph:"ex. Exhumation",oblig:"le nom de la demande"},{k:"texte",t:"area",lab:"Votre message",c:12,ph:"Écrivez ici votre demande. « Bonjour, » et « Merci beaucoup ! » sont ajoutés tout seuls.",oblig:"votre message"}],
   corps:v=>"Bonjour,\n\n"+(v.texte||"").trim()+FIN}
 ];
-/* l'agence 16/12 : le pouvoir était toujours conseillé. 29/12 (avis réglementation) : seulement si la mairie l'exige. */
+/* l'agence 16/12 : le pouvoir était toujours conseillé. 29/12 (carte) : jamais. */
 DEMANDES.forEach(d=>{ if(d.pj) d.pj=d.pj.replace(", pouvoir)",")"); });
 const defDe=c=>typeof c.def==="function"?c.def():c.def.slice();
 const typeObjet=()=>R?(R.id==="tt"?"Demandes":R.libre?String(V.quoi||"").replace(/\s*[–—]\s*/g," - ").trim()||"Demande":R.nom):"";
@@ -786,10 +786,9 @@ async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Le
 function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const k=cle(x.lu.commune), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
 /* avis réglementation du 29/12 : la demande d'acte seule part sans pièce jointe */
 function acteSeul(){ return !!R&&R.id==="tt"&&!REP&&(V.tt||[]).length>0&&V.tt.every(x=>/^acte /.test(x)); }
-/* l'agence 29/12 : le pouvoir n'est jamais joint tout seul, sauf à Forbach, qui le réclame, ou si « Pouvoir » est écrit dans « Bon à savoir » de la mairie ; la déclaration de décès, si le décès n'est pas encore déclaré */
+/* l'agence 29/12 (carte) : le pouvoir n'est jamais joint tout seul ni réclamé, même à Forbach ; il s'ajoute à la main si une mairie le demande. La déclaration de décès, si le décès n'est pas encore déclaré */
 let DECLARE=false;
-const exigePouvoir=()=>!!M&&cle(M.commune)==="forbach"||/pouvoir/i.test(M&&M.bon||"")&&!/(pas|sans|jamais|inutile)[^.\n·]{0,25}pouvoir/i.test(M.bon);
-const laisse=p=>!(p==="Pouvoir"&&!exigePouvoir())&&!(p==="Déclaration de décès"&&DECLARE);
+const laisse=p=>p!=="Pouvoir"&&!(p==="Déclaration de décès"&&DECLARE);
 const papiersPour=DM=>{ if(acteSeul()) return []; return PFLECTURE.attendus(DM,faits()).filter(laisse); };
 function demandees(){ return REP?null:!R?[]:R.id==="tt"?(V.tt||[]):R.id==="dc"?["acte de décès"]:R.id==="fi"?["fermeture du cercueil","inhumation"]:R.id==="in"?["inhumation"]:R.id==="ur"?["urne"]:[]; }
 function papiers(){ const b=$("papR"); AVERT=""; if(!window.PFLECTURE||REL){ b.hidden=true; return; }
