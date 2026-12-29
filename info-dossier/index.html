@@ -50,6 +50,7 @@ textarea.t{min-height:60px;resize:vertical}
 .add{color:var(--blue);font-weight:600;background:none;border:0;cursor:pointer;font-size:15px;min-height:44px;padding:0;margin:2px 18px 0 0}
 .ac{position:relative}.stk{display:block;margin:4px 2px 0;font-size:15px;font-weight:600;color:#248a3d}.stk.non{color:#8a4b00}.stk:empty{display:none}
 .hint{font-size:13px;color:var(--mute);margin-top:4px}
+.hint.reg b{display:block;font-size:16.5px;font-weight:700}.hint.reg .b.atq{display:inline-block;margin:9px 8px 1px 0;min-height:44px;padding:8px 16px;border:0!important;background:#fff!important;color:#0058b0!important;font-weight:700}[data-at]>.hint:not(.reg){font-size:15px;margin-top:8px}
 .hint.reg{font-size:15px;font-weight:600;color:#8f4a00;background:#fff1dc;border-radius:12px;padding:9px 13px;margin-top:8px}
 .lim{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:10px;font-size:15px;color:var(--mute)}.lim b{color:var(--ink,#1d2b4a)}.lim .lk{min-height:44px}   /* 24/12 : le dernier jour possible (lib/regles.js) */
 .ava{margin:0 0 14px}.ava textarea{width:100%;box-sizing:border-box;min-height:110px;font-size:15px}   /* 21/12 : 📋 Coller depuis AVA */
@@ -130,7 +131,7 @@ body.pgM #chips{display:none}
 }
 </style>
 <script src="../lib/famille-tel.js"></script><script src="../lib/indispensable.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/connus.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/urne-apres.js"></script><script src="../lib/a-part.js"></script><script src="../lib/feuille-famille.js"></script><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/correction.js"></script><script src="../lib/recap-famille.js"></script><script src="../lib/crema-trajet.js"></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/urne-apres.js"></script><script src="../lib/a-part.js"></script><script src="../lib/feuille-famille.js"></script><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/correction.js"></script><script src="../lib/creneau.js"></script><script src="../lib/attention.js"></script><script src="../lib/recap-famille.js"></script><script src="../lib/crema-trajet.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
 <div id="testBar"></div>
@@ -297,7 +298,7 @@ const STEPS=[
   html:()=>`<div id="rep">${hRepos()}</div>`},
  {id:"meb",t:"Mise en bière",ico:"⚰️",ok:()=>!!(d.mebD&&d.mebH)&&!(trOui()&&!d.tr)&&!(papOui()&&!d.pap),
   sum:()=>[d.mebD&&fdc(d.mebD)+(d.mebH?" à "+d.mebH:""),d.cerc,d.cap,d.emb,d.pf==="Oui"?"famille présente":""].filter(Boolean).join(" · "),
-  html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00">${hBtns("mebH")}</div></div>${acBtn("meb")}
+  html:()=>`<div class="row"><div><label class="l">Date</label>${dIn("mebD","17/12")}</div><div><label class="l">Heure</label><input class="t" data-k="mebH" data-h="1" value="${esc(d.mebH)}" placeholder="14:00">${hBtns("mebH")}</div></div>${atZ("Mise en bière")}${acBtn("meb")}
    ${lieuAutre("mebL","📍 Lieu de la mise en bière",()=>rLieuRepos()||"le lieu de repos")}
    <div id="mebQ">${mebQH()}</div>
    <label class="l">⚰️ Cercueil (tapez 3 lettres : tal, pal…)</label><div class="ac"><input class="t" data-k="cerc" data-list="CERC" value="${esc(d.cerc)}" placeholder="TALLYS"></div><small class="stk" data-stk="cerc"></small>
@@ -317,20 +318,20 @@ const STEPS=[
   sum:()=>d.cer==="Non"?"Pas de cérémonie":[PFNOM.lieu(d.cerL),d.cerD&&fdc(d.cerD),d.cerH,d.dons==="Oui"?"boîte à dons":""].filter(Boolean).join(" · "),
   html:()=>`<label class="l">Cérémonie ?</label>${seg("cer",["Oui","Non"])}
    ${d.cer==="Oui"?`<label class="l">Lieu (tapez 3 lettres : bosco, rémi, salle…)</label><div class="ac"><input class="t" data-k="cerL" data-list="LIEUX" value="${esc(d.cerL)}" placeholder="église Saint-Rémi · Forbach"></div>
-   <div class="row"><div><label class="l">Date</label>${dIn("cerD","18/12")}</div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14:30">${hBtns("cerH")}</div></div>${acBtn("cer")}
+   <div class="row"><div><label class="l">Date</label>${dIn("cerD","18/12")}</div><div><label class="l">Heure</label><input class="t" data-k="cerH" data-h="1" value="${esc(d.cerH)}" placeholder="14:30">${hBtns("cerH")}</div></div>${atZ("Cérémonie")}${acBtn("cer")}
    <label class="l">Boîte à dons</label>${seg("dons",["Oui","Non"])}`:""}`},
  {id:"ensuite",t:"Crémation / Inhumation",ico:"🕯️",ok:()=>d.type==="Crémation"?!!(d.crema&&d.crD&&d.crH&&d.rec&&(d.crema!=="Saint-Avold"||d.trD)):d.type==="Inhumation"?!!(d.cim&&d.inD&&(d.inH||suiteCer())):false,
   sum:()=>!d.type?"":d.type==="Crémation"?["🔥 Crémation",d.crema,d.crD&&fdc(d.crD),d.crH,d.crema==="Saint-Avold"?d.trD&&"🚐 transfert "+fdc(d.trD)+(d.trH?" "+d.trH:""):trajCourt(),recTxtCourt(),d.urne].filter(Boolean).join(" · "):["🪦 Inhumation",d.cim,d.inD&&fdc(d.inD),d.inH,d.conc&&"concession "+d.conc.toLowerCase()].filter(Boolean).join(" · "),
   html:()=>{ inSuite(); return `<label class="l">Crémation ou inhumation ?</label>${seg("type",["Crémation","Inhumation"])}
    ${d.type==="Crémation"?`<label class="l">Crématorium</label>${seg("crema",["Sarrebruck","Saint-Avold"])}
-    <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00">${d.crema==="Sarrebruck"?"":hBtns("crH")}</div></div>${acBtn("ensuite")}${limHTML()}
+    <div class="row"><div><label class="l">Date</label>${dIn("crD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="crH" data-h="1" value="${esc(d.crH)}" placeholder="10:00">${d.crema==="Sarrebruck"?"":hBtns("crH")}</div></div>${atZ("Crémation")}${acBtn("ensuite")}${limHTML()}
     ${d.crema==="Saint-Avold"?`<div class="trf"><h3>🚐 Transfert vers Saint-Avold</h3><div class="row"><div><label class="l">Jour du transfert</label>${dIn("trD","17/12")}</div><div><label class="l">Sur place au crématorium avant</label><input class="t" data-k="trH" data-h="1" value="${esc(d.trH)}" placeholder="9:50"></div></div><p class="hint">Se remplit seul : le jour de la crémation, 2 h avant le recueil de la famille${d.rec==="Non"?" (sans recueil : 2 h avant la crémation)":""}. Modifiable.</p></div>`:trajH()}
     <label class="l">👪 Recueil de la famille ?</label>${seg("rec",["Oui","Non"])}${recAide()}
     <label class="l">⚱️ Destination urne</label>${seg("urne",URNE)}
     ${urnH()}`:""}
    ${d.type==="Inhumation"?`<label class="l">Cimetière (commune)</label><div class="ac"><input class="t" data-k="cim" data-list="COMMUNES" value="${esc(d.cim)}" placeholder="Behren-lès-Forbach"></div>
     ${d.cer==="Oui"&&d.cerD&&!d._inAutre?`<div class="suite">✓ À la suite de la cérémonie <span>(${esc(fdc(d.cerD))}${d.cerH?" après "+esc(d.cerH):""})</span> <button type="button" class="lk" data-inautre="1">Pas à la suite ?</button></div>`
-     :`<div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10:00">${hBtns("inH")}</div></div>${acBtn("ensuite")}${d.cer==="Oui"&&d.cerD?`<button type="button" class="lk" data-inautre="0">↩ Finalement à la suite de la cérémonie</button>`:""}`}${limHTML()}
+     :`<div class="row"><div><label class="l">Date</label>${dIn("inD","19/12")}</div><div><label class="l">Heure</label><input class="t" data-k="inH" data-h="1" value="${esc(d.inH)}" placeholder="10:00">${hBtns("inH")}</div></div>${atZ("Inhumation")}${acBtn("ensuite")}${d.cer==="Oui"&&d.cerD?`<button type="button" class="lk" data-inautre="0">↩ Finalement à la suite de la cérémonie</button>`:""}`}${limHTML()}
     <label class="l">Concession</label>${seg("conc",["Existante","Nouvelle"])}
     <label class="l">Emplacement (si connu)</label><input class="t" data-k="emp" value="${esc(d.emp)}" placeholder="section · rangée · n°">
     <label class="l">📷 Photo de la tombe (facultatif)</label><div class="tbW"><img id="tbImg" alt="Photo de la tombe"${TOMBE_U?` src="${TOMBE_U}"`:" hidden"}><button type="button" class="lk" id="tbB">${TOMBE_U?"Changer la photo":"＋ Ajouter une photo"}</button><input type="file" id="tbIn" accept="image/*" hidden></div>
@@ -395,7 +396,28 @@ function ordreDe(k){ const t=(D,H)=>{ const p=pDate(d[D]), h=pHeure(d[H]); retur
   if(k==="mebD"){ const x=S.find(x=>avant(t(x[0],x[1]),M)); return x?"La mise en bière serait après "+x[2]+" : à vérifier":""; }
   const x=S.find(x=>x[0]===k), y=x&&t(k,x[1]); return avant(y,M)?"Avant la mise en bière : à vérifier":k!=="cerD"&&d.cer==="Oui"&&avant(y,t("cerD","cerH"))?"Avant la cérémonie : à vérifier":""; }
 function dH(k){ const p=d[k]&&pDate(d[k],k==="deces"||k==="depD"||k==="naiss"); if(p===false&&(document.activeElement||{}).dataset?.k!==k) return `<div class="hint reg" role="status">Date pas comprise : jour/mois, par exemple 05/01</div>`; if(!p) return ""; const r=regleDe(k); return r?`<div class="hint reg" role="status">${esc(fdc(d[k]))} · ${esc(r)}</div>`:`<div class="hint">✅ ${fdc(d[k])}</div>`; }
-const majDH=()=>document.querySelectorAll("[data-dh]").forEach(e=>{ const h=dH(e.dataset.dh); if(e._h!==h){ e.innerHTML=h; e._h=h; } });
+const majDH=()=>{ document.querySelectorAll("[data-dh]").forEach(e=>{ const h=dH(e.dataset.dh); if(e._h!==h){ e.innerHTML=h; e._h=h; } }); clearTimeout(majAT.t); majAT.t=setTimeout(majAT,220); };   // l'alerte un instant après : le toucher en cours arrive d'abord
+/* 29/12/2026 (l'agence : « attention, il y a déjà ça qui est prévu, attention au niveau des horaires ») : sous le jour et l'heure, la même alerte qu'au Planning
+   (lib/attention.js) : porteur déjà pris, même église, mise en bière trop juste ; sinon ce qui a lieu en même temps. Le délai, les jours de repos et l'ordre sont déjà
+   dits sous la date (dH). Sans le nom de l'autre défunt : la famille peut être en face. Planning pas lu : rien ne s'affiche. Rien n'est bloqué. */
+let PLAN=null, PLP=null, PLT=0, ATC={};
+async function lirePlan(t){ PLAN=await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Statut,Source,Lieu,Remarques,PorteursNoms,Accompagnant)&$top=999",t); PLT=Date.now(); return PLAN; }
+function planDoux(){ if(PLP||!window.PFATTENTION||Date.now()-PLT<12e4||!HTYPES.some(h=>h[3]()&&d[h[1]])) return; PLT=Date.now(); if(Q.has("demo")){ PLAN=planEx(); return majAT(); } PLP=token(SC_READ,false).then(lirePlan).then(majAT).catch(x=>console.warn("planning : alerte",x)).finally(()=>{ PLP=null; }); }
+/* exemples : deux missions inventées, demain et après-demain */
+const planEx=()=>{ const q=(n,h)=>{ const x=new Date(); x.setDate(x.getDate()+n); x.setHours(h,0,0,0); return x.toISOString(); }; return [["Mise en bière",1,9,"Behren"],["Cérémonie",2,14,"église Saint-Rémi, Forbach"]].map(([t,n,h,l],i)=>({id:"ex"+i,fields:{Title:"Louis MODÈLE",TypeInter:t,Quand:q(n,h),Lieu:l,Statut:"Prévu",PorteursNoms:"Alex, Sam"}})); };
+function atDe(ty){ const X=window.PFATTENTION, cl=PFHEURE.cle(d.nom), moi="0", M={}; if(!X||!PLAN) return null;
+  const L0=X.lignes(PLAN.filter(v=>!!TEST===/SUPPRIMER/i.test(v.fields.Title||"")),{cle:n=>{ const c=PFHEURE.cle(n); return c&&c===cl?moi:c; }}), du=t=>L0.filter(y=>y._d===moi&&y.type===t);
+  const L=L0.filter(y=>!(y._d===moi&&y.statut!=="Fait"&&HTYPES.some(h=>h[0]===y.type))), ou={"Mise en bière":()=>String(d.mebL||"").trim()||rLieuRepos(),"Cérémonie":()=>d.cerL,"Crémation":()=>d.crema,"Inhumation":()=>d.cim};
+  /* ce défunt-là : les jours et les heures de la fiche, les porteurs déjà choisis au Planning */
+  HTYPES.forEach(([t,kD,kH,actif])=>{ const p=actif()&&pDate(d[kD]), h=t==="Inhumation"?inHeure():pHeure(d[kH]), D=du(t), y=D.find(y=>y.statut!=="Fait"); if(!p||!h||!y&&D.length) return;
+    L.push(M[t]={id:y?y.id:"n-"+t,aff:d.nom,nom:moi,_d:moi,type:t,quand:new Date(iso(p,h)),lieu:ou[t](),qui:y?y.qui:[],statut:"Prévu",sans:t==="Crémation"&&d.rec==="Non"}); });
+  const x=M[ty], h=HTYPES.find(h=>h[0]===ty), y0=du(ty)[0]; if(!x||x.quand<new Date()||y0&&+y0.quand===+x.quand) return null;   // la même heure qu'au Planning : c'est lui qui en parle, avec « C'est voulu »
+  return {e:X.essai(x,{},L,{now:new Date(),sansNom:true,sauf:{delai:1,repos:1,double:1,...(ordreDe(h[1])?{ordre:1}:{})}}),E:X.enMemeTemps(x,L),M}; }
+function atH(ty){ const r=atDe(ty), X=window.PFATTENTION, t=v=>esc(X.insec(v)); delete ATC[ty]; if(!r) return "";
+  if(r.e){ ATC[ty]=r.e.choix.map(c=>({c,h:c.quand&&HTYPES.find(h=>r.M[h[0]]&&r.M[h[0]].id===c.id)})).filter(x=>x.h).slice(0,1); return `<div class="hint reg" role="status"><b>⚠️ ${t(r.e.titre)}</b>${t(r.e.dit)}${ATC[ty].map(x=>`<br><button type="button" class="b atq" data-atq="${esc(ty)}">${t(x.c.t)}</button>`).join("")}</div>`; }
+  return r.E.length?`<div class="hint">En même temps : ${t(r.E.slice(0,2).map(y=>y.type.toLowerCase()+" à "+X.heure(y.quand)).join(", ")+(r.E.length>2?" et "+(r.E.length-2)+" autre"+(r.E.length>3?"s":""):""))}</div>`:""; }
+const atZ=ty=>`<div data-at="${ty}">${atH(ty)}</div>`, majAT=()=>{ planDoux(); document.querySelectorAll("[data-at]").forEach(e=>{ const h=atH(e.dataset.at); if(e._h!==h){ e.innerHTML=h; e._h=h; } }); };
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-atq]"), x=b&&(ATC[b.dataset.atq]||[])[0]; if(!x) return; const [,kD,kH]=x.h, q=x.c.quand; setK(kD,PFHEURE.jj(q),false); setK(kH,PFHEURE.hh(q),false); render(); });
 /* le dernier jour, là où on choisit la date ; le délai part parfois d'un autre jour (procureur, étranger) */
 const DEP_L={procureur:"Accord du procureur, le",etranger:"Arrivée en France, le"};
 function limHTML(){ const c=cadreR(); if(!c) return ""; const ouv=d._dep||!!d.depK;
@@ -682,6 +704,7 @@ function bind(){
   document.querySelectorAll("[data-garde]").forEach(b=>b.onclick=()=>{ if(b.dataset.garde==="1") return gardeReprendre();
     const x=gardeDe(); if(!x||!confirm("Ne pas garder cette saisie ? Elle ne pourra plus être reprise.")) return; gardeOublier(x.k); render(); });
   if(document.querySelector("[data-stk]")) stkLire();
+  if(document.querySelector("[data-at]")) planDoux();
 }
 // ---------- auto-complétion (cercueils, capitons, lieux de l'Annuaire, communes) ----------
 let LIEUX=[];
@@ -1118,7 +1141,7 @@ async function relireFiche(){ if(d._modif||!d.dosId||!d._infoId) return; const x
 const HMAIN=/^(dpD|dpH|trM|trD|trH|mebD|mebH|famA|cerD|cerH|crD|crH|inD|inH|type|cer)$/;
 const HTYPES=[["Mise en bière","mebD","mebH",()=>true],["Cérémonie","cerD","cerH",()=>d.cer==="Oui"],["Crémation","crD","crH",()=>d.type==="Crémation"],["Inhumation","inD","inH",()=>d.type==="Inhumation"]];
 const tMain=(kD,kH)=>Math.max(0,...[kD,kH,"type","cer"].map(k=>+(d._th&&d._th[k])||0));
-async function planDuDefunt(t){ const T=x=>String(x||""); return (await gall(G+"Planning/items?$expand=fields($select=Title,TypeInter,Quand,Statut,Source,Lieu,Remarques)&$top=999",t))
+async function planDuDefunt(t){ const T=x=>String(x||""); return (await lirePlan(t))
   .filter(v=>{ const n=T(v.fields.Title); return (TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n))&&window.PFHEURE&&PFHEURE.cle(n)===PFHEURE.cle(d.nom); }); }
 const ligneP=(plan,ty)=>plan.filter(v=>v.fields.TypeInter===ty&&v.fields.Statut!=="Annulé"&&v.fields.Statut!=="Fait"&&v.fields.Quand).sort((a,b)=>Date.parse(b.lastModifiedDateTime)-Date.parse(a.lastModifiedDateTime))[0]||null;
 /* → la liste des heures reprises du Planning (« crémation 15h00 ») ; d est mis à jour */
