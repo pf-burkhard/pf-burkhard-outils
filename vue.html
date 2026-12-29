@@ -199,7 +199,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   if(c) return CONNUS[c]; var r=/((?:[A-ZÀ-Þ][a-zà-ÿ'’-]+[ -])+[A-ZÀ-Þ][A-ZÀ-Þ'’-]+(?: [A-ZÀ-Þ][A-ZÀ-Þ'’-]+)*)/.exec(t); return r?{c:N(r[1]),nom:r[1],ag:""}:null; }
  var CLE=/^(Cérémonie|Convoi|Crémation|Inhumation)$/, valide=function(f){ return !/annul/i.test(S(f.Statut)); }, faite=function(f){ return f.Statut==="Fait"||PFDEF.office(f); }, date=function(f){ var q=f.Quand?new Date(f.Quand):null; return q&&!isNaN(q)?q:null; };
  var de=function(L,c){ return L.filter(function(f){ return N(f.Title)===c; }); }, plan=function(c){ return de(D.plan,c).filter(valide); };
- function etat(c){ return PFOBS.etat(de(D.info,c).pop()||{},plan(c),de(D.jou,c)); }
+ function etat(c){ var E=PFOBS.etat(de(D.info,c).pop()||{},plan(c),de(D.jou,c)); PFOBS.reste(E.C); return E; }   /* une étape passée d'heure ne se complète plus, comme sur l'accueil */
 
  /* ---------- les obsèques des 7 prochains jours ---------- */
  function obseques(){ var vus={}, a=jour0(0), fin=jour0(JOURS), out=[], X={}; if(!D) return out;
@@ -250,17 +250,22 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
    k=PFPLUS.cle(x,b); L.push({k:k,x:x,b:b,r:r,e:T[k]||{},d:r.type==="port"?null:defunt(x),pris:PFCOINCE.pris(x,b)}); }); });
   return L.sort(function(a,b){ return PFCOINCE.rang(a.r)-PFCOINCE.rang(b.r); }); }
  function reprendre(){ return coince().filter(function(l){ var q=l.e.moi&&l.e.moi[QUI.k]; return !(q&&Date.parse(q)>Date.now())&&!(l.e.passe&&Date.parse(l.e.passe.q)>Date.now()); }); }
- var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.d?maj(S((l.d.ecrits||[l.d.nom]).reduce(function(t,n){ return t.replace(n,""); },t).replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
+ var sujet=function(l){ var t=S((l.x.querySelector("b")||{}).textContent); return l.x.dataset.court?S(l.x.dataset.court):l.d?maj(S((l.d.ecrits||[l.d.nom]).reduce(function(t,n){ return t.replace(n,""); },t).replace(/^\s*:\s*|\s*:\s*$/g,""))):t; };
+ /* pour le mot à l'agence : « laissez-passer, scellés posés et 3 autres », pas « Il manque : laissez-passer, scellés posés ? +3 » */
+ var enClair=function(l){ return sujet(l).toLowerCase().replace(/^il manque : /,"").replace(/\s*\?(?=,| \+|$)/g,"").replace(/ \+(\d+)$/,function(t,n){ return " et "+n+" autre"+s(+n); }); };
  function suite(c){ if(!D) return ""; var L=plan(c).filter(date).sort(function(a,b){ return date(a)-date(b); }), V=L.filter(function(f){ return date(f)>=new Date(); }), p=V.filter(function(f){ return CLE.test(f.TypeInter); })[0]||V[0], d=L.filter(function(f){ return CLE.test(f.TypeInter); }).pop();
   return p?p.TypeInter+" "+quandMot(date(p))+(p.Lieu?" · "+PFNOM.lieu(S(p.Lieu)):""):d?d.TypeInter+" "+(dans(date(d))>-2?quandMot(date(d)):"le "+leN(date(d))):""; }
- function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(su?" : ":"")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=l.x.querySelector(".ac .pr"), occ=OCC[l.k]?" disabled":"", h;
+ /* le geste de la ligne, le même que sur l'accueil : un lien, une fenêtre, ou « Reçu » (papier de la mairie), noté sur place */
+ var geste=function(l){ return l.x.querySelector(".ac .pr,.ac [data-mar]"); };
+ function ligne(l){ var o=V.ouv===l.k, t=l.r.type, su=sujet(l), rt=/^(Repoussé \d+ fois)(.*)$/.exec(l.r.txt), qu=QUOI[t]||(rt?su+(!su?"":/ : /.test(su)?" · ":" : ")+rt[1].toLowerCase():l.r.txt), P=l.e.passe, B=geste(l), occ=OCC[l.k]?" disabled":"", h;
   var nom=l.d?l.d.nom:t==="port"?S(su.replace(/\s*pas déclarés.*$/i,"")):t==="mail"?S(su.replace(/^mail pas arrivé\s*:\s*/i,"")):su, det=[l.d&&suite(l.d.c),rt?maj(S(rt[2].replace(/^\s*·\s*/,""))):(t==="mail"?"Objet : ":"")+S((l.x.querySelector("div:not(.ac) span")||{}).textContent)].filter(Boolean);
   if(!l.d&&t!=="port") qu=QUOI[t]||(rt?rt[1]:l.r.txt);
   h='<li class="l '+(l.pris?"pris":l.r.urgent?"urg":"")+'"><button type="button" class="lb" data-k="l|'+esc(l.k)+'" data-a="ouvre" data-l="'+esc(l.k)+'" aria-expanded="'+o+'"><span class="ic" aria-hidden="true">'+(ICO[t]||S((l.x.querySelector("i")||{}).textContent)||"⏳")+'</span><span class="tx"><span class="nm"><b>'+esc(nom)+'</b>'+(l.d&&l.d.ag?' <em>'+esc(l.d.ag)+'</em>':'')+'</span>'
    +'<span class="qu">'+(l.pris?(l.pris.par===QUI.k?"✋ C'est pour moi, l'équipe le voit":"✋ "+esc(PFEQUIPE.dit(l.pris.par))+" s'en occupe"):esc(qu))+'</span>'+(P&&!l.pris?'<span class="dt">Passé à '+esc(P.a)+" "+esc(jourMot(new Date(P.le)))+', toujours pas réglé</span>':'')
    +(o?(l.pris?'<span class="dt">'+esc(qu)+'</span>':'')+det.map(function(x){ return '<span class="dt">'+esc(x)+'</span>'; }).join(""):"")+'</span><span class="ch" aria-hidden="true">›</span></button>';
   if(o){ var lien=B&&B.getAttribute("href"), mot=S(B&&B.textContent).replace(/^[^\wÀ-ÿ]+/,""), ici=lien&&lien!=="#", cible=l.d?(l.d.ag?[l.d.ag]:AGENCES):[];
-   h+='<div class="ac">'+(B?'<a class="k pl" data-k="fait" data-tache '+(ici?'href="'+esc(lien)+'"':'href="#" role="button" data-a="fait" data-l="'+esc(l.k)+'"')+'>'+esc(mot)+' ›</a>':'')
+   h+='<div class="ac">'+(B?'<a class="k pl" data-k="fait" data-tache '+(ici?'href="'+esc(lien)+'"':'href="#" role="button" data-a="fait" data-l="'+esc(l.k)+'"')+'>'+esc(mot)+(B.dataset.mar!=null?"":" ›")+'</a>':'')
+    +(B&&B.dataset.mar!=null&&l.d?'<a class="k d" data-k="page" href="'+page(l.d.nom,"&mairie=1")+'">Sa page ›</a>':'')
     +(l.pris&&l.pris.par===QUI.k?'<button type="button" class="k d" data-k="pr" data-a="lache" data-l="'+esc(l.k)+'"'+occ+'>Finalement non</button>':'<button type="button" class="k" data-k="pr" data-a="prend" data-l="'+esc(l.k)+'"'+occ+'>✋ Je m\'en occupe</button>')
     +(MOT[t]||t==="report"?cible:[]).map(function(a){ return '<button type="button" class="k d" data-k="pa'+a+'" data-a="passe" data-v="'+a+'" data-l="'+esc(l.k)+'"'+occ+'>Passer à '+a+'</button>'; }).join("")+'</div>'; }
   return h+'</li>'; }
@@ -312,7 +317,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
  /* ---------- au toucher ---------- */
  var dire=function(t){ if(window.PFCONFIRME&&PFCONFIRME.toast) PFCONFIRME.toast(t); };
  async function agir(k,fn){ if(OCC[k]) return; OCC[k]=1; rendre(); try{ await fn(); }catch(e){ console.warn("vue",e); dire("⚠️ Pas noté : "+PFLU.dire(e)); } delete OCC[k]; rendre(); }   /* un double clic ne compte qu'une fois */
- async function passer(l,a){ var t=l.r.type, r=await PFMOTS.envoyer((TEST?"SUPPRIMER TEST ":"")+l.d.nom,0,maj(MOT[t]||"toujours à faire : "+sujet(l).toLowerCase()),{jeton:jeton,pour:a,par:QUI.k,haut:1}), id=r&&r.f&&r.f._id, reprendreMot=async function(){ if(id) await PFJOURNAL.changer(id,{Etat:"Annulé"},{jeton:jeton}); }, d;
+ async function passer(l,a){ var t=l.r.type, r=await PFMOTS.envoyer((TEST?"SUPPRIMER TEST ":"")+l.d.nom,0,maj(MOT[t]||"toujours à faire : "+enClair(l)),{jeton:jeton,pour:a,par:QUI.k,haut:1}), id=r&&r.f&&r.f._id, reprendreMot=async function(){ if(id) await PFJOURNAL.changer(id,{Etat:"Annulé"},{jeton:jeton}); }, d;
   try{ d=await PFPLUS.noter(l.k,function(e){ delete e.pris; e.passe={par:QUI.k,le:new Date().toISOString(),a:a,q:PFPLUS.matin(1).toISOString()}; }); }catch(e){ await reprendreMot(); throw e; }
   V.ouv=""; PFPLUS.annulable("✓ Passé à "+a,async function(){ await reprendreMot(); await d(); V.ouv=l.k; rendre(); }); }
  $("vue").addEventListener("click",function(ev){ var b=ev.target.closest("[data-a]"); if(!b||b.disabled||ev.metaKey||ev.ctrlKey) return; var a=b.dataset.a, k=b.dataset.l, l=k!=null?reprendre().filter(function(x){ return x.k===k; })[0]:null;
@@ -324,7 +329,7 @@ window.PFJEU={ranger:function(){ document.dispatchEvent(new Event("vue-change"))
   else if(a==="imprimer"){ window.print(); return; }
   else if(a==="relire"){ DEP=Date.now(); LU.obs=LU.obs==="ko"?"":LU.obs; LU.dos=LU.dos==="ko"?"":LU.dos; if(!DEMO) PFLU.debut(["fp","fbRap","fbFam","fbOub","fbMai","fbSbr"]); RELIRE(); }
   else if(!l) return;
-  else if(a==="fait"){ var o=l.x.querySelector(".ac .pr"); if(o) o.click(); return; }   /* la même fenêtre que sur l'accueil */
+  else if(a==="fait"){ var o=geste(l); if(o) o.click(); return; }   /* la même fenêtre que sur l'accueil */
   else if(a==="prend"){ agir(k,async function(){ PFPLUS.annulable("✓ L'équipe le voit",await PFPLUS.noter(k,function(e){ e.pris={par:QUI.k,le:new Date().toISOString()}; })); }); return; }
   else if(a==="lache"){ agir(k,async function(){ PFPLUS.annulable("✓ C'est retiré",await PFPLUS.noter(k,function(e){ delete e.pris; })); }); return; }
   else if(a==="passe"){ agir(k,function(){ return passer(l,b.dataset.v); }); return; }
