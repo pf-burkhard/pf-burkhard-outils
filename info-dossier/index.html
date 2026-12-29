@@ -447,6 +447,9 @@ function pageLien(){ document.querySelectorAll("[data-va]").forEach(b=>b.onclick
 // ===================== Rendu =====================
 /* 21/12/2026 16 h 27 : chaque changement d'étape laisse une marque dans l'historique du navigateur (même adresse, état « pfEt »),
    pour que « ← » du navigateur, le glissé sur iPhone ou Mac reviennent à l'étape d'avant au lieu de quitter la fiche. Rien n'est perdu (save()). */
+/* 29/12/2026 : une étape complète ET déjà vue ne se repasse pas (corriger l'étape 2 ramène à « Vérifier », sans retraverser 3, 4 et 5).
+   Une étape remplie d'avance (AVA, Nécro) mais jamais vue se montre : le cercueil ou les habits peuvent y manquer. */
+function suivante(){ const vu=d._vu||(d._vu={}); vu[STEPS[cur].id]=1; let n=cur+1; while(n<5&&STEPS[n].ok()&&(d._infoId||vu[STEPS[n].id])) n++; return n; }
 function pasNav(avant){ if(avant===cur) return; try{ history.pushState({pfEt:cur},"",location.href); }catch(x){} }
 try{ if(!history.state||history.state.pfEt===undefined) history.replaceState({...(history.state||{}),pfEt:cur},"",location.href); }catch(x){}
 window.addEventListener("popstate",e=>{ const st=e.state; if(!st||st.pfEt===undefined) return; const n=+st.pfEt; if(n===cur||!(n>=0&&n<STEPS.length)) return; cur=n; ETQ=""; render(); window.scrollTo({top:0}); });
@@ -495,7 +498,7 @@ function envoiHTML(){
   /* 20/12 22 h 51 (règle de navigation, registre §11) : en bas, la barre Annuler · Enregistrer · Envoyer (lib/navigation.js).
      Enregistrer marche toujours (même incomplet) ; seul « Envoyer à l'agence » attend ce qui manque. Ici : l'état, en clair. */
   const fait=d._sent?`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">✅ Enregistré à ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())}${d._mail?` · bon de travail envoyé à l'agence à ${new Date(d._mail).getHours()} h ${pad(new Date(d._mail).getMinutes())}`:""}</div>`:"";
-  return `${fait}${P.length?`<div class="miss">${TRANSMET?"Pour transmettre à "+VERS:"Pour que le dossier soit complet"}, il manque :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ compléter</a>`).join("<br>")}<br><span style="font-weight:500">Vous pouvez enregistrer dès maintenant et finir plus tard.</span></div>`:(d._sent?"":`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Tout est prêt</div>`)}
+  return `${fait}${P.length?`<div class="miss">${TRANSMET?"Pour transmettre à "+VERS:"Pour que le dossier soit complet"}, il manque :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ compléter</a>`).join("<br>")}</div>`:(d._sent?"":`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Tout est prêt</div>`)}
    ${recapLignes()}
    ${RECAP_ON?`<div class="after"><a data-recap="1" href="#">💌 Récap pour la famille</a></div>`:""}
    `;
@@ -568,7 +571,7 @@ const _setK0=setK; setK=function(k,v,re){ if(k==="famA") d._famMain=!!String(v||
     if(f!==d.famA){ d.famA=f; save(); const i=document.querySelector('input[data-k="famA"]'); if(i&&document.activeElement!==i) i.value=f; else if(!i&&k==="pf") render(); } } };
 function refreshChips(){ if(PAGE) return; document.querySelectorAll("#chips button").forEach((b,i)=>{ b.className=i===cur?"cur":STEPS[i].ok()?"ok":""; }); const g=document.querySelector(".nav .go"); if(g) g.textContent=STEPS[cur].ok()?"Continuer →":"Passer →"; }
 function bind(){
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(PAGE){ ouvBloc(STEPS[+b.dataset.go].id,true); return; } if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } const avant=cur; cur=Math.max(0,Math.min(STEPS.length-1,+b.dataset.go)); pasNav(avant); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(PAGE){ ouvBloc(STEPS[+b.dataset.go].id,true); return; } if(cur===0&&+b.dataset.go>0&&String(d.nom||"").trim()&&!d._ok1){ d._ok1=1; d._modif=1; d._t=Date.now(); save(); } const avant=cur; cur=Math.max(0,Math.min(STEPS.length-1,b.closest(".nav")?suivante():+b.dataset.go)); pasNav(avant); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-hq]").forEach(b=>b.onclick=()=>setK(b.dataset.hq,b.dataset.v,true));
@@ -996,9 +999,15 @@ window.PFNOMDEF=i=>{ if(i.dataset.pfRech||(typeof NOUV!=="undefined"&&NOUV&&!d.d
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#pfdBan button"); if(!b) return; ev.stopImmediatePropagation(); ev.preventDefault();
   garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); setTimeout(()=>{ const n=document.querySelector('input.t[data-k="_nN"]'); if(n){ n.scrollIntoView({block:"center",behavior:"smooth"}); n.focus(); } },120); },true);
 // un dossier de l'appli : ses infos, sa dernière fiche Info de dossier, puis ce que les outils (Nécro…) ont déjà rangé pour ce nom
-async function prendreDossier(x){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d._nomAppli=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
+async function prendreDossier(x,lu){ garder(); d=blank(); d.dosId=x.id; d.nom=x.f.Defunt; d._nomAppli=x.f.Defunt; d.nee=x.f.NomNaissance||""; d.deces=ymdFr(x.f.DateDeces); d.fam=x.f.Famille||""; d.famTel=x.f.FamilleTel||"";
   if(x.f.TypeObseques==="Crémation"||x.f.TypeObseques==="Inhumation") d.type=x.f.TypeObseques; if(x.f.Crematorium) d.crema=x.f.Crematorium; if(x.f.Cimetiere) d.cim=x.f.Cimetiere;
-  await fillFromInfo(x.id); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
+  await fillFromInfo(x.id,lu); const o=OUT.find(o=>norm(nomOutil(o))===norm(x.f.Defunt)); if(o) depuisNecro(o,true); }
+/* 29/12/2026 (contrôle : « Mise en bière, jour : à compléter » alors qu'il venait d'être donné sur la page du défunt) : ce poste garde la dernière
+   fiche ; sans rien de tapé en attente, on la relit à l'ouverture. Rien de lu, ou quelqu'un tape déjà : on ne touche à rien. */
+async function relireFiche(){ if(d._modif||!d.dosId||!d._infoId) return; const x=DOS.find(v=>v.id===d.dosId); if(!x) return; const k=d.dosId, garde={}; let lu;
+  try{ lu=await lireInfo(x.id,await token(SC_READ,false)); }catch(e){ return; }
+  if(d._modif||d.dosId!==k||!((lu.value||[])[0]||{}).fields) return;
+  ["_sent","_mail","_tr","_ok1","_vu","_more"].forEach(c=>{ if(d[c]) garde[c]=d[c]; }); await prendreDossier(x,lu); Object.assign(d,garde); save(); render(); }
 /* 21/12/2026 (l'agence, carte « 1 · Une heure partout ») : UNE heure par étape. Le Planning peut avoir changé depuis (« Changer l'heure »,
    fiche de mission, autre agence). Règle : la saisie la plus récente gagne. Une heure tapée ICI à la main (d._th, l'instant de la frappe)
    plus récente que la dernière modification de la ligne du Planning est écrite au Planning ; sinon c'est l'heure du Planning qui revient
@@ -1015,13 +1024,15 @@ function harmoniser(plan){ const pris=[]; if(!window.PFHEURE||!plan) return pris
     const x=L[0]; if(!x) continue; const q=x.fields.Quand, nd=PFHEURE.jj(q), nh=PFHEURE.hh(q);
     const pd=pDate(d[kD]), ph=ty==="Inhumation"?inHeure():pHeure(d[kH]);
     if(pd&&pd.txt===nd&&ph&&ph.min===PFHEURE.minutes(nh)) continue;                       // déjà la même heure
-    const main=tMain(kD,kH); if(main&&main>Date.parse(x.lastModifiedDateTime||0)) continue;   // tapée ici après : elle gagne (écrite au Planning à l'envoi)
+    const main=tMain(kD,kH), vide=!String(d[kD]||"").trim()&&!(d._th&&d._th[kD]);   // 29/12/2026 (contrôle) : une case jamais remplie ici ne « gagne » pas, sinon « Cérémonie : Oui » effaçait le jour de la mise en bière donné sur la page du défunt
+    if(!vide&&main&&main>Date.parse(x.lastModifiedDateTime||0)) continue;   // tapée ici après : elle gagne (écrite au Planning à l'envoi)
     if(ty==="Inhumation"&&d.cer==="Oui"&&d.cerD===nd){ const c=pHeure(d.cerH); if(c&&c.min+60===PFHEURE.minutes(nh)){ d.inD=nd; d.inH=""; d._inAutre=false; pris.push("inhumation à la suite"); continue; } }
     d[kD]=nd; d[kH]=nh; if(ty==="Inhumation"){ d._inAutre=true; } if(ty==="Crémation") veille&&veille();
     pris.push(ty.toLowerCase()+" "+fdc(nd)+" "+nh.replace("h00"," h").replace("h"," h ")); }
   return pris; }
 // reprend la dernière fiche Info de dossier enregistrée pour ce dossier
-async function fillFromInfo(id){ try{ const t=await token(SC_READ,false); const j=await gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
+const lireInfo=(id,t)=>gget(G+"InfoDossier/items?$expand=fields&$filter=fields/DossierID eq "+id+"&$orderby=id desc&$top=1",t).catch(async()=>({value:(await gall(G+"InfoDossier/items?$expand=fields&$top=999",t)).filter(v=>+v.fields.DossierID===id).sort((p,q)=>q.id-p.id)}));
+async function fillFromInfo(id,lu){ try{ const t=await token(SC_READ,false); const j=lu||await lireInfo(id,t);
     const f=(j.value||[])[0]&&j.value[0].fields; if(!f) { DOSN.textContent="✅ Repris du dossier"; return; }
     const M={civ:"Civilite",nee:"NeeNom",naiss:"Naissance",deces:"Deces",fam:"Famille",famTel:"FamilleTel",mebD:"MEBDate",mebH:"MEBHeure",pf:"PresenceFamille",famA:"FamilleArrive",cerc:"Cercueil",cap:"Capiton",emb:"Embleme",soins:"Soins",habil:"Habillage",habits:"Habits",pap:"Papiers",emp:"Emplacement",mar:"Marbrier",tr:"TransportApresMEB",notes:"Notes",
       cer:"Ceremonie",cerL:"CeremonieLieu",cerD:"CeremonieLe",cerH:"CeremonieA",dons:"BoiteDons",type:"Obseques",crema:"Crema",crD:"CremaLe",crH:"CremaA",urne:"UrneModele",urneC:"UrneCendrier",cim:"Cimetiere",inD:"InhumLe",inH:"InhumA",conc:"Concession",croix:"CroixRemarque"};
@@ -1095,7 +1106,7 @@ async function send(o){ o=o||{}; trAuto();
       catch(x){ console.warn("relecture avant envoi",x); } }
     if(gardes.length) console.info("gardé (changé ailleurs depuis l'ouverture) :",gardes.join(", "));
     if(infoId) await gsend("PATCH",G+"InfoDossier/items/"+infoId+"/fields",t,IF); else { const c=await gsend("POST",G+"InfoDossier/items",t,{fields:IF}); infoId=+c.id; }
-    d._infoId=infoId; if(d._base) for(const k in IF) d._base[k]=IF[k]==null?"":String(IF[k]);   // 21/12 lot béton : ce qui vient d'être écrit devient la base
+    d._infoId=infoId; d._base=d._base||{}; for(const k in IF) d._base[k]=IF[k]==null?"":String(IF[k]);   // 21/12 lot béton : ce qui vient d'être écrit devient la base
     // 3) Planning : une ligne par intervention (mise à jour si elle existe déjà)
     const lst=(...a)=>a.filter(x=>String(x||"").trim()).join(" · ");
     const PL=[["Mise en bière",dMeb&&iso(dMeb,hMeb),reposTxt(),lst(d.cerc,d.cap,d.emb.replace(" · "," "),d.pf==="Oui"?"famille présente"+(d.famA?" à "+d.famA:""):d.pf==="Non"?"sans la famille":"")],
@@ -1213,12 +1224,15 @@ render();
 /* 20/12 22 h 51 (règle de navigation unique) : Annuler · Enregistrer · Envoyer, toujours en bas, au même endroit */
 if(window.PFNAV){
   window.PFBARRE=PFNAV.barre({
+    /* 29/12/2026 (l'agence : « enregistrer ou transmettre à Behren, on peut encore améliorer ») : les deux écrivaient la même chose, et Behren
+       voit le dossier dans les deux cas. Un seul bouton : « Transmettre à Behren » quand tout est là, « Enregistrer » sinon ; à Behren, Enregistrer. */
+    simple:true, un:true, fin:()=>cur===5||PAGE,
     defunt:()=>d.nom, id:()=>d.dosId,
     enregistrer:()=>send({}),
     /* 21/12/2026 (mission « Un seul circuit ») : Envoyer = « Transmettre à Behren » (depuis Forbach) ou « … à Forbach » ;
        puis « ✅ Transmis à Behren » 3 secondes et retour à l'accueil (menu → faire → menu). L'autre agence le voit dans « À faire » (lib/transmis.js). */
-    envoyer:!TRANSMET?null:{texte:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, court:"Transmettre", faire:()=>send({mail:true}).then(ok=>{ if(ok){ d._tr=Date.now(); save(); } return ok; }),
-      apres:()=>({titre:"✅ Transmis à "+VERS, texte:VERS+" le voit tout de suite sur son accueil. Retour au menu.", url:PFNAV.accueil()}), manque:()=>problems().map(p=>p.m.replace(/ : oui ou non$/,"")),
+    envoyer:!TRANSMET?null:{texte:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, court:(d._sent&&d._tr?"Retransmettre à ":"Transmettre à ")+VERS, faire:()=>send({mail:true}).then(ok=>{ if(ok){ d._tr=Date.now(); save(); } return ok; }),
+      apres:()=>({titre:"✅ Transmis à "+VERS, texte:VERS+" le voit sur son accueil.", url:PFNAV.accueil()}), manque:()=>problems().map(p=>p.m.replace(/ : oui ou non$/,"")),
       montrer:()=>{ const P=problems(); if(P[0]&&PAGE) ouvBloc(P[0].s,true); else if(P[0]){ cur=STEPS.findIndex(s=>s.id===P[0].s); render(); window.scrollTo({top:0,behavior:"smooth"}); } }, principal:()=>PAGE||cur===5},
     jeterTexte:"Ce qui est tapé et pas encore enregistré est effacé. Ce qui est déjà enregistré dans l'appli ne bouge pas.",
     annuler:async()=>{ clearTimeout(pTimer); const nom=String(d.nom||"").trim(), c={...d}; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0));
@@ -1240,6 +1254,7 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); lo
       if(x) await prendreDossier(x);
       else { if(ok) d.dosId=0; const o=d.nom&&OUT.find(o=>norm(nomOutil(o))===norm(d.nom)); if(o){ depuisNecro(o,true); DOSN.textContent="📰 Repris de : "+((o.outils||[]).join(", ")||"la saisie"); } }
       save(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); DOSQ.value=d.nom; }
+    else if(ok) await relireFiche();
     await reprendrePartage(); return; }
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
   if(!d._sent&&!NOUV) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
