@@ -28,6 +28,17 @@ egal("1. porteurs et heure connus : elle s'imprime", ferme(calc("Crémation", MA
 egal("2. fermer le cercueil attend la mairie et les scellés", manque(calc("Crémation", MAR, JEU, VEN), "cercueil"), ["Accord de la mairie", "Rendez-vous des scellés"]);
 egal("2. « elle a dit oui » et le rendez-vous des scellés l'ouvrent", ferme(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV] }), "cercueil"), false);
 egal("2. une inhumation n'attend que la mairie", manque(calc("Inhumation", MAR, JEU, VEN), "cercueil"), ["Accord de la mairie"]);
+/* 29/12/2026 : la porte du cercueil dit la vérité, et se ferme en un toucher */
+const SOIR = le(2027, 1, 7, 16), PASSEE = (jou, st) => calc("Crémation", SOIR, JEU, VEN, { jou, R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => r.id === "meb" ? Object.assign(r, { st: st || "conf" }) : r) }), FERME = L({ Etape: "OBS", Libelle: "Obsèques : cercueil fermé" });
+const DEMANDE = L({ Etape: "MAI", Libelle: "Accord demandé à la mairie", Motif: "fait=1" }), etat = (C, i) => (C.par[i] || {}).st, close = C => C.V.cercueil.fait;
+egal("mise en bière passée sans l'accord : ni fait ni complet", [close(PASSEE([])), manque(PASSEE([]), "cercueil")], [false, ["Accord de la mairie", "Rendez-vous des scellés"]]);
+egal("mise en bière notée faite sans l'accord : le manque reste dit", manque(PASSEE([], "ok"), "cercueil"), ["Accord de la mairie", "Rendez-vous des scellés"]);
+egal("mise en bière passée : « Scellés posés » se dit tout de suite", etat(PASSEE([]), "poses"), "dispo");
+egal("scellés posés : le cercueil est fermé, l'accord reste à demander", [close(PASSEE([POSES])), etat(PASSEE([POSES]), "ferme"), etat(PASSEE([POSES]), "mairie")], [true, "fait", "dispo"]);
+egal("scellés annulés : le cercueil est de nouveau à fermer", close(PASSEE([Object.assign({}, POSES, { Etat: "Annulé", Libelle: "Obsèques : scellés posés (annulé)" })])), false);
+egal("scellés annulés, cercueil validé à part : il reste fermé", close(PASSEE([FERME, Object.assign({}, POSES, { Etat: "Annulé", Libelle: "Obsèques : scellés posés (annulé)" })])), true);
+egal("accord « demandé » n'est pas « reçu »", manque(calc("Crémation", MAR, JEU, VEN, { jou: [DEMANDE, RDV] }), "cercueil"), ["Accord de la mairie"]);
+egal("accord demandé : « Reçu » sur la ligne, plus de mail proposé", (e => [e.vite, e.b.a])(calc("Crémation", MAR, JEU, VEN, { jou: [DEMANDE] }).par.mairie), ["Reçu", "mai"]);
 egal("3. partir à la crémation attend les 2 scellés posés", manque(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV] }), "depart"), ["Scellés posés"]);
 egal("3. scellés posés et accord : il part", ferme(calc("Crémation", MAR, JEU, VEN, { jou: [OUIC, RDV, POSES] }), "depart"), false);
 egal("3. Sarrebruck attend le laissez-passer, pas l'accord de crémation", manque(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES] }), "depart"), ["Laissez-passer"]);
