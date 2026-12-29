@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="../lib/date-mots.js"></script><script src="../lib/articles.js"></script><script src="../lib/habitudes.js"></script><script src="../lib/stock.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/commune.js" defer></script><script src="../lib/feries.js"></script><script src="../lib/regles.js"></script><script src="../lib/ava-coller.js"></script><script src="../lib/avant-meb.js"></script><!-- 21/12 : 📋 Coller depuis AVA --><script src="../lib/reprise.js"></script>
+<script src="../lib/date-mots.js"></script><script src="../lib/articles.js"></script><script src="../lib/habitudes.js"></script><script src="../lib/proposer.js"></script><script src="../lib/stock.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/commune.js" defer></script><script src="../lib/feries.js"></script><script src="../lib/regles.js"></script><script src="../lib/ava-coller.js"></script><script src="../lib/avant-meb.js"></script><!-- 21/12 : 📋 Coller depuis AVA --><script src="../lib/reprise.js"></script>
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -733,31 +733,10 @@ function stkMaj(){ document.querySelectorAll("[data-stk]").forEach(x=>{ const m=
 function stkLire(){ if(!window.PFSTOCK) return; stkMaj(); PFSTOCK.pret(sc=>token(sc,false)).then(stkMaj); }
 function listOf(n){ if(n==="CERC") return CERC.map(x=>({t:x,k:stk(0,x).split(" · ")[0]})); if(n==="CAP") return CAP.map(x=>({t:x,k:stk(1,x).split(" · ")[0]})); if(n==="EMB") return EMB.map(x=>({t:x,k:stk(2,x).split(" · ")[0]}));
   if(n==="COMMUNES") return (window.COMMUNES_FR||[]).map(x=>({t:x})); if(n==="HOP") return HOPITAUX; if(n==="SOR") return [{t:"Domicile",e:"🏠"},...REPOS.map(r=>({t:"Chambre funéraire de "+(r==="Behren"?"Behren-lès-Forbach":r==="Habsterdick"?"Habsterdick":r),e:"🏛️"})),...HOPITAUX,...LIEUX]; return LIEUX; }
-/* 29/12/2026 (l'agence : « elle retient, elle apprend ») : une case vide touchée montre les 3 choix habituels (lib/habitudes.js) ; dès qu'on tape, l'habitude passe devant.
-   Chaque mot tapé compte, dans l'ordre qu'on veut (« remi forb »). Dans l'ordre : la commune tapée, l'habitude, une église pour une cérémonie, puis Forbach et Behren avant les autres.
-   Rien n'est pris sans un choix : dans une case vide, Tab passe à la suivante. */
-const AC_ICO={cerL:"⛪",tr:"⛪",urL:"🪦"}, AC_ICI=["forbach","behrenlesforbach"], acV=o=>o.v||o.t;
-function acCherche(k,n,t){ const q=norm(t), M=window.PFHAB?PFHAB.mots(t).split(" ").filter(Boolean):[], src=listOf(n), vus=new Set(), L=[], met=o=>{ const c=norm(acV(o)); if(L.length<3&&!vus.has(c)){ vus.add(c); L.push(o); } };
-  if(!q){ (n==="HOP"?src:acHab(k,n,true)).slice(0,3).forEach(met); return L; }
-  const va=o=>{ const x=norm(o.t+" "+(o.s||"")); return x.includes(q)||M.length>1&&M.every(m=>x.includes(m)); }, deb=o=>norm(o.t).startsWith(q), H=acHab(k,n).filter(va);
-  if(n==="LIEUX"||n==="SOR"){ const p=o=>(norm(o.s).startsWith(q)?16:0)+(H.includes(o)?8:0)+(AC_ICO[k]===o.e?4:0)+(AC_ICI.includes(norm(o.s))?2:0)+(deb(o)||/^église/i.test(o.t)?1:0);
-    [...H,...src.filter(va)].map((o,i)=>({o,i,p:p(o)})).sort((a,b)=>b.p-a.p||a.i-b.i).slice(0,9).forEach(x=>met(x.o)); return L; }
-  H.filter(deb).forEach(met); src.filter(deb).slice(0,6).forEach(met); if(L.length<3){ H.forEach(met); src.filter(va).slice(0,6).forEach(met); } return L; }
-/* les choix habituels d'une case, écrits comme dans nos listes quand on les y retrouve ; « seuls » : au moins 2 fois. Cimetière : la commune de l'église d'abord connue */
-function acHab(k,n,seuls){ if(!window.PFHAB) return []; const H=(seuls?PFHAB.trois(k,d):PFHAB.tous(k,d)).map(x=>x.v), src=n==="COMMUNES"?[]:listOf(n);
-  if(seuls&&k==="cim"&&String(d.cerL||"").includes("·")){ const c=d.cerL.split("·").pop().trim(); if(c&&!H.some(v=>PFHAB.cle("cim",v)===PFHAB.cle("cim",c))) H.unshift(c); }
-  return H.map(v=>{ const q=PFHAB.cle(k,v), x=v.split(" · "); return src.find(o=>norm(acV(o))===norm(v))||src.find(o=>PFHAB.cle(k,acV(o))===q)||(k==="cerL"&&x.length===2?{t:x[0],s:x[1],v,e:/église|chapelle|temple/i.test(v)?"⛪":"🏛️"}:{t:v}); }).slice(0,seuls?3:60); }
-function acBind(i,n){ let box=null, idx=0, L=[]; const k=i.dataset.k;
-  const close=()=>{ if(box){ box.remove(); box=null; } };
-  const pick=o=>{ close(); i.value=acV(o); setK(k,i.value,false); };
-  const ouvre=()=>{ close(); const q=norm(i.value); if(q.length===1) return; L=acCherche(k,n,i.value); if(!L.length) return;
-    idx=q?0:-1; box=document.createElement("div"); box.className="acl"; box.innerHTML=L.map((o,j)=>`<div class="${j===idx?"on":""}" data-n="${j}">${o.e?o.e+" ":""}${esc(o.t)}${o.s||o.k?`<small>${esc(o.s||o.k)}</small>`:""}</div>`).join(""); i.parentNode.appendChild(box);
-    box.querySelectorAll("div").forEach(x=>x.onmousedown=ev=>{ ev.preventDefault(); pick(L[+x.dataset.n]); }); };
-  i.addEventListener("input",ouvre); i.addEventListener("focus",()=>{ if(!i.value) ouvre(); }); i.addEventListener("click",()=>{ if(!i.value&&!box) ouvre(); });
-  i.addEventListener("keydown",ev=>{ if(!box) return; if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); idx=(Math.max(idx,ev.key==="ArrowDown"?-1:0)+(ev.key==="ArrowDown"?1:-1)+L.length)%L.length; box.querySelectorAll("div").forEach((x,j)=>x.classList.toggle("on",j===idx)); } else if((ev.key==="Enter"||ev.key==="Tab")&&idx>=0){ ev.preventDefault(); pick(L[idx]); } else if(ev.key==="Escape"||ev.key==="Tab") close(); });
-  i.addEventListener("blur",()=>setTimeout(close,150)); }
+/* 29/12/2026 (l'agence : « elle retient, elle apprend ») : une case vide touchée montre les 3 choix habituels ; la même case partout, lib/proposer.js */
+function acBind(i,n){ const k=i.dataset.k; PFPROPOSE.brancher(i,{k,lieu:n==="LIEUX"||n==="SOR",vide:n==="HOP",brut:n==="COMMUNES",liste:()=>listOf(n),saisie:()=>d,pris:v=>setK(k,v,false)}); }
 // lieux de l'Annuaire (repris de la page Nécro : églises, cimetières, crématoriums, chambres funéraires)
-fetch("../necro/index.html",{cache:"force-cache"}).then(r=>r.text()).then(t=>{ const m=t.match(/const ANNU=(\[.*?\]);\n/); if(m){ LIEUX=JSON.parse(m[1]).map(a=>({t:a.l,s:a.c,e:a.e,v:a.l+(a.c?" · "+a.c:"")})); } }).catch(()=>{});
+PFPROPOSE.lieux("../").then(L=>{ if(L.length) LIEUX=L; });
 
 // ===================== Connexion Microsoft (compte contact@, comme la page Nécro) =====================
 const SC_READ=["Sites.Read.All"], SC_WRITE=["Sites.ReadWrite.All"], SC_MAIL=["Mail.Send"];

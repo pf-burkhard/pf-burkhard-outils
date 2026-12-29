@@ -203,7 +203,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <div id="out"></div>
 <script src="lib/lien-defunt.js"></script>
 <script src="lib/nom-cherche.js"></script>
-<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/journal.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/tenture.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/journal.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/habitudes.js"></script><script src="lib/proposer.js"></script><script src="lib/tenture.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script><script src="lib/crema-trajet.js"></script>
 <script>
 // ---------- données
@@ -936,9 +936,9 @@ window.addEventListener("message",e=>{ if(e.origin!==location.origin||!e.data||e
   if(e.data.ok){ D.def=e.data.noms||[]; QM.defMsg="✓ Réglage enregistré : la prochaine fiche « "+MODELES[FM].nom+" » "+(D.def.length?"proposera "+D.def.join(", ")+".":"ne proposera personne."); }
   else QM.defMsg="⚠️ Réglage pas enregistré : "+(e.data.err||"réessayez");
   if(document.getElementById("qz")&&!QM.fin) rendre(); });
-let EGLISES=[];
-fetch("necro/index.html",{cache:"force-cache"}).then(r=>r.text()).then(t=>{ const m=t.match(/const ANNU=(\[.*?\]);\n/); if(!m) return;
-  EGLISES=JSON.parse(m[1]).filter(a=>a.e==="⛪").map(a=>String(a.l).replace(/^./,c=>c.toUpperCase())+(a.c?", "+a.c:"")); }).catch(()=>{});
+/* 29/12/2026 : les lieux de l'Annuaire et les choix habituels, comme dans l'Info de dossier ; les habitudes viennent de la page Missions, autour de la fiche */
+PFPROPOSE.lieux(); try{ if(parent!==window&&parent.PFHAB) window.PFHAB=parent.PFHAB; }catch(e){}
+const EGLISES=()=>PFPROPOSE.liste().filter(a=>a.e==="⛪").map(a=>{ const t=String(a.t).replace(/^./,c=>c.toUpperCase()); return {t,s:a.s,e:a.e,v:t+(a.s?", "+a.s:"")}; });
 const hNum=s=>{ const m=String(s??"").match(/(\d{1,2})\s*(?:h|:|\.)?\s*(\d{2})?/i); return m&&+m[1]<24?+m[1]*60+ +(m[2]||0):null; };
 const hFmt=n=>n==null||n<0?"":Math.floor(n/60)+" h "+String(n%60).padStart(2,"0");
 const crCas=()=>low(FD.obs)==="crémation", inCas=()=>low(FD.obs)==="inhumation";
@@ -994,7 +994,7 @@ function specs(){ if(FM!=="i01"&&FM!=="meb") return specsForm(); const i01=FM===
   {k:"tr",s:"Mise en bière",t:"Transfert après la mise en bière ?",ty:"ouiL"},
   {k:"note",s:"Mise en bière",t:"À savoir pour la mise en bière ?",ty:"note"}];
   if(i01){ S.push({k:"j2",s:"Cérémonie",t:"Quel jour, la cérémonie ?",ty:"date"},
-    {k:"egl",s:"Cérémonie",t:"Quelle église ?",ty:"liste",L:()=>EGLISES},
+    {k:"egl",s:"Cérémonie",t:"Quelle église ?",ty:"liste",L:EGLISES},
     {k:"cer",s:"Cérémonie",t:"La cérémonie à quelle heure ?",ty:"heure",sug:["10:00","14:00","14:30"]},
     {k:"dons",s:"Cérémonie",t:"Boîte à dons ?",ty:"one",o:["Oui","Non"]});
     if(inCas()) S.push({k:"croix",s:"Cérémonie",t:"Croix de remarque ?",ty:"one",o:["Oui","Non"]},
@@ -1129,15 +1129,15 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
     const h=z.querySelector(".qc h2"); if(h) h.textContent=titreE(s,mm); };
   z.querySelectorAll("[data-i]").forEach(I=>{ const q=L.find(x=>x.k===I.dataset.i); if(!q) return;
     if(q.ty==="date"&&window.PFMASK){ PFMASK.date(I,jour); if(FM!=="urne") I.dataset.loin="1"; } if(q.ty==="heure"&&window.PFMASK) PFMASK.heure(I,heure);
-    if(q.ty==="ref") LISTE_REF(I,q.L(),x=>{ const R=q.L(), s2=y=>String(y??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(), Q=s2(x); if(!Q) return x;
-      return (window.PFART&&PFART.trouve(R,x))||R.find(y=>s2(y)===Q)||R.find(y=>s2(y.replace(/^.*·\s*/,""))===Q)||(R.filter(y=>s2(y).includes(Q)).length===1?R.find(y=>s2(y).includes(Q)):x); });
-    if(q.ty==="liste") LISTE_REF(I,q.L(),x=>q.k==="cim"&&window.PFCIM?PFCIM.commune(x)||x:x);
-    if(q.ty==="por"){ const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(String))]; LISTE_REF(I,PN,x=>x,true); }
+    if(q.ty==="ref") LISTE_REF(I,q.L,x=>{ const R=q.L(), s2=y=>String(y??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(), Q=s2(x); if(!Q) return x;
+      return (window.PFART&&PFART.trouve(R,x))||R.find(y=>s2(y)===Q)||R.find(y=>s2(y.replace(/^.*·\s*/,""))===Q)||(R.filter(y=>s2(y).includes(Q)).length===1?R.find(y=>s2(y).includes(Q)):x); },q.k);
+    if(q.ty==="liste") LISTE_REF(I,q.L,x=>q.k==="cim"&&window.PFCIM?PFCIM.commune(x)||x:x,q.k);
+    if(q.ty==="por"){ const PN=[...new Set((Array.isArray(D.pn)&&D.pn.length?D.pn:PFEQUIPE.prenoms()).map(String))]; listePor(I,PN); }
     const pose=()=>{ FD[q.k]=I.value; if(q.ty==="note"&&I.value.trim()) FD["_r"+q.k]=0; if(q.k==="cer") FD._rdv2Main=0; if(q.k==="hd") FD._hdMain=!!I.value.trim(); if(q.k==="rec") FD._recMain=I.value.trim()?1:0; maj(q.k);
       const R=q.k!=="rec"&&z.querySelector('[data-i="rec"]'); if(R&&document.activeElement!==R){ R.value=FD.rec??""; maj("rec"); } };
     I.addEventListener("input",pose); I.addEventListener("change",pose); });
   z.querySelectorAll("[data-i2]").forEach(I2=>{ const q=L.find(x=>x.k===I2.dataset.i2); if(!q) return;
-    if(q.ty==="ouiH"&&window.PFMASK) PFMASK.heure(I2,heure); if(q.ty==="scelles") heureSeule(I2); if(q.ty==="ouiL") LISTE_REF(I2,LIEUX_MEB,x=>x);
+    if(q.ty==="ouiH"&&window.PFMASK) PFMASK.heure(I2,heure); if(q.ty==="scelles") heureSeule(I2); if(q.ty==="ouiL") LISTE_REF(I2,()=>LIEUX_MEB,x=>x);
     const pose=()=>{ const t=I2.value.trim(); FD[q.k]=q.ty==="par"?t||"Autre":q.ty==="scelles"?"Police"+(t?" · "+t:""):q.ty==="ouiH"?(t?"Oui · "+t:"Oui"):(t||"Oui"); maj(q.k); };
     I2.addEventListener("input",pose); I2.addEventListener("change",pose); });
   const premier=z.querySelector(".qQ input:not([hidden]),.qQ textarea"); if(premier&&!premier.value) setTimeout(()=>{ try{ premier.focus({preventScroll:true}); }catch(e){} },30);
@@ -1157,14 +1157,10 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
     deduire(); garder(); dessinerF0(); rendre(); window.scrollTo(0,y);
     const i2=z.querySelector(`[data-q="${q.k}"] [data-i2]`); if(i2&&(d.v==="Oui"||d.v==="Police"||q.ty==="par")) setTimeout(()=>i2.focus({preventScroll:true}),30); };
   z.querySelector(".qc").onkeydown=e=>{ if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"&&!e.target.closest(".fSug:not([hidden])")){ e.preventDefault(); if(window.PFMASK&&PFMASK.suivant&&e.target.tagName!=="BUTTON") PFMASK.suivant(e.target); else e.target.blur(); } }; }
-function LISTE_REF(i,L,fin,multi){ if(multi) return listePor(i,L); const sans=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
-  const pose=v=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
-  const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,10);
-    box.innerHTML=R.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join(""); box.hidden=!R.length||(R.length===1&&R[0]===i.value); };
-  i.addEventListener("focus",voir); i.addEventListener("input",voir);
-  i.addEventListener("blur",()=>setTimeout(()=>{ box.hidden=true; const v=fin(i.value); if(v!==i.value) pose(v); },180));
-  box.addEventListener("mousedown",e=>e.preventDefault());
-  box.addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(!b) return; pose(b.dataset.s); box.hidden=true; i.blur(); }); }
+/* 29/12/2026 : la case qui propose, la même partout (lib/proposer.js) : l'habitude d'abord, 3 réponses au plus au lieu de 10 */
+function LISTE_REF(i,L,fin,k){ const K={egl:"cerL"}[k]||k||"";
+  PFPROPOSE.brancher(i,{k:K,lieu:k==="egl",vide:!["cerL","cim","cerc","cap","emb"].includes(K),liste:()=>L().map(x=>typeof x==="string"?{t:x}:x),saisie:()=>({cerc:FD.cerc,cerL:String(FD.egl||"").replace(/,\s*([^,]+)$/," · $1")})});
+  i.addEventListener("blur",()=>setTimeout(()=>{ const v=fin(i.value); if(v!==i.value){ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); } },180)); }
 function listePor(i,PN){ const sans=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
   const M=()=>i.value.split(",").map(x=>x.trim());
   const voir=()=>{ const m=M(), q=sans(m[m.length-1]), deja=m.slice(0,-1).map(sans); const R=PN.filter(n=>!deja.includes(sans(n))&&(!q||sans(n).startsWith(q))&&sans(n)!==q);

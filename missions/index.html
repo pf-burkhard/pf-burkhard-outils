@@ -62,7 +62,7 @@ iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:
 </div>
 <div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
-<script src="../lib/tenture.js"></script><script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/recap-famille.js"></script>
+<script src="../lib/tenture.js"></script><script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/articles.js"></script><script src="../lib/habitudes.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/recap-famille.js"></script>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -103,7 +103,7 @@ let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, 
 const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n), PASLU=new Set(); let VU={};
 const LISTES={
   dos:["Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut,Famille,FamilleTel)&$top=999",L=>{ DOS=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title)); }],
-  info:["InfoDossier/items?$expand=fields&$top=999",L=>{ INFO={}; L.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; }); }],
+  info:["InfoDossier/items?$expand=fields&$top=999",L=>{ INFO={}; L.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; }); PFHAB.depuis(L); }],   // 29/12 (« elle retient, elle apprend ») : les choix habituels, pour la fiche ouverte dans cette page
   plan:["Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",L=>{ PLAN=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title)); PLAN.forEach(f=>{ if(PFCREMA.ligneT([f])) f.TypeInter="Transfert"; }); }],
   jou:[encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Etat,Libelle,Motif,Preuve,Par,Quand)&$top=999",L=>{ JT=L.map(it=>it.fields||{}); JOU=JT.filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title)); }]};
 async function lire(k,t){ PASLU.add(k); LISTES[k][1](await tout(G+LISTES[k][0],t)); PASLU.delete(k); }
@@ -115,7 +115,7 @@ async function relire(t){ const k=cle(DEF.nom), b=DEF.info&&DEF.info._brouillon?
   const n=(await gget(G+"InfoDossier/items/"+f.id+"?$expand=fields",t)).fields; for(const c in f) if(!(c in n)) delete f[c]; Object.assign(f,n); }
 function pasLu(){ return PASLU.size?`<div class="att">⚠️ Tout n'a pas pu être lu. <button type="button" class="no-pf" onclick="location.reload()">Réessayer</button></div>`:""; }
 async function charger(interactive){
-  if(DEMO){ demo(); PRET=true; return; }
+  if(DEMO){ demo(); PFHAB.charger({demo:true}); PRET=true; return; }
   const t=await token(SC_READ,interactive);
   await Promise.all(Object.keys(LISTES).map(k=>lire(k,t).catch(e=>console.warn("pas lu :",k,e))));
   VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}]));

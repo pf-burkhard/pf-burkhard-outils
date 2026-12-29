@@ -464,7 +464,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 </main>
 <script src="lib/lien-defunt.js"></script>
 
-<script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
+<script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/habitudes.js"></script><script src="lib/proposer.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
 <script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/avant-meb.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
@@ -1248,6 +1248,9 @@ function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
   if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
   ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
+/* 29/12/2026 (l'agence : « elle retient, elle apprend ») : le lieu se trouve comme dans l'Info de dossier : l'habitude d'abord, trois réponses au plus (lib/proposer.js) */
+if(window.PFPROPOSE) PFPROPOSE.auFocus("input#qL",()=>{ const cim=OUV==="inh", d=ETAT_A&&ETAT_A[0]||CUR; if(DEMO) PFHAB.charger({demo:true}); else PFHAB.depuis(COMMUN.info);
+  return {k:cim?"cim":"cerL",lieu:!cim,brut:cim,liste:()=>cim?PFCIM.liste.map(t=>({t})):PFPROPOSE.liste(),saisie:()=>({cerL:d?sait(d).k.cerL:""})}; },()=>OUV==="cer"?PFPROPOSE.lieux():0);
 /* 24/12 : écrire une mission au Planning, d'où que vienne le geste (la frise, le chemin) : la ligne de la mission si elle existe, sinon une nouvelle
    ligne « Page du défunt » ; l'Info de dossier suit (jour, heure, lieu). o = {q, noms (null = on n'y touche pas), lieu, rem (les remarques), prevu}.
    Une erreur est dite, jamais avalée. → ce qu'il faut pour revenir exactement en arrière : remettrePlan */
