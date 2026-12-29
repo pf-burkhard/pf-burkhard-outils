@@ -98,7 +98,7 @@ ${L("Prénom, nom, téléphone")}${L("À prévenir aussi",2)}
 <p class="no">Pour que ces volontés s'imposent, les recopier entièrement à la main sur une feuille, avec la date et la signature. Elles peuvent être changées à tout moment.</p>
 <p class="bas">Pompes Funèbres BURKHARD · Behren-lès-Forbach et Forbach</p></div>`;
 const bt=(k,v,i,b,s)=>`<button type="button" data-${k}="${v}"><i aria-hidden="true">${i}</i><span><b>${b}</b><small>${s}</small></span><em aria-hidden="true">›</em></button>`;
-const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/ (?=[?!:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/ (?=[?!:;»€])|(?<=\d) (?=\d{3}\b)/g,"\u00a0").replace(/« /g,"«\u00a0");
 const li=(i,b,s)=>`<li><i aria-hidden="true">${i}</i><div><b>${b}</b><span>${s}</span></div></li>`;
 /* s'entraîner : la question comme la personne la pose, on cherche sa réponse, puis on compare. « À revoir » la remet à la fin, une fois. */
 function entrainer(A){ const q=E.f[0], fin=!q, x=q&&QR.liste.find(y=>y.id===q);
