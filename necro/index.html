@@ -1178,11 +1178,10 @@ const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").
  window.dosSave=async function(sansOutil){ if(!gAccount()||!clean(d.nom)) return; if(new URLSearchParams(location.search).get("test")) return;   /* 16/12 : en essai, rien dans la liste commune */ const o0={}; for(const k in MAP){ const v=clean(d[MAP[k]]); if(v) o0[k]=v; } o0.nom=up(o0.nom); necPlus(o0);
 
    const key=x=>String(x.nom||"").toUpperCase()+"|"+String(x.prenom||"").toLowerCase();
-   try{ const r=await fetch(U,{headers:{Authorization:"Bearer "+await tok()}}); if(r.ok) list=await r.json(); }catch(e){}
-   const o=list.find(x=>key(x)===key(o0))||{outils:[]}; Object.assign(o,o0,{maj:new Date().toISOString().slice(0,10)}); if(!sansOutil) o.outils=[...new Set([...(o.outils||[]),TOOL])];
-   for(const k in NEC_PLUS) if(!(k in o0)) delete o[k];   // ce que la nécro ne dit plus (ex. cérémonie retirée) ne reste pas dans la liste
-   list=[o,...list.filter(x=>x!==o&&!PFDOS.isAppli(x))].slice(0,500);
-   try{ await fetch(U,{method:"PUT",headers:{Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},body:JSON.stringify(list)}); }catch(e){ console.warn("dossiers",e); } };
+   /* 29/12/2026 : la liste commune est relue juste avant d'écrire ; pas lue = rien n'est écrit (lib/registre.js) */
+   try{ list=PFDOS.mix(await PFREGISTRE.changer(tok,L=>{ const o=L.find(x=>key(x)===key(o0))||{outils:[]}; Object.assign(o,o0,{maj:new Date().toISOString().slice(0,10)}); if(!sansOutil) o.outils=[...new Set([...(o.outils||[]),TOOL])];
+     for(const k in NEC_PLUS) if(!(k in o0)) delete o[k];   // ce que la nécro ne dit plus (ex. cérémonie retirée) ne reste pas dans la liste
+     return [o,...L.filter(x=>x!==o)]; })); }catch(e){ console.warn("dossiers",e); } };
  window.PFDEF={name:()=>!(clean(d.prenom)||clean(d.nom))?"":clean([d.sexe==="F"?"Madame":d.sexe==="M"?"Monsieur":"",clean(d.prenom),up(d.nom)].join(" ")),
    sub:()=>{ const f=x=>String(x).split("-").reverse().join("/"),F=d.sexe==="F"; return [d.dob?(F?"née":"né")+" le "+f(d.dob):"",d.dod?(F?"décédée":"décédé")+" le "+f(d.dod):""].filter(Boolean).join(" · "); },
    place:()=>{ const s=STEPS[cur]; if(!(s&&s.id==="g_defunt")) return null; const b=document.querySelector("#stepBox .body"); return b&&b.firstElementChild||null; },
@@ -1196,7 +1195,7 @@ const necPlus=o=>{ for(const k in NEC_PLUS){ const v=String(d[NEC_PLUS[k]]??"").
 })();
 </script>
 <script src="../lib/nom-cherche.js"></script>
-<script src="../lib/renommer.js"></script><script src="../lib/inscrire-dossier.js"></script><script src="../lib/saisie-partagee.js"></script>
+<script src="../lib/registre.js"></script><script src="../lib/renommer.js"></script><script src="../lib/inscrire-dossier.js"></script><script src="../lib/saisie-partagee.js"></script>
 <script>/* 16/12/2026 (l'agence) : ce qui est tapé pour le défunt est enregistré tout seul dans le OneDrive de l'agence (lib/saisie-partagee.js),
    retrouvable depuis l'autre agence et sur la page du défunt. Un défunt dont on connaît le prénom, le NOM et la date de décès
    devient un dossier sur les 2 agences (sans doublon) : c'est ainsi qu'on « crée un défunt » depuis la Nécro. */
