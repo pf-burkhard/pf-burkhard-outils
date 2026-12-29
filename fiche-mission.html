@@ -587,7 +587,7 @@ function depuisInfo(m,i,premiere){
     case "inh": return {...base,par:mar||"",rdv:DEPOT,j:jour(t("inLe")),dep:depart,opt:cases(oui("pf")&&"famille",low(i.conc)==="nouvelle"&&"croix"),note:L(nouvC(i),t("fam")&&"Famille : "+t("fam"),cercueil,tombe,notes)};
     case "urne": return {...base,rdv:DEPOT,j:String(D.j??"")||jour(t("inLe")),cim:String(D.cim??"").trim()||t("cim"),h:String(D.h??"")||heure(t("inA")),empl:emp||"",   // D.j / D.h / D.cim = le créneau posé au Planning
       opt:cases("urne",oui("pf")&&"famille"),note:L(urne,cr&&t("crema")&&"Urne venant du crématorium de "+t("crema"),t("fam")&&"Famille : "+t("fam"),mar&&parQui(mar)&&"Marbrier : "+mar,String(D.note??"").trim(),notes)};
-    case "amb": return {...base,rdv:DEPOT,j:"",lev:"",tr:avB||ici,hab:t("habits"),pap:pap&&!estNon(pap)?sansOui(pap):"",opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
+    case "amb": return {...base,rdv:DEPOT,j:"",lev:avB&&av[0]&&av[0]!=="?"?repPl(av[0]):"",tr:avB||ici,hab:t("habits"),pap:pap&&!estNon(pap)?sansOui(pap):"",opt:cases(oui("soins")&&"soins",/bijoux/.test(low(i.opt))&&"bijoux"),pouvoir:"",note:L(contact&&"Famille : "+contact,notes)};
     case "sarre": return {...base,recF:recI,rdv:jour(t("crLe")),rec:"",j:"",acc:String(D.acc??""),cre:"Sarrebruck",opt:low(i.opt),discours:"",note:L(notes)};
   }
   return base;
