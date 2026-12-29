@@ -160,7 +160,8 @@ function choisirDefunt(nom,neuf){
   if(neuf&&window.PFINSCRIT&&!DEMO){ PFINSCRIT.noter(nom,{test:!!TEST}); PFINSCRIT.inscrire({token,dos:DOS.map(d=>({id:d.id,fields:d})),test:!!TEST}).catch(()=>{}); }
   const info=INFO[cle(nom)]||null, dos=DOS.find(d=>cle(d.Defunt||d.Title)===cle(nom))||null;
   DEF={nom,info,dos,neuf}; $("q").value=""; $("sug").innerHTML=""; $("q").style.display="none";
-  const fr=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1]:v||""; };
+  const fr=v=>{ const x=/T/.test(v||"")?new Date(v):null; if(x&&!isNaN(x)) return pad(x.getDate())+"/"+pad(x.getMonth()+1)+"/"+x.getFullYear();   // 29/12/2026 : minuit à Paris est rangé la veille en heure universelle
+    const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||""); return m?m[3]+"/"+m[2]+"/"+m[1]:v||""; };
   const bits=[neuf?"🆕 nouveau dossier créé dans l'appli":info?"Info de dossier":dos?"dossier de l'appli":"",dos&&dos.DateDeces&&"décédé(e) le "+fr(dos.DateDeces),info&&info.Obseques,info&&info.CeremonieLe&&"cérémonie le "+info.CeremonieLe].filter(Boolean);
   $("choisi").innerHTML=`<div class="ok">✓ ${esc(nom)}<span style="font-weight:500">${esc(bits.join(" · "))}</span><button type="button" id="chg">Changer</button></div>`;
   $("chg").onclick=()=>{ DEF=null; $("choisi").innerHTML=""; $("q").style.display=""; $("q").focus(); menu(); };
@@ -260,7 +261,7 @@ $("ret").onclick=()=>{ document.body.classList.remove("plein"); $("zone").innerH
 // ===================== À l'impression : Planning + dossier =====================
 function dateLue(s){ s=PFDATE.lire(s).t;   // 22/12 : « jeudi 31 décembre » aussi
   const now=new Date(); let m=s.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*[\/.]\s*(\d{2,4}))?/);
-  if(m){ let y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; const d=new Date(y,+m[2]-1,+m[1]); if(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) d.setFullYear(y+1); return d; }
+  if(m){ let y=m[3]?+m[3]:now.getFullYear()-1; if(y<100) y+=2000; const d=new Date(y,+m[2]-1,+m[1]); while(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)) d.setFullYear(++y); return d; }
   return null; }
 function heureLue(s){ const m=String(s??"").match(/(\d{1,2})\s*(?:h|:|\.)\s*(\d{0,2})/i)||String(s??"").match(/^\s*(\d{1,2})\s*$/); return m&&+m[1]<24?[+m[1],+(m[2]||0)]:null; }
 const quand=(j,h)=>{ const d=dateLue(j); if(!d) return null; const x=heureLue(h); if(x) d.setHours(x[0],x[1],0,0); return d; };
@@ -372,7 +373,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   if(e.data.va==="apres"){ const s=ensuite(r.sorties); return partir(s?s.url:lienPlan()); }
   const P="../dossier.html"+(DEMO?"?demo=1":TEST?"?test="+encodeURIComponent(TEST):"")+"#defunt="+encodeURIComponent(DEF.nom);
   /* 20/12 (règle de navigation, point 4) : « ✅ C'est fait » 2 secondes, puis le profil du défunt */
-  if(window.PFNAV) PFNAV.fait(P,"Retour à la page de "+DEF.nom); else location.href=P; });
+  if(window.PFNAV) PFNAV.fait(P,"Retour à la page "+PFNAV.de(DEF.nom)); else location.href=P; });
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_fiche_imprimee"||!DEF) return;
   if(e.data.quoi==="Word") return;   // le Word se télécharge : la fiche n'est pas encore partie
   if(ENCOURS) return; ENCOURS=true; const E=$("etat");
