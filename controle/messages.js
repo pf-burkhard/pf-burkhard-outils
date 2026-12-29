@@ -32,6 +32,9 @@ const CAS = [
   /* déjà en français : rien ne change, et « réessayez » n'est jamais écrit deux fois */
   ["fichier illisible", "fichier illisible"], ["Quelqu'un écrivait en même temps : réessayez.", "Quelqu'un écrivait en même temps, réessayez"], ["colonnes du tableau des urnes introuvables", "colonnes du tableau des urnes introuvables"],
   ["Essai sans adresse @pf-burkhard.fr : rien n'est parti", "Essai sans adresse @pf-burkhard.fr : rien n'est parti"]];
+/* une phrase préparée par la page passe en entier, sans être coupée */
+const LONG = "Cérémonie : le Planning vient de changer (jeudi 7 à 10 h, lieu : église Saint-Remi de Forbach, porteurs : Alix, Louis, Sacha et Rose). Vérifiez, puis recommencez si besoin";
+ok(dire(E("409", { dit: LONG + "." })) === LONG && dire(E("409", { dit: LONG + "." }), 1) === LONG, "une phrase préparée par la page est coupée : « " + dire(E("409", { dit: LONG + "." })) + " »");
 CAS.forEach(([e, v]) => { const r = dire(e); ok(r === v, "« " + String(e && e.message !== undefined ? e.message : e).slice(0, 60) + " » → « " + r + " », attendu « " + v + " »");
   ok(!/\d{3}|[{}]|_|\b(the|error|undefined)\b/i.test(r), "il reste un code dans « " + r + " »"); });
 /* dire(e,1) : seulement ce qui se passe. Un mail déjà parti ne doit jamais être suivi de « réessayez ». */
@@ -47,10 +50,9 @@ const F = fs.readdirSync(".").filter(f => f.endsWith(".html"))
   .concat(fs.readdirSync(".", { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(d.name, "index.html"))).map(d => path.join(d.name, "index.html")))
   .concat(fs.readdirSync("lib").filter(f => f.endsWith(".js")).map(f => "lib/" + f));
 /* « texte » + e.message, ${e.message}, esc(e.message), toast(e.message), = e.message : ce qui finit à l'écran. Les tests (/connect/.test(e.message)), console et throw ne comptent pas. */
-const V = "(?:e|x|y|er|err|ex|x2|rate|mal)", M = "(?:String\\(|S\\(|esc\\(|e\\(|\\()*" + V + "(?:\\s*&&\\s*" + V + ")?\\.(?:message|errorCode)\\b";
-const BRUT = new RegExp("[\"'`]\\s*\\+\\s*" + M + "|\\$\\{\\s*" + M + "|\\b(?:toast|dire|alert|say|bravo|erreur|dessiner|esc)\\(\\s*" + M + "|\\b(?:textContent|innerHTML|QERR|ERR|err|ko|mailKo)\\s*=\\s*" + M + "|\\+\\s*c\\.slice\\(0", "g");
+const V = "(?:e|x|y|er|err|ex|x2|rate|mal|\\w+(?:\\[\\w+\\])?\\.reason)", M = "(?:String\\(|S\\(|esc\\(|e\\(|\\()*" + V + "(?:\\s*&&\\s*" + V + ")?\\.(?:message|errorCode)\\b";
+const BRUT = new RegExp("[\"'`]\\s*\\+\\s*" + M + "|\\$\\{\\s*" + M + "|\\b(?:toast|dire|alert|say|bravo|erreur|dessiner|esc)\\(\\s*" + M + "|\\b(?:textContent|innerHTML|QERR|ERR|err|ko|mailKo|\\w*MSG)\\s*=\\s*" + M + "|\\+\\s*c\\.slice\\(0", "g");
 const PERMIS = [
-  ["planning/index.html", /./],                                    // repris par le travail « Planning » (PR 143), qui pose la même règle
   ["necro/index.html", /throw new Error\("jeton : "\+e\.message/],  // relancée, puis dite par PFLU.dire
   ["lib/avis-fond.js", /new Error\("moteur du fond neutre : "/],    // pour la console : la page garde le fond d'origine
   ["lib/connus.js", /Effacement accepté par Microsoft/],            // outil de contrôle, réservé à une personne
