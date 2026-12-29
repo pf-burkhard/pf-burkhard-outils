@@ -1295,6 +1295,10 @@ async function ecrirePlan(d,r,o){ let p=r.P; const sar=estSar(p)||(r.id==="cre"|
   a.id=id=await planSauver(id,f); planPoser(id,f);
   const R=await infoSuit(d,r,q,avant,o.lieu||"",o.prevu); a.heure=R&&R.f||null; a.inh=R&&R.inh||null; a.dit=[R&&R.dit,X&&X.dit].filter(Boolean).join(", "); if(inf) a.info=Object.fromEntries(Object.keys(d.inf).filter(c=>d.inf[c]!==inf[c]).map(c=>[c,inf[c]??""])); if(!inf||!Object.keys(a.info).length) a.info=null; else fusion(), recaler();
   return a; }
+/* 29/12/2026 : cérémonie et inhumation du même jour, même équipe = un seul « C'est fait », la règle de « Qui l'a fait ? » (lib/qui-a-fait.js) : la cérémonie restait
+   « à confirmer » alors que l'inhumation était faite. Une heure pas encore passée ne se valide jamais. → l'autre étape à valider avec, ou null */
+function avecElle(r,R,noms){ const id={cer:"inh",inh:"cer"}[r.id], x=id&&R.find(y=>y.id===id), q=r.P&&r.P.quand||r.quand, eq=L=>L.slice().sort().join("|");
+  return x&&x.P&&!x.P.fait&&x.quand&&q&&+x.quand<=Date.now()&&x.quand.toDateString()===q.toDateString()&&(!x.qui.length||!noms.length||eq(x.qui)===eq(noms))?x:null; }
 async function remettrePlan(d,a){ const barrer=f=>{ const x={Etat:"Annulé",Libelle:String(f.Libelle||"").replace(/ \(annulé\)$/,"")+" (annulé)"}; lignesJ().forEach(y=>{ if(String(y._id)===String(f._id)) Object.assign(y,x); }); return x; };
   if(a.inh&&a.inh.defaire){ await a.inh.defaire(); if(a.inh.f) barrer(a.inh.f); }   // 29/12 : l'inhumation qui avait suivi la cérémonie revient avec elle
   await planSauver(a.id,a.f); planPoser(a.id,a.f);
@@ -1309,11 +1313,13 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P, T0=tape(); 
   const elL=$("qL"), lieu=!defaire&&LIEU_ICI[r.id]&&elL&&elL.tagName==="INPUT"?elL.value.replace(/\s+/g," ").trim():"", lieuCh=lieu!==""&&lieu!==String(r.id==="inh"?(p&&p.lieu||sait(d).k.cim||d.cim||""):r.lieuP||"");
   const noms=QSEL.slice(), prevue=p?p.quand:null;
   try{ if(defaire){ const f={Statut:p.src==="Page du défunt"?"Annulé":"Prévu"}; if(!DEMO) await planFrais(d,r,{...f}); await planSauver(p.id,f); planPoser(p.id,f); } else a=await ecrirePlan(d,r,{q,noms,lieu:lieuCh?lieu:"",prevu});
+    let x=!defaire&&!prevu&&avecElle({...r,quand:q,P:null},Object.values(ETAT_R),noms); if(x) try{ await ecrirePlan(d,x,{q:x.quand,noms:x.qui.length?null:noms,prevu:false}); }catch(y){ console.warn("étape",y); x=null; }   // la 1re est notée ; l'autre, pas écrite, reste à confirmer
     OUV=null; QERR=""; peindre();
     /* 21/12 (l'agence, idée 5) : chaque « C'est fait » laisse sa trace au Journal (prévue, faite, par qui, validée par qui), lib/fait-journal.js */
     if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":noms.join(", "),defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
+    if(window.PFFAIT&&x) PFFAIT.noter({nom:nomDe(d),type:x.l||x.typ,prevue:x.quand,faite:x.quand,par:(x.qui.length?x.qui:noms).join(", "),defaire:false,dossierId:d.id||0},sc=>token(sc,true));
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
-    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase(),null,true);   // 29/12 : on vient de choisir les personnes, on reste sur la page
+    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+(x?"cérémonie et inhumation":String(r.l||r.typ||"").toLowerCase()),null,true);   // 29/12 : on vient de choisir les personnes, on reste sur la page
     if(a&&a.dit) scToast(maj1(a.dit)+".",a.inh&&a.inh.defaire?async()=>{ try{ await remettrePlan(CUR&&CUR.k===d.k?CUR:d,a); }catch(e){ console.warn("annuler",e); scToast("Annulation pas enregistrée : vérifiez la connexion et réessayez."); } peindre(); }:null); }   // 29/12 : l'inhumation a suivi
   catch(x){ console.warn("étape",x); QERR=x.dit||"Pas enregistré : vérifiez la connexion, puis réessayez."; revoirTape(T0); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
