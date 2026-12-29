@@ -1261,7 +1261,7 @@ function planPoser(id,f){ const it=COMMUN.plan.find(x=>+x.id===+id); if(it) it.f
 /* 29/12/2026 : le Planning est relu juste avant d'écrire. Une page ouverte depuis le matin n'y remet jamais une ancienne heure, et une lecture ratée n'est pas un Planning vide.
    Changé ailleurs, pas ici = on le garde (et on le dit). Changé des deux côtés = rien n'est écrit : la page montre ce que dit le Planning, une personne vérifie et recommence. */
 const NON_LU="Pas enregistré : le Planning n'a pas pu être lu. Vérifiez la connexion, puis réessayez.", DEF_PLAN={Statut:"Prévu",DateAConfirmer:false,Quand:null};
-const arret=t=>Object.assign(new Error(t),{dit:t});
+const arret=(t,change)=>Object.assign(new Error(t),{dit:t,change});
 async function planLigne(id){ const r=await fetch(G+"Planning/items/"+id+"?$expand=fields",{headers:{Authorization:"Bearer "+await token(["Sites.ReadWrite.All"],true)},cache:"no-store"}); if(r.status===404) return null; if(!r.ok) throw new Error("Planning "+r.status); return r.json(); }
 const planGens=v=>[...new Set(String(v||"").split(/[;,]/).map(x=>cle(prenom1(x))).filter(Boolean))].sort().join(",");
 const planPareil=(c,a,b)=>c==="Quand"?(a&&b?PFHEURE.memeMinute(a,b):!a&&!b):c==="DateAConfirmer"?!!a===!!b:/^(PorteursNoms|Accompagnant)$/.test(c)?planGens(a)===planGens(b)
@@ -1279,7 +1279,7 @@ async function planFrais(d,r,f){ let p=r.P, it=p&&COMMUN.plan.find(x=>+x.id===+p
   for(const c of Object.keys(f)){ const ici=f[c], av=vu[c], lu=F[c]; if(c==="Remarques"||c==="DateAConfirmer"||planPareil(c,lu,av)||planPareil(c,lu,ici)) continue; (planPareil(c,ici,av)||ici===""||ici==null?garde:deux).push(c); }
   if(f.Statut==="Fait"&&garde.includes("Quand")) deux.push("Quand");   // noter « fait » à une heure qui vient de changer : on la montre d'abord
   if(annule||deux.length){ if(garde.some(c=>/^(PorteursNoms|Accompagnant)$/.test(c))) QSEL=null; fusion(); recaler(); peindre();
-    throw arret(annule?"Cette mission vient d'être annulée au Planning. Vérifiez, puis recommencez.":"Le Planning vient de changer : "+[...new Set([...garde,...deux])].map(c=>planDit(c,F[c])).join(", ")+". Vérifiez, puis recommencez."); }
+    throw arret((r.l||r.typ)+(annule?" : annulée au Planning entre-temps. ":" : le Planning vient de changer ("+[...new Set([...garde,...deux])].map(c=>planDit(c,F[c])).join(", ")+"). ")+"Vérifiez, puis recommencez si besoin.",true); }   // le nom de la mission : la carte d'après peut en montrer une autre
   garde.forEach(c=>{ delete f[c]; }); if(F.DateAConfirmer&&!vu.DateAConfirmer&&planPareil("Quand",f.Quand||F.Quand,F.Quand)) delete f.DateAConfirmer;
   fusion(); recaler(); return {p:{id:+n.id,quand:F.Quand?new Date(F.Quand):null},vu:F,dit:garde.length?"le Planning avait changé, c'est gardé : "+garde.map(c=>planDit(c,F[c])).join(", "):""}; }
 async function ecrirePlan(d,r,o){ let p=r.P; const sar=estSar(p)||(r.id==="cre"||r.typ==="Crémation")&&/sarre|saar/i.test(r.lieuP||""), noms=o.noms?o.noms.join(", "):"";
