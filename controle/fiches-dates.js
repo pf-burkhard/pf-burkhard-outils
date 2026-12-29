@@ -5,6 +5,7 @@
      1. enregistrer puis imprimer sans rien toucher : aucun jour, aucune heure ne bouge, ni au Planning ni dans le dossier ;
      2. changer UN jour ou UNE heure sur la fiche : la feuille le montre, cette étape bouge avec ce qui la suit, aucune autre, et le Planning et le dossier disent pareil ;
      3. une fiche commencée, puis le dossier corrigé ailleurs : c'est la correction qui s'imprime et qui reste.
+     4. deux crémations sur la même feuille : chaque défunt garde son jour et son heure.
    Rien n'est envoyé : tout ce qui sort du site est bloqué.
    Lancer : node controle/fiches-dates.js   (Playwright installé) */
 process.env.TZ = "Europe/Paris";
@@ -92,6 +93,14 @@ const pareil = o => ["Mise en bière", "Cérémonie", "Inhumation", "Crémation"
     Object.assign(e.info, dos); const l = e.plan.find(x => x.TypeInter === type); l.Quand = le(n, h).toISOString(); if (/Transfert Saint-Avold/.test(dos.Notes || "")) l.Remarques = "👪 Recueil famille · Transfert de Behren, sur place avant 12h20";
     fr = await ouvrir(pg, e, m); const a = dit(e), err = [], note = await fr.evaluate(() => FD.note); if (note !== "Sonner chez la voisine") err.push("ce qui avait été tapé est perdu");
     await imprimer(pg, fr); const d = await etat(pg); bouge(a, d).forEach(k => err.push("l'ancienne date revient, " + montre(k, a, d))); return err; });
+
+  /* 4. deux défunts sur la même feuille : les deux sont dessus, et la date de l'un ne part jamais chez l'autre */
+  for (const v of ["", "11h"]) jouer("deux crémations le même jour, une seule feuille" + (v ? ", creh → " + v : ", rien touché"), async pg => { const e = JSON.parse(JSON.stringify(CAS.sarreAutre)), AUTRE = "Alix EXEMPLE", sien = L("Crémation", le(4, 14), SAR, { Title: AUTRE, Accompagnant: "Alex" }); e.plan.push(L("Transfert", le(2, 15), SAR, { Title: AUTRE }), sien);
+    const fr = await ouvrir(pg, e, "sarre"), a = dit(CAS.sarreAutre), err = []; if (v) { await fr.evaluate(() => revoir(specs().find(x => x.k === "creh").s)); const I = fr.locator('[data-i="creh"]').first(); await I.click({ timeout: 3000 }); await I.fill(v); await I.press("Tab"); }
+    for (let k = 0; k < 8 && !await fr.locator('[data-ens="1"]').isVisible(); k++) { if (await fr.locator("#fPrint").isVisible()) break; for (const q of await fr.locator("#qz .qQ").evaluateAll(T => T.filter(x => !x.querySelector("[aria-pressed=true]")).map(x => x.dataset.q))) { const b = fr.locator('#qz [data-q="' + q + '"] .qBs button').first(); if (await b.count()) await b.click({ timeout: 3000 }); } await fr.locator("#qS").click({ timeout: 3000 }); await pg.waitForTimeout(120); }
+    if (!await fr.locator('[data-ens="1"]').isVisible()) return ["la feuille commune n'est pas proposée"]; await fr.locator('[data-ens="1"]').click({ timeout: 3000 }); const vu = await fr.evaluate(() => document.getElementById("out").innerText.replace(/\s+/g, " ")); for (const x of [NOM, AUTRE]) if (!vu.includes(x)) err.push("la feuille ne montre pas " + x); for (const x of [v || "10h", "14h"]) if (!surLaFeuille(x).test(vu)) err.push("la feuille ne montre pas « " + x + " »");
+    await imprimer(pg, fr); const d = await etat(pg), B = bouge(a, d); B.filter(x => !v || x !== "Crémation").forEach(x => err.push("bouge aussi : " + montre(x, a, d))); if (v && !B.includes("Crémation")) err.push("Crémation n'a pas bougé");
+    const lui = await pg.evaluate(n => PLAN.filter(p => p.Title === n && p.TypeInter === "Crémation").map(p => [p.Quand, p.Lieu, p.Accompagnant]), AUTRE); if (JSON.stringify(lui) !== JSON.stringify([[sien.Quand, sien.Lieu, "Alex"]])) err.push("l'autre défunt a bougé : " + JSON.stringify(lui)); return err; });
 
   await Promise.all(Array.from({ length: 4 }, async () => { let pg = await poste(); for (let f; (f = file.shift());) { await f(pg); await pg.evaluate(() => localStorage.clear()).catch(() => {}); } }));
   await b.close();
