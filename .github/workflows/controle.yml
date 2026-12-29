@@ -18,6 +18,7 @@ jobs:
       - run: node controle/regles.js   # 24 h, 14 jours, Sarrebruck, fériés de Moselle (24/12/2026)
       - run: node controle/etapes.js   # le chemin d'un défunt : les 5 blocages, ce qui passe devant la veille d'un week-end (24/12/2026)
       - run: node controle/creneau.js   # qui est déjà pris : durées, chevauchement, aucune marge (29/12/2026)
+      - run: node controle/attention.js   # l'appli prévient quand on planifie : porteur déjà pris, ordre des étapes, délais (29/12/2026)
       - run: node controle/poser-obseques.js   # obsèques posées d'un coup : heures proposées, ce qui bloque (29/12/2026)
       - run: node controle/noms.js   # une personne = une seule clé, où que « née » soit écrit (28/12/2026)
       - run: node controle/correction.js   # qui a encore l'ancienne information après une correction (26/12/2026)
@@ -27,7 +28,11 @@ jobs:
       - run: node controle/mails-suivis.js   # crémation confirmée, silence, mail parti d'Outlook, papiers de la mairie (29/12/2026)
       - run: node controle/croise.js   # dossier, Planning, bon et fiche : les contradictions vues, rien d'allumé pour rien (29/12/2026)
       - run: node controle/mairie-ouverte.js   # la mairie ferme avant les obsèques : vu à temps, jamais de fausse alerte (29/12/2026)
+      - run: node controle/heures-suivent.js   # ce qui dépend d'une heure la suit : inhumation, famille, transfert ; une heure choisie n'est jamais écrasée (29/12/2026)
+      - run: node controle/noms-globaux.js   # deux outils ne prennent jamais le même nom : le premier éteignait l'autre, sans message (29/12/2026)
+      - run: node controle/avant-meb.js   # transfert avant mise en bière : déduit du lieu de repos, jamais réclamé sans raison (29/12/2026)
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node controle/pages-sans-erreur.js
       - run: node controle/envoyer-papiers.js   # « Envoyer des papiers » avec chaque destinataire (29/12/2026)
+      - run: node controle/fiches-dates.js   # une fiche enregistrée ou imprimée ne change jamais la date d'une autre étape (29/12/2026)
