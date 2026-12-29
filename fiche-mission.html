@@ -199,7 +199,7 @@ body.sarJ #bPrint{order:2;margin-left:auto}
 <div class="bar"><button id="bWord">⬇️ Word</button><button id="bPrint" class="sec">🖨️ Imprimer</button><label id="lRet" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer" title="Mises en bière : moitié du bas = retour (scellés, ce qui a été posé), la feuille se plie en deux"><input type="checkbox" id="cRet" checked style="width:20px;height:20px"> Retour en bas (à plier)</label><span id="info"></span></div>
 <div id="out"></div>
 <script src="lib/nom-cherche.js"></script>
-<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
+<script src="lib/articles.js"></script><script src="lib/adresse.js" defer></script><script src="lib/tel-papier.js"></script><script src="lib/journal.js"></script><script src="lib/fiche-word.js"></script><script src="lib/cimetieres.js"></script><script src="lib/famille-tel.js"></script><script src="lib/saisie-rapide.js"></script><script src="lib/saisie-partagee.js"></script>
 <script src="lib/retours.js"></script>
 <script>
 // ---------- données
@@ -806,7 +806,7 @@ const LIEUX_MEB=["Chambre funéraire de Behren","Chambre funéraire de Forbach",
   "Chambre mortuaire de Hautepierre (HUS), Strasbourg","Chambre mortuaire du Nouvel Hôpital Civil (HUS), Strasbourg","Chambre mortuaire de la Robertsau (HUS), Strasbourg"];
 /* 28/12/2026 (l'agence : « quand on met 10 puis Entrée, ça met 10 heures ») : la case des scellés est un texte libre, mais un nombre seul (ou après « police ») y est une heure */
 function heureSeule(i){ const fin=()=>{ const v=i.value.trim(), m=v.match(/^((?:police|à|vers|·|\s)*)(\d{1,2}(?:\s*[:hH.]\s*\d{0,2})?|\d{3,4})$/i); if(!m) return; const h=papier(heure(m[2].length===3?"0"+m[2]:m[2])), n=m[1]+h; if(n!==i.value){ i.value=n; i.dispatchEvent(new Event("input",{bubbles:true})); } };
-  i.addEventListener("blur",fin); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fin(); } }); }
+  i.addEventListener("blur",fin); i.addEventListener("keydown",e=>{ if(e.key==="Enter") fin(); }); }
 function aides(){ const F=$("fmF"), sans=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   const champ=k=>{ for(const c of (FORMS[FM]||CHAMPS)) if(!Array.isArray(c)&&c.k===k) return c; return null; };
   F.querySelectorAll("input[placeholder^='ex.'],textarea[placeholder^='ex.']").forEach(i=>i.placeholder="");
@@ -1064,7 +1064,7 @@ function rendre(){ const z=$("qz"), W=$("qEnd"), E=etapes(), cur=QM.fin?null:QM.
     else return;
     deduire(); garder(); dessinerF0(); rendre(); window.scrollTo(0,y);
     const i2=z.querySelector(`[data-q="${q.k}"] [data-i2]`); if(i2&&(d.v==="Oui"||d.v==="Police")) setTimeout(()=>i2.focus({preventScroll:true}),30); };
-  z.querySelector(".qc").onkeydown=e=>{ if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"&&!e.target.closest(".fSug:not([hidden])")){ e.preventDefault(); e.target.blur(); } }; }
+  z.querySelector(".qc").onkeydown=e=>{ if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"&&!e.target.closest(".fSug:not([hidden])")){ e.preventDefault(); if(window.PFMASK&&PFMASK.suivant&&e.target.tagName!=="BUTTON") PFMASK.suivant(e.target); else e.target.blur(); } }; }
 function LISTE_REF(i,L,fin,multi){ if(multi) return listePor(i,L); const sans=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const box=document.createElement("div"); box.className="fSug"; box.hidden=true; i.after(box);
   const pose=v=>{ i.value=v; i.dispatchEvent(new Event("input",{bubbles:true})); };
   const voir=()=>{ const q=sans(i.value).trim(); const R=(q?L.filter(x=>sans(x).includes(q)):L).slice(0,10);
@@ -1123,6 +1123,14 @@ async function uneSarre(x){ const n=String(x.n??"").trim();
   if(!String(d.recF??"").trim()&&x.recF) d.recF=x.recF;   // 21/12 : la réponse du Planning / de l'Info de dossier si la fiche n'a rien dit
   d.rec=recNon(d.recF)?"":b._recMain&&String(b.rec??"").trim()?b.rec:moins40(d.creh);   // recueil = flamme − 40 min, sauf heure tapée à la main
   return d; }
+/* 29/12/2026 (l'agence : « une fois qu'elles sont sorties… ») : à l'impression, chaque fiche de la feuille est notée au dossier (Journal, Etape FM),
+   comme depuis la page Fiches mission (avant : au clic dans le Planning, même sans imprimer, et sans dire de quelles missions elle parle). Cette page n'est pas connectée :
+   la ligne attend sur ce poste (lib/journal.js), le Planning resté ouvert l'envoie tout de suite. */
+let SORTIES=false;
+async function noterSorties(){ if(SORTIES||!window.PFJOURNAL) return; const L=(D.L||[]).filter(x=>x.pv&&x.mo&&String(x.n||"").trim()); if(!L.length) return; SORTIES=true;
+  for(const x of L) try{ await PFJOURNAL.noter({nom:x.n,etape:"FM",etat:"Fait",libelle:"Fiche de mission sortie",motif:x.mo,preuve:x.pv,origine:"Fiches du jour"},{unique:30}); }catch(e){ console.warn("fiche sortie",e); }
+  try{ new BroadcastChannel("pfb_fiche").postMessage({t:"sorties",L:L.map(x=>({n:x.n,mo:x.mo,pv:x.pv}))}); }catch(e){} }
+addEventListener("beforeprint",()=>{ if(D.m==="jour"||D.m==="sarreJour") noterSorties(); });
 async function sarreJour(){ FM="sarre"; REMPLI=true; document.body.classList.add("sarJ"); sel.style.display="none"; $("bWord").style.display=$("lRet").style.display="none";
   $("out").innerHTML=`<p style="text-align:center;color:#86868b;font:17px -apple-system,Arial;margin:40px">Préparation de la feuille…</p>`;
   const L=await Promise.all((D.L||[]).map(uneSarre));

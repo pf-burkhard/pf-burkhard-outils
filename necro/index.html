@@ -146,7 +146,7 @@ header .modes button.on{background:var(--gold);color:#fff}
  #chips:not(#pf):not(#pf_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}#chips:not(#pf)>button:not(#pf):not(#pf_){width:auto!important;min-width:0;max-width:none}}
 </style>
 <style>.dosbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbf7ee;border-bottom:1px solid #eadfc6;padding:10px 28px}.dosbar b{font-size:16px}.dosbar input{flex:1;min-width:260px;max-width:560px;border:2px solid #d9c9a3!important;border-radius:12px;padding:10px 14px;font-size:17px;background:#fff}.dosbar small{color:#7c5a1e;font-weight:700}</style><link rel="stylesheet" href="../lib/apple.css"><script src="../lib/dossiers-appli.js"></script><style>/* téléphone : tout bouton fait au moins 44 px de haut (16/12/2026) */@media (max-width:820px){.ac .pr,.ac button,.nlBtns .hbtn,.chips button,.dwrap .cal,.sugg button,.ptitle .hbtn,.lsBtns button,.picks .pk,button.lnk,.daDate button,.top .nb,.vw button,a.home,.tabs button,.tab,.outils button,.haut a.top,.seg button,.plus .lk2{min-height:44px!important;box-sizing:border-box}}</style>
-<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/feuille-avis.js"></script><script src="../lib/avis-mortuaire.js"></script><script src="../lib/libra-memoria.js"></script><script src="../lib/libra-reprendre.js"></script><script src="../lib/imprimer.js" defer></script><script src="../lib/avis/localites.js"></script><script src="../lib/avis-versions.js"></script><script src="../lib/avis/qrcode.js" defer></script><script src="../lib/avis/matiere.js" defer></script><script src="../lib/avis/affiche.js" defer></script></head>
+<link rel="stylesheet" href="../lib/style.css"><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/feuille-avis.js"></script><script src="../lib/avis-mortuaire.js"></script><script src="../lib/libra-memoria.js"></script><script src="../lib/libra-reprendre.js"></script><script src="../lib/imprimer.js" defer></script><script src="../lib/avis/localites.js"></script><script src="../lib/avis-fond.js"></script><script src="../lib/avis-photo.js"></script><script src="../lib/avis-versions.js"></script><script src="../lib/avis-famille.js"></script><script src="../lib/avis-partage.js"></script><script src="../lib/avis/qrcode.js" defer></script><script src="../lib/avis/matiere.js" defer></script><script src="../lib/avis/affiche.js" defer></script></head>
 <body>
 <header>
   <h1 id="hTitle">📰 Nécro et avis</h1>
@@ -556,7 +556,7 @@ let LAY=[], avisTour=0;
 /* 24/12/2026 : l'avis se dessine à un seul endroit, lib/avis/affiche.js, en 2 versions (lib/avis-versions.js) : écran, mail, copie et papier sont identiques */
 function refreshAvis(){ clearTimeout(avisTimer); avisTimer=setTimeout(async()=>{ const tour=++avisTour, panne=x=>document.querySelectorAll("[data-avpanne]").forEach(i=>i.hidden=!x); PFAVIS.texteApercu();
   try{ const c=await PFAVIS.toile(PFAVIS.vue()); if(tour!==avisTour) return; avisURL=c.toDataURL("image/jpeg",0.92); panne(false); }catch(e){ console.warn("aperçu de l'avis",e); panne(true); return; }
-  document.querySelectorAll("[data-avisimg]").forEach(i=>i.src=avisURL); const ov=document.getElementById("avov"); if(ov&&!ov.contains(document.activeElement)){ ov.innerHTML=ovLines(); bindOv(); } },120); }
+  document.querySelectorAll("[data-avisimg]").forEach(i=>i.src=avisURL); PFAVIS.poserCadre(); PFPARTAGE.preparer(); const ov=document.getElementById("avov"); if(ov&&!ov.contains(document.activeElement)){ ov.innerHTML=ovLines(); bindOv(); } },120); }
 function ovLines(){ if(!AV_EDIT) return ""; return LAY.filter(l=>l.t).map(l=>`<div class="avl" contenteditable="true" spellcheck="true" lang="fr" data-avl="${l.k}" style="top:${((l.y-l.s*(l.pas/2+.3375))/1754*100).toFixed(2)}%;font-size:${(l.s/1240*100).toFixed(3)}cqw;line-height:${l.pas};font-weight:${l.w}">${esc(l.t)}</div>`).join(""); }
 function bindOv(){ document.querySelectorAll("[data-avl]").forEach(e=>{ const k=e.dataset.avl;
   e.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); document.execCommand("insertLineBreak"); } if(ev.key==="Escape"){ e.blur(); } };
@@ -569,7 +569,7 @@ function mailAvis(){ const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(
 
 function loadJSZip(){ return window.JSZip?Promise.resolve(window.JSZip):new Promise((r,j)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"; s.crossOrigin="anonymous"; s.onload=()=>r(window.JSZip); s.onerror=()=>{ s.remove(); toast("⚠️ Le Word n'a pas pu se préparer : rien n'est parti. Vérifiez Internet, puis recommencez.",9000); j(new Error("Word : outil non chargé")); }; document.head.appendChild(s); }); }
 const xesc=t=>String(t||"").replace(/'/g,"’").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-async function photoJpeg(){ const ph=await loadImg("ph:"+photoURL,photoURL); const c=document.createElement("canvas"); c.width=450; c.height=704; const r=Math.max(450/ph.naturalWidth,704/ph.naturalHeight), sw=450/r, sh=704/r; c.getContext("2d").drawImage(ph,(ph.naturalWidth-sw)/2,(ph.naturalHeight-sh)/2,sw,sh,0,0,450,704); return await new Promise(r=>c.toBlob(r,"image/jpeg",0.88)); }
+async function photoJpeg(){ const u=await PFCADRE.prete(), ph=await loadImg("ph:"+u,u); const c=document.createElement("canvas"); c.width=450; c.height=704; const r=Math.max(450/ph.naturalWidth,704/ph.naturalHeight), sw=450/r, sh=704/r; c.getContext("2d").drawImage(ph,(ph.naturalWidth-sw)/2,(ph.naturalHeight-sh)/2,sw,sh,0,0,450,704); return await new Promise(r=>c.toBlob(r,"image/jpeg",0.88)); }
 /* 22/12/2026 (2e ligne coupée dans Word) : dans le modèle Word, chaque zone de texte a une hauteur fixe (une ligne).
    « Lieu de repos » prend la place de 3 lignes ; toute ligne trop large est réduite pour tenir entre les feuillages. La forme ne change pas. */
 const AVIS_LARG=445; /* points, entre les deux feuillages */
@@ -623,7 +623,7 @@ function avisHTML(){
   return `<div id="avBesoin">${besoinHTML()}</div>
    <div class="blk" id="avCom">${PFAVIS.champCommunes()}</div>
    <div class="blk">
-   ${PFAVIS.boutons("avPrint")}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
+   ${PFAVIS.boutons("avPrint")}${PFAVISFAM.html()}${MODE==="avis"?"":`<p class="kbd" style="margin:8px 0 0">👉 L'envoi se fait à la dernière étape : ① la nécro, puis ② l'avis.</p>`}</div>
    <details class="blk" id="avEd" ${AV_EDIT?"open":""} style="margin-top:22px;background:#fafafa"><summary style="cursor:pointer;font-weight:800">✏️ Cas rare : modifier le texte à la main${A.edited?" (modifié à la main)":""}</summary>
    <p class="kbd" style="margin:6px 0">Chaque ligne de l'avis, modifiable. Videz une ligne pour la faire disparaître.</p>
    ${[["nom","Nom"],["sous1","Ligne sous le nom (Née…)"],["sous2","2e ligne (Dit…)"],["deces","Décès"],["cer1","Cérémonie"],["cer2","Date et heure"],["cer3","Lieu"],["suite","Inhumation / crémation"],["repose","Lieu de repos"]].map(([k,l])=>{ const v=esc((d.avisOv&&k in d.avisOv)?d.avisOv[k]:(A.autoLines[k]||"")); return `<label>${l}</label>`+(k==="repose"?`<textarea data-av="${k}" rows="2" spellcheck="true" lang="fr">${v}</textarea>`:`<input data-av="${k}" spellcheck="true" lang="fr" value="${v}">`); }).join("")}
@@ -651,7 +651,7 @@ const hhmm=t=>{ const x=new Date(t); return x.getHours()+" h "+String(x.getMinut
    tant que ce n'est pas renvoyé : d._ref = le texte au premier toucher qui suit l'envoi (une case remplie toute seule ne compte pas). */
 const NECFINI=()=>!!(d._doneAv||d._clos||(MODE==="necro"&&d._doneNec)), FERME=()=>MODE==="mort"?!!d._doneMort:NECFINI();   /* l'avis mortuaire se clôture à part : la nécro et lui partagent la saisie */
 const mortCommence=()=>["mPhoto","mFam","mFeuille","mAvis","mCond","mCit","mSouv","mDon","mFleurs","mCirc","mMot"].some(k=>{ const v=d[k]; return Array.isArray(v)?v.length:!!v; })||!!Object.keys(d.mOv||{}).length;   /* pas mDate : la page la propose toute seule */
-const texteEnvoi=x=>{ const y={...x,rectif:"0",parDate:""}, o=applyOverride(build(y)), a=avis(x); return JSON.stringify([o.texte,o.obsBloc,a.nom,a.sous,a.deces,a.cer,a.suite,a.repose,window.PFAVIS&&PFAVIS.localites?PFAVIS.localites(x):""]); };
+const texteEnvoi=x=>{ const y={...x,rectif:"0",parDate:""}, o=applyOverride(build(y)), a=avis(x); return JSON.stringify([o.texte,o.obsBloc,a.nom,a.sous,a.deces,a.cer,a.suite,a.repose,window.PFAVIS&&PFAVIS.localites?PFAVIS.localites(x):"",window.PFCADRE?PFCADRE.marque(x):""]); };
 const retNec=()=>{ try{ return !!(d._ref&&NECFINI()&&texteEnvoi(d._ref)!==texteEnvoi(d)); }catch(e){ return false; } };
 const retMort=()=>{ try{ return !!(d._doneMort&&d._mTx&&d._mTx!==PFMORT.empreinte(d)); }catch(e){ return false; } };
 const retouche=()=>MODE==="mort"?retMort():retNec();
@@ -754,7 +754,7 @@ function bind(){
   B.querySelectorAll("input[data-k],textarea[data-k],select[data-k]").forEach(i=>{
     const k=i.dataset.k;
     if(i.type==="checkbox") i.onchange=()=>{ d[k]=k==="rectif"?(i.checked?"1":"0"):i.checked; renderStep(); };
-    else { i.oninput=()=>set(k,i.value); i.onchange=()=>{ if(["dob","dod","lieuType","situation","famMail","famNom"].includes(k)||i.type==="date") renderStep(k); }; }
+    else { i.oninput=()=>set(k,i.value); i.onchange=()=>{ if(!i.closest("#avFam")&&["dob","dod","lieuType","situation","famMail","famNom"].includes(k)||i.type==="date") renderStep(k); }; }
   });
   B.querySelectorAll("[data-dk]").forEach(i=>{ const k=i.dataset.dk, h=B.querySelector(`[data-dh="${k}"]`);
     i.oninput=()=>{ const p=parseFr(i.value); i.value=p.f; if(p.ok){ const was=d[k]; d[k]=p.iso; h.textContent="✅ "+fdLong(p.iso); h.className="dhint ok"; if(was!==p.iso) renderStep(); const ni=$("stepBox").querySelector(`[data-dk="${k}"]`); if(ni){ ni.focus(); ni.setSelectionRange(10,10);} }
@@ -812,7 +812,7 @@ const PKEY="burkhard-necro-photo";
 function storePhoto(){ if(!photoURL) return; const im=new Image(); im.onload=()=>{ const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc); c.getContext("2d").drawImage(im,0,0,c.width,c.height); try{ localStorage.setItem(PKEY,c.toDataURL("image/jpeg",0.85)); }catch(x){} }; im.src=photoURL; }
 function restorePhoto(){ try{ const u=localStorage.getItem(PKEY); if(u){ photoBlob=dataBlob(u); photoURL=URL.createObjectURL(photoBlob); return true; } }catch(x){} return false; }
 function wipeDraft(){ try{ localStorage.removeItem(KEY); localStorage.removeItem(PKEY); }catch(x){} }
-function setPhoto(f){ if(!f||!f.type.startsWith("image/")){ toast("Ce fichier n'est pas une image"); return; } if(photoURL) URL.revokeObjectURL(photoURL); photoBlob=f; photoURL=URL.createObjectURL(f); storePhoto(); toast("✅ Photo déposée"); renderStep(); }
+function setPhoto(f){ if(!f||!f.type.startsWith("image/")){ toast("Ce fichier n'est pas une image"); return; } PFCADRE.nouvelle(photoBlob,f); save(); if(photoURL) URL.revokeObjectURL(photoURL); photoBlob=f; photoURL=URL.createObjectURL(f); storePhoto(); toast("✅ Photo déposée"); renderStep(); }
 /* 16/12 soir (l'agence) : la photo est gardée avec le défunt (OneDrive de l'agence, lib/photo-defunt.js) dès que son nom est connu,
    et reprise sur un autre poste : plus besoin de la redéposer. */
 let phRange={k:"",b:null}, phRepris="";
@@ -965,7 +965,7 @@ function sendBox(p,g){ return new Promise(res=>{
   const corps=dansLeMail.reduce((t,a)=>t.split('src="cid:'+a.ContentId+'"').join('src="data:'+a.ContentType+";base64,"+a.ContentBytes+'"'),p.body||"");
   const pj=jointes.map(a=>"📎 "+html(a.Name)).join("<br>")||"(aucune pièce jointe)";
   /* 23/12/2026 : ce qui est joint se voit ici tel qu'il part, et se corrige d'un geste (lib/bon-joint.js) */
-  const avis=p.kind==="avis", mort=p.kind==="mort", bMort=mort?'<button type="button" class="no-pf" data-a="modif" style="display:block;width:100%;min-height:52px;margin:0 0 12px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer">✏️ Modifier l\'avis mortuaire</button>':"", onglet=(v,t)=>'<button type="button" data-v="'+v+'" aria-pressed="'+(v==="mail")+'">'+t+'</button>';
+  const avis=p.kind==="avis"||!!p.avis, mort=p.kind==="mort", bMort=mort?'<button type="button" class="no-pf" data-a="modif" style="display:block;width:100%;min-height:52px;margin:0 0 12px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer">✏️ Modifier l\'avis mortuaire</button>':"", onglet=(v,t)=>'<button type="button" data-v="'+v+'" aria-pressed="'+(v==="mail")+'">'+t+'</button>';
   ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px;font-family:inherit;color:#1e2a3a;box-shadow:0 30px 80px rgba(0,0,0,.3)">'
    +'<h2 style="margin:0 0 12px">✉ Prêt à partir</h2><div class="pfjS no-pf"'+(mort&&!jointes.length?" hidden style=\"display:none\"":"")+'>'+onglet("mail","Le mail")+onglet("bon",mort?(jointes.length>1||d.mFeuille?"Ce qui est joint":"La photo jointe"):avis?"L\'avis joint":"La nécro jointe")+'</div><div data-p="bon" hidden><button type="button" class="no-pf" data-a="modif" style="display:'+(mort?"none":"block")+';width:100%;min-height:52px;margin:0 0 12px;border:1.5px solid #d2d2d7;border-radius:14px;background:#fff;color:#0060c0;font:inherit;font-weight:600;cursor:pointer">✏️ Modifier '+(avis?"l\'avis":"la nécro")+'</button><div data-e="vue"><div class="pfjW">⏳ Le document arrive…</div></div></div>'
    +'<div data-p="mail">'+bMort+'<p style="margin:4px 0"><b>De :</b> '+html(g.box)+'</p><p style="margin:4px 0"><b>À :</b> '+html(String(p.to||"").replace(/;/g,", "))+'</p><p style="margin:4px 0"><b>Objet :</b> '+html(p.subject)+'</p>'
@@ -1090,12 +1090,21 @@ async function outlookMort(){
   if(ok===true){ d._doneMort=Date.now(); d._mTx=PFMORT.empreinte(d); d._mVia=""; d._brMort=0; PFFEUILLEAVIS.vider(); save(); } else if(ok==="brouillon"){ d._brMort=Date.now(); save(); }
 }
 // ---- Avis de décès → contact@ + marketing (agence) ----
+const avisErreur=()=>state().C.find(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","reposeCom","morgueCom","photoDrop","cimetiere"].includes(k)));
+/* 29/12/2026 : l'avis à relire par la famille (lib/avis-famille.js) ; true = parti */
+async function outlookAvisFam(q){
+  const E=avisErreur(); if(E){ toast("🔒 "+E.m); return false; }
+  if(!publicOk()){ publicBloque(); return false; }
+  if(!await verifie()) return false;
+  const w=waitWin(); let M; try{ M=await PFAVIS.relecture(); }catch(x){ if(w){ try{ w.close(); }catch(y){} } throw x; }
+  return sendDraft({kind:"famille",avis:true,to:q.to,subject:q.objet,text:q.avant+"\n\n"+q.apres,body:html(q.avant)+"<br><br>"+M.html+"<br>"+html(q.apres),fileName:M.pieces[0].Name,images:M.images,attachments:M.pieces,apres:()=>jouNecro("Avis de décès envoyé à la famille pour relecture")},w,null,compose(q.to,q.objet,q.avant+"\n\n"+q.apres));
+}
 async function outlookAvis(){
-  const {C}=state(); const E=C.filter(c=>c.t==="err"&&!acked(c)&&c.f.some(k=>["sexe","prenom","nom","dod","cerDate","cerHeure","cerLieu","cerCommune","ceremType","repose","reposeTxt","reposeCom","morgueCom","photoDrop","cimetiere"].includes(k)));
-  if(E.length){ toast("🔒 "+E[0].m); return; }
+  const E=avisErreur(); if(E){ toast("🔒 "+E.m); return; }
   if(!publicOk()){ publicBloque(); return; }
   if(!reseauxOk()){ reseauxBloque(); return; }
   if(!await verifie()) return;
+  if(!await PFAVISFAM.accord()) return;
   if(!sendGuard("avis")) return;
   /* 21/12 (grand audit 🔴 3) : déjà parti d'un AUTRE poste dans les 30 dernières minutes ? on le dit avant de renvoyer */
   if(window.PFJOURNAL&&PFJOURNAL.recent&&!window._quiet){ const x=await PFJOURNAL.recent([cap(d.prenom),up(d.nom)].filter(Boolean).join(" "),/^Avis de d[ée]c[èe]s envoy/i,30,{app:()=>msalApp});
@@ -1120,7 +1129,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
 /* 24/12/2026 : la connexion de cette page, pour lib/necro-depuis-info.js (lecture seule). jeton() → null si personne n'est connecté ; jamais de fenêtre Microsoft sans clic. */
 async function jetonLecture(s){ await msalInit(); const a=gAccount(); if(!a) return null; try{ return (await msalApp.acquireTokenSilent({scopes:s||["Sites.Read.All"],account:a})).accessToken; }catch(e){ return null; } }
 function connecter(){ return gLogin().catch(e=>{ if(/popup/i.test(String(e&&e.errorCode||e))) return msalApp.loginRedirect({scopes:GRAPH_SCOPES,loginHint:"contact@pf-burkhard.fr",prompt:"select_account"}); throw e; }); }
-window.necEnvoi={rl:outlookRL,avis:outlookAvis,mort:outlookMort,mortNote,jetonLecture,connecter}; window.mailAvis=outlookAvis; try{ mailAvis=outlookAvis; }catch(x){}
+window.necEnvoi={rl:outlookRL,avis:outlookAvis,avisFamille:outlookAvisFam,noter:jouNecro,mort:outlookMort,mortNote,jetonLecture,connecter}; window.mailAvis=outlookAvis; try{ mailAvis=outlookAvis; }catch(x){}
 // clics interceptés (avant les anciens liens « compose »)
 document.addEventListener("click",ev=>{
   const a=ev.target.closest&&ev.target.closest("#aRL,#aFam,#avMail,#avMail2,#aAll"); if(!a) return;

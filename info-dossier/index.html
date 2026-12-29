@@ -59,6 +59,7 @@ textarea.t{min-height:60px;resize:vertical}
 .acq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}.acq .b{min-height:44px;padding:8px 14px}.acq .hint{margin:0}   /* 21/12 : ⏳ Pas encore connue */
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .go{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.go.deja{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px #d2d2d7}#recapDlg .rcSeg button.parti::after{content:"✓";color:#1d7a3a;font-weight:800;margin-left:6px}
 .back{background:#e8e8ed;color:var(--ink);border:0;border-radius:12px;padding:13px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer}
 .garde{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:#f0f7ff;border:1.5px solid #cfe3fb;border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:15px;color:var(--ink)}
 .garde .gb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -128,7 +129,7 @@ body.pgM #chips{display:none}
  .top h1:not(#pf):not(#pf_):not(#pf__){font-size:26px!important;min-height:0!important;padding:2px 0!important;white-space:nowrap}
 }
 </style>
-<script src="../lib/famille-tel.js"></script><script src="../lib/indispensable.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
+<script src="../lib/famille-tel.js"></script><script src="../lib/indispensable.js"></script><script src="../lib/adresse.js" defer></script><script src="../lib/saisie-partagee.js"></script><script src="../lib/connus.js"></script><script src="../lib/navigation.js"></script><script src="../necro/communes-fr.js"></script><script src="../lib/defunt-bloc.js" defer></script>
 <link rel="stylesheet" href="../lib/style.css"><script src="../lib/urne-apres.js"></script><script src="../lib/a-part.js"></script><script src="../lib/feuille-famille.js"></script><script src="../lib/style.js" defer></script><script src="../lib/volume.js" defer></script><link rel="stylesheet" href="../lib/iphone.css"><script src="../lib/iphone.js" defer></script><script src="../lib/nom-cherche.js"></script><script src="../lib/journal.js"></script><script src="../lib/heure-partout.js"></script><script src="../lib/recap-famille.js"></script></head>
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
@@ -197,6 +198,7 @@ function pDate(s,passe){ s=String(s||"").trim(); if(!s) return null; const mots=
   else if(yy<100){ yy+=2000; if(passe&&new Date(yy,mm-1,dd)>now) yy-=100; }
   const c=new Date(yy,mm-1,dd); if(c.getDate()!==dd||(mots.j!==null&&c.getDay()!==mots.j)) return false; return {d:c,txt:`${pad(dd)}/${pad(mm)}/${yy}`}; }
 function pHeure(s){ s=String(s||"").toLowerCase().replace(/\s/g,"").replace("h",":").replace(".",":"); if(!s) return null; if(/^\d{3,4}$/.test(s)) s=s.slice(0,-2)+":"+s.slice(-2); if(/^\d{1,2}$/.test(s)) s+=":00"; if(/:$/.test(s)) s+="00"; const m=s.match(/^(\d{1,2}):(\d{2})$/); if(!m||+m[1]>23||+m[2]>59) return false; return {min:+m[1]*60+ +m[2],txt:`${+m[1]}h${m[2]}`}; }
+const hLis=t=>String(t||"").replace(/^(\d{1,2})h(\d{2})$/,"$1 h $2");   // 29/12/2026 : à l'écran « 14 h 30 », comme partout ; la fiche garde « 14h30 »
 const fdc=t=>{ const p=pDate(t); return p?`${JOURS[p.d.getDay()]} ${p.txt.slice(0,5)}`:t; };
 // inhumation « à la suite » de la cérémonie : même jour que la cérémonie, l'heure peut rester vide (cérémonie + 1 h dans le Planning)
 function suiteCer(){ return d.type==="Inhumation"&&d.cer==="Oui"&&!!d.cerD&&d.inD===d.cerD; }
@@ -493,6 +495,23 @@ function recapLignes(){
   if(d.notes) L.push({i:2,ico:"📝",t:"Notes",v:d.notes,ok:true});
   return `<div class="rl">${L.map(l=>`<div class="rlL"><span class="rlI">${l.ico}</span><b class="rlT">${esc(l.t)}</b><span class="rlV${l.ok?"":" ko"}">${l.ok?'<span class="rlOk">✓</span> '+esc(l.v):"✎ à compléter"+(l.v?" · "+esc(l.v):"")}</span>${l.ok?`<a class="rlM" data-go="${l.i}">✏️ Modifier</a>`:`<a class="rlC" data-go="${l.i}">Compléter ›</a>`}</div>`).join("")}</div>`;
 }
+/* 29/12/2026 (la direction) : « Comment nous avez-vous connus ? », facultatif, une touche, à la fin d'un NOUVEAU dossier seulement
+   (enregistré : la question ne revient pas, et « question posée » est effacé). La réponse va dans un compteur sans nom (lib/connus.js), jamais dans le dossier
+   ni dans le brouillon partagé : « d » retient seulement « question posée » (_connu), répondu ou non. Toucher une autre réponse corrige, la même l'enlève. */
+let CONNU_M=0;   // une fois par visite : le mois fini est effacé avec son historique (lib/connus.js)
+let CONNU={};   // la réponse touchée pendant cette visite, pour pouvoir la corriger : {d, rep, ou, occ, ko}
+const connuMoi=()=>CONNU.d===d?CONNU:{};
+function connuH(){ if(!window.PFCONNUS||!PFCONNUS.ouvert()||PAGE||d._sent||d._infoId||!String(d.nom||"").trim()) return ""; const c=connuMoi();
+  if(!CONNU_M){ CONNU_M=1; PFCONNUS.menage().catch(x=>console.warn("connus : ménage",x)); }
+  return `<div id="connu" role="group" aria-label="Comment nous avez-vous connus ?">${d._connu&&!c.rep&&!c.occ?`<span class="ok2">✓ « Comment nous avez-vous connus ? » : question posée</span>`
+    :`<label class="l">Comment nous avez-vous connus ? · facultatif, sans nom</label><div class="seg">${PFCONNUS.CHOIX.map(([k,t])=>`<button type="button" class="b${c.rep===k?" on":""}" data-connu="${k}" aria-pressed="${c.rep===k}">${esc(t)}</button>`).join("")}</div><button type="button" class="lk" data-connu="non" aria-pressed="${c.rep==="non"}">${c.rep==="non"?"✓ Pas de réponse":"Pas de réponse"}</button>${c.ko?`<div class="hint reg" role="status">Pas noté : touchez à nouveau la réponse, ou continuez sans.</div>`:""}`}</div>`; }
+async function connuTouche(k){ if(connuMoi().occ) return;   // double toucher : la 1re écriture finit d'abord
+  const c=CONNU={...connuMoi(),d,occ:1,ko:0}, avant=c.rep||"", montre=()=>{ const e=$("connu"); if(e&&d===c.d) e.outerHTML=connuH(); };
+  c.rep=avant===k?"":k; montre();
+  try{ const cle=x=>x==="non"?"":x; if(cle(c.rep)||cle(avant)) c.ou=await PFCONNUS.noter(cle(c.rep),cle(avant),c.ou);   /* « Pas de réponse » ne compte rien */ c.d._connu=c.rep?1:0; if(d===c.d) try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(x){} }
+  catch(x){ console.warn("connus",x); c.rep=avant; c.ko=1; }
+  c.occ=0; montre(); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-connu]"); if(b) connuTouche(b.dataset.connu); });
 function envoiHTML(){
   const P=problems(true), M=missingSoft();
   /* 20/12 22 h 51 (règle de navigation, registre §11) : en bas, la barre Annuler · Enregistrer · Envoyer (lib/navigation.js).
@@ -500,6 +519,7 @@ function envoiHTML(){
   const fait=d._sent?`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">✅ Enregistré à ${new Date(d._sent).getHours()} h ${pad(new Date(d._sent).getMinutes())}${d._mail?` · bon de travail envoyé à l'agence à ${new Date(d._mail).getHours()} h ${pad(new Date(d._mail).getMinutes())}`:""}</div>`:"";
   return `${fait}${P.length?`<div class="miss">${TRANSMET?"Pour transmettre à "+VERS:"Pour que le dossier soit complet"}, il manque :<br>${P.map(p=>`• ${esc(p.m)} <a data-go="${STEPS.findIndex(s=>s.id===p.s)}">→ compléter</a>`).join("<br>")}</div>`:(d._sent?"":`<div class="miss" style="background:var(--okbg);color:var(--ok);font-weight:600">🟢 Tout est prêt</div>`)}
    ${recapLignes()}
+   ${connuH()}
    ${RECAP_ON?`<div class="after"><a data-recap="1" href="#">💌 Récap pour la famille</a></div>`:""}
    `;
 }
@@ -599,11 +619,11 @@ function bind(){
   document.querySelectorAll("[data-naiss]").forEach(b=>b.onclick=()=>{ d._naissOn=true; save(); render(); const i=document.querySelector('[data-k="naiss"]'); if(i) i.focus(); });
   document.querySelectorAll("[data-new]").forEach(b=>b.onclick=ev=>{ ev.preventDefault(); if(!confirm("Commencer un nouveau défunt ? La fiche à l'écran est vidée (ce qui est envoyé reste dans l'appli).")) return; garder(); d=blank(); save(); cur=0; DOSQ.value=""; render(); });
   document.querySelectorAll("#main input[placeholder],#main textarea[placeholder]").forEach(i=>i.placeholder="");   /* 16/12 soir : jamais d'exemple grisé dans les cases */
-  document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k;
+  document.querySelectorAll("input.t[data-k],textarea.t[data-k]").forEach(i=>{ const k=i.dataset.k; if(i.dataset.h){ i.value=hLis(i.value); i.inputMode="numeric"; i.autocomplete="off"; }
     i.oninput=()=>{ if(["CERC","CAP","EMB"].includes(i.dataset.list)&&!listOf(i.dataset.list).some(o=>o.t===i.value)) return; setK(k,i.value,false); };
     i.addEventListener("change",()=>{ if(["CERC","CAP","EMB"].includes(i.dataset.list)) setK(k,i.value.trim(),false); });
     i.onblur=()=>{ if(i.dataset.date){ const p=pDate(i.value,/^(deces|naiss|depD)$/.test(i.dataset.k)); if(p){ i.value=p.txt; setK(k,p.txt,false); if(k==="crD"&&veille()) setTimeout(render,180); } if(k==="depD") setTimeout(render,180); majDH(); }
-      if(i.dataset.h){ const p=pHeure(i.value); if(p){ i.value=p.txt; setK(k,p.txt,false); } document.querySelectorAll(`[data-hq="${k}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===d[k])); majDH(); } };
+      if(i.dataset.h){ const p=pHeure(i.value); if(p){ i.value=hLis(p.txt); setK(k,p.txt,false); } document.querySelectorAll(`[data-hq="${k}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===d[k])); majDH(); } };
     if(i.dataset.list) acBind(i,i.dataset.list); if(k==="_nN"&&window.PFNOMDEF) PFNOMDEF(i); });
   document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const hd=document.querySelector(`[data-hd="${b.dataset.cal}"]`), p=pDate(d[b.dataset.cal]); if(p) hd.value=`${p.d.getFullYear()}-${pad(p.d.getMonth()+1)}-${pad(p.d.getDate())}`; try{ hd.showPicker(); }catch(x){ hd.style.opacity=1; hd.style.pointerEvents="auto"; hd.focus(); } });
   document.querySelectorAll("[data-hd]").forEach(hd=>hd.onchange=()=>{ const [y,m,j]=hd.value.split("-"); if(y) setK(hd.dataset.hd,`${j}/${m}/${y}`,true); });
@@ -893,17 +913,21 @@ let RECAP_ETAT=null, RECAP_CLE="", ET={rappel:null}, FAM_MAIL="";   // 21/12 : r
 const rNom=()=>(TEST&&!/SUPPRIMER/i.test(d.nom)?"SUPPRIMER TEST "+d.nom:d.nom).trim();
 const rSig=()=>window.PFRECAP?PFRECAP.sig({...d,repos:reposTxt()}):"";   // même valeur que la colonne Repos enregistrée (lieu libre compris)
 const rARenvoyer=()=>!!(RECAP_ETAT&&window.PFRECAP&&mMotif(RECAP_ETAT.motif,"sig")&&mMotif(RECAP_ETAT.motif,"sig")!==rSig());   // 16/12 : une date a changé depuis l'envoi
-function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(!RECAP_ETAT) return "Pas encore envoyé";
+/* 29/12/2026 : le récap crématorium parti compte aussi : « Pas encore envoyé » ne s'affiche plus après lui */
+const rRap=()=>!RECAP_ETAT&&!!ET.rappel&&d.type==="Crémation"&&!eVieux("rappel");
+function rEtatTxt(){ if(RECAP_ETAT===null) return ""; if(rRap()) return eEtatTxt("rappel").replace(/^(Déjà e|E)nvoyé/,"Récap crématorium envoyé"); if(!RECAP_ETAT) return "Pas encore envoyé";
   const x=new Date(RECAP_ETAT.quand), z=n=>String(n).padStart(2,"0"), p=RECAP_ETAT.par;
   if(rARenvoyer()) return "À renvoyer : une date a changé depuis l'envoi"+(isNaN(x)?"":" du "+z(x.getDate())+"/"+z(x.getMonth()+1));
   return isNaN(x)?"Déjà envoyé":"Envoyé le "+z(x.getDate())+"/"+z(x.getMonth()+1)+" à "+x.getHours()+" h "+z(x.getMinutes())+(p?" par "+PFEQUIPE.nom(p):""); }
 function rEtatMaj(){ const t=rEtatTxt();
   document.querySelectorAll("[data-recap]").forEach(a=>{ let s=a.querySelector(".rcEt"); if(!t){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="rcEt"; a.appendChild(s); }
-    const ok=!!RECAP_ETAT&&!rARenvoyer(); s.textContent=(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t; s.classList.toggle("ok",ok); s.classList.toggle("re",!!RECAP_ETAT&&!ok); });
+    const ok=rRap()||!!RECAP_ETAT&&!rARenvoyer(); s.textContent=(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t; s.classList.toggle("ok",ok); s.classList.toggle("re",!!RECAP_ETAT&&!ok); });
   const w=$("recapDlg"), M=w&&w.dataset.m, rap=!!ETP[M], E=rap?ET[M]:RECAP_ETAT;
-  const sb=$("rcSend"); if(sb) sb.textContent=(E?"📨 Renvoyer ":"📨 Envoyer ")+"à la famille";
+  const parti=m=>ETP[m]?!!ET[m]&&!eVieux(m):!!RECAP_ETAT&&!rARenvoyer();
+  if(w) w.querySelectorAll(".rcSeg button").forEach(b=>b.classList.toggle("parti",b.dataset.m!=="feuille"&&parti(b.dataset.m)));   /* ✓ sur ce qui est déjà parti */
+  const sb=$("rcSend"); if(sb){ sb.textContent=(E?"📨 Renvoyer ":"📨 Envoyer ")+"à la famille"; sb.classList.toggle("deja",!!M&&parti(M)); }
   const h=$("rcEtat"); if(h){ if(rap){ const t2=eEtatTxt(M), ok=!!ET[M]&&!eVieux(M); h.textContent=t2?(ok?"✓ ":ET[M]?"🟠 ":"")+t2:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!ET[M]&&!ok); return; }
-    const ok=!!RECAP_ETAT&&!rARenvoyer(); h.textContent=t?(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!RECAP_ETAT&&!ok); } }
+    const ok=rRap()||!!RECAP_ETAT&&!rARenvoyer(); h.textContent=t?(ok?"✓ ":RECAP_ETAT?"🟠 ":"")+t:""; h.classList.toggle("ok",ok); h.classList.toggle("re",!!RECAP_ETAT&&!ok); } }
 /* mail d'étape : « envoyé » vaut pour le jour et l'heure écrits dans sa ligne (jour=JJ/MM/AAAA;h=…) ; s'ils ont changé, il est à renvoyer */
 const eCle=m=>String(ETP[m].jour()||"").trim(), eH=m=>{ const x=window.PFRECAP?PFRECAP.minutes(ETP[m].h()):null; return x===null?"":String(x); };
 const eVieux=m=>{ const e=ET[m]; if(!e) return false; const j=mMotif(e.motif,"jour"), h=mMotif(e.motif,"h"); return !!(j&&(j!==eCle(m)||(h&&h!==eH(m)))); };
@@ -926,8 +950,9 @@ async function recapNoter(dest){ const sg=[window.PFRECAP?"sig:"+rSig():"",dest&
   try{ const t=await token(SC_WRITE,true);
     await gsend("POST",G+"Journal%20dossiers/items",t,{fields:{Title:rNom(),...(d.dosId?{DossierID:d.dosId}:{}),Etape:"N0",Libelle:R_LIB,Etat:"Info",Par:QUI||"Page Info de dossier",Quand:RECAP_ETAT.quand,Origine:"Appli",...(sg?{Motif:sg}:{})}}); }
   catch(e){ console.warn("journal récap",e); toast("⚠️ Récap parti, mais la trace « envoyé » n'a pas pu s'écrire",7000); } }
-setInterval(()=>{ if(!RECAP_ON||!document.querySelector("[data-recap]")||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
-  if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
+/* 29/12/2026 : la fenêtre ouverte seule (« Revoir », « Relire et envoyer ») n'a pas toujours le bouton derrière elle : l'envoi n'était alors jamais relu, et elle disait encore « Envoyer » */
+setInterval(()=>{ const rw=$("recapDlg"); if(!RECAP_ON||!(document.querySelector("[data-recap]")||rw&&rw.open)||!d.nom.trim()) return; const cle=norm(rNom())+"|"+(d.dosId||"");
+  if(cle!==RECAP_CLE){ RECAP_ETAT=null; recapEtat(); } else if(document.querySelector("[data-recap]")&&!document.querySelector("[data-recap] .rcEt")&&RECAP_ETAT!==null) rEtatMaj(); },1000);
 /* 16/12 : arrivée par #…&recap=1 (bouton « 💌 Récap famille » du Planning et de la page du défunt) : la fenêtre du récap s'ouvre seule */
 /* 21/12/2026 16 h (l'agence : « je suis dans le dossier, je vois pas le récap ») : un défunt sans Info de dossier a quand même sa crémation
    au Planning. Le mail de la crémation reprend alors jour, heure et crématorium du Planning (seulement les cases vides ; rien n'est enregistré). */
@@ -997,10 +1022,6 @@ async function loadDos(interactive){ try{ const t=await token(SC_READ,interactiv
    s'il est déjà rentré, on le touche et tout se remplit ; sinon on continue à la main. La barre « Déjà rentré ? » est cachée ici. */
 /* 16/12 soir : la pastille « Enregistré » n'apparaît qu'une fois le défunt validé (« Continuer » à l'étape Défunt) */
 setInterval(()=>{ const sv=document.getElementById("pfSv"); if(sv) sv.style.display=(d._ok1||d.dosId||d._sent)?"":"none"; },500);
-/* 16/12 soir (l'agence) : Entrée = case suivante (comme Tab) */
-document.addEventListener("keydown",ev=>{ if(ev.key!=="Enter"||ev.defaultPrevented||ev.shiftKey) return; const t=ev.target; if(!t||t.tagName!=="INPUT"||!t.closest("#main")||/^(checkbox|radio|button|submit)$/.test(t.type)) return;
-  const F=[...document.querySelectorAll("#main input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([data-hd]):not([type=date]),#main textarea")].filter(x=>x.offsetParent!==null&&!x.disabled), n=F.indexOf(t);
-  ev.preventDefault(); if(n>=0&&F[n+1]) F[n+1].focus(); });
 function lierRecherche(i,HOST,MODE){ let box=null, L=[], idx=0; const close=()=>{ if(box){ box.remove(); box=null; } };
   i.addEventListener("input",()=>{ close(); const q=norm(i.value); if(q.length<2) return; const tr=t=>window.PFNOM?PFNOM.ok(i.value,t):norm(t).includes(q);   /* 16/12 : n'importe quel ordre, sans accents, nom de naissance (lib/nom-cherche.js) */
     L=DOS.filter(x=>tr(x.f.Defunt+" "+(x.f.NomNaissance||""))).slice(0,6);
@@ -1176,7 +1197,7 @@ async function send(o){ o=o||{}; trAuto();
     // 5) Récap à l'agence (contact@ → contact@)
     let mailKo=""; if(o.mail&&BON_PAR_MAIL){ try{ await mailRecap(nom,agence,!!d._mail); d._mail=Date.now(); }catch(x){ console.warn("mail",x); mailKo=String(x.message||x).slice(0,80); } }
     if(!plErr.length) d._th={};   // 21/12 : tout est au Planning ; une heure changée ailleurs ensuite reviendra ici
-    d._sent=Date.now(); d._modif=0; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
+    d._sent=Date.now(); d._modif=0; delete d._connu; gardeOublier(gCle(d.nom,d.dosId),gCle(d.nom,0)); save(); render(); partageEnvoye();
     if(mailKo||plErr.length||flous.length) toast("⚠️ Enregistré, mais "+[flous.length&&"PAS au Planning : "+flous.map(k=>k.toLowerCase()+", date pas comprise « "+FLOU[k]+" »").join(" ; ")+" (écrivez par ex. 23/12)",mailKo&&"le bon de travail n'est pas parti ("+mailKo+")",plErr.length&&"le Planning n'a pas pris : "+plErr.join(", ")].filter(Boolean).join(" · "),12000);
     else toast("✅ "+nom+" : enregistré dans l'appli"+(hPris.length?" · heure du Planning gardée : "+hPris.join(", "):"")+(o.mail&&!BON_PAR_MAIL?" : l'autre agence le voit sur son accueil (🧰 Bon de travail)":o.mail?", bon de travail "+(TEST?(TEST_MAIL?"envoyé à "+TEST_MAIL+" (test)":"pas envoyé (test sans adresse de l'agence)"):"envoyé aux 2 agences"):""),6000);
     return !mailKo&&!plErr.length&&!flous.length;   // la barre du bas dit « C'est fait » et ramène à la page du défunt (lib/navigation.js)
