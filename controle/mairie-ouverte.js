@@ -74,7 +74,7 @@ p = O.phrase(O.dossier(f, ["inhumation"], M, mer), mer); dit("le jour même", ne
 p = O.phrase(O.dossier(f, ["inhumation"], M, d(30, 12, 2026, 15, 20)), d(30, 12, 2026, 15, 20)); dit("dernière heure : tout de suite", p.titre === "À demander tout de suite" && /^La mairie ferme à 16/.test(net(p.suite)), p);
 p = O.phrase(O.dossier({ ...f, Cimetiere: "Vérifié" }, ["inhumation"], M, d(30, 12, 2026, 17)), d(30, 12, 2026, 17));
 dit("fermée : la permanence et l'interdit", p.ferme && /permanence décès \(Sam 9h-11h\)\. Sans autorisation reçue, ne pas fermer le cercueil et ne pas confirmer l'heure\.$/.test(p.suite), p);
-dit("cimetière pas reconnu : sa commune est demandée", (z => z.titre === "Quelle est la commune du cimetière ?" && /« Lixing » ne suffit pas/.test(z.suite))(O.phrase({ k: "cim", cim: "Lixing" }, mer)));
+dit("cimetière pas reconnu : sa commune est demandée", (z => z.titre === "Mairie du cimetière à trouver" && /« Lixing » n'est pas dans l'Annuaire/.test(z.suite))(O.phrase({ k: "cim", cim: "Lixing" }, mer)));
 dit("sans heure, l'heure n'est pas inventée", net(O.phrase(O.dossier({ ...f, MEBHeure: "" }, ["fermeture du cercueil"], M, mer), mer).suite).startsWith("Mise en bière samedi : "));
 
 /* Sarrebruck : la fermeture jusqu'à la mise en bière, jamais jusqu'à la crémation */

@@ -24,6 +24,7 @@ dit("« l'hopital » tapé dans la case du cimetière : la commune", PFSCEL.cleC
 const L = JSON.parse(/const CIM=(\[[^\]]*\])/.exec(fs.readFileSync(path.join(ICI, "commander.html"), "utf8"))[1]).filter(c => !/hors cimeti/.test(c)), faux = [];
 L.forEach(c => { const [co, q] = c.split(" — "), k = PFSCEL.cleCommune(co); if (PFSCEL.cleCommune(c) !== k) faux.push(c); const s = q && PFSCEL.cimetiere(q); if (s && PFSCEL.cleCommune(s) !== k) faux.push(q + " → " + s); });
 dit("les " + L.length + " cimetières des bons de commande", L.length > 90 && !faux.length, faux);
+const SA = PFCIM.liste.filter(c => /Saint/.test(c)), ab = SA.filter(c => [c.replace(/Saint/g, "St"), "Cimetière de " + c.replace(/Saint-?/g, "St ").toUpperCase()].some(x => PFSCEL.cleCim(x) !== PFSCEL.norm(c))); dit("« St » écrit pour « Saint » : " + SA.length + " communes", SA.length > 2 && !ab.length, ab);
 /* aucune commune de France n'est prise pour une autre : « Rémering » (57550) n'est pas « Rémering-lès-Puttelange ». Seule exception : Valette (Cantal), qui est chez nous un quartier de Hoste */
 global.COMMUNES_FR = undefined; require("vm").runInThisContext(fs.readFileSync(path.join(ICI, "necro", "communes-fr.js"), "utf8"));
 const FR = window.COMMUNES_FR || [], mel = FR.filter(c => c !== "Valette" && PFSCEL.cleCommune(c) !== PFSCEL.norm(c)); dit("aucune des " + FR.length + " communes n'est prise pour une autre", FR.length > 30000 && !mel.length, mel.slice(0, 8));
