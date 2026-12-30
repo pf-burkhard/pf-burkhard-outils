@@ -297,8 +297,9 @@ function corpsRelance(v){ const L=(v.tt||[]).map(k=>TT_L[k]?TT_L[k](v):k), r=REL
 function ttDef(){ const ty=typeDos(), L=["acte de décès","acte international","fermeture du cercueil"];
   if(ty==="Crémation"){ L.push("crémation"); if(scelUtile()) L.push("scellés"); } else if(ty==="Inhumation") L.push("inhumation");
   return Object.keys(TT_L).filter(k=>L.includes(k)); }
-/* là où le cercueil sera fermé, s'il est noté dans le dossier : « la chambre funéraire d'Habsterdick » */
-const ouFerme=()=>{ const f=faits().f, l=f&&window.PFSCEL?PFSCEL.lieu(f).ou||"":"", c=l&&PFAVANT.chambre(l); return !l?"":c?"la chambre funéraire "+(c==="Habsterdick"?"d'":"de ")+c:/^(chambre|morgue)/i.test(l)?"la "+l.charAt(0).toLowerCase()+l.slice(1):l; };
+/* là où le cercueil sera fermé, s'il est noté dans le dossier, écrit pour suivre « à » : « la chambre funéraire d'Habsterdick », « l'hôpital de Sarreguemines » */
+const ouFerme=()=>{ const f=faits().f, l=f&&window.PFSCEL?PFSCEL.lieu(f).ou||"":"", c=l&&PFAVANT.chambre(l), p=l.charAt(0).toLowerCase()+l.slice(1);
+  return !l?"":c?"la chambre funéraire "+(c==="Habsterdick"?"d'":"de ")+c:/^(chambre|morgue|clinique|maison|résidence)/i.test(l)?"la "+p:/^h[ôo]pital/i.test(l)?"l'"+p:/^ehpad/i.test(l)?"l'"+l:l; };
 const DEMANDES=[
  {id:"tt",e:"📨",nom:"Tout en un seul mail",sous:"Acte, acte international, autorisations, scellés… cochés selon le dossier",pj:"il faut joindre les documents (déclaration, certificat de décès, demandes signées)",
   champs:[{k:"tt",t:"choix",lab:"Ce qu'on demande (touchez pour cocher ou décocher)",opts:Object.keys(TT_L),def:()=>ttDef(),oblig:"au moins une chose à demander"},
