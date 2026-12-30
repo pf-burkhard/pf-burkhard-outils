@@ -961,10 +961,12 @@ let OBS_LOC=[];
 const lignesJ=()=>{ const L=PLUS.jou||[]; if(!OBS_LOC.length) return L; const N=new Set(L.map(f=>String(f._id||""))); return L.concat(OBS_LOC.filter(f=>!L.includes(f)&&!(f._id&&N.has(String(f._id))))); };
 const jouDe=d=>lignesJ().filter(f=>garde(f.Title)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&(cle(f.Title)===d.k||memeDefunt(d,f.Title)))));
 function scReponses(d){ const R={}; jouDe(d).filter(f=>f.Etape===SC_ETAPE).sort((a,b)=>Date.parse(a.Quand||0)-Date.parse(b.Quand||0)).forEach(f=>{ const m=scMotif(f.Motif); if(m.cs) R[m.cs]=m; }); return R; }   // la dernière réponse d'une clé gagne
+/* 🔒 les scellés de ce dossier (lib/scelles.js) : la commune où le cercueil est fermé, celle du cimetière, la famille présente ou non */
+const scelDe=(d,k,ty)=>PFSCEL.utile({type:ty,repos:k.repos,notes:k.notes||"",plan:((d.plan||[]).find(p=>p.type==="Mise en bière"&&p.lieu)||{}).lieu,cim:k.cim||d.cim,pf:k.pf});
 /* 🛡️ le contrôle des obsèques (21/12, « dossier en béton », lib/obseques-controle.js) : rempli tout seul avec ce que l'appli sait déjà ; il nourrit le chemin */
 function obsDe(d,S,ty){ if(!window.PFOBS||!(DEMO||(CONN==="ok"&&(PLUS.fini||PLUS.vu)&&PLUS.jou))) return null; S=S||sait(d); ty=ty===undefined?typeDe(d,S):ty;
   if(!S.src&&!d.plan.length) return null;
-  const sc=ty&&window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}).utile:false;
+  const sc=ty&&window.PFSCEL?scelDe(d,S.k,ty).utile:false;
   return PFOBS.controle({type:ty,k:{...S.k,deces:"-"},plan:d.plan,jou:jouDe(d),recap:recapDe(d)||false,scel:sc,avis:!!d.fait.necro}); }
 /* 29/12/2026 : deces "-" : le chemin demande déjà « Quel jour est le décès ? » (lib/chemin-dossier.js), une seule fois suffit */
 const OBS_LIB={scel:"Obsèques : scellés prévus",mar:"Obsèques : marbrier prévenu",fam:"Obsèques : famille prévenue de la date",
@@ -1521,7 +1523,7 @@ function voir(){ const d=CUR; if(!d) return;
     if(mq.length) $("sInf").innerHTML=`<span class="mq">Il manque : ${esc(mq.slice(0,2).join(", "))}${mq.length>2?" +"+(mq.length-2):""}</span>`; }
   const c=conseil(d,ty);
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
-  const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};
+  const sc=window.PFSCEL?scelDe(d,S.k,ty):{utile:true};
   const bc=c&&c.bon;
   const bon=([e,t,p,k,id])=>`<a class="card bon${id===bc?" c":""}" href="${esc(vers(p,p==="mairie.html"?[["cim",S.k.cim||d.cim],["type",ty],["scel",sc.utile?"1":"0"],["demande","tt"],["emp",S.k.emp]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):p==="mairie.html"?etatMairie(d):""}</a>`,
     devant=x=>!U||U.bons.includes(x[4])||(x[3]&&(d.fait[x[3]]||d.cours[x[3]]));        // déjà commencé ou fait : toujours devant
