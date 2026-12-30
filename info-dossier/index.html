@@ -1109,8 +1109,8 @@ async function loadPart(){ try{ const t=await pTok(); const r=await fetch("https
 let DOS=[], DOSKO=null;
 const ymdFr=v=>{ if(!v) return ""; const x=new Date(v); return isNaN(x)?"":`${pad(x.getDate())}/${pad(x.getMonth()+1)}/${x.getFullYear()}`; };
 async function loadDos(interactive){ try{ const t=await token(SC_READ,interactive); let u=G+"Dossiers/items?$expand=fields($select=Defunt,DateDeces,NomNaissance,Famille,FamilleTel,Cimetiere,TypeObseques,Crematorium)&$top=999", out=[];
-    while(u){ const j=await gget(u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}; if(f.Defunt&&(TEST||!/SUPPRIMER/i.test(f.Defunt))) out.push({id:+it.id,f}); }); u=j["@odata.nextLink"]; }
-    DOS=out.sort((a,b)=>b.id-a.id); DOSKO=null; PFTELFAM.recu(DOS.map(x=>x.f)); DOSN.textContent=DOS.length+" dossiers de l'appli"; dejaLa(); return true; }
+    while(u){ const j=await gget(u,t); (j.value||[]).forEach(it=>{ const f=it.fields||{}; if(f.Defunt&&(TEST||!/SUPPRIMER/i.test(f.Defunt))) out.push({id:+it.id,f}); }); u=j["@odata.nextLink"]; } PFTELFAM.recu(out.map(x=>x.f));
+    DOS=out.sort((a,b)=>b.id-a.id); DOSKO=null; DOSN.textContent=DOS.length+" dossiers de l'appli"; dejaLa(); return true; }
   catch(e){ DOSKO=e; DOSN.innerHTML=`<button type="button" class="cx" id="dosLog">🔑 Se connecter à contact@ pour retrouver les dossiers</button>`; DOSN.querySelector("#dosLog").onclick=()=>loadDos(true).catch(x=>toast("Connexion refusée : "+String(x.errorCode||x.message||x).slice(0,80),6000)); return false; } }
 /* 16/12/2026 17 h 03 (l'agence : « Déjà rentré ? » + « Prénom NOM » = doublon) : UN seul champ. On tape le nom dans « Prénom NOM » :
    s'il est déjà rentré, on le touche et tout se remplit ; sinon on continue à la main. La barre « Déjà rentré ? » est cachée ici. */

@@ -102,7 +102,7 @@ let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, 
    Le Planning, lui, est toujours relu juste avant d'écrire : une mission déjà notée n'y est jamais ajoutée une 2e fois. VU = ses lignes à l'ouverture. */
 const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n), PASLU=new Set(); let VU={};
 const LISTES={
-  dos:["Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut,Famille,FamilleTel)&$top=999",L=>{ DOS=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title)); PFTELFAM.recu(DOS); }],
+  dos:["Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut,Famille,FamilleTel)&$top=999",L=>{ DOS=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title)); }],
   info:["InfoDossier/items?$expand=fields&$top=999",L=>{ INFO={}; L.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; }); }],
   plan:["Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",L=>{ PLAN=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title)); PLAN.forEach(f=>{ if(PFCREMA.ligneT([f])) f.TypeInter="Transfert"; }); }],
   jou:[encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Etat,Libelle,Motif,Preuve,Par,Quand)&$top=999",L=>{ JT=L.map(it=>it.fields||{}); JOU=JT.filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title)); }]};
@@ -118,7 +118,7 @@ async function charger(interactive){
   if(DEMO){ demo(); PRET=true; return; }
   const t=await token(SC_READ,interactive);
   await Promise.all(Object.keys(LISTES).map(k=>lire(k,t).catch(e=>console.warn("pas lu :",k,e))));
-  VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}]));
+  VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}])); if(!PASLU.has("dos")) PFTELFAM.recu(DOS);
   /* 16/12 18 h 41 (l'agence) : les prénoms des porteurs (Annuaire de l'appli, « Cache appli » › contacts, groupe Porteurs) pour les proposer dès qu'on tape */
   /* 21/12 : ATTENDU avant d'ouvrir une fiche (sinon la fiche ouverte depuis le Planning partait sans la ⭐ personne par défaut ni les prénoms) */
   await tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ if(window.PFDEF) PFDEF.lire(ca); PFTENT.lire(ca);
