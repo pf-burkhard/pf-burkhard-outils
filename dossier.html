@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tous les dossiers – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<title>Tous les dossiers – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script><script src="lib/etat-lecture.js"></script>
 <style>
 /* La porte d'entrée de chaque dossier (15/12/2026). Style clair des pages (comme la Nécro) : aucun fond noir.
    16/12/2026 : la page du défunt = « Que voulez-vous faire pour Prénom NOM ? » : les gros boutons (Nécro en premier, la suite
@@ -305,7 +305,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 .sansChemin #dT .dInf.vide{background:#0071e3;color:#fff;box-shadow:none}#dT .dInf+.dMn{margin-left:0}
 .qpan .qr.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.qpan .q3 input{width:100%;box-sizing:border-box}.qpan .q3 .qLx{display:flex;align-items:center;min-height:52px;box-sizing:border-box;padding:8px 14px;border:1.5px solid #e5e5ea;border-radius:12px;background:#f5f5f7;color:#1f2f4d;text-decoration:none;font-size:17px;font-weight:500}
 .qpan .q3 a.qLx:after{content:"✏️";margin-left:auto;padding-left:8px}.qpan .qB{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.etat .qpan button.ok2{background:#fff!important;color:#0071e3!important;border:1.5px solid #cfe3fb!important;box-shadow:none!important}.qpan button.ok2{font:inherit;font-weight:600;font-size:17px;border-radius:14px;padding:12px 20px;cursor:pointer;min-height:48px}
-@media(max-width:560px){#dT{flex-wrap:nowrap!important}#dT{gap:10px!important}#dT #dN{flex:1;min-width:0;font-size:25px;margin-left:0!important;padding-left:0!important}#dT .dInf:not(.vide) .tx{display:none}#dT .dInf{padding:8px 13px}}
+@media(max-width:560px){#dT{flex-wrap:nowrap!important}#dT{gap:10px!important}#dT #dN{flex:1;min-width:0;font-size:25px;margin-left:0!important;padding-left:0!important}#dT .dInf:not(.vide) .tx{display:none}#dT .dInf{padding:8px 13px}#dT .dInf:not(.vide) .pfIn:not(#pf):not(#pf_){margin:0}}
 @media(max-width:700px){.qpan .qr.q3{grid-template-columns:1fr 1fr}.qpan .q3>div:nth-child(3){grid-column:1/-1}}
 #dT{align-items:center}.dMn{margin-left:auto;position:relative;font-size:16px;font-weight:600}
 #dMenu{width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 1px #ececf0;font:inherit;font-size:24px;line-height:1;color:#1f2f4d;cursor:pointer}#dMenu:hover{box-shadow:0 0 0 2px #0071e3}
@@ -464,7 +464,7 @@ dialog#pBons h3.pbH{margin:16px 0 8px;font-size:15px;font-weight:600;color:#6e6e
 </main>
 <script src="lib/lien-defunt.js"></script>
 
-<script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
+<script src="lib/cimetieres.js"></script><script src="lib/commune.js" defer></script><script src="lib/habitudes.js"></script><script src="lib/proposer.js"></script><script src="lib/adresse.js" defer></script><script src="lib/saisie-rapide.js"></script>
 <script src="lib/nom-cherche.js"></script><script src="lib/famille-tel.js"></script><script src="lib/liste-gardee.js"></script>
 <script src="lib/scelles.js"></script><script src="lib/defauts.js"></script><script src="lib/qui-a-fait.js"></script><script src="lib/feries.js"></script><script src="lib/laissez-passer.js"></script><script src="lib/dossier-cremation.js"></script><script src="lib/derogation.js"></script><script src="lib/indispensable.js"></script><script src="lib/avant-meb.js"></script><script src="lib/obseques-controle.js"></script><!-- 16/12 : scellés proposés seulement quand ils servent (CGCT L. 2213-14) --><!-- 16/12 : la règle commune pour retrouver un défunt -->
 <script src="lib/gestes.js"></script><script src="lib/heure-partout.js"></script><script src="lib/crema-trajet.js"></script><script src="lib/mission-suivi.js"></script><!-- 🕐 21/12 : fiche à refaire quand l'heure a changé --><!-- ⚱️ urne : 3 gestes préparés -->
@@ -490,9 +490,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_par",q); }catch(e){}
 
 /* ===================== Noms ===================== */
-const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+const norm=PFNOM.garde(s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim());   // 30/12 : « garde » = un nom déjà vu n'est pas recalculé (un an de dossiers)
 const sansNee=s=>PFNOM.sansNee(s);   // la règle commune (lib/nom-cherche.js)
-const cle=s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" ");          // même défunt, quel que soit l'ordre des mots
+const cle=PFNOM.garde(s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" "));        // même défunt, quel que soit l'ordre des mots
 const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* « Jean DUPONT » → prénom + NOM (les mots en majuscules sont le NOM, sinon le dernier mot) : la règle de toutes les pages */
 function couper(s){ const w=sansNee(s).split(" ").filter(Boolean), N=[], P=[];
@@ -961,10 +961,12 @@ let OBS_LOC=[];
 const lignesJ=()=>{ const L=PLUS.jou||[]; if(!OBS_LOC.length) return L; const N=new Set(L.map(f=>String(f._id||""))); return L.concat(OBS_LOC.filter(f=>!L.includes(f)&&!(f._id&&N.has(String(f._id))))); };
 const jouDe=d=>lignesJ().filter(f=>garde(f.Title)&&((+f.DossierID&&d.id&&+f.DossierID===d.id)||(f.Title&&(cle(f.Title)===d.k||memeDefunt(d,f.Title)))));
 function scReponses(d){ const R={}; jouDe(d).filter(f=>f.Etape===SC_ETAPE).sort((a,b)=>Date.parse(a.Quand||0)-Date.parse(b.Quand||0)).forEach(f=>{ const m=scMotif(f.Motif); if(m.cs) R[m.cs]=m; }); return R; }   // la dernière réponse d'une clé gagne
+/* 🔒 les scellés de ce dossier (lib/scelles.js) : la commune où le cercueil est fermé, celle du cimetière, la famille présente ou non */
+const scelDe=(d,k,ty)=>PFSCEL.utile({type:ty,repos:k.repos,notes:k.notes||"",plan:((d.plan||[]).find(p=>p.type==="Mise en bière"&&p.lieu)||{}).lieu,cim:k.cim||d.cim,pf:k.pf});
 /* 🛡️ le contrôle des obsèques (21/12, « dossier en béton », lib/obseques-controle.js) : rempli tout seul avec ce que l'appli sait déjà ; il nourrit le chemin */
 function obsDe(d,S,ty){ if(!window.PFOBS||!(DEMO||(CONN==="ok"&&(PLUS.fini||PLUS.vu)&&PLUS.jou))) return null; S=S||sait(d); ty=ty===undefined?typeDe(d,S):ty;
   if(!S.src&&!d.plan.length) return null;
-  const sc=ty&&window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}).utile:false;
+  const sc=ty&&window.PFSCEL?scelDe(d,S.k,ty).utile:false;
   return PFOBS.controle({type:ty,k:{...S.k,deces:"-"},plan:d.plan,jou:jouDe(d),recap:recapDe(d)||false,scel:sc,avis:!!d.fait.necro}); }
 /* 29/12/2026 : deces "-" : le chemin demande déjà « Quel jour est le décès ? » (lib/chemin-dossier.js), une seule fois suffit */
 const OBS_LIB={scel:"Obsèques : scellés prévus",mar:"Obsèques : marbrier prévenu",fam:"Obsèques : famille prévenue de la date",
@@ -987,9 +989,10 @@ async function scJournal(f,id){
 const PETITS={M:1,MME:1,MLLE:1,MR:1,MONSIEUR:1,MADAME:1,MADEMOISELLE:1,FACTURE:1,SUPPRIMER:1,TEST:1};
 /* le texte d'une ligne (« DUPONT Jean », « Facture DUPONT »…) parle-t-il de ce défunt ? Tout le NOM y est, et aucun autre prénom. */
 function memeDefunt(d,txt){ return meme1(d,txt)||!!(d.reg&&(d.reg.alias||[]).some(a=>{ const c=couper(a); return meme1({prenom:c.p,nom:c.n},txt); })); }
-function meme1(d,txt){ const P=norm(d.prenom).split(" ").filter(x=>x.length>1), N=norm(d.nom).split(" ").filter(Boolean), t=norm(txt).split(" ").filter(x=>x&&!PETITS[x]);
+const motsNom=PFNOM.garde(s=>norm(s).split(" ").filter(Boolean)), motsTxt=PFNOM.garde(s=>motsNom(s).filter(x=>!PETITS[x]));
+function meme1(d,txt){ const N=motsNom(d.nom), t=motsTxt(txt);
   if(!N.length||!N.every(x=>t.includes(x))) return false;
-  const reste=t.filter(x=>!N.includes(x)&&x.length>1); return !reste.length||!P.length||reste.some(x=>P.includes(x)); }
+  const P=motsNom(d.prenom).filter(x=>x.length>1), reste=t.filter(x=>!N.includes(x)&&x.length>1); return !reste.length||!P.length||reste.some(x=>P.includes(x)); }
 function appelsDe(d){ if(!PLUS.app) return [];
   return PLUS.app.filter(l=>garde(l.brut)&&((l.dossierId&&d.id&&l.dossierId===d.id)||memeDefunt(d,l.defunt||l.brut||l.nom))); }
 function voirAppel(d){ const L=window.PFPARCOURS?PFPARCOURS.horsAppels(d):appelsDe(d), el=$("dAp"); if(!L.length){ el.innerHTML=""; return; }
@@ -1248,6 +1251,9 @@ function revoirEtat(){ if(ETAT_A) voirEtat(...ETAT_A); const i=$("qN"); if(i) i.
 function ouvrir(id){ if(OUV===id){ OUV=null; revoirEtat(); return; } OUV=id; QSEL=null; QPLUS=false; QERR=""; revoirEtat();
   if(!PRENOMS) lirePrenoms().then(()=>{ if(OUV===id){ if(QSEL&&!QSEL.length) QSEL=null; revoirEtat(); } });
   ["qJ","qH"].forEach((x,i)=>{ const el=$(x); if(el&&window.PFMASK) (i?PFMASK.heure:PFMASK.date)(el); }); }
+/* 29/12/2026 (l'agence : « elle retient, elle apprend ») : le lieu se trouve comme dans l'Info de dossier : l'habitude d'abord, trois réponses au plus (lib/proposer.js) */
+if(window.PFPROPOSE) PFPROPOSE.auFocus("input#qL",()=>{ const cim=OUV==="inh", d=ETAT_A&&ETAT_A[0]||CUR; if(DEMO) PFHAB.charger({demo:true}); else PFHAB.depuis(COMMUN.info);
+  return {k:cim?"cim":"cerL",lieu:!cim,brut:cim,liste:()=>cim?PFCIM.liste.map(t=>({t})):PFPROPOSE.liste(),saisie:()=>({cerL:d?sait(d).k.cerL:""})}; },()=>OUV==="cer"?PFPROPOSE.lieux():0);
 /* 24/12 : écrire une mission au Planning, d'où que vienne le geste (la frise, le chemin) : la ligne de la mission si elle existe, sinon une nouvelle
    ligne « Page du défunt » ; l'Info de dossier suit (jour, heure, lieu). o = {q, noms (null = on n'y touche pas), lieu, rem (les remarques), prevu}.
    Une erreur est dite, jamais avalée. → ce qu'il faut pour revenir exactement en arrière : remettrePlan */
@@ -1290,8 +1296,19 @@ async function ecrirePlan(d,r,o){ let p=r.P; const sar=estSar(p)||(r.id==="cre"|
   if(!p){ let ag=d.ag||""; if(!ag) try{ ag=localStorage.getItem("pfb_agence")||"Behren"; }catch(e){ ag="Behren"; }   // 29/12/2026 (contrôle) : l'agence du dossier, comme l'Info de dossier, pas celle du poste
     f={Title:(TEST?"SUPPRIMER TEST ":"")+nomDe(d),TypeInter:r.typ,DateAConfirmer:false,Agence:ag,Source:"Page du défunt",SaisiPar:quiParle(),...(r.lieuP?{Lieu:r.lieuP}:{}),...f}; }
   a.id=id=await planSauver(id,f); planPoser(id,f);
+  { const L=COMMUN.plan.find(x=>+x.id===+id); a.qui=String(L&&L.fields[sar?"Accompagnant":"PorteursNoms"]||""); }   // ceux que le Planning a vraiment gardés : c'est eux que le Journal cite
   const R=await infoSuit(d,r,q,avant,o.lieu||"",o.prevu); a.heure=R&&R.f||null; a.inh=R&&R.inh||null; a.dit=[R&&R.dit,X&&X.dit].filter(Boolean).join(", "); if(inf) a.info=Object.fromEntries(Object.keys(d.inf).filter(c=>d.inf[c]!==inf[c]).map(c=>[c,inf[c]??""])); if(!inf||!Object.keys(a.info).length) a.info=null; else fusion(), recaler();
   return a; }
+/* 29/12/2026 : cérémonie et inhumation du même jour, même équipe = un seul « C'est fait », la règle de « Qui l'a fait ? » (lib/qui-a-fait.js) : la cérémonie restait
+   « à confirmer » alors que l'inhumation était faite. Une heure pas encore passée ne se valide jamais. → l'autre étape à valider avec, ou null */
+function avecElle(r,R,noms){ const id={cer:"inh",inh:"cer"}[r.id], x=id&&R.find(y=>y.id===id), q=r.P&&r.P.quand||r.quand, eq=L=>L.slice().sort().join("|");
+  return x&&x.P&&!x.P.fait&&x.quand&&q&&+x.quand<=Date.now()&&x.quand.toDateString()===q.toDateString()&&(!x.qui.length||!noms.length||eq(x.qui)===eq(noms))?x:null; }
+/* → ce qui a été écrit pour l'autre étape, ou null. Relue juste avant : son heure ou son équipe vient de changer ailleurs, ou Microsoft ne répond pas = la 1re est notée, elle reste à confirmer */
+async function faitAussi(d,r,R,noms){ const x=avecElle(r,R,noms); if(!x) return null;
+  try{ if(!DEMO){ const n=await planLigne(x.P.id), F=n&&n.fields||{}, it=COMMUN.plan.find(y=>+y.id===+x.P.id);
+      if(F.Statut!=="Prévu"||!planPareil("Quand",F.Quand,x.quand.toISOString())||!planPareil("PorteursNoms",F.PorteursNoms,x.qui.join(", "))){ if(it&&n) it.fields=F; fusion(); recaler(); return null; } }
+    const a=await ecrirePlan(d,x,{q:x.quand,noms:x.qui.length?null:noms,prevu:false}); a.x=x; return a; }
+  catch(y){ console.warn("étape",y); return null; } }
 async function remettrePlan(d,a){ const barrer=f=>{ const x={Etat:"Annulé",Libelle:String(f.Libelle||"").replace(/ \(annulé\)$/,"")+" (annulé)"}; lignesJ().forEach(y=>{ if(String(y._id)===String(f._id)) Object.assign(y,x); }); return x; };
   if(a.inh&&a.inh.defaire){ await a.inh.defaire(); if(a.inh.f) barrer(a.inh.f); }   // 29/12 : l'inhumation qui avait suivi la cérémonie revient avec elle
   await planSauver(a.id,a.f); planPoser(a.id,a.f);
@@ -1306,13 +1323,15 @@ async function ecrireQui(r,defaire,prevu){ const d=ETAT_A[0], p=r.P, T0=tape(); 
   const elL=$("qL"), lieu=!defaire&&LIEU_ICI[r.id]&&elL&&elL.tagName==="INPUT"?elL.value.replace(/\s+/g," ").trim():"", lieuCh=lieu!==""&&lieu!==String(r.id==="inh"?(p&&p.lieu||sait(d).k.cim||d.cim||""):r.lieuP||"");
   const noms=QSEL.slice(), prevue=p?p.quand:null;
   try{ if(defaire){ const f={Statut:p.src==="Page du défunt"?"Annulé":"Prévu"}; if(!DEMO) await planFrais(d,r,{...f}); await planSauver(p.id,f); planPoser(p.id,f); } else a=await ecrirePlan(d,r,{q,noms,lieu:lieuCh?lieu:"",prevu});
+    const b=!defaire&&!prevu?await faitAussi(d,{...r,quand:q,P:null},Object.values(ETAT_R),noms):null, x=b&&b.x;
     OUV=null; QERR=""; peindre();
     /* 21/12 (l'agence, idée 5) : chaque « C'est fait » laisse sa trace au Journal (prévue, faite, par qui, validée par qui), lib/fait-journal.js */
-    if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":noms.join(", "),defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
+    if(window.PFFAIT&&!prevu) PFFAIT.noter({nom:nomDe(d),type:r.l||r.typ,prevue,faite:defaire?null:q,par:defaire?"":a.qui,defaire:!!defaire,dossierId:d.id||0},sc=>token(sc,true));
+    if(window.PFFAIT&&x) PFFAIT.noter({nom:nomDe(d),type:x.l||x.typ,prevue:x.quand,faite:x.quand,par:b.qui,defaire:false,dossierId:d.id||0},sc=>token(sc,true));
     /* 21/12/2026 13 h 05 (l'agence) : le grand écran de validation, seulement quand c'est vraiment enregistré */
-    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+String(r.l||r.typ||"").toLowerCase(),null,true);   // 29/12 : on vient de choisir les personnes, on reste sur la page
+    if(window.PFNAV) PFNAV.fait(null,nomDe(d),null,defaire?"↩︎ Remis à faire":prevu?"✅ Enregistré : "+String(r.l||r.typ||"").toLowerCase():"✅ C'est fait : "+(x?"cérémonie et inhumation":String(r.l||r.typ||"").toLowerCase()),null,true);   // 29/12 : on vient de choisir les personnes, on reste sur la page
     if(a&&a.dit) scToast(maj1(a.dit)+".",a.inh&&a.inh.defaire?async()=>{ try{ await remettrePlan(CUR&&CUR.k===d.k?CUR:d,a); }catch(e){ console.warn("annuler",e); scToast("Annulation pas enregistrée : vérifiez la connexion et réessayez."); } peindre(); }:null); }   // 29/12 : l'inhumation a suivi
-  catch(x){ console.warn("étape",x); QERR=x.dit||"Pas enregistré : vérifiez la connexion, puis réessayez."; revoirTape(T0); } }
+  catch(x){ console.warn("étape",x); QERR=x.dit||"Pas enregistré : "+PFLU.dire(x)+"."; revoirTape(T0); } }
 /* la même heure et le même lieu dans l'Info de dossier (récap famille, fiches) ; l'heure par la règle commune lib/heure-partout.js */
 async function infoSuit(d,r,q,avant,lieu,prevu){ const CI=window.PFHEURE&&PFHEURE.CH[r.typ], h=!!(q.getHours()||q.getMinutes()), chg=!avant||!PFHEURE.memeMinute(avant,q); let R=null;
   if(prevu&&CI&&(h||avant)&&chg){ if(d.inf){ d.inf[CI[0]]=PFHEURE.jj(q); d.inf[CI[1]]=h?PFHEURE.hh(q):""; if(DEMO) demoTenir("info",d.infId,{[CI[0]]:d.inf[CI[0]],[CI[1]]:d.inf[CI[1]]}); }
@@ -1505,7 +1524,7 @@ function voir(){ const d=CUR; if(!d) return;
     if(mq.length) $("sInf").innerHTML=`<span class="mq">Il manque : ${esc(mq.slice(0,2).join(", "))}${mq.length>2?" +"+(mq.length-2):""}</span>`; }
   const c=conseil(d,ty);
   /* la mairie reçoit le type et la règle des scellés (lib/scelles.js) : elle ne propose les scellés que s'ils servent */
-  const sc=window.PFSCEL?PFSCEL.utile({type:ty,repos:S.k.repos,cim:S.k.cim||d.cim,pf:S.k.pf}):{utile:true};
+  const sc=window.PFSCEL?scelDe(d,S.k,ty):{utile:true};
   const bc=c&&c.bon;
   const bon=([e,t,p,k,id])=>`<a class="card bon${id===bc?" c":""}" href="${esc(vers(p,p==="mairie.html"?[["cim",S.k.cim||d.cim],["type",ty],["scel",sc.utile?"1":"0"],["demande","tt"],["emp",S.k.emp]]:null))}"><span class="e">${e}</span><b>${esc(t)}</b>${k?etatBon(d,k):p==="mairie.html"?etatMairie(d):""}</a>`,
     devant=x=>!U||U.bons.includes(x[4])||(x[3]&&(d.fait[x[3]]||d.cours[x[3]]));        // déjà commencé ou fait : toujours devant
@@ -1567,7 +1586,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest(".crx"); i
   try{ await supprimerFic(b.dataset.sup,b.dataset.nom,b.dataset.titre);
     PLUS.fic=(PLUS.fic||[]).filter(x=>!(x.titre===b.dataset.titre&&cle(x.nom)===cle(b.dataset.nom)));
     if(CUR) voirCom(CUR); }
-  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée ("+(x.message||x)+") : réessayez."); } },true);
+  catch(x){ b.disabled=false; b.classList.remove("sur"); b.textContent="Supprimer"; dire("La fiche n'a pas pu être supprimée ("+PFLU.dire(x,1)+") : réessayez."); } },true);
 /* 16/12 18 h 57 (l'agence : toujours « n'a pas pu être supprimée » sur le PC de l'agence) : la page le fait elle-même, avec SA connexion
    (celle qui a lu la liste), et retrouve le fichier par son nom si le numéro manque. Renommé « ⚠️ SUPPRIMÉ - … », jamais effacé. */
 async function supprimerFic(id,nom,titre){ if(DEMO) return;
@@ -1714,7 +1733,7 @@ async function fusionnerUI(a,b){   // a = le dossier gardé, b = le doublon
     COMMUN.reg=COMMUN.reg.filter(x=>x===r||cle((x.prenom||"")+" "+x.nom)!==kb);
     $("pr").hidden=true; fusion(); route(); toast2(DEMO?"👀 Exemple : rien n'est enregistré.":"✅ Un seul dossier : "+nomDe(a)+".");
     if(!DEMO) setTimeout(()=>charger(false),1500);
-  }catch(x){ console.error(x); alert("⚠️ La fusion n'est pas terminée : "+String(x.message||x).slice(0,120)); } }
+  }catch(x){ console.error(x); alert("⚠️ La fusion n'est pas terminée : "+PFLU.dire(x)); } }
 /* liste « Tous les dossiers » : les doublons possibles, en haut, une ligne par paire */
 function voirDoublons(){ const el=$("dblA"); if(!el) return; const D=window.PFRENOM&&CONN==="ok"?PFRENOM.doublons(DOS):[];
   if(!D.length||$("nq").value.trim()){ el.innerHTML=""; return; }
@@ -1742,7 +1761,7 @@ async function supprimerUI(d){ if(!d||!window.PFSUPPR) return; const n=nomDe(d);
     if(PLUS.sais) PLUS.sais=PLUS.sais.filter(p=>cle(p.nom||"")!==k); if(PLUS.fic) PLUS.fic=PLUS.fic.filter(p=>cle(p.nom||"")!==k);
     fusion(); CUR=null; if(window.PFNAV&&location.hash) PFNAV.lieu.oublier(); if(location.hash) location.hash=""; else route(); toast2(DEMO?"👀 Exemple : rien n'est supprimé.":"🗑️ « "+n+" » supprimé sur les 2 agences.");
     if(!DEMO) setTimeout(()=>charger(false),1500);
-  }catch(x){ console.error(x); alert("⚠️ Pas supprimé : "+String(x.message||x).slice(0,120)); } }
+  }catch(x){ console.error(x); alert("⚠️ Pas supprimé : "+PFLU.dire(x)); } }
 $("liste").addEventListener("click",e=>{ const b=e.target.closest("[data-sup]"); if(!b) return; e.preventDefault(); e.stopPropagation(); supprimerUI(DOS.find(d=>d.k===b.dataset.sup)); });
 const NEUF={};   // ce qu'on vient de dire dans la fiche « Nouveau défunt » : montré tout de suite, avant même l'inscription
 

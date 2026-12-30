@@ -5,7 +5,7 @@
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Encaissements – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Encaissements – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <!-- 16/12/2026 (besoins 3 et 7, 2e passe) : suit la maquette validée le 14/12 (10-encaissements.html).
      16/12/2026 (« branche les encaissements ») : en service, la page lit et écrit la liste SharePoint « Encaissements »
      (compte contact@, Microsoft Graph) et note chaque encaissement au « Journal dossiers ». ?demo : exemples, rien n'est écrit.
@@ -210,7 +210,7 @@ async function connecter(interactive){
     bandeau(TEST?'<div class="demo">🧪 Mode test : les lignes notées ici commencent par « SUPPRIMER TEST » et seules celles-là sont lues. Aucun mail ne part.</div>':"");
     route(); }
   catch(e){ const co=!!(e&&e.connexion)||/interaction_required|login_required|no_account|pas connecté/i.test(String(e&&(e.errorCode||e.message)||e));
-    bandeau(`<div class="alerte" style="margin:0 0 14px">${co?"Connectez-vous avec le compte contact@ pour lire et noter les encaissements.":"Les encaissements n'ont pas pu être lus : rien n'est affiché pour ne pas vous tromper. "+esc(String(e&&e.message||e).slice(0,140))}</div>`
+    bandeau(`<div class="alerte" style="margin:0 0 14px">${co?"Connectez-vous avec le compte contact@ pour lire et noter les encaissements.":"Les encaissements n'ont pas pu être lus ("+esc(PFLU.dire(e,1))+") : rien n'est affiché pour ne pas vous tromper."}</div>`
       +`<div class="act" style="margin:0 0 14px"><button type="button" class="btn p" id="cnx">${co?"Se connecter (contact@)":"Réessayer"}</button></div>`);
     $("cnx").onclick=()=>connecter(true); } }
 const lienD=x=>"#defunt="+encodeURIComponent(x.nom), moyen=m=>m==="CB"?"Carte":m;

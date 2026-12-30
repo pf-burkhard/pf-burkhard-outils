@@ -51,7 +51,20 @@ egal("3. Sarrebruck attend le laissez-passer, pas l'accord de crémation", manqu
 egal("3. Sarrebruck, laissez-passer reçu : il part", ferme(calc("Crémation", MAR, JEU, VEN, { lieu: "Sarrebruck", jou: [OUIC, RDV, POSES, PASSE] }), "depart"), false);
 egal("4. inhumer attend la mairie du cimetière et le marbrier", manque(calc("Inhumation", MAR, JEU, VEN), "tombe"), ["Accord de la mairie du cimetière", "Marbrier prévenu"]);
 egal("4. accord et marbrier prévenu : ouvert", ferme(calc("Inhumation", MAR, JEU, VEN, { jou: [OUII], obs: { L: [{ id: "mar", ok: true }], prochain: VEN } }), "tombe"), false);
+{ const SOIR2 = le(2027, 1, 8, 18), VE = le(2027, 1, 8, 11), P = [{ id: "meb", st: "ok", quand: JEU, avecH: true, lieu: "Behren" }, { id: "cer", st: "conf", quand: le(2027, 1, 8, 10), avecH: true, lieu: "église" }, { id: "inh", st: "conf", quand: VE, avecH: true, lieu: "Exempleville" }], o = { jou: [OUII], R: P };
+  egal("4. l'inhumation est passée : le marbrier ne la bloque plus", [ferme(calc("Inhumation", SOIR2, JEU, VE, o), "tombe"), carte(calc("Inhumation", SOIR2, JEU, VE, o))], [false, "inh"]);
+  egal("4. l'inhumation est passée sans l'accord de la mairie : le manque reste dit", manque(calc("Inhumation", SOIR2, JEU, VE, { R: P }), "tombe"), ["Accord de la mairie du cimetière"]); }
 const FINI = p => calc("Crémation", le(2027, 1, 20), JEU, VEN, Object.assign({ jou: [OUIC, RDV, POSES], R: PLAN("Crémation", JEU, VEN, "Saint-Avold").map(r => Object.assign(r, { st: "ok" })) }, p));
+/* 29/12/2026 : le médaillon avance d'un pas à chaque geste, le bon déjà fait n'est jamais redemandé */
+{ const DT = { g: [], m: [{ g: "dt", ou: "nous", s: "" }], k: [] }, q = { quand: "2027-01-19T09:00:00.000Z" }, pas = (epr, rep, m) => { const e = FINI({ epr, rep: rep || {}, lignes: m === undefined ? DT : { g: [], m, k: [] } }).par.medaillon || {}; return [e.t, (e.b || {}).l]; };
+  const CMD = { "et:medaillon:cmd": { rep: "fait" } };
+  egal("médaillon au suivi, pas de bon : faire le bon", pas({}), ["Commander le médaillon à DT Céramique", "Faire le bon"]);
+  egal("bon fait : commander chez DT, plus jamais « Faire le bon »", pas({ commande: q }), ["Commander le médaillon à DT Céramique", "Ouvrir DT Céramique"]);
+  egal("commandé chez DT : on attend l'ébauche", pas({ commande: q }, CMD), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]);
+  egal("ébauche arrivée, sans avoir touché « C'est fait » : elle part à la famille", pas({ commande: q, recue: q }), ["Envoyer l'ébauche du médaillon à la famille", "Relire et envoyer"]);
+  egal("ébauche à refaire : on attend la suivante, rien n'est recommandé", pas({ commande: q, refaire: q }), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]);
+  egal("la famille a dit oui : valider chez DT", pas({ commande: q, recue: q, envoyee: q, validee: q }, CMD), ["Valider l'ébauche chez DT Céramique", "Ouvrir DT Céramique"]);
+  egal("suivi pas lu, bon fait : on attend l'ébauche", pas({ commande: q }, {}, []), ["L'ébauche du médaillon est arrivée ?", "Oui, elle est là"]); }
 egal("5. terminer attend l'urne et le médaillon", manque(FINI({ urne: { g: "appel", s: "" }, lignes: { g: [], m: [{ g: "pose", ou: "nous", s: "" }], k: [] } }), "fin").slice(0, 2), ["Urne", "Médaillon"]);
 egal("5. un tableau pas lu ne bloque rien", ferme(FINI({ suiviLu: false, suiviKO: true }), "fin"), false);
 egal("une étape de Behren n'arrête pas Forbach", E.ouvertes(calc("Inhumation", MAR, JEU, VEN, { ag: "Forbach" }), "Forbach").some(e => e.id === "marbrier"), true);
@@ -93,6 +106,15 @@ egal("lundi pour une crémation mardi : le bon passe devant l'avis", carte(calc(
 egal("rien ne presse : l'ordre du chemin", carte(calc("Crémation", MAR, JEU, VEN)), "avis");
 egal("Forbach, 2 jours avant l'inhumation : le marbrier", carte(calc("Inhumation", MAR, le(2027, 1, 6, 14), le(2027, 1, 7), { ag: "Forbach" }), "Forbach"), "marbrier");
 egal("les choix de la famille ne passent jamais devant", (I => I.indexOf("choix") > Math.max(I.indexOf("bon"), I.indexOf("mairie"), I.indexOf("scelles")))(E.ouvertes(calc("Crémation", MAR, JEU, VEN), "Behren").map(e => e.id)), true);
+
+/* ---------- « C'est fait » : l'équipe déjà cochée (lib/qui-a-fait.js) ---------- */
+require("../lib/qui-a-fait.js");
+{ const G = ["Alex", "Sam", "Lou", "Camille"], X = (id, nom, t, q, por, st) => ({ _id: id, Title: nom, TypeInter: t, Lieu: "", Quand: q.toISOString(), Statut: st || "Prévu", PorteursNoms: por }), pro = (p, L) => window.PFAFAIT.proposer(p, L, G);
+  const inh = X(3, "Louis MODÈLE", "Inhumation", le(2027, 1, 8, 11), ""), cer = X(2, "Louis MODÈLE", "Cérémonie", le(2027, 1, 8, 10), "Lou, Camille"), av = X(1, "Rose DÉMO", "Inhumation", le(2027, 1, 5, 11), "Alex, Sam", "Fait");
+  egal("inhumation sans personne : l'équipe de sa cérémonie", pro(inh, [av, cer, inh]), ["Lou", "Camille"]);
+  egal("pas de cérémonie : la dernière équipe d'une inhumation", pro(inh, [av, inh]), ["Alex", "Sam"]);
+  egal("cérémonie la veille : elle ne compte pas", pro(inh, [av, Object.assign({}, cer, { Quand: le(2027, 1, 7, 10).toISOString() }), inh]), ["Alex", "Sam"]);
+  egal("quelqu'un pris ailleurs à la même heure n'est pas coché", pro(inh, [cer, inh, X(4, "Sacha DÉMO", "Cérémonie", le(2027, 1, 8, 11), "Lou")]), ["Camille"]); }
 
 console.log(fautes.length ? "\n" + fautes.length + " faute(s) : " + fautes.join(" ; ") : "\nLe chemin : tout est bon.");
 process.exit(fautes.length ? 1 : 0);

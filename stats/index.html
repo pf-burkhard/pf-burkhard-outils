@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Statistiques – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/connus.js"></script>
+<title>Statistiques – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script><script src="../lib/connus.js"></script>
 <!-- 16/12/2026 : page Statistiques, d'après la maquette montrée le 16/12 à 0 h 06 (sprint/2026-12-15-statistiques).
      ÉTAPE 1 = LES QUANTITÉS SEULEMENT : aucun montant n'est affiché (les montants viendront d'AVA, plus tard).
      LECTURE SEULE : la page lit les listes SharePoint (Planning, InfoDossier, Dossiers, Journal dossiers,
@@ -281,7 +281,7 @@ function dessiner(){
 function verifEff(){ $("zone").insertAdjacentHTML("afterbegin",`<div class="login" id="eff" style="margin-bottom:18px"><h2>Vérifier l'effacement</h2><p>Des chiffres fictifs, dans un dossier de test qui s'efface à la fin.</p><button type="button" class="go">Vérifier</button><div class="card list" style="text-align:left;margin-top:14px" hidden></div></div>`);
   const b=$("eff").querySelector("button"), l=$("eff").querySelector(".list"); b.onclick=async()=>{ b.disabled=true; b.textContent="Vérification…"; l.hidden=false;
     try{ l.innerHTML=(await PFCONNUS.verifier()).map(([t,v])=>ligne(v?"✅":v===null?"🔎":"⚠️",esc(t),v===null?"à regarder à la main":"",nd(v?"oui":v===null?"":"non"))).join(""); }
-    catch(x){ l.innerHTML=ligne("⚠️","Vérification impossible",esc(x.message||x),""); } b.disabled=false; b.textContent="Vérifier à nouveau"; }; }
+    catch(x){ l.innerHTML=ligne("⚠️","Vérification impossible",esc(PFLU.dire(x)),""); } b.disabled=false; b.textContent="Vérifier à nouveau"; }; }
 
 // ===================== Démarrage =====================
 if(DEMO) $("bandeau").innerHTML=`<div class="bandeau">👀 Exemples inventés : rien n'est lu.</div>`;
@@ -293,7 +293,7 @@ function connexion(msg){   // toujours dans le contenu : visible au téléphone 
   $("go").onclick=()=>{ $("go").disabled=true; $("go").textContent="Connexion…"; lancer(true); }; }
 async function lancer(interactive){
   try{ await charger(interactive); dessiner(); }
-  catch(e){ const m=String(e&&e.message||e); connexion(/pas connecté|interaction|login/i.test(m)?"":/cancel/i.test(String(e&&e.errorCode||"")+m)?"Connexion annulée. Touchez le bouton pour recommencer.":"Connexion impossible pour l'instant : "+m); } }
+  catch(e){ const m=String(e&&e.message||e); connexion(/pas connecté|interaction|login/i.test(m)?"":/cancel/i.test(String(e&&e.errorCode||"")+m)?"Connexion annulée. Touchez le bouton pour recommencer.":"Connexion impossible pour l'instant : "+PFLU.dire(e)); } }
 </script>
 <script src="../lib/qui.js"></script><script src="../lib/code.js"></script><script src="../lib/verrou.js"></script>
 <script>/* 28/12/2026 (la direction : « toutes les statistiques, que sur mon profil ») : rien n'est lu ni dessiné avant l'ouverture du verrou */

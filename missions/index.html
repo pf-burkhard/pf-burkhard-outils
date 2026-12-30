@@ -5,7 +5,7 @@
 <script>/* VERSION D'ESSAI (branche essai, jamais fusionnée) : hors du site en service, toujours en exemples inventés, rien ne part. */(function(){try{if(!/\.github\.io$/.test(location.hostname)){var q=new URLSearchParams(location.search);if(q.has("test")||!q.has("demo")){q.delete("test");q.delete("findemo");q.set("demo","1");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}sessionStorage.setItem("pfb_demo","1");try{window.confirm=function(){return true};window.alert=function(m){console.log(m)}}catch(e){}document.addEventListener("DOMContentLoaded",function(){var p=document.createElement("div");p.textContent="Version d'essai";p.title="Version d'essai : exemples inventés, rien n'est envoyé";p.style.cssText="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff4e5;color:#8a4b00;border:1px solid #f5c07a;border-radius:999px;padding:1px 8px;font:600 11px/1.3 -apple-system,system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none";document.body.appendChild(p);});}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiches mission – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script>
+<title>Fiches mission – Pompes Funèbres BURKHARD</title><script src="../lib/equipe.js"></script><script src="../lib/etat-lecture.js"></script>
 <!-- 16/12/2026 14 h 24 (l'agence, carte « Oui, comme ça ») : la page Fiches mission, faite COMME les bons crémas (formulaires.html).
      En haut le défunt (obligatoire : retrouvé dans l'appli, nécro, Info de dossier… ou « ＋ Nouveau défunt »), à gauche le menu des fiches,
      à droite les cases et la fiche qui se met en forme toute seule (fiche-mission.html, mode form). À l'impression :
@@ -62,7 +62,7 @@ iframe{width:100%;border:0;background:#f5f5f7;height:calc(100vh - 60px);display:
 </div>
 <div class="top"><button type="button" id="ret">‹ Fiches</button><b id="tN"></b><span id="tF"></span><div id="etat"></div></div><div class="zone" id="zone"></div>
 <div id="toast"></div>
-<script src="../lib/tenture.js"></script><script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/recap-famille.js"></script>
+<script src="../lib/tenture.js"></script><script src="../lib/famille-tel.js"></script><script src="../lib/journal.js"></script><script src="../lib/feries.js"></script><script src="../lib/articles.js"></script><script src="../lib/habitudes.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/mission-suivi.js"></script><script src="../lib/recap-famille.js"></script>
 <script>
 // ===================== Réglages (les mêmes que le Planning) =====================
 const CLIENT_ID="4a3e408f-1ab1-4027-9433-86e355b7007c", TENANT="4116a500-a5b1-4f83-8074-fb2462f505b4";
@@ -103,7 +103,7 @@ let DOS=[], INFO={}, PLAN=[], PRET=false, DEF=null;   // DEF = {nom, info, dos, 
 const garde=n=>TEST?/SUPPRIMER/i.test(n):!/SUPPRIMER/i.test(n), PASLU=new Set(); let VU={};
 const LISTES={
   dos:["Dossiers/items?$expand=fields($select=Title,Defunt,DateDeces,DateObseques,Cimetiere,NomNaissance,TypeObseques,Statut,Famille,FamilleTel)&$top=999",L=>{ DOS=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>(f.Defunt||f.Title)&&garde(f.Defunt||f.Title)); }],
-  info:["InfoDossier/items?$expand=fields&$top=999",L=>{ INFO={}; L.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; }); }],
+  info:["InfoDossier/items?$expand=fields&$top=999",L=>{ INFO={}; L.sort((a,b)=>a.id-b.id).forEach(it=>{ const f=it.fields||{}; if(f.Title&&garde(f.Title)) INFO[cle(f.Title)]=f; }); PFHAB.depuis(L); }],   // 29/12 (« elle retient, elle apprend ») : les choix habituels, pour la fiche ouverte dans cette page
   plan:["Planning/items?$expand=fields($select=Title,TypeInter,Quand,Lieu,Statut,PorteursNoms,Accompagnant,Remarques)&$top=999",L=>{ PLAN=L.map(it=>({id:+it.id,...(it.fields||{})})).filter(f=>f.Title&&garde(f.Title)); PLAN.forEach(f=>{ if(PFCREMA.ligneT([f])) f.TypeInter="Transfert"; }); }],
   jou:[encodeURIComponent("Journal dossiers")+"/items?$expand=fields($select=Title,DossierID,Etape,Etat,Libelle,Motif,Preuve,Par,Quand)&$top=999",L=>{ JT=L.map(it=>it.fields||{}); JOU=JT.filter(f=>f.Etape==="FM"&&f.Title&&f.Quand&&garde(f.Title)); }]};
 async function lire(k,t){ PASLU.add(k); LISTES[k][1](await tout(G+LISTES[k][0],t)); PASLU.delete(k); }
@@ -115,7 +115,7 @@ async function relire(t){ const k=cle(DEF.nom), b=DEF.info&&DEF.info._brouillon?
   const n=(await gget(G+"InfoDossier/items/"+f.id+"?$expand=fields",t)).fields; for(const c in f) if(!(c in n)) delete f[c]; Object.assign(f,n); }
 function pasLu(){ return PASLU.size?`<div class="att">⚠️ Tout n'a pas pu être lu. <button type="button" class="no-pf" onclick="location.reload()">Réessayer</button></div>`:""; }
 async function charger(interactive){
-  if(DEMO){ demo(); PRET=true; return; }
+  if(DEMO){ demo(); PFHAB.charger({demo:true}); PRET=true; return; }
   const t=await token(SC_READ,interactive);
   await Promise.all(Object.keys(LISTES).map(k=>lire(k,t).catch(e=>console.warn("pas lu :",k,e))));
   VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}]));
@@ -488,7 +488,7 @@ async function versDossier(m,d,A){ A=A||ACCORD(); const stylo=[], t0=DEMO?null:a
 let ENCOURS=false;
 /* 21/12/2026 (l'agence : « par défaut un porteur, mais on peut mettre d'autres personnes ») : ⭐ choisi dans la fiche = réglage de l'agence (lib/defauts.js) */
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||e.data.t!=="pfb_defaut"||!window.PFDEF) return;
-  let ok=true, err=""; try{ await PFDEF.poser(String(e.data.m||""),e.data.noms||[],{demo:DEMO,G,gsend,token:DEMO?null:await token(SC_WRITE,true)}); }catch(x){ ok=false; err=String(x&&x.message||x); }
+  let ok=true, err=""; try{ await PFDEF.poser(String(e.data.m||""),e.data.noms||[],{demo:DEMO,G,gsend,token:DEMO?null:await token(SC_WRITE,true)}); }catch(x){ ok=false; err=PFLU.dire(x); }
   try{ e.source.postMessage({t:"pfb_defaut_ok",ok,err,m:e.data.m,noms:PFDEF.de(e.data.m)},location.origin); }catch(x){} });
 /* 16/12/2026 19 h 50 (l'agence) : à la fin de la fiche, « Enregistrer › Dossier » valide (Planning + dossier) et revient sur la page du défunt ;
    « Fiche suivante › » ouvre la fiche d'après (Transfert crématorium après la cérémonie, par exemple) */
@@ -501,7 +501,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
   while(ENCOURS) await new Promise(r=>setTimeout(r,150)); try{ await valider(e.data); } finally{ VALIDE=false; } });
 let VALIDE=false;
 /* 29/12/2026 : pas noté = c'est dit, et « Réessayer » reprend ce qui manque, sans réimprimer ni noter deux fois */
-function reprendre(e,quoi,fn){ console.warn("fiche de mission",e); $("etat").innerHTML=`<div class="att">⚠️ ${esc(quoi)}${e&&e.choix?", une réponse à choisir":""} <button type="button" class="no-pf" id="enc">${e&&e.choix?"Choisir":"Réessayer"}</button></div>`; $("enc").onclick=()=>{ $("enc").disabled=true; fn(); }; }
+function reprendre(e,quoi,fn){ console.warn("fiche de mission",e); $("etat").innerHTML=`<div class="att">⚠️ ${esc(quoi)}${e&&e.choix?", une réponse à choisir":" : "+esc(PFLU.dire(e,1))} <button type="button" class="no-pf" id="enc">${e&&e.choix?"Choisir":"Réessayer"}</button></div>`; $("enc").onclick=()=>{ $("enc").disabled=true; fn(); }; }
 const styloTxt=L=>L.length?"Sur la feuille, au stylo : "+L.join(" · "):"";
 async function valider(x){ if((x.df=x.df||DEF)!==DEF) return;
   const E=$("etat"), rendre=()=>{ try{ const b=$("fr").contentDocument.getElementById("qVal"); if(b) b.textContent="Enregistrer"; }catch(z){} };
@@ -541,7 +541,7 @@ menu();
 /* 29/12/2026 : en exemples rien n'est lu, la fiche s'ouvrait donc AVANT que les outils du bas de la page soient là (tenture, réglages) : elle ne s'ouvrait pas. On les attend. */
 (async()=>{ if(document.readyState==="loading") await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
   try{ await charger(false); }catch(e){ try{ $("choisi").innerHTML=`<div class="att" style="margin-top:10px">Connectez cet ordinateur au compte de l'agence pour retrouver les défunts. <button type="button" id="cx" style="margin-left:8px;border:0;background:#0071e3;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">Se connecter (contact@)</button></div>`;
-    $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+(x.message||x),true); } }; }catch(x){} }
+    $("cx").onclick=async()=>{ try{ await charger(true); $("choisi").innerHTML=""; toast("✓ Connecté"); }catch(x){ toast("⚠️ "+PFLU.dire(x),true); } }; }catch(x){} }
   const H=new URLSearchParams(location.hash.slice(1)), n=(H.get("defunt")||"").trim(); if(H.get("at")){ const [aj,ah]=H.get("at").split("|"); if(aj) AT={j:aj,h:ah||""}; } POR=(H.get("por")||"").trim(); TYPE=H.get("type")||""; HCONF=H.get("heure")==="attente"; try{ PLUSX=JSON.parse(H.get("x")||"null"); }catch(e){}
   if(n){ const b=await brouillon(n); if(b){ vraie(b,INFO[cle(n)]); INFO[cle(n)]=b; }
     choisirDefunt(tousNoms().find(x=>cle(x)===cle(n))||n,false);

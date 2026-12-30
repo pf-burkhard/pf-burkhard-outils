@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stock des cercueils – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script>
+<title>Stock des cercueils – Pompes Funèbres BURKHARD</title><script src="lib/equipe.js"></script><script src="lib/etat-lecture.js"></script>
 <!-- 22/12/2026 (l'agence, carte « Les stocks d'abord », maquette « Quoi ajouter à l'appli ») : stock des cercueils, capitons et emblèmes SIMO.
      Ce qui sort vient de l'Info de dossier, rien à saisir ici. 3 onglets : Commande (déjà remplie, un bouton), Livraison (on touche
      seulement ce qui manque), Stock (une photo par article, + et − dans sa fiche). Un seul comptage, à la première ouverture.
@@ -225,7 +225,7 @@ $("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b&
 function aller(o){ ONG=o; SUITE=false; ERR=""; ADR=false; PLUS=false; DL={}; MQ={}; dessiner(); }
 async function geste(change,titre,ensuite){ if(OCC) return; OCC=true; ERR=""; document.querySelectorAll(".go").forEach(b=>b.disabled=true);
   try{ const r=await S.modifier(jeton,change); ST=r.store; INF=r.infos; refaire(); if(ensuite) ensuite(); PFNAV.fait("",titre[1]||"",null,"✅ "+titre[0]); return true; }
-  catch(e){ console.warn(e); ERR="⚠️ "+(e.message||e); return false; } finally{ OCC=false; dessiner(); } }
+  catch(e){ console.warn(e); ERR="⚠️ Pas enregistré : "+PFLU.dire(e); return false; } finally{ OCC=false; dessiner(); } }
 const F={
  async envoyer(){ if(OCC) return; const i=$("adr"), adr=(i?i.value:ST.mail).trim(); MOT=$("mot").value.trim();
    if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(adr)){ ERR="Il manque l'adresse mail de SIMO."; ADR=true; dessiner(); $("adr").focus(); return; }
@@ -237,7 +237,7 @@ const F={
      await poster(dest,Pe,MOT); parti=true;
      r=await S.modifier(jeton,st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; }); ST=r.store; INF=r.infos; MOT="";
      ONG="livraison"; SUITE=false; PFNAV.fait("","Livraison "+jour(ST.c[ST.c.length-1].liv),null,"✅ Commande envoyée"); }
-   catch(e){ console.warn(e); if(!parti) ERR="⚠️ "+(e.message||e);
+   catch(e){ console.warn(e); if(!parti) ERR="⚠️ Commande pas envoyée : "+PFLU.dire(e);
      if(id&&!parti){ try{ const r=await S.modifier(jeton,st=>S.annuler(st,id)); ST=r.store; INF=r.infos; }catch(x){ console.warn(x); } } }
    finally{ OCC=false; ADR=false; refaire(); dessiner(); } },
  partie(){ const id=doute().id; geste(st=>{ const c=st.c.find(x=>x.id===id); if(c) c.env=1; },["C'est noté"]); },
@@ -269,7 +269,7 @@ async function lire(interactif){ try{ if(!DEMO) await token(interactif); const r
     else { refaire(); const auj=S.iso(new Date()); if(!ONG) ONG=attente().some(c=>c.liv<=auj)?"livraison":[4,5].includes(new Date().getDay())&&!vide()&&!attente().length?"commande":"stock"; }   // le jeudi et le vendredi, la commande à passer s'ouvre en premier
     dessiner(); S.photos(sc=>token(false,sc)).then(x=>{ if(Object.keys(x).length){ PH=x; if(!OCC){ const m=$("mot"); if(m) MOT=m.value; dessiner(); } } }); }
   catch(e){ console.warn(e); const co=/pas connect|interaction|login|popup/i.test(String(e.message||e)+(e.errorCode||""));
-    $("app").innerHTML=`<div class="card"><h2>${co?"Se connecter à contact@":"Stock indisponible"}</h2><p>${co?"Une seule fois sur ce poste.":esc(e.message||e)}</p><button class="go" data-f="connexion">${co?"Se connecter":"Réessayer"}</button></div>`; } }
+    $("app").innerHTML=`<div class="card"><h2>${co?"Se connecter à contact@":"Stock indisponible"}</h2><p>${co?"Une seule fois sur ce poste.":esc("Lecture impossible : "+PFLU.dire(e)+".")}</p><button class="go" data-f="connexion">${co?"Se connecter":"Réessayer"}</button></div>`; } }
 if(DEMO) $("bar").innerHTML='<div class="dm">👀 Exemples inventés : rien n\'est lu ni envoyé.</div>'; else if(ENTEST) $("bar").innerHTML='<div class="dm">🧪 Essai : le mail va à '+esc(TEST||"personne")+", pas à SIMO.</div>";
 </script>
 <script src="lib/dossier-barre.js"></script>

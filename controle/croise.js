@@ -45,6 +45,16 @@ egal("mission faite", voir(o => { o.plan[0].Statut = "Fait"; o.plan[0].Lieu = "F
 egal("mission annulée", voir(o => { o.plan[1].Statut = "Annulé"; o.plan[1].Lieu = "Spicheren"; }), []);
 egal("mission passée", voir(o => { o.maintenant = new Date(2027, 0, 8, 12); o.plan[0].Lieu = "Chambre funéraire de Forbach"; }), []);
 egal("mission plus lointaine que demain", voir(o => { o.jusqu = new Date(2027, 0, 7, 23, 59); o.plan[2].Quand = a(15); }), []);
+/* 29/12/2026 : ce qui se demande dès maintenant, et ce qui attend la veille (l'accueil, lib/demain-pret.js) : ici tout est dans deux semaines */
+const loin = f => { const o = base(), j15 = d => new Date(+new Date(d) + 14 * 864e5).toISOString(); o.jusqu = new Date(2027, 2, 10); o.bon = null; o.J = []; ["MEBDate", "CeremonieLe", "CremaLe"].forEach(k => { o.info[k] = "22/01/2027"; }); o.plan.forEach(p => { p.Quand = j15(p.Quand); }); f && f(o); return C.ecarts(o).filter(r => C.aDire(r, new Date(2027, 0, 8, 23, 59))).map(r => r.id); };
+egal("dans deux semaines, tout est juste", loin(), []);
+egal("dans deux semaines, un autre jour : demandé tout de suite", loin(o => { o.info.CeremonieLe = "21/01/2027"; }), ["Cérémonie:quand"]);
+egal("dans deux semaines, une autre heure : demandé tout de suite", loin(o => { o.info.CremaA = "15h00"; }), ["Crémation:quand"]);
+egal("dans deux semaines, crémation ou inhumation : demandé tout de suite", loin(o => { o.plan[2].TypeInter = "Inhumation"; }), ["genre"]);
+egal("dans deux semaines, un autre lieu ou une autre équipe : la veille", loin(o => { o.plan[0].Lieu = "Chambre funéraire de Forbach"; o.plan[2].Lieu = "Crématorium de Sarrebruck"; }), []);
+egal("le plus proche des deux jours dit si c'est pour demain", (() => { const o = base(); o.jusqu = new Date(2027, 2, 10); o.plan[2].Quand = a(14, 0, 14); return +C.ecarts(o)[0].quand; })(), +new Date(a(14)));
+egal("un jour déjà passé ne compte pas pour l'urgence", (() => { const o = base(); o.jusqu = new Date(2027, 2, 10); o.info.CremaLe = "05/01/2027"; return +C.ecarts(o)[0].quand; })(), +new Date(a(14)));
+
 egal("deux lignes du même genre : c'est un doublon, pas une contradiction", voir(o => { o.plan.push(Object.assign({}, o.plan[2], { _id: "9", Quand: a(15) })); }), []);
 egal("fiche sans sa trace (avant le 24/12)", voir(o => { delete o.J[1].Preuve; o.plan[0].PorteursNoms = "Luc"; }), []);
 egal("anciennes cases de crémation, dossier passé en inhumation", voir(o => { o.info.Obseques = "Inhumation"; o.plan = o.plan.slice(0, 2); o.bon = null; }), []);
