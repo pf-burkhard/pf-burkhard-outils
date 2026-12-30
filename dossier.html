@@ -1023,7 +1023,7 @@ function duPlanning(d,r){ const k=r.k, z=n=>String(n).padStart(2,"0"), jj=q=>z(q
   if(pl.length) k._pl=pl; return r; }
 /* 29/12/2026 : le recueil de la famille, Oui ou Non, est rangé dans Notes. Sans lui, un récap « sans recueil » restait « à renvoyer » après chaque envoi. */
 /* 30/12/2026 : le téléphone noté sur une fiche de mission est rangé dans « Dossiers » : il vaut quand l'Info de dossier n'en a pas (lib/famille-tel.js) */
-function telDos(d,k){ if(!window.PFTELFAM||String(k.famTel||"").trim()) return; const x=d.id&&(COMMUN.dos||[]).find(v=>+v.id===+d.id), f=x&&x.fields||{}, n=String(f.FamilleTel||"").trim(), y=n?{n,qui:f.Famille}:PFTELFAM.de(nomDe(d)); if(y&&y.n){ k.famTel=y.n; if(!k.fam) k.fam=String(y.qui||"").trim(); } }
+function telDos(d,k){ if(!window.PFTELFAM||String(k.famTel||"").trim()) return; const x=d.id&&(COMMUN.dos||[]).find(v=>+v.id===+d.id), f=x&&x.fields||{}, n=String(f.FamilleTel||"").trim(), y=n?{n,qui:f.Famille}:PFTELFAM.de(nomDe(d)); if(y&&y.n){ k.famTel=y.n; k.famDos=1; if(!k.fam) k.fam=String(y.qui||"").trim(); } }
 if(window.PFTELFAM) document.addEventListener("pftel",()=>peindre());
 function sait(d){ const r=sait0(d), m=(String(r.k.notes||"").match(/Recueil de la famille\s*:\s*(Oui|Non)/gi)||[]).pop(); if(!r.k.rec&&m) r.k.rec=/non$/i.test(m)?"Non":"Oui"; telDos(d,r.k); return duPlanning(d,r); }
 function sait0(d){ const T=v=>String(v??"").trim();
@@ -1397,13 +1397,14 @@ function voirEtat(d,S,ty){ const el=$("dEtat"), k=S.k, R=etapes(d,S,ty), fin=R.f
    porte le téléphone de la famille (un toucher = appeler) et les prochaines heures (un toucher = l'étape s'ouvre dans la frise).
    Seulement ce qui est connu et à venir ; le détail reste à sa place, plus bas. */
 function enTete(d,S,L){ const p=$("dS"), k=S.k; p.querySelectorAll(".dQ").forEach(x=>x.remove());
-  const tel=String(k.famTel||"").trim(), N=tel.split(/\s*(?:[\/;,]|\bou\b|\bet\b)\s*/).filter(x=>x.replace(/\D/g,"").length>7);   // deux numéros notés : deux touches
+  const su=String(k.famTel||"").trim(), ici=!su&&window.PFTELFAM?PFTELFAM.lire(nomDe(d)):"", N=(su||ici).split(/\s*(?:[\/;,]|\bou\b|\bet\b)\s*/).filter(x=>x.replace(/\D/g,"").length>7);   // deux numéros notés : deux touches
   const H=L.filter(r=>["meb","cer","cre","inh"].includes(r.id)&&r.st==="prev"&&r.quand).sort((a,b)=>a.quand-b.quand);
   if(!N.length&&!H.length) return;
   const o=document.createElement("span"); o.className="dQ";
   o.innerHTML=N.map((x,i)=>`<a class="no-pf dQt" href="tel:${esc(x.replace(/[^\d+]/g,""))}" aria-label="Appeler la famille : ${esc([k.fam,x].filter(Boolean).join(", "))}"><i aria-hidden="true">📞</i>${k.fam&&!i?(c=>`<span>${esc(c.nom)}${c.lien?`<small style="display:block;font-size:13px;line-height:1.2;opacity:.8;overflow:hidden;text-overflow:ellipsis">${esc(c.lien.charAt(0).toUpperCase()+c.lien.slice(1))}</small>`:""}</span>`)(PFLIEN.couper(k.fam)):""}<b>${esc(x)}</b></a>`).join("")
+    +(ici?`<button type="button" class="no-pf" data-telici>Effacer de ce poste</button>`:"")   /* 30/12/2026 (avis réglementation) : pas encore dans un dossier, il ne reste que 7 jours ici (lib/famille-tel.js) */
     +H.map(r=>`<button type="button" class="no-pf dQe" data-q="${r.id}" title="${esc(r.l)}" aria-label="${esc(r.l+" "+jourF(r.quand)+(r.avecH?" "+hfr(r.quand):""))}"><i aria-hidden="true">${r.e}</i><span>${esc(jourF(r.quand))}</span>${r.avecH?`<b>${esc(hfr(r.quand))}</b>`:""}</button>`).join("");
-  p.appendChild(o); }
+  p.appendChild(o); const ef=o.querySelector("[data-telici]"); if(ef) ef.onclick=()=>PFTELFAM.oublier(nomDe(d)); }
 $("dS").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; if(OUV!==b.dataset.q) ouvrir(b.dataset.q); ($("dEtat").querySelector(".etD")||$("dEtat")).scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); });
 
 /* ---------- ce qui a été fait : quoi, quand, par qui (liste « Journal dossiers », le plus récent en haut) ---------- */

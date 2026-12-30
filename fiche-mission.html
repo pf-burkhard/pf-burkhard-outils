@@ -1186,6 +1186,8 @@ function garder(){ reposGarde(); if(FD&&"tel" in FD&&FD.tel!==FD._tel) PFTELFAM.
 let TELDIT="";
 function telDire(){ const t=String(FD&&FD.tel||"").trim(); if(window.parent===window||!FD||!FD.n||t===TELDIT||t===FD._tel||!PFTELFAM.complet(t)) return; TELDIT=t; window.parent.postMessage({t:"pfb_fiche_tel",n:FD.n,tel:t,_tel:FD._tel||""},location.origin); }
 ["focusout","click"].forEach(x=>document.addEventListener(x,()=>setTimeout(telDire,60)));
+/* 30/12/2026 (avis réglementation) : il est enregistré dans le dossier, la feuille ne le remet plus sur ce poste */
+window.addEventListener("message",e=>{ if(e.origin===location.origin&&e.data&&e.data.t==="pfb_fiche_tel_ok"&&FD&&FD.n===e.data.n&&String(FD.tel||"").trim()===e.data.tel){ FD._tel=FD.tel; garder(); } });
 /* 29/12/2026 : la ligne « Crémation … » se calcule toute seule ; celle déjà rangée dans la remarque ne s'écrit plus une 2e fois */
 function avecAuto2(d){ return [d._auto2,...String(d.note2||"").split("\n").filter(l=>!(d._auto2&&/^\s*Crémation\b.*(recueil|mise en flamme)/i.test(l)))].filter(x=>String(x||"").trim()).join("\n"); }
 /* 29/12/2026 : d'autres accompagnements crémation ce jour-là, pour la même personne (D.grp, donné par la page Fiches mission) : « une seule feuille ? » se propose

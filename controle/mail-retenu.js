@@ -14,7 +14,16 @@ const voir = (o, champs) => R.retenus({ avis: [avis("n1", OB, MB, T0 + 4e3)], en
 
 /* la ligne vient */
 ok("avis 4 secondes après notre mail", voir({}), [[X, "Jean DUPONT", true]]);
-ok("adresse de l'agglomération, qui nomme notre destinataire dans la minute", voir({ avis: [avis("n", OB, "non-repondre@servantispam.agglo.example", T0 + 4e3)] }), [[X, "Jean DUPONT", true]]);
+/* au nom d'une agglomération (avis réglementation du 30/12) : tout à la fois, sinon « à vérifier » */
+const AG = "non-repondre@servantispam.agglo.example", agglo = (o, t, texte) => voir({ avis: [avis("n", OB, AG, T0 + (t || 4e3), texte)], agglos: ["agglo.example"], ...o }), OUI = [[X, "Jean DUPONT", true]], NON = [[X, "Jean DUPONT", false]];
+ok("agglomération vérifiée à la main, notre destinataire nommé, 4 secondes après, un seul mail possible", agglo(), OUI);
+ok("agglomération : la liste en service est vide, donc à vérifier", agglo({ agglos: undefined }), NON);
+ok("agglomération qui n'est pas dans la liste : à vérifier", agglo({ agglos: ["autre-agglo.example", "piege.agglo.example"] }), NON);
+ok("agglomération : 3 minutes après, à vérifier", agglo({}, 18e4), NON);
+ok("agglomération : l'avis arrive avant notre mail, à vérifier", agglo({}, -3e4), NON);
+ok("agglomération : notre destinataire pas nommé, à vérifier", agglo({}, 0, "Cliquez ici"), NON);
+ok("agglomération : deux de nos destinataires nommés, à vérifier", agglo({ envoyes: [envoi("s", OB, [X, "a@journal.example"], T0)] }, 0, X + " a@journal.example"), [["", "Jean DUPONT", false]]);
+ok("agglomération : le même mail parti deux fois, on ne sait pas lequel, à vérifier", agglo({ envoyes: [E1, envoi("s2", OB, X, T0 - 6e5)] }), NON);
 ok("domaine de la mairie elle-même, 10 minutes après", voir({ avis: [avis("n", OB, "a@mib.mairie-exempleville.example", T0 + 6e5)] }), [[X, "Jean DUPONT", true]]);
 ok("autre domaine, 10 minutes après : à vérifier", voir({ avis: [avis("n", OB, "a@servantispam.agglo.example", T0 + 6e5)] }), [[X, "Jean DUPONT", false]]);
 ok("autre domaine, ne nomme personne : à vérifier", voir({ avis: [avis("n", OB, "a@mib.agglo.example", T0 + 4e3, "Cliquez ici")] }), [[X, "Jean DUPONT", false]]);
@@ -72,6 +81,10 @@ ok("à vérifier : rien à ouvrir, on appelle", /outlook/.test(li({ sur: false }
 ok("à vérifier, numéro inconnu : l'Annuaire s'ouvre déjà cherché", /annuaire\/#rech" data-annu="Exempleville">Trouver le numéro/.test(li({ sur: false, tel: "" })), true);
 ok("un objet piégé reste du texte", /<img/.test(li({ sur: true, objet: '<img src=x onerror="a()">' })), false);
 
+/* ce que garde le Journal : l'état et la date, jamais le prénom ; un mail renvoyé, lui, est signé de la personne */
+let NOTE = null; const notee = async f => { NOTE = null; await f(); return NOTE; }, NR = { id: "x", nomDossier: "Jean DUPONT", adresse: "claire@famille.example", objet: "Obsèques", envoi: "demo" }, RET = { ...NR, retenu: 1, mairie: true };
+w.PFQUI = { get: () => "Alix" }; w.PFJOURNAL = { noter: async x => { NOTE = x; return { ok: true }; } };
+
 /* la lecture : fermée = rien demandé ; ouverte = l'avis, ses preuves ; une panne ne rassure jamais */
 let DEM = [], PANNE = null, MAILS = [], NDR = [], ENTETES = H(v("dmarc=pass"));
 w.fetch = async (u) => { u = decodeURIComponent(u); DEM.push(u); if (PANNE && PANNE.test(u)) return { ok: false, status: 503, text: async () => "coupé" };
@@ -79,6 +92,8 @@ w.fetch = async (u) => { u = decodeURIComponent(u); DEM.push(u); if (PANNE && PA
   return { ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) }; };
 const O = { jeton: async () => "t" }, fiche = (l, n) => { l.defunt = l.nomDossier = n; return l; }, lire = async () => { DEM = []; const L = await R.lire(O, [], fiche, NOMS); return L.map(x => [x.defunt, !!x.sur]); };
 (async () => {
+  for (const [q, l] of [["mail retenu", RET], ["mail non remis", NR]]) ok(q + " : « Réglé » et « Annuler » sans prénom", [(await notee(() => R.regle(l, { demo: true, qui: "Alix" }))).par, (await notee(() => R.annuler(l, { demo: true, qui: "Alix" }))).par], [false, false]);
+  let OPT = null; w.PFCONFIRME.ouvrir = (l, o) => { OPT = o; }; await R.ouvrir(NR, { demo: true, qui: "Alix" }, () => {}); ok("mail renvoyé par une personne : son prénom, comme pour tout envoi", (await notee(() => OPT.noter({ voie: "mail", motif: "mail=x" }))).par, "Alix");
   ok("lecture fermée : aucune ligne", await lire(), []); ok("lecture fermée : rien n'est demandé sur l'anti-spam", DEM.filter(u => /mailinblack|servantispam|conversationId|internetMessageHeaders/.test(u)).length, 0);
   w.PFPRIVE.ouvert = () => true; w.PFPRIVE.depuis = () => T0 - 864e5;
   PANNE = /internetMessageHeaders/; ok("verdict de Microsoft pas lu : à vérifier", await lire(), [["Jean DUPONT", false]]); PANNE = null;
