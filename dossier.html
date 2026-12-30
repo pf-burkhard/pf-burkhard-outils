@@ -490,9 +490,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 try{ const q=Q.get("qui"); if(q&&PFEQUIPE.connait(q)) localStorage.setItem("pfb_par",q); }catch(e){}
 
 /* ===================== Noms ===================== */
-const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+const norm=PFNOM.garde(s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim());   // 30/12 : « garde » = un nom déjà vu n'est pas recalculé (un an de dossiers)
 const sansNee=s=>PFNOM.sansNee(s);   // la règle commune (lib/nom-cherche.js)
-const cle=s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" ");          // même défunt, quel que soit l'ordre des mots
+const cle=PFNOM.garde(s=>norm(sansNee(s)).split(" ").filter(Boolean).sort().join(" "));        // même défunt, quel que soit l'ordre des mots
 const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* « Jean DUPONT » → prénom + NOM (les mots en majuscules sont le NOM, sinon le dernier mot) : la règle de toutes les pages */
 function couper(s){ const w=sansNee(s).split(" ").filter(Boolean), N=[], P=[];
@@ -989,9 +989,10 @@ async function scJournal(f,id){
 const PETITS={M:1,MME:1,MLLE:1,MR:1,MONSIEUR:1,MADAME:1,MADEMOISELLE:1,FACTURE:1,SUPPRIMER:1,TEST:1};
 /* le texte d'une ligne (« DUPONT Jean », « Facture DUPONT »…) parle-t-il de ce défunt ? Tout le NOM y est, et aucun autre prénom. */
 function memeDefunt(d,txt){ return meme1(d,txt)||!!(d.reg&&(d.reg.alias||[]).some(a=>{ const c=couper(a); return meme1({prenom:c.p,nom:c.n},txt); })); }
-function meme1(d,txt){ const P=norm(d.prenom).split(" ").filter(x=>x.length>1), N=norm(d.nom).split(" ").filter(Boolean), t=norm(txt).split(" ").filter(x=>x&&!PETITS[x]);
+const motsNom=PFNOM.garde(s=>norm(s).split(" ").filter(Boolean)), motsTxt=PFNOM.garde(s=>motsNom(s).filter(x=>!PETITS[x]));
+function meme1(d,txt){ const N=motsNom(d.nom), t=motsTxt(txt);
   if(!N.length||!N.every(x=>t.includes(x))) return false;
-  const reste=t.filter(x=>!N.includes(x)&&x.length>1); return !reste.length||!P.length||reste.some(x=>P.includes(x)); }
+  const P=motsNom(d.prenom).filter(x=>x.length>1), reste=t.filter(x=>!N.includes(x)&&x.length>1); return !reste.length||!P.length||reste.some(x=>P.includes(x)); }
 function appelsDe(d){ if(!PLUS.app) return [];
   return PLUS.app.filter(l=>garde(l.brut)&&((l.dossierId&&d.id&&l.dossierId===d.id)||memeDefunt(d,l.defunt||l.brut||l.nom))); }
 function voirAppel(d){ const L=window.PFPARCOURS?PFPARCOURS.horsAppels(d):appelsDe(d), el=$("dAp"); if(!L.length){ el.innerHTML=""; return; }
