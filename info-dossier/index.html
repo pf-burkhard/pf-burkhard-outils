@@ -58,6 +58,7 @@ textarea.t{min-height:60px;resize:vertical}
 .avaG{margin:2px 0 14px}.avaG .go{width:100%;min-height:56px;font-size:18px}.avaG small,.avaR small{display:block;font-size:14px;color:var(--mute);margin-top:8px}
 .avaR{background:#f0f7ff;border:1px solid #cfe3fb;border-radius:16px;padding:8px 16px 12px;margin:0 0 14px}.avaR p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
 .avaD{padding:8px 0;border-top:1px solid #cfe3fb}.avaD>span{display:block;font-size:14px;font-weight:600;color:#6e6e73;margin-bottom:6px}.avaD .b{min-height:44px;text-align:left}   /* 29/12 : ce qui est repris, ce qui diffère */
+.avaN{display:block;width:100%;min-height:56px;padding:10px 16px;margin:8px 0 0;border:2px solid var(--blue);border-radius:16px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.avaN b{display:block;font-size:18px}.avaG .avaN small{margin:2px 0 0}.avaX{border-color:#f0a63c;background:#fffaf2}.avaG label.l{margin-top:0}   /* 30/12 : la copie d'AVA */
 .acq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}.acq .b{min-height:44px;padding:8px 14px}.acq .hint{margin:0}   /* 21/12 : ⏳ Pas encore connue */
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .go{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 16px inherit;font-family:inherit;cursor:pointer}
@@ -137,7 +138,7 @@ body.pgM #chips{display:none}
 <body>
 <nav class="haut" id="hautI"><a class="home pfdHome" href="../" title="Revenir à l'accueil"><span aria-hidden="true">🏠</span>Accueil</a></nav>
 <div id="testBar"></div>
-<script src="../lib/lien-defunt.js"></script>
+<script src="../lib/lien-defunt.js"></script><script src="../lib/croise.js"></script><script src="../lib/ava-copie.js"></script>
 <div class="top">
   <small class="pfEye" style="display:block;flex-basis:100%;color:#86868b;font-weight:600;font-size:13px;letter-spacing:.01em;margin:0 0 2px">Pompes Funèbres BURKHARD</small><h1>Info de dossier</h1>
   
@@ -360,45 +361,73 @@ const STEPS=[
 /* 29/12/2026 (l'agence : « il reste plein de choses à remplir à droite, à gauche ») : fiche encore vide = « Coller depuis AVA » en premier, en un toucher ;
    les cases à la main restent juste dessous. Ce qui est repris se dit et s'annule ; ce qui diffère du dossier se choisit, le dossier est gardé sans réponse. */
 let AVA_OUV=false, AVA_B=null, AVA_MSG="", AVA_LIT=false;
-const AVA_L={civ:"Civilité",nee:"Nom de naissance",naiss:"Naissance",deces:"Décès",repos:"Où repose le défunt",mebD:"Mise en bière, jour",mebH:"Mise en bière, heure",cer:"Cérémonie",cerL:"Cérémonie, lieu",cerD:"Cérémonie, jour",cerH:"Cérémonie, heure",
+const AVA_L={nom:"Nom du défunt",ava:"N° de dossier AVA",fam:"Famille (pouvoir)",famTel:"Téléphone du pouvoir",civ:"Civilité",nee:"Nom de naissance",naiss:"Naissance",deces:"Décès",repos:"Où repose le défunt",mebD:"Mise en bière, jour",mebH:"Mise en bière, heure",cer:"Cérémonie",cerL:"Cérémonie, lieu",cerD:"Cérémonie, jour",cerH:"Cérémonie, heure",
   type:"Crémation ou inhumation",crema:"Crématorium",crD:"Crémation, jour",crH:"Crémation, heure",cim:"Cimetière",inD:"Inhumation, jour",inH:"Inhumation, heure"};
 const cleNom=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
 const avaVierge=()=>!PAGE&&!d.dosId&&!String(d.nom||"").trim()&&!d.deces&&!d._sent;
 /* une case n'a de sens qu'avec son oui : pas de lieu de cérémonie s'il n'y en a pas, pas de cimetière pour une crémation */
-const avaVaut=k=>/^cer[LDH]$/.test(k)?d.cer==="Oui":/^cr(ema|D|H)$/.test(k)?d.type==="Crémation":/^(cim|inD|inH)$/.test(k)?d.type==="Inhumation":true;
+const avaVaut=(k,R)=>k==="famTel"?!d._telVide&&!!R.fam&&norm(PFLIEN.nom(R.fam))===norm(PFLIEN.nom(d.fam)):/^cer[LDH]$/.test(k)?d.cer==="Oui":/^cr(ema|D|H)$/.test(k)?d.type==="Crémation":/^(cim|inD|inH)$/.test(k)?d.type==="Inhumation":true;
 const avaDit=(k,v,txt)=>k==="repos"?((v==="Autre"||v==="Hôpital")&&txt||v):/^(mebD|cerD|crD|inD)$/.test(k)?fdc(v):v;
-function avaEgal(k,R){ const a=R[k], b=d[k]; if(k==="repos") return norm(avaDit(k,a,R.reposTxt))===norm(reposTxt());
+function avaEgal(k,R,x){ const a=R[k], b=d[k]; if(k==="nom") return !x||PFAVACO.meme(x,b);
+  /* copie d'AVA : elle dit où se fait la mise en bière ; ici on dit où repose le défunt. Pas une contradiction s'il repose ailleurs et que rien n'est noté */
+  if(k==="repos"&&x&&window.PFCROISE){ const r=reposTxt(), l=String(d.mebL||"").trim()||(d.avm==="Oui"?d.avmA:d.avm==="Non"||PFAVANT.chambre(r)?r:""); return !l||PFCROISE.memeLieu(avaDit(k,a,R.reposTxt),l); }
+  if(k==="repos") return norm(avaDit(k,a,R.reposTxt))===norm(reposTxt());
   if(/^(naiss|deces|mebD|cerD|crD|inD)$/.test(k)){ const x=pDate(a,true), y=pDate(b,true); return !!x&&!!y&&x.txt===y.txt; }
   if(/^(mebH|cerH|crH|inH)$/.test(k)){ const x=pHeure(a), y=pHeure(b); return !!x&&!!y&&x.min===y.min; }
+  if(x&&/^(cerL|cim)$/.test(k)&&window.PFCROISE) return PFCROISE.memeLieu(a,b);   /* copie d'AVA : le même endroit écrit autrement n'est pas une différence */
   if(k==="cim"&&window.PFCIM&&PFCIM.commune) return norm(PFCIM.commune(a))===norm(PFCIM.commune(b)); return norm(a)===norm(b); }
-function avaPose(k,B){ B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt}; d[k]=B.R[k]; if(k==="repos") d.reposTxt=B.R.reposTxt||""; if(k==="inD"||k==="inH") d._inAutre=undefined; }
+function avaPose(k,B){ B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt}; d[k]=B.R[k]; if(k==="repos") d.reposTxt=B.R.reposTxt||""; if(k==="inD"||k==="inH") d._inAutre=undefined; if(/^(civ|nee|naiss|deces)$/.test(k)) d._idMod=1; }
 /* remplit les cases vides, relève les différences */
-function avaPasse(B){ Object.keys(AVA_L).forEach(k=>{ if(!B.R[k]||!avaVaut(k)||B.pris.includes(k)||B.diff.includes(k)) return;
-    if(!String(d[k]||"").trim()){ if(k==="inH"&&d.inD&&d.inD===d.cerD&&B.R.inD&&!B.pris.includes("inD")) return; avaPose(k,B); B.pris.push(k); } else if(!avaEgal(k,B.R)) B.diff.push(k); });
+function avaPasse(B){ Object.keys(AVA_L).forEach(k=>{ if(!B.R[k]||!avaVaut(k,B.R)||B.pris.includes(k)||B.diff.includes(k)) return;
+    if(!String(d[k]||"").trim()){ if(k==="inH"&&d.inD&&d.inD===d.cerD&&B.R.inD&&!B.pris.includes("inD")) return; avaPose(k,B); B.pris.push(k); } else if(!/^(ava|fam|famTel)$/.test(k)&&!avaEgal(k,B.R,B.x)&&!(B.x&&PFAVACO.deja(B.x,k,avaDit(k,B.R[k],B.R.reposTxt)))) B.diff.push(k); });
   if(d.type==="Crémation"&&d.crema==="Saint-Avold"&&B.pris.includes("crD")) veille(); }
 function avaFini(){ d._modif=1; d._t=Date.now(); save(); render(); refreshChips(); try{ window.PFBARRE&&PFBARRE.maj&&PFBARRE.maj(); }catch(x){} }
 const avaIci=()=>AVA_B&&AVA_B.nom===cleNom(d.nom)?AVA_B:null;
 function avaBilan(){ const B=avaIci(); if(!B) return ""; const P=problems().map(p=>p.m.replace(/ : (oui ou non|de où et vers où)$/,"").replace(/ \(ou ⏳.*$/,""));
   return `<div class="avaR" role="status"><p><b>${B.pris.length?"✓ Repris d'AVA : "+B.pris.length+" case"+(B.pris.length>1?"s":""):B.diff.length?"AVA et le dossier diffèrent":"✓ Rien de nouveau dans AVA"}</b><button type="button" class="lk" data-avan="1">${B.pris.length||Object.values(B.ch).some(Boolean)?"Annuler":"Fermer"}</button></p>`
    +B.diff.map(k=>`<div class="avaD"><span>${AVA_L[k]}</span><div class="seg">${[[0,"Dossier",avaDit(k,B.av[k]?B.av[k].v:d[k],B.av[k]?B.av[k].t:d.reposTxt)],[1,"AVA",avaDit(k,B.R[k],B.R.reposTxt)]].map(([v,l,t])=>`<button type="button" class="b${!!B.ch[k]===!!v?" on":""}" aria-pressed="${!!B.ch[k]===!!v}" data-avad="${k}" data-v="${v}">${l} : ${esc(t)}</button>`).join("")}</div></div>`).join("")
-   +(PAGE||!P.length?"":`<small>Reste à remplir : ${esc(P.slice(0,3).map(x=>x.replace(/^./,c=>c.toLowerCase())).join(", "))}${P.length>3?" +"+(P.length-3):""}</small>`)+`</div>`; }
-const avaHTML=()=>!window.PFAVA?"":AVA_OUV?`<div class="ava">${AVA_MSG?`<p class="hint reg">${esc(AVA_MSG)}</p>`:""}<label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
-  :avaIci()?avaBilan():avaVierge()?`<div class="avaG"><button type="button" class="go" data-ava="1">📋 Coller depuis AVA</button><small>Le « Commentaire automatique » de sa fiche AVA. Sinon, remplissez à la main :</small></div>`
-  :`<button type="button" class="add" data-ava="1">📋 Coller depuis AVA</button>`;
+   +(PAGE||!P.length?"":`<small>Reste à remplir : ${esc(P.slice(0,3).map(x=>x.replace(/^./,c=>c.toLowerCase())).join(", "))}${P.length>3?" +"+(P.length-3):""}</small>`)+(B.x?`<small>${esc(AVA_C.dit)}${B.x.dbl?". Deux fiches dans AVA pour cette personne : la plus complète est reprise":""}</small>`:"")+`</div>`; }
+/* 30/12/2026 (la direction : « ne plus rien retaper ») : la copie d'AVA (lib/ava-copie.js), éteinte tant que l'accès n'est pas là. Un défunt saisi dans AVA est proposé ici, un toucher remplit tout ;
+   dossier déjà fait : une ligne seulement s'il manque quelque chose ici ou si AVA dit autre chose. Le reste (bilan, choix, Annuler) est celui de « Coller depuis AVA ». */
+let AVA_C=null;
+async function avaCharger(){ if(!window.PFAVACO||!PFAVACO.actif()) return; try{ AVA_C=await PFAVACO.charger(sc=>token(sc,false)); }catch(e){ console.warn("copie d'AVA",e); return; } const z=$("avaZ"), a=document.activeElement; if(z&&!AVA_OUV&&!(a&&a.value&&a.closest("#main"))){ z.innerHTML=avaZone(); avaBind(); } dejaLa(); }   /* la zone seule, et rien ne bouge si quelqu'un tape déjà */
+const avaDeja=()=>{ const T=AVA_C&&AVA_C.etat==="ok"&&!avaIci()?PFAVACO.trouver(AVA_C.L,{nom:d.nom,deces:d.deces,naiss:d.naiss,ava:d.ava}):[]; return T.length===1?T[0]:null; };   /* le nom tapé à la main est dans AVA : dit sous le prénom (dejaLa) */
+function avaApport(x){ const s=d, B={R:PFAVACO.cases(x),x,pris:[],diff:[],av:{}}; d={...d,trD:d.trD||"-"}; try{ avaPasse(B); }finally{ d=s; } return B; }   /* à blanc : rien ne change */
+function avaCopie(){ const C=AVA_C; if(!C||C.etat!=="ok") return "";
+  const B=(x,t,s,c)=>`<button type="button" class="avaN${c||""}" data-avac="${x.id}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`, L=T=>T.slice(0,3).map(x=>B(x,PFAVACO.nom(x),PFAVACO.sous(x))).join("");
+  if(avaVierge()){ const N=DEMO_ID||!DOSKO&&DOS.length?PFAVACO.nouveaux(C.L,DOS.map(v=>({nom:v.f.Defunt,deces:v.f.DateDeces}))):[];   /* liste des dossiers pas lue : on ne peut pas dire « pas encore ici » */
+    return N.length?`<div class="avaG"><label class="l">Dans AVA, pas encore ici</label>${L(N)}<small>${esc(C.dit)} · <button type="button" class="lk" data-ava="1">Coller depuis AVA</button></small></div>`:""; }
+  const T=PFAVACO.trouver(C.L,{nom:d.nom,deces:d.deces,naiss:d.naiss,ava:d.ava}); if(!T.length) return ""; if(T.length>1) return `<div class="avaG"><label class="l">Dans AVA, laquelle est-ce ?</label>${L(T)}</div>`;
+  const A=avaApport(T[0]), k=A.diff[0], n=A.pris.length, v=n>1?n+" cases vides ici":"1 case vide ici"; if(!k&&(!n||A.pris.join()==="ava")) return " ";   /* pareil dans AVA : rien à dire, rien à coller */
+  return `<div class="avaG">${k?B(T[0],"AVA dit autre chose",AVA_L[k]+" : "+avaDit(k,d[k],d.reposTxt)+" ici, "+avaDit(k,A.R[k],A.R.reposTxt)+" dans AVA"+(A.diff.length>1?" (+"+(A.diff.length-1)+")":"")+(n?" · "+v:"")," avaX"):B(T[0],"Reprendre d'AVA",v)}<small>${esc(C.dit)}</small></div>`; }
+/* « le dossier a raison » : gardé en fermant ou en enregistrant, la même différence ne revient pas (sauf si AVA change encore) */
+function avaGarde(){ const B=AVA_B; if(B&&B.x) B.diff.forEach(k=>{ if(!B.ch[k]) PFAVACO.passe(B.x,k,avaDit(k,B.R[k],B.R.reposTxt)); }); }
+function avaBind(){ document.querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ if(b.dataset.ava==="1") return avaTouche(); AVA_OUV=false; AVA_MSG=""; render(); });
+  document.querySelectorAll("[data-avac]").forEach(b=>b.onclick=()=>{ const x=AVA_C&&AVA_C.L.find(y=>y.id===+b.dataset.avac); if(x) avaPrendre(PFAVACO.cases(x),x); });
+  document.querySelectorAll("[data-avan]").forEach(b=>b.onclick=avaAnnule);
+  document.querySelectorAll("[data-avad]").forEach(b=>b.onclick=()=>avaChoix(b.dataset.avad,b.dataset.v==="1")); }
+const avaHTML=()=>`<div id="avaZ">${avaZone()}</div>`;
+const avaZone=()=>!window.PFAVA?"":AVA_OUV?`<div class="ava">${AVA_MSG?`<p class="hint reg">${esc(AVA_MSG)}</p>`:""}<label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
+  :avaIci()?avaBilan():avaCopie()||(avaVierge()?`<div class="avaG"><button type="button" class="go" data-ava="1">📋 Coller depuis AVA</button><small>${AVA_C&&AVA_C.etat==="panne"?esc(AVA_C.dit)+". Collez le":"Le"} « Commentaire automatique » de sa fiche AVA. Sinon, remplissez à la main :</small></div>`
+  :`<button type="button" class="add" data-ava="1">📋 Coller depuis AVA</button>`);
 /* un toucher : le texte copié est lu tout de suite. Le téléphone refuse, ou ce n'est pas AVA : la case à coller s'ouvre. Rien d'autre n'est gardé ni montré. */
 async function avaTouche(){ if(AVA_LIT) return; AVA_LIT=true; let t="", lu=false; try{ t=await navigator.clipboard.readText(); lu=true; }catch(x){} AVA_LIT=false;
   if(lu&&PFAVA.estAVA(t)){ AVA_MSG=""; avaColler(t); return; }
   AVA_MSG=lu&&t.trim()?"Le texte copié ne vient pas d'AVA.":""; AVA_OUV=true; render(); const e=$("avaTx"); if(e) e.focus(); }
 function avaColler(txt){ if(!window.PFAVA||!PFAVA.estAVA(txt)){ toast("Ce texte ne vient pas d'AVA : copiez le « Commentaire automatique » de la fiche.",5000); return; }
-  const R=PFAVA.lire(txt), sansNom=!d.nom.trim();
-  if(R.nom&&!sansNom&&cleNom(R.nom)!==cleNom(d.nom)){ AVA_OUV=false; render(); toast("Ce n'est pas le même défunt ("+R.nom+") : rien n'est repris.",6000); return; }
-  const B={R,pris:[],diff:[],ch:{},av:{},trD:d.trD,trH:d.trH,modif:d._modif,ia:d._inAutre}; if(R.nom&&sansNom){ B.av.nom={v:d.nom}; d.nom=R.nom; B.pris.push("nom"); }
+  const R=PFAVA.lire(txt);
+  if(R.nom&&d.nom.trim()&&cleNom(R.nom)!==cleNom(d.nom)){ AVA_OUV=false; render(); toast("Ce n'est pas le même défunt ("+R.nom+") : rien n'est repris.",6000); return; }
+  avaPrendre(R); }
+function avaPrendre(R,x){ const sansNom=!d.nom.trim(), B={R,x,t:Date.now(),pris:[],diff:[],ch:{},av:{},trD:d.trD,trH:d.trH,modif:d._modif,ia:d._inAutre,th:{...d._th},idm:d._idMod,famA:d.famA}; if(R.nom&&sansNom){ B.av.nom={v:d.nom}; d.nom=R.nom; B.pris.push("nom"); }
   avaPasse(B); AVA_OUV=false; AVA_MSG=""; d.nom=PFNOM.beau(d.nom); B.nom=cleNom(d.nom); AVA_B=B;
   if(B.pris.length) avaFini(); else render(); }   /* le bilan est à l'écran : pas de message par-dessus */
-function avaChoix(k,ava){ const B=avaIci(); if(!B||!!B.ch[k]===ava) return; if(ava) avaPose(k,B); else { d[k]=B.av[k].v; if(k==="repos") d.reposTxt=B.av[k].t; }
+/* 30/12/2026 : choisir la réponse d'AVA compte comme la taper à la main (setK). Avant, l'heure choisie s'effaçait en enregistrant : celle du Planning revenait, et le transfert ne suivait pas. */
+function avaChoix(k,ava){ const B=avaIci(); if(!B||!!B.ch[k]===ava) return; const a=B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt};
+  setK(k,ava?B.R[k]:a.v); if(k==="repos") d.reposTxt=(ava?B.R.reposTxt:a.t)||""; if(k==="inD"||k==="inH") d._inAutre=ava?undefined:B.ia; if(k==="nom") B.nom=cleNom(d.nom); if(!ava) avaHeure(B,k);
   B.ch[k]=ava; if(ava) avaPasse(B); avaFini(); }
-function avaAnnule(){ const B=avaIci(); if(!B) return; AVA_B=null; const L=Object.keys(B.av).filter(k=>k==="nom"||d[k]===B.R[k]); if(!L.length){ render(); return; }   /* corrigé à la main depuis : gardé */
-  L.forEach(k=>{ d[k]=B.av[k].v; if(k==="repos") d.reposTxt=B.av[k].t; }); d.trD=B.trD; d.trH=B.trH; d._inAutre=B.ia; avaFini(); d._modif=B.modif; save(); toast("Annulé : la fiche est comme avant.",3000); }
+function avaHeure(B,k){ const t={...d._th}; if(B.th[k]) t[k]=B.th[k]; else delete t[k]; d._th=t; }
+function avaAnnule(){ const B=avaIci(); if(!B) return; if(!B.pris.length&&!Object.values(B.ch).some(Boolean)) avaGarde(); AVA_B=null; const L=Object.keys(B.av).filter(k=>k==="nom"||d[k]===B.R[k]); if(!L.length){ render(); return; }   /* corrigé à la main depuis : gardé */
+  L.forEach(k=>{ d[k]=B.av[k].v; if(k==="repos") d.reposTxt=B.av[k].t; avaHeure(B,k); }); d.trD=B.trD; d.trH=B.trH; if(!d._famMain) d.famA=B.famA; d._inAutre=B.ia; d._idMod=B.idm; avaFini(); d._modif=B.modif; save(); toast("Annulé : la fiche est comme avant.",3000); }
 function dIn(k,ph){ return `<div class="dwrap"><input class="t" data-k="${k}" data-date="1"${/^(meb|cer|cr|tr|in)D$/.test(k)?' data-loin="1"':""} value="${esc(d[k])}" placeholder="${ph}" inputmode="numeric" autocomplete="off"><button type="button" class="cal" data-cal="${k}" title="Choisir dans le calendrier">📅</button><input type="date" class="hd" data-hd="${k}" tabindex="-1"></div>${k==="naiss"?"":dQ(k)}<div data-dh="${k}">${dH(k)}</div>`; }
 /* 24/12/2026 (l'agence : « qu'elle connaisse les réglementations », « pas trop chargée ») : les règles funéraires (lib/regles.js) travaillent en silence.
    Les jours proposés sont ceux où c'est possible ; une date hors délai, un dimanche ou un férié le dit sous la case. Enregistrer n'est jamais bloqué. */
@@ -527,7 +556,7 @@ function trAuto(){ if(d.type!=="Crémation"||d.crema!=="Saint-Avold"||d._trHMain
   const t=+m[1]*60+ +(m[2]||0)-(d.rec==="Non"?0:40)-120; if(t<0) return; d.trH=Math.floor(t/60)+"h"+pad(t%60); if(!pDate(d.trD)){ d.trD=""; veille(); } }   // « jour de la crémation… » tapé à la main = le jour de la crémation
 /* 28/12/2026 : le numéro déjà tapé ailleurs (fiche de mission, dossier) revient ici ; effacé à la main, il ne revient pas */
 function telConnu(){ if(String(d.famTel||"").trim()||d._telVide||!String(d.nom||"").trim()) return; const x=d.dosId&&DOS.find(o=>o.id===d.dosId), v=x&&x.f.FamilleTel||PFTELFAM.lire(d.nom); if(v) d.famTel=String(v); }
-function render(focus){ telConnu(); trAuto(); if(PAGE){ rendPage(); return; }
+function render(focus){ telConnu(); trAuto(); if(AVA_B&&AVA_B.x&&d._sent>AVA_B.t){ avaGarde(); AVA_B=null; } if(PAGE){ rendPage(); return; }
   if(ETQ){ const i=STEPS.findIndex(x=>x.id===ETQ); if(i>=0) cur=i; }   // 21/12 : ouverte sur l'étape demandée
   $("chips").innerHTML=STEPS.map((s,i)=>`<button type="button" class="${i===cur?"cur":s.ok()?"ok":""}" data-go="${i}">${s.ok()&&i!==cur?"✅ ":s.ico+" "}${i<5?(i+1)+" · ":""}${s.t}</button>`).join("");
   let h=pasLuH();
@@ -689,9 +718,7 @@ function bind(){ dejaLa();
   document.querySelectorAll("button.b[data-k]").forEach(b=>b.onclick=()=>setK(b.dataset.k,d[b.dataset.k]===b.dataset.v?"":b.dataset.v,true));
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ const o=b.dataset.opt; d.options=d.options.includes(o)?d.options.filter(x=>x!==o):[...d.options,o]; d._modif=1; d._t=Date.now(); save(); render(); });
   document.querySelectorAll("[data-hq]").forEach(b=>b.onclick=()=>setK(b.dataset.hq,b.dataset.v,true));
-  document.querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ if(b.dataset.ava==="1") return avaTouche(); AVA_OUV=false; AVA_MSG=""; render(); });
-  document.querySelectorAll("[data-avan]").forEach(b=>b.onclick=avaAnnule);
-  document.querySelectorAll("[data-avad]").forEach(b=>b.onclick=()=>avaChoix(b.dataset.avad,b.dataset.v==="1"));
+  avaBind();
   const avaT=$("avaTx"); if(avaT){ avaT.addEventListener("paste",e=>{ const v=(e.clipboardData||window.clipboardData).getData("text"); if(v){ e.preventDefault(); avaColler(v); } }); avaT.addEventListener("change",()=>avaColler(avaT.value)); }
   document.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>setK(b.dataset.dq,b.dataset.v,true));
   if($("tbB")){ $("tbB").onclick=()=>$("tbIn").click(); $("tbIn").onchange=()=>{ const f=$("tbIn").files[0]; if(!f) return; TOMBE_B=f; if(TOMBE_U) URL.revokeObjectURL(TOMBE_U); TOMBE_U=URL.createObjectURL(f); render();
@@ -1196,8 +1223,8 @@ function rendreDoux(){ const a=document.activeElement, k=a&&a.matches&&a.matches
   const e=document.querySelector(`#main input[data-k="${k}"],#main textarea[data-k="${k}"]`); if(e){ e.value=v; e.focus({preventScroll:true}); try{ e.setSelectionRange(c,c); }catch(x){} } }
 /* « Nouveau défunt » reste une page vierge, sans liste (16/12). Mais un nom complet déjà dans l'appli se dit : on ouvre son dossier au lieu de tout retaper. */
 const memeNom=n=>!String(n||"").trim()?null:DOS.find(x=>norm(x.f.Defunt)===norm(n))||(window.PFNOM?DOS.find(x=>PFNOM.meme(x.f.Defunt,n)):null)||null;
-function dejaLa(){ const z=$("dejaLa"); if(!z) return; const c=nomCoupe(d.nom), x=!d.dosId&&c.N&&c.P?memeNom(d.nom):null; if((x?x.id:0)===+(z.dataset.id||0)) return; z.dataset.id=x?x.id:0;
-  z.innerHTML=x?`<button type="button" class="deja" data-deja="${x.id}"><span><b>${esc(x.f.Defunt)}</b> est déjà dans l'appli${x.f.DateDeces?`<small>décès ${esc(ymdFr(x.f.DateDeces))}</small>`:""}</span><i>Ouvrir ›</i></button>`:""; }
+function dejaLa(){ const z=$("dejaLa"); if(!z) return; const c=nomCoupe(d.nom), n=!d.dosId&&c.N&&c.P, x=n?memeNom(d.nom):null, y=n&&!x?avaDeja():null, k=x?String(x.id):y?"ava"+y.id:"0"; if(k===(z.dataset.id||"0")) return; z.dataset.id=k;
+  z.innerHTML=x?`<button type="button" class="deja" data-deja="${x.id}"><span><b>${esc(x.f.Defunt)}</b> est déjà dans l'appli${x.f.DateDeces?`<small>décès ${esc(ymdFr(x.f.DateDeces))}</small>`:""}</span><i>Ouvrir ›</i></button>`:y?`<button type="button" class="deja" data-avac="${y.id}"><span><b>${esc(PFAVACO.nom(y))}</b> est dans AVA<small>${esc(PFAVACO.sous(y))}</small></span><i>Reprendre ›</i></button>`:""; if(y) avaBind(); }
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-deja]"); if(!b||b.disabled) return; const x=DOS.find(v=>v.id===+b.dataset.deja), D=d; if(!x) return; b.disabled=true;
   try{ if(!(await completer(x))){ b.disabled=false; return; } }catch(err){ if(d!==D) return; d.dosId=x.id; pasLu({e:err}); }
   save(); await reprendrePartage(); const n=STEPS.findIndex(s=>!s.ok()); cur=n<0?5:n; render(); window.scrollTo({top:0}); });
@@ -1505,7 +1532,7 @@ msalInit().then(()=>loadDos(false)).then(async ok=>{ const pOut=loadOutils(); lo
     await reprendrePartage(); return; }
   if(!ok&&d.dosId&&!NOUV&&!d._modif){ pasLu({e:DOSKO,copie:!!d._infoId}); render(); }
   if(ok&&d.dosId&&!d._infoId&&!d.mebD){ const x=DOS.find(v=>v.id===d.dosId); if(x){ DOSQ.value=x.f.Defunt; await fillFromInfo(x.id); save(); render(); } }
-  if(!d._sent&&!NOUV) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; });
+  if(!d._sent&&!NOUV) await reprendrePartage(); }).catch(()=>{ DOSN.textContent=NEC?"📰 Repris de la Nécro":"Hors connexion : saisie à la main"; }).then(avaCharger);
 </script>
 <script src="../lib/dossier-defunt.js"></script><script src="../lib/tombe.js"></script><script src="../lib/registre.js"></script><script src="../lib/renommer.js"></script><script src="../lib/agenda.js"></script><script src="../lib/qui.js" defer></script><!-- 22/12 : cette page crée son propre PFBARRE, donc lib/dossier-barre.js ne chargeait pas qui.js ici --><!-- 📅 les lignes du Planning aussi dans le calendrier Outlook de contact@ (rappel la veille) -->
 </body>
