@@ -253,7 +253,7 @@ const REGISTRE="1 - OBSÈQUES/Dossiers des outils – ne pas modifier.json";
 const MAX_SIMPLE=3*1024*1024, MAX_TOTAL=20*1024*1024;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const cle=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const cle=t=>String(t||"").replace(/œ/gi,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const cap=s=>String(s||"").toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const p2=n=>String(n).padStart(2,"0");
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -420,8 +420,8 @@ $("mSug").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if
 /* raccourcis : la commune du dossier, puis les dernières mairies écrites (noms de communes seulement, dans ce navigateur) */
 const recents=()=>{ try{ const r=JSON.parse(localStorage.getItem("burkhard-mairies-recentes")||"[]"); return Array.isArray(r)?r.filter(x=>typeof x==="string").slice(0,6):[]; }catch(x){ return []; } };
 function mairiesVite(){ const box=$("mVite"); if(M||!MAIRIES.length){ box.hidden=true; return; }
-  const vu=new Set(), out=[]; const add=(c,de)=>{ const k=cle(c).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m&&!vu.has(m.commune)){ vu.add(m.commune); out.push({m,de}); } };
-  const x=D.dossier||{}; [x.cim,x.obsC,x.commune,V.cim].forEach(c=>c&&add(c,1)); recents().forEach(c=>add(c,0));
+  const vu=new Set(), out=[]; const ci=c=>c&&(PFSCEL.cimetiere(c)||c), add=(c,de)=>{ const m=mairieDe(c); if(m&&!vu.has(m.commune)){ vu.add(m.commune); out.push({m,de}); } };
+  const x=D.dossier||{}; [ci(x.cim),x.obsC,x.commune,ci(V.cim)].forEach(c=>c&&add(c,1)); recents().forEach(c=>add(c,0));
   if(!out.length){ box.hidden=true; return; }
   box.hidden=false; box.innerHTML='<span>Au plus vite :</span>'+out.slice(0,7).map(o=>'<button type="button" data-c="'+esc(o.m.commune)+'">'+(o.de?"🕊️ ":"")+esc(o.m.commune)+'</button>').join(""); }
 $("mVite").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b) mairieMain(MAIRIES.find(m=>m.commune===b.dataset.c)); });
@@ -509,17 +509,21 @@ function manques(){ const m=[];
     /* 15/12 (l'agence) : une pièce qui manque prévient, elle ne bloque jamais l'envoi */ }
   return m; }
 /* 29/12/2026 : la bonne mairie, et son dernier moment avant la mise en bière, la crémation ou l'inhumation, dits avant l'envoi (lib/mairie-ouverte.js). Rien ne bloque. */
+/* 30/12/2026 : la commune du cimetière n'est pas reconnue (« Lixing » : il y en a deux) : c'est demandé, au lieu de tout envoyer sans un mot à la mairie de la fermeture. Une autre mairie choisie à la main, un cimetière à l'étranger : rien à demander. */
+function cimFlou(){ const f=faits().f||{}, t=typeDos()==="Inhumation"?String(V.cim||f.Cimetiere||"").trim():"", n=x=>PFSCEL.norm(x).split(" ")[0];
+  return t&&M&&MAIRIES.length&&!cimCo()&&!PFOUVRE.etranger(t)&&memeCo(M.commune,PFOUVRE.lieu(f).commune)&&n(M.commune)!==n(t.replace(/^cimeti[èe]re( communal)?( de | du )?\s*/i,""))?t:""; }
 function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let V2=[];
-  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; V2=[V2.find(a),V2.find(x=>!a(x)&&x.k!=="sar"),V2.find(x=>x.k==="sar")].filter(Boolean); }   /* la bonne mairie, puis son heure */
-  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"?"❓":x.k==="autre"||x.k==="sar"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
-    return '<div><b>'+ic+" "+esc(p.titre)+'</b><span>'+esc(p.suite)+(p.ferme&&M.tel?" "+esc(M.tel):"")+'</span>'+(x.k==="lieu"?'<span><a href="info-dossier/'+q+'#defunt='+encodeURIComponent([cap(D.prenom),D.nom.toUpperCase()].join(" "))+'&etape=repos">Noter le lieu ›</a></span>':"")+(p.note?'<small>'+esc(p.note)+'</small>':"")+'</div>'; }).join("");
+  if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; const c=L.includes("inhumation")&&cimFlou(); V2=[V2.find(a),c?{k:"cim",cim:c}:null,V2.find(x=>!a(x)&&x.k!=="sar"),V2.find(x=>x.k==="sar")].filter(Boolean); }   /* la bonne mairie, puis son heure */
+  const q=DEMO?"?demo":TQ?"?test="+encodeURIComponent(TQ):"", h=V2.map(x=>{ const p=PFOUVRE.phrase(x), ic=x.k==="porte"&&!p.ferme?"⏰":x.k==="lieu"||x.k==="cim"?"❓":x.k==="autre"||x.k==="sar"?"⚠️":x.k==="inconnu"||p.ferme?"📞":"🕐";
+    return '<div><b>'+ic+" "+esc(p.titre)+'</b><span>'+esc(p.suite)+(p.ferme&&M.tel?" "+esc(M.tel):"")+'</span>'+(x.k==="lieu"||x.k==="cim"?'<span><a href="info-dossier/'+q+'#defunt='+encodeURIComponent([cap(D.prenom),D.nom.toUpperCase()].join(" "))+'&etape='+(x.k==="cim"?'ensuite">Préciser le cimetière':'repos">Noter le lieu')+' ›</a></span>':"")+(p.note?'<small>'+esc(p.note)+'</small>':"")+'</div>'; }).join("");
   b.hidden=!h; if(b.innerHTML!==h) b.innerHTML=h; }
 /* ---------- 29/12/2026 : UN MAIL PAR MAIRIE ----------
    Le cercueil est fermé dans une commune, enterré dans une autre (ou le décès a eu lieu ailleurs) : chaque mairie reçoit sa demande et ses papiers, jamais ceux de l'autre.
    G2 = les mails à faire, dans l'ordre. Le premier est ouvert ; une fois parti, le suivant se prépare tout seul, relu et envoyé par une personne comme le premier.
    « Tout dans un seul mail » revient comme avant. Une seule mairie : rien ne se montre, elle est seulement choisie. */
 let G2=[], G2I=-1, G2K="", G2UN=false, DECES={};
-const memeCo=(a,b)=>PFSCEL.cleCommune(a)===PFSCEL.cleCommune(b), mairieDe=c=>MAIRIES.find(m=>memeCo(m.commune,c));
+const memeCo=(a,b)=>PFSCEL.cleCommune(a)===PFSCEL.cleCommune(b);
+function mairieDe(c){ const k=PFSCEL.cleCommune(c), L=k?MAIRIES.filter(m=>PFSCEL.cleCommune(m.commune)===k):[]; return L.find(m=>PFSCEL.norm(m.commune)===k)||L[0]; }   /* la mairie de la commune avant sa mairie annexe */
 const cimCo=()=>typeDos()==="Crémation"?"":PFMAIRIE.communeCim(V.cim||faits().f&&faits().f.Cimetiere||"",mairieDe);
 function partager(){ const ad=acteDe();   /* la commune arrive après un premier mail : l'acte rejoint les mails qui restent */
   if(G2.some(g=>g.parti)&&TENU.length&&ad.k==="ok"&&!occupe){ const g=G2.find(g=>!g.parti&&memeCo(g.ou,ad.co)), T=TENU; TENU=[]; if(g){ g.dem=Object.keys(TT_L).filter(x=>g.dem.includes(x)||T.includes(x)); if(G2[G2I]===g){ V.tt=g.dem.slice(); dessinerChamps(); } } else G2.push({ou:ad.co,dem:T}); dessinerDeux(); }
@@ -803,7 +807,7 @@ const dEnt=x=>cap(x.prenom)+" "+String(x.nom).toUpperCase();
 async function lireScan(x){ if(x.lu||x.lit||!window.PFLECTURE) return; x.lit="Lecture du scan…"; maj();
   try{ x.lu=await PFLECTURE.lire(x.id+(x.src==="od"?"":"|"+x.att),()=>octetsScan(x),DEFUNTS.concat(D.nom&&D.prenom?[D]:[]),(p,n)=>{ x.lit="Lecture du scan… page "+p+" sur "+n; const e=document.querySelector("#papR .att"); if(e) e.textContent=x.lit; }); communeDuScan(x); }
   catch(e){ console.warn("lecture",e); x.lu={n:0,papiers:[],nonLues:[],alertes:[],rate:true}; } x.lit=""; maj(); }
-function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const k=cle(x.lu.commune), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
+function communeDuScan(x){ if(REP||M||!x.lu||!x.lu.commune) return; const m=mairieDe(x.lu.commune); if(m) choisirMairie(m); }
 /* avis réglementation du 29/12 : la demande d'acte seule part sans pièce jointe */
 function acteSeul(){ return !!R&&R.id==="tt"&&!REP&&(V.tt||[]).length>0&&V.tt.every(x=>/^acte /.test(x)); }
 /* l'agence 29/12 (carte) : le pouvoir n'est jamais joint tout seul ni réclamé, même à Forbach ; il s'ajoute à la main si une mairie le demande. La déclaration de décès, si le décès n'est pas encore déclaré */
@@ -893,7 +897,9 @@ async function lireAnnuaire(interactive){
       if(f.TypeLieu==="Mairie (état civil)"&&f.Commune) L.push({titre:f.Title||("Mairie de "+f.Commune),commune:f.Commune,mail:String(f.Mail||"").trim(),tel:f.Telephone||"",h:f.Horaires||"",bon:f.BonASavoir||"",fi:f.Fiabilite||""});
       else if(/marbrier/i.test(f.TypeLieu||"")&&f.Title) mb.push(f.Title); });
     u=j["@odata.nextLink"]; }
-  L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MAIRIES=L; MARBRIERS=mb; }
+  L.sort((a,b)=>a.commune.localeCompare(b.commune,"fr")); MARBRIERS=mb;
+  /* 30/12/2026 : une mairie écrite deux fois dans l'Annuaire (« Oeting » et « Œting ») : la ligne sans mail, ni téléphone, ni horaires ne cache plus l'autre */
+  const plein=m=>m.mail||m.tel||m.h; MAIRIES=L.filter(m=>plein(m)||!L.some(x=>plein(x)&&PFSCEL.norm(x.commune)===PFSCEL.norm(m.commune))); }
 /* 24/12/2026 : « Madame ou Monsieur » noté dans l'Info de dossier n'est plus redemandé. Deux fiches au même nom qui se contredisent : on laisse la question. */
 function lireFaits(f){ const m=/(?:^|\n| · )Avant mise en bière : *([^\n]*)/.exec(String(f.Notes||"")), v=m?m[1].trim():"";
   return {avm:!v?"":/^non\b/i.test(v)?"Non":"Oui",pf:/^oui/i.test(f.PresenceFamille||"")?"Oui":/^non/i.test(f.PresenceFamille||"")?"Non":"",f}; }   /* f : les jours et les heures, pour porteMairie() */
@@ -927,12 +933,12 @@ async function charger(interactive){
   retrouver(); civConnue(); mairiesVite();
   { const h=new URLSearchParams(location.hash.slice(1)), rp=h.get("rep"); if(rp){ try{ await lireReponse(rp,h.get("ou")||""); }catch(e){ console.warn("réponse",e); dire("⚠️ La réponse de la mairie n'a pas pu être lue ici. Elle est dans Outlook (contact@).",true); } } }
   try{ await scanArrive(); }catch(e){ console.warn("scan",e); }
-  if(REL&&!M&&REL.ou){ const k=cle(REL.ou), m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
-  if(OU&&!M){ const k=PFSCEL.cleCommune(OU), m=MAIRIES.find(m=>PFSCEL.cleCommune(m.commune)===k); if(m) choisirMairie(m); }
+  if(REL&&!M&&REL.ou){ const m=mairieDe(REL.ou); if(m) choisirMairie(m); }
+  if(OU&&!M){ const m=mairieDe(OU); if(m) choisirMairie(m); }
   await Promise.race([lireDeces(),new Promise(ok=>setTimeout(ok,4000))]); partager();
   mairieRetrouvee();
   try{ await lireSonDossier(); }catch(e){ console.warn("son dossier",e); }
-  if(GESTE&&!M&&(V.cim||"").trim()){ const k=cle(V.cim).replace(/^cimetiere (communal )?(de |d )?/,""); const m=MAIRIES.find(m=>cle(m.commune)===k); if(m) choisirMairie(m); }
+  if(GESTE&&!M&&(V.cim||"").trim()){ const m=mairieDe(PFSCEL.cimetiere(V.cim,mairieDe)||V.cim); if(m) choisirMairie(m); }
   maj(); }
 $("bLogin").addEventListener("click",()=>charger(true));
 
