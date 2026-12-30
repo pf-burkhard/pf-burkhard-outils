@@ -510,7 +510,7 @@ function manques(){ const m=[];
   return m; }
 /* 29/12/2026 : la bonne mairie, et son dernier moment avant la mise en bière, la crémation ou l'inhumation, dits avant l'envoi (lib/mairie-ouverte.js). Rien ne bloque. */
 /* 30/12/2026 : la commune du cimetière n'est pas reconnue (« Lixing » : il y en a deux) : c'est demandé, au lieu de tout envoyer sans un mot à la mairie de la fermeture. Une autre mairie choisie à la main, un cimetière à l'étranger : rien à demander. */
-function cimFlou(){ const f=faits().f||{}, t=typeDos()==="Inhumation"?String(V.cim||f.Cimetiere||"").trim():"", n=x=>PFSCEL.norm(x).split(" ")[0];
+function cimFlou(){ const f=faits().f||{}, t=typeDos()==="Inhumation"?String(V.cim||f.Cimetiere||"").trim():"", n=x=>PFSCEL.norm(x).replace(/^SAINTE? /,"").split(" ")[0];
   return t&&M&&MAIRIES.length&&!cimCo()&&!PFOUVRE.etranger(t)&&memeCo(M.commune,PFOUVRE.lieu(f).commune)&&n(M.commune)!==n(t.replace(/^cimeti[èe]re( communal)?( de | du )?\s*/i,""))?t:""; }
 function porteMairie(){ const b=$("mOuv"), f=faits().f, L=R&&R.id==="sc"?["fermeture du cercueil"]:demandees(); let V2=[];
   if(M&&f&&L&&L.length&&window.PFOUVRE){ V2=PFOUVRE.voir(f,L,()=>({c:M.commune,h:M.h,tel:M.tel,b:M.bon}),new Date(),M.commune); const a=x=>x.k==="autre"||x.k==="lieu"; const c=L.includes("inhumation")&&cimFlou(); V2=[V2.find(a),c?{k:"cim",cim:c}:null,V2.find(x=>!a(x)&&x.k!=="sar"),V2.find(x=>x.k==="sar")].filter(Boolean); }   /* la bonne mairie, puis son heure */
