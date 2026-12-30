@@ -377,9 +377,10 @@ function avaEgal(k,R,x){ const a=R[k], b=d[k]; if(k==="nom") return !x||PFAVACO.
   if(x&&/^(cerL|cim)$/.test(k)&&window.PFCROISE) return PFCROISE.memeLieu(a,b);   /* copie d'AVA : le même endroit écrit autrement n'est pas une différence */
   if(k==="cim"&&window.PFCIM&&PFCIM.commune) return norm(PFCIM.commune(a))===norm(PFCIM.commune(b)); return norm(a)===norm(b); }
 function avaPose(k,B){ B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt}; d[k]=B.R[k]; if(k==="repos") d.reposTxt=B.R.reposTxt||""; if(k==="inD"||k==="inH") d._inAutre=undefined; if(/^(civ|nee|naiss|deces)$/.test(k)) d._idMod=1; }
+const avaCle=(k,R)=>k==="repos"?avaDit(k,R[k],R.reposTxt):R[k];   /* ce qui est retenu quand le dossier a raison : pareil à l'accueil (lib/croise.js) */
 /* remplit les cases vides, relève les différences */
 function avaPasse(B){ Object.keys(AVA_L).forEach(k=>{ if(!B.R[k]||!avaVaut(k,B.R)||B.pris.includes(k)||B.diff.includes(k)) return;
-    if(!String(d[k]||"").trim()){ if(k==="inH"&&d.inD&&d.inD===d.cerD&&B.R.inD&&!B.pris.includes("inD")) return; avaPose(k,B); B.pris.push(k); } else if(!/^(ava|fam|famTel)$/.test(k)&&!avaEgal(k,B.R,B.x)&&!(B.x&&PFAVACO.deja(B.x,k,avaDit(k,B.R[k],B.R.reposTxt)))) B.diff.push(k); });
+    if(!String(d[k]||"").trim()){ if(k==="inH"&&d.inD&&d.inD===d.cerD&&B.R.inD&&!B.pris.includes("inD")) return; avaPose(k,B); B.pris.push(k); } else if(!/^(ava|fam|famTel)$/.test(k)&&!avaEgal(k,B.R,B.x)&&!(B.x&&PFAVACO.deja(B.x,k,avaCle(k,B.R)))) B.diff.push(k); });
   if(d.type==="Crémation"&&d.crema==="Saint-Avold"&&B.pris.includes("crD")) veille(); }
 function avaFini(){ d._modif=1; d._t=Date.now(); save(); render(); refreshChips(); try{ window.PFBARRE&&PFBARRE.maj&&PFBARRE.maj(); }catch(x){} }
 const avaIci=()=>AVA_B&&AVA_B.nom===cleNom(d.nom)?AVA_B:null;
@@ -401,13 +402,15 @@ function avaCopie(){ const C=AVA_C; if(!C||C.etat!=="ok") return "";
   const A=avaApport(T[0]), k=A.diff[0], n=A.pris.length, v=n>1?n+" cases vides ici":"1 case vide ici"; if(!k&&(!n||A.pris.join()==="ava")) return " ";   /* pareil dans AVA : rien à dire, rien à coller */
   return `<div class="avaG">${k?B(T[0],"AVA dit autre chose",AVA_L[k]+" : "+avaDit(k,d[k],d.reposTxt)+" ici, "+avaDit(k,A.R[k],A.R.reposTxt)+" dans AVA"+(A.diff.length>1?" (+"+(A.diff.length-1)+")":"")+(n?" · "+v:"")," avaX"):B(T[0],"Reprendre d'AVA",v)}<small>${esc(C.dit)}</small></div>`; }
 /* « le dossier a raison » : gardé en fermant ou en enregistrant, la même différence ne revient pas (sauf si AVA change encore) */
-function avaGarde(){ const B=AVA_B; if(B&&B.x) B.diff.forEach(k=>{ if(!B.ch[k]) PFAVACO.passe(B.x,k,avaDit(k,B.R[k],B.R.reposTxt)); }); }
+function avaGarde(){ const B=AVA_B; if(B&&B.x) B.diff.forEach(k=>{ if(!B.ch[k]) PFAVACO.passe(B.x,k,avaCle(k,B.R)); }); }
 function avaBind(){ document.querySelectorAll("[data-ava]").forEach(b=>b.onclick=()=>{ if(b.dataset.ava==="1") return avaTouche(); AVA_OUV=false; AVA_MSG=""; render(); });
   document.querySelectorAll("[data-avac]").forEach(b=>b.onclick=()=>{ const x=AVA_C&&AVA_C.L.find(y=>y.id===+b.dataset.avac); if(x) avaPrendre(PFAVACO.cases(x),x); });
   document.querySelectorAll("[data-avan]").forEach(b=>b.onclick=avaAnnule);
   document.querySelectorAll("[data-avad]").forEach(b=>b.onclick=()=>avaChoix(b.dataset.avad,b.dataset.v==="1")); }
 const avaHTML=()=>`<div id="avaZ">${avaZone()}</div>`;
-const avaZone=()=>!window.PFAVA?"":AVA_OUV?`<div class="ava">${AVA_MSG?`<p class="hint reg">${esc(AVA_MSG)}</p>`:""}<label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
+/* fiche ouverte sur une autre étape (depuis le Planning, ou reprise en route) : ce qu'AVA apporte se voit là aussi. Jamais « Coller », et le bilan seulement là où on l'a touché */
+const avaPas=()=>avaIci()?(AVA_B.cur===cur?avaBilan():""):avaVierge()?"":avaCopie().trim();
+const avaZone=()=>!window.PFAVA?"":cur&&!PAGE?avaPas():AVA_OUV?`<div class="ava">${AVA_MSG?`<p class="hint reg">${esc(AVA_MSG)}</p>`:""}<label class="l" for="avaTx">📋 Collez ici le commentaire automatique d'AVA</label><textarea class="t" id="avaTx" rows="5" placeholder="Dans AVA : fiche du défunt › Commentaires › Commentaire automatique. Tout sélectionner, copier, coller ici."></textarea><button type="button" class="add" data-ava="0">Annuler</button></div>`
   :avaIci()?avaBilan():avaCopie()||(avaVierge()?`<div class="avaG"><button type="button" class="go" data-ava="1">📋 Coller depuis AVA</button><small>${AVA_C&&AVA_C.etat==="panne"?esc(AVA_C.dit)+". Collez le":"Le"} « Commentaire automatique » de sa fiche AVA. Sinon, remplissez à la main :</small></div>`
   :`<button type="button" class="add" data-ava="1">📋 Coller depuis AVA</button>`);
 /* un toucher : le texte copié est lu tout de suite. Le téléphone refuse, ou ce n'est pas AVA : la case à coller s'ouvre. Rien d'autre n'est gardé ni montré. */
@@ -418,9 +421,9 @@ function avaColler(txt){ if(!window.PFAVA||!PFAVA.estAVA(txt)){ toast("Ce texte 
   const R=PFAVA.lire(txt);
   if(R.nom&&d.nom.trim()&&cleNom(R.nom)!==cleNom(d.nom)){ AVA_OUV=false; render(); toast("Ce n'est pas le même défunt ("+R.nom+") : rien n'est repris.",6000); return; }
   avaPrendre(R); }
-function avaPrendre(R,x){ const sansNom=!d.nom.trim(), B={R,x,t:Date.now(),pris:[],diff:[],ch:{},av:{},trD:d.trD,trH:d.trH,modif:d._modif,ia:d._inAutre,th:{...d._th},idm:d._idMod,famA:d.famA}; if(R.nom&&sansNom){ B.av.nom={v:d.nom}; d.nom=R.nom; B.pris.push("nom"); }
-  avaPasse(B); AVA_OUV=false; AVA_MSG=""; d.nom=PFNOM.beau(d.nom); B.nom=cleNom(d.nom); AVA_B=B;
-  if(B.pris.length) avaFini(); else render(); }   /* le bilan est à l'écran : pas de message par-dessus */
+function avaPrendre(R,x){ const sansNom=!d.nom.trim(), B={R,x,cur,t:Date.now(),pris:[],diff:[],ch:{},av:{},trD:d.trD,trH:d.trH,modif:d._modif,ia:d._inAutre,th:{...d._th},idm:d._idMod,famA:d.famA}; if(R.nom&&sansNom){ B.av.nom={v:d.nom}; d.nom=R.nom; B.pris.push("nom"); }
+  avaPasse(B); if(B.pris.includes("mebH")) setK("mebH",d.mebH); AVA_OUV=false; AVA_MSG=""; d.nom=PFNOM.beau(d.nom); B.nom=cleNom(d.nom); AVA_B=B;
+  if(B.pris.length) avaFini(); else render(); }   /* la famille suit l'heure de mise en bière, comme tapée à la main ; le bilan est à l'écran : pas de message par-dessus */
 /* 30/12/2026 : choisir la réponse d'AVA compte comme la taper à la main (setK). Avant, l'heure choisie s'effaçait en enregistrant : celle du Planning revenait, et le transfert ne suivait pas. */
 function avaChoix(k,ava){ const B=avaIci(); if(!B||!!B.ch[k]===ava) return; const a=B.av[k]=B.av[k]||{v:d[k],t:d.reposTxt};
   setK(k,ava?B.R[k]:a.v); if(k==="repos") d.reposTxt=(ava?B.R.reposTxt:a.t)||""; if(k==="inD"||k==="inH") d._inAutre=ava?undefined:B.ia; if(k==="nom") B.nom=cleNom(d.nom); if(!ava) avaHeure(B,k);
@@ -567,7 +570,7 @@ function render(focus){ telConnu(); trAuto(); if(AVA_B&&AVA_B.x&&d._sent>AVA_B.t
   const nomR=String(d.nom||"").trim(), haut=cur>0?`<button type="button" class="rtH" data-go="${cur-1}">‹ ${esc(STEPS[cur-1].t)}</button>`
     /* 21/12 23 h 06 : 🏠 et le « ‹ » du lieu d'où l'on vient sont tout en haut (lib/partout.js) ; ici, seulement un brouillon repris sans adresse */
     :nomR&&!(window.PFNAV&&(PFNAV.lieu.retour()||PFNAV.defunt().nom))?`<a class="rtH" href="${esc(window.PFNAV?PFNAV.profil(nomR,d.dosId||0):"../")}">‹ ${esc(window.PFNAV?"Page "+PFNAV.de(nomR):"Page de "+nomR)}</a>`:"";
-  h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${S.html()}</section>`;
+  h+=`<section class="card now">${haut}<h2>${S.ico} ${cur<5?(cur+1)+" · ":""}${S.t}</h2>${cur&&window.PFAVACO&&PFAVACO.actif()?avaHTML():""}${S.html()}</section>`;
   if(cur<5) h+=`<div class="nav"><span></span><button type="button" class="${cur===0&&avaVierge()?"back":"go"}" data-go="${cur+1}">${S.ok()?"Continuer →":"Passer →"}</button></div>`;
   $("main").innerHTML=h; document.querySelector(".wrap").classList.toggle("solo",cur===5||!(d.nom||d.deces||d.mebD||d.cer||d.type||d.fam||d.repos)); renderFiche(); bind();   /* 25/12/2026 : la colonne attend d'avoir quelque chose à dire */
   document.dispatchEvent(new Event("pfnav-maj"));   // 25/12/2026 : la fiche relue remplit la page sans toucher ; la barre du bas suit (elle disait encore « Il manque » quand tout était là)
