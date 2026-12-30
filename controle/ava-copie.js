@@ -3,7 +3,7 @@
      1. les règles : même personne ou homonyme, fiche en double, copie vieille ou illisible, réponse gardée ;
      2. la page, sur ordinateur, iPhone et Android : défunt déjà saisi dans AVA, heure changée dans AVA, cases vides, AVA plus lu, deux homonymes, on tape pendant la lecture…
         À chaque fois : ce qui est écrit dans la fiche et au Planning, avant et après. AVA n'est jamais écrit.
-     3. l'accueil, la veille : AVA dit une autre heure (une question, deux réponses), ou un défunt saisi là-bas et rien ici ;
+     3. l'accueil, la veille : AVA dit une autre heure (une question, deux réponses), ou un défunt saisi là-bas et rien ici ; connexion lente : la question est posée quand même (avant, elle manquait 3 minutes) ;
      4. « Coller depuis AVA » : l'heure choisie dans AVA reste choisie en enregistrant (avant, celle du Planning revenait).
    Lancer : node controle/ava-copie.js   (Playwright installé) */
 process.env.TZ = "Europe/Paris";
@@ -124,6 +124,7 @@ const CAS = [   /* quoi, comment, ce qui a le droit de changer, « eteint » */
   ["accueil : le dossier et le Planning se contredisent déjà : une seule question, la leur", async ({ M, accueil, dire }) => { DEMAIN(M); M.L.Planning[0].fields.Quand = le(1, 16); ava(M, [{ ...LOUIS, meb: [j(1), "15:00", ...BE] }]); const c = await accueil(); dire(c.length === 1 && /14 h Dossier 16 h Planning/.test(c[0]), "cartes : " + c); }, {}],
   ["accueil : pareil partout, ou obsèques pas proches : rien", async ({ M, accueil, dire }) => { DEMAIN(M); ava(M, [{ ...LOUIS, meb: [j(1), "14:00", ...BE] }, { ...ALIX, meb: [j(9), "10:00", ...BE], cer: null, cre: [j(10), "", ...SA] }]); const c = await accueil(); dire(!c.length, "cartes : " + c); }, {}],
   ["accueil : AVA plus lu depuis hier : rien de vieux", async ({ M, accueil, dire }) => { DEMAIN(M); ava(M, [{ ...LOUIS, meb: [j(1), "15:00", ...BE] }, { ...ALIX, meb: [j(1), "10:00", ...BE] }], 26 * 60); const c = await accueil(); dire(!c.length, "cartes : " + c); }, {}],
+  ["accueil : connexion lente, le fichier arrive après les données ; la question est posée quand même", async ({ M, accueil, dire }) => { DEMAIN(M); M.lent = /demain-pret\.js$/; ava(M, [{ ...LOUIS, meb: [j(1), "15:00", ...BE] }]); const c = await accueil(); dire(c.length === 1 && /14 h Dossier 15 h AVA/.test(c[0]), "cartes : " + c); }, {}],
   ["accueil, éteinte : rien de plus", async ({ M, accueil, dire }) => { DEMAIN(M); ava(M, [{ ...LOUIS, meb: [j(1), "15:00", ...BE] }, { ...ALIX, meb: [j(1), "10:00", ...BE] }]); const c = await accueil(); dire(!c.length, "cartes : " + c); }, {}, 1],
   /* 4. sans la copie : « Coller depuis AVA », en ligne depuis le 21/12 */
   ["« Coller depuis AVA » : l'heure choisie dans AVA reste en enregistrant", async ({ M, pg, ouvrir, enregistrer, dire }) => { await ouvrir(); await pg.evaluate(t => { window.__presse = t; }, COLLE); await pg.click('[data-ava="1"]'); await pg.click('[data-avad="crH"][data-v="1"]'); await pg.waitForTimeout(250); await enregistrer(); dire(!/Heure du Planning (reprise|gardée)/i.test(await pg.evaluate(() => document.body.innerText)), "l'heure du Planning est revenue"); }, PRIS15, 1]
@@ -133,8 +134,8 @@ const CAS = [   /* quoi, comment, ce qui a le droit de changer, « eteint » */
   const b = await chromium.launch(), file = [], seul = process.argv[2] ? new RegExp(process.argv[2]) : null;
   for (const [ecran, opt] of [["ordinateur", { viewport: { width: 1440, height: 900 } }], ["iPhone", devices["iPhone 13"]], ["Android", devices["Pixel 7"]]]) for (const [quoi, faire, droit, eteint] of CAS) if (!seul || seul.test(ecran + " " + quoi)) file.push(async () => {
     const M = neuf(), c = await b.newContext({ ...opt, timezoneId: "Europe/Paris", locale: "fr-FR" }), err = []; c.setDefaultTimeout(6000);
-    await c.route("**/*", r => { const u = new URL(r.request().url()); if (u.hostname === "graph.microsoft.com") return microsoft(M, r); if (u.hostname !== "pf-burkhard.github.io") { M.dehors.push(u.hostname); return r.abort(); }
-      let p = decodeURIComponent(u.pathname.replace(/^\/pf-burkhard-outils/, "")); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p); if (!eteint && p === "/lib/ava-copie.js") return r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(f, "utf8").replace("var OUVERT=false;", "var OUVERT=true;") });
+    await c.route("**/*", async r => { const u = new URL(r.request().url()); if (u.hostname === "graph.microsoft.com") return microsoft(M, r); if (u.hostname !== "pf-burkhard.github.io") { M.dehors.push(u.hostname); return r.abort(); }
+      let p = decodeURIComponent(u.pathname.replace(/^\/pf-burkhard-outils/, "")); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p); if (M.lent && M.lent.test(p)) await new Promise(t => setTimeout(t, 1200)); if (!eteint && p === "/lib/ava-copie.js") return r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(f, "utf8").replace("var OUVERT=false;", "var OUVERT=true;") });
       return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: "" }); });
     await c.addInitScript(() => { try { sessionStorage.setItem("pfb_qui_vu", "1"); localStorage.setItem("pfb_par", "Camille"); localStorage.setItem("controle.login.windows.net.b", "{}");
         localStorage.setItem("pfb_equipe", JSON.stringify({ v: 1, t: Date.now(), p: [{ k: "Camille", n: "Camille CONTROLE", r: "conseil", porte: 1 }, { k: "Luc", n: "Luc CONTROLE", r: "forbach", signe: 1 }], porteurs: ["Alex", "Sam"] })); } catch (e) {}
