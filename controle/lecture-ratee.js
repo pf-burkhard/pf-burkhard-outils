@@ -81,7 +81,15 @@ const CAS = [
   ["nouveau défunt · déjà créé par l'autre agence, liste pas lue : jamais un deuxième dossier", async ({ M, pg, aller, attend, err }) => { M.L.Dossiers.push({ id: "9", fields: { Title: "Alix EXEMPLE", Defunt: "Alix EXEMPLE" } }); M.panne = LIRE("Dossiers"); await aller("missions/"); await pg.fill("#q", "Alix Exemple"); await pg.locator("[data-neuf]").first().click(); await pg.waitForTimeout(900); M.panne = null; await aller("dossier.html"); await attend(() => pg.evaluate(() => !JSON.parse(localStorage.pfb_dossiers_a_inscrire || "[]").length), "le nom attend toujours", 8000); const D = M.L.Dossiers.filter(x => x.fields.Defunt === "Alix EXEMPLE"); if (D.length !== 1) err.push(D.length + " dossiers"); }]
 ];
 async function feuille(pg) { await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].some(f => /fiche-mission/.test(f.src || ""))); const f = await (async () => { for (let i = 0; i < 40; i++) { const x = pg.frames().find(y => /fiche-mission/.test(y.url())); if (x) return x; await pg.waitForTimeout(100); } })(); await f.waitForFunction(() => typeof FD !== "undefined" && typeof FM !== "undefined" && FD && FD.n); await pg.waitForTimeout(400); return f; }
-async function bouton(pg, re) { const b = pg.locator("button:visible"), i = await b.evaluateAll((T, s) => T.map((x, i) => new RegExp(s).test(x.innerText.replace(/\s+/g, " ").trim()) ? i : -1).filter(i => i >= 0).pop(), re.source); if (i === undefined) throw new Error("bouton introuvable : " + re); await b.nth(i).click(); }
+/* le bouton lui-même, jamais son numéro : la barre du bas gagne « Envoyer » juste après un choix, et le geste tombait sur le voisin. Redessiné entre-temps : retrouvé et retouché. */
+async function bouton(pg, re) {
+  for (let n = 0; n < 40; n++) {
+    const e = (await pg.evaluateHandle(s => [...document.querySelectorAll("button")].filter(x => x.getClientRects().length && getComputedStyle(x).visibility !== "hidden" && new RegExp(s).test(x.innerText.replace(/\s+/g, " ").trim())).pop() || null, re.source)).asElement();
+    if (e) try { return await e.click(); } catch (x) { if (!/not attached/i.test(x.message)) throw x; }
+    await pg.waitForTimeout(150);
+  }
+  throw new Error("bouton introuvable : " + re);
+}
 
 (async () => {
   if (!SEUL) await outils();
@@ -96,7 +104,7 @@ async function bouton(pg, re) { const b = pg.locator("button:visible"), i = awai
       const A = { username: "contact@exemple.fr", homeAccountId: "1", localAccountId: "1", tenantId: "1", environment: "login.windows.net" }, P = function () {}; Object.assign(P.prototype, { initialize: async () => {}, handleRedirectPromise: async () => null, getAllAccounts: () => [A], getActiveAccount: () => A, setActiveAccount: () => {}, getAccountByUsername: () => A, acquireTokenSilent: async () => ({ accessToken: "x", account: A }), acquireTokenPopup: async () => ({ accessToken: "x", account: A }), loginPopup: async () => ({ account: A }) });
       Object.defineProperty(window, "msal", { value: { PublicClientApplication: P, InteractionRequiredAuthError: class extends Error {} }, writable: false }); }, new Date(2026, 11, 30, 9, 20) - Date.now());
     const pg = await c.newPage(); pg.on("pageerror", e => err.push("erreur de la page : " + e.message)); pg.on("dialog", x => x.accept());
-    const o = { M, pg, err, aller: async (u, t) => { await pg.goto("about:blank"); await pg.goto(HOTE + u, { waitUntil: "load" }); await pg.waitForTimeout(t || 1800); },
+    const o = { M, pg, err, aller: async (u, t) => { await pg.goto("about:blank"); await pg.goto(HOTE + u, { waitUntil: "load" }); await pg.waitForTimeout(t || 1800); await pg.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {}); },   // la page a fini de lire : sur une machine chargée, la panne tombait pendant la première lecture
       attend: async (f, t, n) => { for (let i = 0; i < (n || 6000) / 150; i++) { if (await f()) return; await pg.waitForTimeout(150); } err.push(t); },
       etape: async id => { await o.aller("dossier.html#defunt=" + encodeURIComponent(NOM) + "&id=7"); await pg.waitForSelector('.ets[data-et="' + id + '"]', { state: "attached" }); await pg.evaluate(() => { const d = [...document.querySelectorAll("details")].find(x => x.querySelector(".ets")); if (d) d.open = true; }); await pg.click('.ets[data-et="' + id + '"]'); await pg.waitForSelector(".qpan [data-qenr]"); },
       enregistrer: async f => { await pg.click(".qpan [data-qenr]"); await o.attend(f, "pas enregistré : " + await pg.evaluate(() => (document.querySelector(".qpan .err") || {}).innerText || "rien n'est dit")); } };
