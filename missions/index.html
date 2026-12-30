@@ -118,7 +118,7 @@ async function charger(interactive){
   if(DEMO){ demo(); PRET=true; return; }
   const t=await token(SC_READ,interactive);
   await Promise.all(Object.keys(LISTES).map(k=>lire(k,t).catch(e=>console.warn("pas lu :",k,e))));
-  VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}]));
+  VU=Object.fromEntries(PLAN.map(p=>[p.id,{...p}])); if(!PASLU.has("dos")) PFTELFAM.recu(DOS);
   /* 16/12 18 h 41 (l'agence) : les prénoms des porteurs (Annuaire de l'appli, « Cache appli » › contacts, groupe Porteurs) pour les proposer dès qu'on tape */
   /* 21/12 : ATTENDU avant d'ouvrir une fiche (sinon la fiche ouverte depuis le Planning partait sans la ⭐ personne par défaut ni les prénoms) */
   await tout(G+encodeURIComponent("Cache appli")+"/items?$expand=fields&$top=200",t).then(ca=>{ if(window.PFDEF) PFDEF.lire(ca); PFTENT.lire(ca);
@@ -449,10 +449,12 @@ function versInfo(m,d){ const o={}, s=(k,v)=>{ v=String(v??"").trim(); if(v) o[k
   if(m==="sarre"){ s("CremaLe",jj(d.rdv)); s("CremaA",hh(d.creh)); o.Crema="Sarrebruck"; }
   return o; }
 /* 28/12/2026 (l'agence : « pourquoi je dois le renoter ? ») : un numéro tapé sur la fiche va au dossier du défunt, donc à toutes les pages. Jamais un numéro incomplet, jamais un vide. */
-async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos; if(!PFTELFAM.complet(v)) return; const neuf=x=>v!==String(x||"").trim()&&(!String(x||"").trim()||v!==String(d._tel||"").trim());
+async function telDossier(d){ const v=String(d.tel??"").trim(), o=DEF&&DEF.dos, nom=DEF&&DEF.nom; if(!PFTELFAM.complet(v)) return; const neuf=x=>v!==String(x||"").trim()&&(!String(x||"").trim()||v!==String(d._tel||"").trim());
   if(DEF.info&&neuf(DEF.info.FamilleTel)&&(DEF.info._brouillon||!DEF.info.id)) DEF.info.FamilleTel=v;
   const vr=DEF.info&&(DEF.info._brouillon?DEF.info._vraie:DEF.info.id?DEF.info:null); if(vr&&neuf(vr.FamilleTel)){ if(!DEMO) await gsend("PATCH",G+"InfoDossier/items/"+vr.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); vr.FamilleTel=v; }
-  if(!o||!o.id||!neuf(o.FamilleTel)) return; if(!DEMO) await gsend("PATCH",G+"Dossiers/items/"+o.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); o.FamilleTel=v; }
+  if(o&&o.id&&neuf(o.FamilleTel)){ if(!DEMO) await gsend("PATCH",G+"Dossiers/items/"+o.id+"/fields",await token(SC_WRITE,true),{FamilleTel:v}); o.FamilleTel=v; }
+  /* 30/12/2026 (avis réglementation) : enregistré dans un dossier, il ne reste pas sur ce poste. Pas de dossier : il y reste 7 jours au plus (lib/famille-tel.js) */
+  if(vr||o&&o.id){ PFTELFAM.garder(nom,""); return true; } }
 /* 29/12/2026 : le dossier est relu juste avant. Une case changée ailleurs depuis l'ouverture ET sur la feuille = une personne choisit ; changée ailleurs seulement = elle reste, à corriger au stylo.
    Rend ce qui reste à corriger au stylo sur la feuille. */
 const MOT={MEBDate:"mise en bière, jour",MEBHeure:"mise en bière, heure",PresenceFamille:"famille à la mise en bière",FamilleArrive:"arrivée de la famille",Cercueil:"cercueil",Capiton:"capiton",Embleme:"emblème",TransportApresMEB:"après la mise en bière",Papiers:"papiers",
@@ -494,7 +496,7 @@ window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.d
    « Fiche suivante › » ouvre la fiche d'après (Transfert crématorium après la cérémonie, par exemple) */
 window.addEventListener("message",async e=>{ if(e.origin!==location.origin||!e.data||!DEF) return;
   if(e.data.t==="pfb_fiche_suivante"){ const px=FI[e.data.m]?e.data.m:prochaine(CUR); if(px) ouvrir(px); return; }
-  if(e.data.t==="pfb_fiche_tel"){ const df=DEF; if(cle(e.data.n)!==cle(df.nom)) return; telDossier(e.data).catch(x=>console.warn("téléphone de la famille",x)); return; }   // raté : le numéro reste sur ce poste et repart avec la fiche
+  if(e.data.t==="pfb_fiche_tel"){ const df=DEF; if(cle(e.data.n)!==cle(df.nom)) return; telDossier(e.data).then(r=>{ if(r) e.source.postMessage({t:"pfb_fiche_tel_ok",n:e.data.n,tel:e.data.tel},location.origin); }).catch(x=>console.warn("téléphone de la famille",x)); return; }   // raté : le numéro reste sur ce poste et repart avec la fiche
   if(e.data.t!=="pfb_fiche_valider") return;
   if(e.data.va==="direct"&&APRES) return partir(APRES.url);
   if(VALIDE) return; VALIDE=true;   // un 2e toucher n'ajoute rien ; pendant l'impression, « Enregistrer » attend son tour

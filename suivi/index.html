@@ -141,7 +141,7 @@ body:has(#sur>*) #pfptT,body:has(#sur>*) #toast{bottom:auto;top:calc(20px + env(
 </div>
 <div id="sur" class="no-pf sv"></div>
 <div id="toast" role="status"></div>
-<script src="../lib/nom-cherche.js"></script>
+<script src="../lib/nom-cherche.js"></script><script src="../lib/famille-tel.js"></script>
 <script src="../lib/navigation.js"></script><script src="../lib/appels.js"></script><!-- « 📞 Famille prévenue ✓ » = la même écriture que « Appelé ✓ » -->
 <script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><!-- 22/12 : l'appel se confirme par écrit --><script src="../lib/plus-tard.js"></script><script src="../lib/urnes-stock.js"></script><!-- 22/12 : 📍 « Elle est où ? » --><script src="../lib/suivis-geste.js"></script><script src="../lib/defauts.js"></script><script src="../lib/cimetieres.js"></script><script src="../lib/commune.js" defer></script><script src="../lib/gestes.js"></script><script src="../lib/crema-trajet.js"></script><script src="../lib/rien-oublie.js"></script><!-- jours fériés, phrase « gravure » du mail : comme sur l'accueil --><script src="../lib/urne-suite.js"></script><!-- 23/12 : le panneau de l'urne, le même que sur l'accueil --><script src="../lib/relance.js"></script><!-- 16/12 (besoins 5-6) : « ✉️ Préparer la relance » sur une ligne en retard -->
 <script>
@@ -416,9 +416,11 @@ function carte(r){ const G=gestes(r), [i,q]=quoi(r), ok=/^(fini|enc|rdv)$/.test(
      :`<div class="ac">${G.p?bt(r,G.p,"b p"):""}${G.d.length?`<div class="${G.d.length>1?"duo":""}">${G.d.map(b=>bt(r,b,"b")).join("")}</div>`:""}</div>${(G.bas||[]).length?`<div class="bas">${G.bas.map(b=>bt(r,b,"lk")).join("")}</div>`:""}`); }
 /* le numéro : celui du tableau d'avant, sinon l'Info de dossier. Deux personnes ou deux numéros : on n'en montre aucun ; pas encore lu : on ne dit rien */
 const telA=n=>`<a href="tel:${esc(((/\+?\d[\d .\-]{7,}\d/.exec(n)||[n])[0]).replace(/[^\d+]/g,""))}">${esc(n)}</a>`;
-function numero(r){ if(r.u&&r.u.tels.length) return {n:r.u.tels,qui:S(r.u.qui).split(",")[0]}; if(!INF) return null;
+function numero(r){ if(r.u&&r.u.tels.length) return {n:r.u.tels,qui:S(r.u.qui).split(",")[0],dos:r.u.telsDos}; if(!INF) return null;
   const c=PFMAILSFAM.cle(r.nom), L=INF.filter(f=>PFMAILSFAM.cle(f.Title)===c&&S(f.FamilleTel)), N=new Set(L.map(f=>S(f.FamilleTel).replace(/\D/g,"")));
-  return r.u&&r.u.double||N.size>1?{x:"Numéro à vérifier dans AVA"}:N.size?{n:[S(L[0].FamilleTel)],qui:S(L[0].Famille).split(",")[0]}:{x:"Numéro à chercher dans AVA"}; }
+  if(r.u&&r.u.double||N.size>1) return {x:"Numéro à vérifier dans AVA"}; if(N.size) return {n:[S(L[0].FamilleTel)],qui:S(L[0].Famille).split(",")[0]};
+  /* 30/12/2026 : le numéro noté sur une fiche de mission est dans « Dossiers » (lib/famille-tel.js) ; nulle part : trouvé dans AVA, il se note sur la carte */
+  const x=window.PFTELFAM&&INF.filter(f=>PFMAILSFAM.cle(f.Title)===c).length<2&&PFTELFAM.de(r.nom); return x&&x.n?{n:PFTELFAM.numeros(x.n),qui:S(x.qui).split(",")[0],dos:1}:{x:window.PFTELFAM?PFTELFAM.montrer(r.nom,"",1):"Numéro à chercher dans AVA"}; }
 
 /* 3. dans la boîte, à droite (dessous au téléphone) : « En attente ». D'abord chez qui, puis les noms ; un nom touché s'affiche à la place de la famille */
 const rang=(d,i,b,s,e,cl)=>`<button type="button" class="li" ${d}><i class="${cl||""}">${i}</i><span><b>${b}</b>${s?`<small>${s}</small>`:""}</span><em>${e||"›"}</em></button>`;
@@ -623,7 +625,7 @@ function relancer(r){ const k=r.k, l=relDe(r); if(!l||OPT.has(k)) return; sansBu
 /* 23/12/2026 : le parcours de l'urne (lib/urne-suite.js), un geste à la fois : rendez-vous → mail → Planning → fiche ; pas jointe ; elle réfléchit… et ses propres retours en arrière */
 async function urne(r,vue){ const k=r.k; if(OPT.has(k)||!vue) return; sansBulle(); OPT.set(k,"o"); dessiner(); const l=await PFMAILSFAM.contexte(r.nom,{type:"urne",tel:true},{demo:DEMO,jeton:muet});
   const P=(URN&&URN.plan||[]).filter(f=>PFMAILSFAM.cle(f.Title)===PFMAILSFAM.cle(r.nom)&&f.Statut!=="Annulé"), c=P.find(f=>f.TypeInter==="Crémation"&&f.Quand); l.cremeLe=c?c.Quand:r.u&&r.u.creme?r.u.creme.toISOString():"";
-  const n=numero(r); if(!l.numero&&n&&n.n){ l.numero=n.n[0]; if(!l.famille) l.famille=n.qui; }
+  const n=numero(r); if(!l.numero&&n&&n.n){ l.numero=n.n[0]; l.numDos=n.dos; if(!l.famille) l.famille=n.qui; }
   PFURNE.ouvrir(l,{direct:true,vue,demo:DEMO,test:TEST||"",qui:par(),jeton:clique,...(DEMO?{api:API,depart:P.map(f=>({id:f.id,fields:f}))}:{}),
     part:s=>{ OPT.set(k,1); if(s==="injoignable"||s==="reflechir") passer(k); dessiner(); },
     apres:async(s,mal)=>{ if(!s){ OPT.delete(k); return dessiner(); } OPT.set(k,1); MENU=false; if(s==="fait"&&!mal) passer(k); dessiner(); try{ await lire("u"); }catch(e){} OPT.delete(k); const q=IDX.get(k);
@@ -692,6 +694,7 @@ window.PFLIEU={nom:()=>TY==="a"?"Suivis":TYPES[TY].nom, etat:()=>({v:5,ty:TY,tab
     else { TY=TYPES[x.ty]?x.ty:"a"; TAB=x.tab||""; RUN=x.run; SUR=x.sur; chercher(x.fil||""); OUVRE=null; RETOUR=true; if(FIL||RUN&&(RUN.h==="fini"||/^a/.test(RUN.v))) archives(); }
     QUATRE.forEach(t=>{ if(VIS[t]||ERR[t]) arriver(t); }); dessiner(); }};
 addEventListener("pageshow",e=>{ if(e.persisted) recharger(false); });
+if(window.PFTELFAM){ PFTELFAM.jeton=clique; document.addEventListener("pftel",dessiner); }
 ["pfqui","pfequipe"].forEach(n=>document.addEventListener(n,()=>{ if(TY==="a") dessiner(); }));   // la bande des scellés suit la personne choisie
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&!DEMO&&LULE&&Date.now()-LULE>6e5&&!OPT.size) recharger(false); });   // page restée ouverte : relue au retour
 

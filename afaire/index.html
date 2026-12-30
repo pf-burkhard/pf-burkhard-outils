@@ -137,7 +137,7 @@ h1{font-size:44px;margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.0
 </details>
 <div id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <script src="../lib/qui.js"></script><script src="../lib/navigation.js"></script>
-<script src="../lib/nom-cherche.js"></script>
+<script src="../lib/nom-cherche.js"></script><script src="../lib/famille-tel.js"></script>
 <script src="../lib/appels.js"></script><script src="../lib/saisie-rapide.js"></script><script src="../lib/journal.js"></script><script src="../lib/confirmation.js"></script><script src="../lib/mails-familles.js"></script><script src="../lib/mails-prives.js"></script><script src="../lib/rappels.js"></script><script src="../lib/plus-tard.js"></script><!-- 22/12 : l'appel se confirme par écrit -->
 <script src="../lib/relance.js"></script><script src="../lib/retours.js"></script><!-- fiches retour de mission à reporter (16/12) --><!-- « Préparer la relance » (besoins 5-6) -->
 <script>
@@ -294,11 +294,14 @@ function carteGrise(l){ return `<div class="card gris" aria-live="polite">
   <div class="tags"><span class="tag">✉️ Relancé</span><span class="tag">${esc(PFRELANCE.F[l.f].nom==="Keskastel"?"Marbrerie de Keskastel":PFRELANCE.F[l.f].nom)}</span></div>
   <h2>${esc(l.titre)}</h2><p>${esc(PFRELANCE.texteRel(l.rel))}.</p>${l.msgRel?`<p class="loc">${esc(l.msgRel)}</p>`:""}
   <div class="acts"><button class="later" data-suite="1" style="flex:1 1 auto">Carte suivante ›</button></div></div>`; }
-function carte(l){ return `<div class="card" aria-live="polite">
+/* 30/12/2026 : trouvé dans AVA, le numéro se note sur la carte et ne se cherche plus (lib/famille-tel.js) */
+const telDe=l=>{ if(!l.tel&&l.src==="appel"&&window.PFTELFAM){ const x=PFTELFAM.de(l.nom); if(x&&x.n){ l.tel=x.n; if(!l.who) l.who=x.qui; } } return l.tel; };
+if(window.PFTELFAM) document.addEventListener("pftel",()=>{ L.forEach(l=>{ if(l.src==="appel"&&!l.l.tel) l.tel=""; }); dessiner(); });
+function carte(l){ telDe(l); return `<div class="card" aria-live="polite">
   <div class="tags">${l.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>
   <h2>${esc(l.titre)}</h2><p>${esc(l.texte)}</p>
-  ${l.tel?`<div><a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
-  ${l.src==="appel"&&!l.tel?`<div class="who">📇 Numéro à chercher dans AVA</div>`:""}
+  ${l.tel?`<div>${window.PFTELFAM?PFTELFAM.liens(l.tel,"tel"):`<a class="tel" href="tel:${esc(l.tel.replace(/\s/g,""))}">${esc(l.tel)}</a>`}${l.who?` <span class="who">· ${esc(l.who)}</span>`:""}</div>`:l.who?`<div class="who">${esc(l.who)}</div>`:""}
+  ${l.src==="appel"&&!l.tel?`<div class="who">📇 ${window.PFTELFAM?PFTELFAM.montrer(l.nom,"",1):"Numéro à chercher dans AVA"}</div>`:""}
   <div class="acts">${l.go==="relance"?`<button class="go" data-rel="${esc(l.k)}">✉️ Préparer la relance</button>`:l.go==="fait"?`<button class="go" data-fait="${esc(l.k)}">${l.src==="appel"?"📞 Appeler":"Je l'ai fait"}</button>`:`<a class="go" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(l.url)}" data-vu="${esc(l.k)}">${esc(l.bouton||"Ouvrir le suivi ›")}</a>`}
    <button class="later" data-tard="${esc(l.k)}">Plus tard</button>
    ${l.go==="fait"&&l.url?`<a class="open" href="${esc(l.url)}">Ouvrir le dossier ›</a>`:l.go==="relance"?`<a class="open" href="${esc(l.url)}" data-vu="${esc(l.k)}">Ouvrir le suivi ›</a>`:""}</div>
@@ -343,7 +346,7 @@ const quoi=l=>(l.nom?l.nom+" : ":"")+(l.cat==="fam"?"appel noté":"noté");
    Message laissé ou pas de réponse : la carte se cache pour tout le monde et revient toute seule, ici et sur l'accueil (même clé). */
 const cleT=l=>l.src==="appel"&&l.l?"fbFam|"+(l.l.src==="urne"?"urne:"+PFMAILSFAM.cle(l.l.defunt||l.l.nom):"app:"+l.l.k):"afaire|"+l.k;
 function appelPasse(k,btn){ const l=L.find(x=>x.k===k); if(!l||l.src!=="appel") return confirmer(k,btn);
-  PFPLUS.appel({k:cleT(l),titre:l.titre,qui:l.who||l.nom,tel:l.tel,repondu:()=>confirmer(k,btn),rate:async txt=>{
+  PFPLUS.appel({k:cleT(l),titre:l.titre,qui:l.who||l.nom,nom:l.nom,tel:l.tel,repondu:()=>confirmer(k,btn),rate:async txt=>{
     await PFJOURNAL.noter({nom:l.l.defunt||l.nom,etape:"APPEL",etat:"Info",libelle:"Appel à la famille : "+txt},{jeton:sc=>token(sc,true)}); L=L.filter(x=>x.k!==k); dessiner(); }}); }
 async function confirmer(k,btn){ const x=L.find(y=>y.k===k), a=x&&x.src==="appel"&&x.l, t=a&&(a.src==="urne"?"urne":{"gravure terminée":"gravure","médaillon posé":"medaillon","travaux au cimetière terminés":"travaux"}[a.court]);
   if(!t||!window.PFMAILSFAM) return fait(k,btn); btn.disabled=true;
