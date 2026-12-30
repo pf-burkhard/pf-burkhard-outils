@@ -1,7 +1,7 @@
 /* 30/12/2026 : la fin de « À faire aujourd'hui » dit vrai.
    Pourquoi : la liste du jour finie, l'accueil disait « On est tranquille » pendant que des familles attendaient notre appel derrière « Peut attendre ».
    Ici : l'accueil en exemples, on retire les lignes du jour ; rien n'est lu ni envoyé. Une famille attend : la plus ancienne vient en grand, une seule par jour, et on ne dit jamais
-   « tranquille ». Personne n'attend : on le dit. Une panne, une chose remise à tout à l'heure ou une chose du jour passent devant.
+   « tranquille », même si seul « Appels et relances » la connaît. Personne n'attend : on le dit. Une panne, une chose remise à tout à l'heure ou une chose du jour passent devant.
    Lancer : node controle/fin-de-liste.js   (Playwright installé) */
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
@@ -42,8 +42,12 @@ const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.i
     ok("« Urnes à relancer » ne parlait que d'elle : pas deux fois", await pg.evaluate(() => [...document.querySelectorAll(".pfg-us button")].filter(x => x.getClientRects().length).length), 0);
     await pg.evaluate(() => { window.PFLU = Object.assign({}, window.PFLU, { etat: () => ({ attente: 0, ko: 1 }) }); document.dispatchEvent(new Event("visibilitychange")); }); await poser([["Odile", null], ["Lucie", 3]]);
     ok("une liste illisible : on le dit", (await vu()).split(" / ")[1], "panne");
-    await neuf(); await poser([]); await pg.evaluate(() => { window.PFFAITS = [{ nom: "Rose EXEMPLE", quoi: "Mise en bière faite" }]; PFJEU.ranger(true); }); await pg.waitForTimeout(100);
-    ok("personne n'attend : on le dit", await vu(), "undefined / tranquille");
+    /* le compte de « Appels et relances » : la page change toute seule quand il arrive */
+    const compte = t => pg.evaluate(t => { document.getElementById("apS").textContent = t; }, t).then(() => pg.waitForTimeout(500)), titre = () => pg.evaluate(() => (document.querySelector("#fbGrp .pfg-zen b") || {}).innerText);
+    await neuf(); await poser([]); await compte(""); await pg.evaluate(() => { window.PFFAITS = [{ nom: "Rose EXEMPLE", quoi: "Mise en bière faite" }]; PFJEU.ranger(true); }); await pg.waitForTimeout(100);
+    ok("personne n'attend : on le dit", await vu() + " / " + await titre(), "undefined / tranquille / Tout est fait");
+    await compte("1 famille"); ok("« Appels et relances » en a encore une : ni « tranquille », ni « Tout est fait »", await vu() + " / " + await titre(), "undefined / rien / C'est bon pour aujourd'hui");
+    await compte(""); ok("elle est appelée : on le dit de nouveau", await vu(), "undefined / tranquille");
     if (err.length) { fautes.push(ecran + " · erreur : " + err[0]); console.log("❌ " + ecran + " · " + err.join(" | ")); }
     await c.close(); }));
   await b.close(); console.log(fautes.length ? "\n" + fautes.length + " contrôle(s) en échec" : "\nTout est bon"); process.exit(fautes.length ? 1 : 0);
