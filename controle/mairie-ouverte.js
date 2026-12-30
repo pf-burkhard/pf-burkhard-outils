@@ -114,6 +114,8 @@ dit("« C'est voulu » : plus rien", B(dem(il(1), "", [{ Title: "Alix EXEMPLE", 
 /* deux mairies : le mail oublié reste, chaque réponse va à la bonne mairie */
 const mail = (h, ou, q, x) => ({ Title: "Alix EXEMPLE", Etape: "MAI", Etat: "Fait", Motif: "ou=" + ou + ";dem=" + q, Quand: il(h).toISOString(), ...x }), g2 = { ...g, Cimetiere: "Exempleville" }, B2 = (j, i) => B(j, O.chercheur([{ c: "Behren-lès-Forbach", h: T }, { c: "Exempleville", h: T }]), i || g2)[0] || {};
 dit("rien d'envoyé : deux mails prêts", (B2([]).deux || []).length === 2);
+const coche = (p, i) => { const x = B([], seul, { ...(i || g2), PresenceFamille: p })[0]; return x.L.includes("scellés") && (!x.deux.length || x.deux.some(y => y.ou === "Behren-lès-Forbach" && y.dem.includes("scellés"))); };
+dit("scellés cochés d'avance : hors commune et sans la famille, jamais autrement", coche("Non") && !coche("Oui") && !coche("") && !coche("Non", g));
 let y2 = B2([mail(1, "Behren-lès-Forbach", "acte de décès,fermeture du cercueil")]);
 dit("le 2e mail pas parti : la ligne reste", y2.k === "env" && y2.u.dem.join() === "inhumation" && y2.u.ou === "Exempleville", y2);
 dit("l'acte seul est parti : la fermeture reste, à la bonne mairie", (z => z.k === "env" && z.u.dem[0] === "fermeture du cercueil" && z.u.ou === "Behren-lès-Forbach")(B2([mail(1, "Forbach", "acte de décès")])), B2([mail(1, "Forbach", "acte de décès")]));

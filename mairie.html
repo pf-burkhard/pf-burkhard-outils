@@ -284,7 +284,7 @@ const auCim=c=>{ c=String(c||"").trim().replace(/\.+$/,""); if(!c) return ""; if
 const prevu=(v,quoi)=>{ const j=jourLong(v.jour), h=heureFr(v.heure); if(!j) return ""; return "\n"+quoi+" est prévue le "+j+(h?" à "+h:"")+auCim(v.cim)+"."; };
 /* 21/12/2026 (l'agence : « pas un mail par pièce… on met tout ensemble : pouvez-vous nous faire ça, ça, ça ») : UN mail qui demande tout.
    Les lignes sont déjà cochées selon le dossier (acte + acte international toujours ; crémation : crémation et scellés s'ils servent ;
-   inhumation : inhumation). Guide : /mnt/project-files/centraliser-appli-2026-12-21/guide-mairies.md. Fermeture (R. 2213-17) et
+   inhumation : inhumation, et scellés hors commune sans la famille). Guide : /mnt/project-files/centraliser-appli-2026-12-21/guide-mairies.md. Fermeture (R. 2213-17) et
    transport après mise en bière (R. 2213-21) se demandent par mail depuis le 26/11/2026 (décret 2026-1079). */
 const TT_L={"acte de décès":v=>"l'acte de décès"+(+v.nb>1?" ("+(+v.nb)+" exemplaires)":""),"acte international":()=>"l'acte de décès international (plurilingue)",
   "fermeture du cercueil":()=>"l'autorisation de fermeture du cercueil","inhumation":()=>"l'autorisation d'inhumation","crémation":()=>"l'autorisation de crémation",
@@ -295,7 +295,7 @@ let REL=null, OU="";   // {recu:[…]} · OU : la mairie à qui demander ce qui 
 function corpsRelance(v){ const L=(v.tt||[]).map(k=>TT_L[k]?TT_L[k](v):k), r=REL.recu.map(k=>TT_L[k]?TT_L[k]({}):k), et=r.length>1?r.slice(0,-1).join(", ")+" et "+r[r.length-1]:r[0];
   return "Bonjour,\n\n"+(r.length?"Merci, nous avons bien reçu "+et+" pour "+qui()+".\n\nPourriez-vous aussi nous envoyer :\n":"Pour le décès de "+qui()+", pourriez-vous nous envoyer :\n")+L.map((x,i)=>"- "+x+(i===L.length-1?".":" ;")).join("\n")+FIN; }
 function ttDef(){ const ty=typeDos(), L=["acte de décès","acte international","fermeture du cercueil"];
-  if(ty==="Crémation"){ L.push("crémation"); if(scelUtile()) L.push("scellés"); } else if(ty==="Inhumation") L.push("inhumation");
+  if(ty==="Crémation"){ L.push("crémation"); if(scelUtile()) L.push("scellés"); } else if(ty==="Inhumation"){ L.push("inhumation"); if(scelUtile()&&faits().pf==="Non") L.push("scellés"); }   /* 30/12/2026 : hors commune et sans la famille, la police scelle : coché d'avance. Présence pas notée : à cocher soi-même */
   return Object.keys(TT_L).filter(k=>L.includes(k)); }
 /* là où le cercueil sera fermé, s'il est noté dans le dossier, écrit pour suivre « à » : « la chambre funéraire d'Habsterdick », « l'hôpital de Sarreguemines » */
 const ouFerme=()=>{ const f=faits().f, l=f&&window.PFSCEL?PFSCEL.lieu(f).ou||"":"", c=l&&PFAVANT.chambre(l), p=l.charAt(0).toLowerCase()+l.slice(1);
