@@ -48,6 +48,10 @@ const ROOT = path.resolve(__dirname, ".."), HOTE = "https://pf-burkhard.github.i
     ok("personne n'attend : on le dit", await vu() + " / " + await titre(), "undefined / tranquille / Tout est fait");
     await compte("1 famille"); ok("« Appels et relances » en a encore une : ni « tranquille », ni « Tout est fait »", await vu() + " / " + await titre(), "undefined / rien / C'est bon pour aujourd'hui");
     await compte(""); ok("elle est appelée : on le dit de nouveau", await vu(), "undefined / tranquille");
+    /* « ✓ … · Annuler » en bas d'une page défilée : le bouton « Accueil » le couvrait sur l'iPhone, et « Annuler » en sortait */
+    await pg.goto(HOTE + "afaire/?demo", { waitUntil: "load" }); await pg.waitForFunction(() => window.PFPLUS && document.getElementById("pfRetour"), null, { timeout: 25000 }).catch(() => {}); await pg.evaluate(() => scrollTo(0, 1e6)); await pg.waitForTimeout(500);
+    ok("« … · Annuler » se lit en entier", await pg.evaluate(() => { PFPLUS.annulable("✓ Gardé sur ce poste : ce défunt n'a pas encore de dossier", () => {}); const d = document.getElementById("pfptT"), R = d.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(d.querySelector("button")); const T = t.getBoundingClientRect();
+      return T.right <= R.right && [.05, .3, .6, .95].every(x => [.25, .8].every(y => d.contains(document.elementFromPoint(R.left + R.width * x, R.top + R.height * y)))); }), true);
     if (err.length) { fautes.push(ecran + " · erreur : " + err[0]); console.log("❌ " + ecran + " · " + err.join(" | ")); }
     await c.close(); }));
   await b.close(); console.log(fautes.length ? "\n" + fautes.length + " contrôle(s) en échec" : "\nTout est bon"); process.exit(fautes.length ? 1 : 0);
